@@ -97,7 +97,8 @@ function addXp(save: Save, amount: number): number {
 
   if (gained > 0) {
     const growth = maxHpOf(save) - before
-    save.hero.hp = Math.min(maxHpOf(save), save.hero.hp + growth + 12 * gained)
+
+    save.hero.hp = Math.min(maxHpOf(save), save.hero.hp + growth)
   }
 
   return gained
