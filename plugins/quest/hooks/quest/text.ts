@@ -1,0 +1,86 @@
+import type { Options } from './settings'
+import type { Item } from './types'
+
+const isWideCode = (code: number): boolean =>
+  (code >= 0x1100 && code <= 0x115f) ||
+  (code >= 0x2e80 && code <= 0xa4cf) ||
+  (code >= 0xac00 && code <= 0xd7a3) ||
+  (code >= 0xf900 && code <= 0xfaff) ||
+  (code >= 0xfe30 && code <= 0xfe6f) ||
+  (code >= 0xff00 && code <= 0xff60) ||
+  (code >= 0xffe0 && code <= 0xffe6) ||
+  (code >= 0x2600 && code <= 0x27bf) ||
+  (code >= 0x1f000 && code <= 0x1faff)
+
+const isJoinCode = (code: number): boolean => code === 0xfe0f || code === 0x200d || (code >= 0x0300 && code <= 0x036f)
+
+/** Terminal cells a string takes. An emoji is two, an accent or a variation selector none. */
+export function cellsOf(text: string): number {
+  let width = 0
+
+  for (const glyph of text) {
+    const code = glyph.codePointAt(0) ?? 0
+
+    if (isJoinCode(code)) continue
+
+    width += isWideCode(code) ? 2 : 1
+  }
+
+  return width
+}
+
+/** Cuts to `width` cells, ending in an ellipsis when it had to. */
+export function clip(text: string, width: number): string {
+  if (width <= 0) return ''
+  if (cellsOf(text) <= width) return text
+
+  let kept = ''
+  let used = 0
+
+  for (const glyph of text) {
+    const code = glyph.codePointAt(0) ?? 0
+    const size = isJoinCode(code) ? 0 : isWideCode(code) ? 2 : 1
+
+    if (used + size > width - 1) break
+
+    kept += glyph
+    used += size
+  }
+
+  return `${kept}…`
+}
+
+/** Pads to `width` cells. A string already wider is cut. */
+export function fit(text: string, width: number): string {
+  const clipped = clip(text, width)
+
+  return clipped + ' '.repeat(Math.max(0, width - cellsOf(clipped)))
+}
+
+export function commaOf(value: number): string {
+  return String(Math.max(0, Math.floor(value))).replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+}
+
+export function agoOf(from: number, now: number): string {
+  const seconds = Math.max(0, Math.round((now - from) / 1000))
+
+  if (seconds < 60) return `${seconds}s`
+  if (seconds < 3600) return `${Math.floor(seconds / 60)}m`
+
+  return `${Math.floor(seconds / 3600)}h`
+}
+
+/** A filled bar of `width` cells, as the glyph set allows. */
+export function barOf(fraction: number, width: number, glyphs: Options['glyphs']): string {
+  const size = Math.max(4, width)
+  const safe = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : 0
+  const filled = Math.round(safe * size)
+
+  if (glyphs === 'ascii') return `${'='.repeat(filled)}${'-'.repeat(size - filled)}`
+
+  return `${'█'.repeat(filled)}${'░'.repeat(size - filled)}`
+}
+
+export function glyphOf(item: Item, glyphs: Options['glyphs']): string {
+  return glyphs === 'ascii' ? `[${item.ascii}]` : item.glyph
+}

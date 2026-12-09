@@ -1,0 +1,16 @@
+{
+  "name": "quest-market",
+  "owner": {
+    "name": "Tolga Sümer"
+  },
+  "metadata": {
+    "description": "Claude Quest: a local idle RPG for Claude Code sessions"
+  },
+  "plugins": [
+    {
+      "name": "quest",
+      "source": "./plugins/quest",
+      "description": "Turn clean edits, green test runs and commits into idle RPG progress. Local only, no tokens spent on play."
+    }
+  ]
+}

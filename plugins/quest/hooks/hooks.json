@@ -1,0 +1,4 @@
+{
+  "description": "Claude Quest: the idle RPG hooks module",
+  "modules": ["./register.ts"]
+}

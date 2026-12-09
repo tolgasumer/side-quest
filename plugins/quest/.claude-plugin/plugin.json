@@ -1,0 +1,56 @@
+{
+  "name": "quest",
+  "displayName": "Claude Quest",
+  "version": "0.1.0",
+  "description": "A local idle RPG for Claude Code. Clean edits, green test runs and commits raise XP, drop gear and clear encounters, with no model calls and no network.",
+  "author": {
+    "name": "Tolga Sümer"
+  },
+  "userConfig": {
+    "heroName": {
+      "type": "string",
+      "title": "Hero name",
+      "description": "The name shown on the character sheet and the share card.",
+      "default": "Wanderer"
+    },
+    "panel": {
+      "type": "string",
+      "title": "Character pane",
+      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /quest or /inv. off never opens it.",
+      "default": "command",
+      "options": [
+        "auto",
+        "command",
+        "off"
+      ]
+    },
+    "glyphs": {
+      "type": "string",
+      "title": "Glyph set",
+      "description": "emoji draws item glyphs as emoji. ascii draws letters, for terminals where emoji misalign.",
+      "default": "emoji",
+      "options": [
+        "emoji",
+        "ascii"
+      ]
+    },
+    "testPattern": {
+      "type": "string",
+      "title": "Extra test command pattern",
+      "description": "A regular expression, without the slashes. A Bash command that matches it counts as a test run.",
+      "default": ""
+    },
+    "nightHours": {
+      "type": "string",
+      "title": "Night owl hours",
+      "description": "The local hours that count as late night for the Night Owl roll, as start-end. Wrap past midnight, as in 22-5.",
+      "default": "22-5"
+    },
+    "bashSignals": {
+      "type": "boolean",
+      "title": "Read Bash commands",
+      "description": "When true, test runs and git commits award XP. Turn off to earn XP from file edits alone.",
+      "default": true
+    }
+  }
+}
