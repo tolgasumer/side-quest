@@ -1,7 +1,8 @@
 export const PANE_ID = 'quest'
 export const SAVE_KEY = 'save'
-export const SAVE_SCHEMA = 1
+export const SAVE_SCHEMA = 2
 
-export const MAX_LEVEL = 50
-export const INVENTORY_LIMIT = 200
+/** Points needed for one egg. */
+export const HATCH_COST = 10
+export const MAX_STARS = 3
 export const LOG_LIMIT = 50

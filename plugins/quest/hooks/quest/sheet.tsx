@@ -3,38 +3,35 @@
 /* @jsxFrag Fragment */
 import type { Elements, RenderElement } from 'claude-code'
 
-import { SLOT_LABELS, TIER_COLORS, TIER_LABELS, classOf, itemOf, spriteOf } from './catalog'
-import { LOG_LIMIT } from './constants'
-import { maxHpOf, perkText, xpToNext } from './engine'
+import {
+  AFFINITY_COLORS,
+  AFFINITY_LABELS,
+  RARITY_COLORS,
+  RARITY_LABELS,
+  RARITY_RANK,
+  SPECIES,
+  speciesOf,
+} from './catalog'
+import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
+import { activeOwned, completionOf } from './engine'
 import type { Options } from './settings'
-import { agoOf, barOf, clip, commaOf, fit, glyphOf } from './text'
-import type { Item, Save, Slot, Tab, Tier } from './types'
+import { spriteLines } from './sprite'
+import { agoOf, barOf, clip, commaOf, fit, starsOf } from './text'
+import type { Owned, Save, Species, Tab } from './types'
 
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
 export type PaneActions = {
   tab: (next: Tab) => void
-  equip: (slot: Slot, itemId: string) => void
-  unequip: (slot: Slot) => void
+  focus: (speciesId: string) => void
 }
 
-const SLOT_ORDER: readonly Slot[] = ['hand', 'armor', 'trinket', 'pet']
-const TIER_RANK: Record<Tier, number> = { legendary: 3, epic: 2, rare: 1, common: 0 }
+function familiarOf(save: Save): { owned: Owned; species: Species } | null {
+  const owned = activeOwned(save)
+  const species = owned === null ? null : speciesOf(owned.speciesId)
 
-/** The equipped gear, in slot order, as one short list of glyphs. */
-function gearGlyphs(save: Save, glyphs: Options['glyphs']): string {
-  const parts: string[] = []
-
-  for (const slot of SLOT_ORDER) {
-    const item = itemOf(save.equipped[slot])
-
-    if (item === null) continue
-
-    parts.push(glyphOf(item, glyphs))
-  }
-
-  return parts.join('')
+  return owned === null || species === null ? null : { owned, species }
 }
 
 /**
@@ -42,23 +39,14 @@ function gearGlyphs(save: Save, glyphs: Options['glyphs']): string {
  * so what a narrow terminal loses is the tail.
  */
 export function bandLine(save: Save, options: Options, columns: number): string {
-  const level = save.hero.level
-  const need = xpToNext(level)
-  const maxHp = maxHpOf(save)
-  const isAscii = options.glyphs === 'ascii'
+  const familiar = familiarOf(save)
+  const mark = options.glyphs === 'ascii' ? '*' : '🧬'
+  const { found } = completionOf(save)
   const pieces: string[] = [
-    `${isAscii ? '*' : '⚔'} Lv.${level} ${classOf(save)}`,
-    `${barOf(need === 0 ? 1 : save.hero.xp / need, 8, options.glyphs)} ${need === 0 ? 'MAX' : `${save.hero.xp}/${need}`}`,
-    `${isAscii ? 'HP' : '♥'} ${barOf(maxHp === 0 ? 0 : save.hero.hp / maxHp, 6, options.glyphs)} ${save.hero.hp}/${maxHp}`,
+    `${mark} ${familiar?.species.name ?? 'Unhatched'}`,
+    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}`,
+    `${commaOf(found)} found`,
   ]
-  const gear = gearGlyphs(save, options.glyphs)
-
-  if (gear !== '') pieces.push(gear)
-  if (save.encounter !== null) {
-    pieces.push(`${isAscii ? '!' : '⚔'} ${save.encounter.foe} ${save.encounter.hp}/${save.encounter.maxHp}`)
-  }
-
-  pieces.push(`${isAscii ? 'g' : '◆'} ${commaOf(save.hero.gold)}`)
 
   let line = pieces.join(' · ')
 
@@ -91,12 +79,12 @@ export function bandView(
 /** The pane's minimized form on the desktop app: what reads at a glance, and nothing to click. */
 export function widgetView(kit: Kit, save: Save, options: Options): RenderElement {
   const { Box, Text } = kit
-  const maxHp = maxHpOf(save)
+  const familiar = familiarOf(save)
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`Lv.${save.hero.level} ${classOf(save)}`}</Text>
-      <Text>{`${options.glyphs === 'ascii' ? 'HP' : '♥'} ${save.hero.hp}/${maxHp}`}</Text>
+      <Text bold>{familiar?.species.name ?? 'No patchling yet'}</Text>
+      <Text>{`${barOf(save.progress / HATCH_COST, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
     </Box>
   )
 }
@@ -104,9 +92,9 @@ export function widgetView(kit: Kit, save: Save, options: Options): RenderElemen
 function tabsOf(kit: Kit, tab: Tab, actions: PaneActions): RenderElement {
   const { Box, Button } = kit
   const entries: readonly { id: Tab; label: string; hotkey: string }[] = [
-    { id: 'hero', label: 'Hero', hotkey: '1' },
-    { id: 'inventory', label: 'Inventory', hotkey: '2' },
-    { id: 'log', label: 'Loot log', hotkey: '3' },
+    { id: 'familiar', label: 'Familiar', hotkey: '1' },
+    { id: 'guide', label: 'Field guide', hotkey: '2' },
+    { id: 'log', label: 'Log', hotkey: '3' },
   ]
 
   return (
@@ -120,115 +108,94 @@ function tabsOf(kit: Kit, tab: Tab, actions: PaneActions): RenderElement {
   )
 }
 
-function heroTab(kit: Kit, save: Save, options: Options, columns: number): RenderElement {
+function familiarTab(kit: Kit, save: Save, options: Options, columns: number): RenderElement {
   const { Box, Text } = kit
-  const level = save.hero.level
-  const need = xpToNext(level)
-  const maxHp = maxHpOf(save)
-  const isAscii = options.glyphs === 'ascii'
-  const isWide = columns >= 48
+  const familiar = familiarOf(save)
+  const { found, total } = completionOf(save)
 
-  const stats = (
-    <Box flexDirection="column">
-      <Text bold>{`Lv.${level} ${classOf(save)}`}</Text>
-      <Text dimColor>{save.hero.name}</Text>
-      <Text>{`XP ${barOf(need === 0 ? 1 : save.hero.xp / need, 12, options.glyphs)} ${need === 0 ? 'MAX' : `${save.hero.xp}/${need}`}`}</Text>
-      <Text>{`HP ${barOf(maxHp === 0 ? 0 : save.hero.hp / maxHp, 12, options.glyphs)} ${save.hero.hp}/${maxHp}`}</Text>
-      <Text>{`${isAscii ? 'g' : '◆'} ${commaOf(save.hero.gold)} gold`}</Text>
-      {save.encounter !== null && (
-        <Text color="warning">{`${isAscii ? '!' : '⚔'} ${save.encounter.foe} ${save.encounter.hp}/${save.encounter.maxHp}`}</Text>
-      )}
-    </Box>
-  )
+  if (familiar === null) {
+    return (
+      <Box flexDirection="column">
+        <Text bold>Your guide is empty.</Text>
+        <Text dimColor>A starter appears on the next session start.</Text>
+      </Box>
+    )
+  }
 
-  const gear = (
-    <Box flexDirection="column">
-      {SLOT_ORDER.map(slot => {
-        const item = itemOf(save.equipped[slot])
-
-        return (
-          <Box key={slot}>
-            <Text dimColor>{`${fit(SLOT_LABELS[slot], 10)} `}</Text>
-            {item === null ? (
-              <Text dimColor>—</Text>
-            ) : (
-              <Text color={TIER_COLORS[item.tier]}>{`${glyphOf(item, options.glyphs)} ${item.name} (${perkText(item.perk)})`}</Text>
-            )}
-          </Box>
-        )
-      })}
-    </Box>
-  )
+  const { owned, species } = familiar
+  const isWide = columns >= 52
 
   return (
     <Box flexDirection="column">
       <Box flexDirection={isWide ? 'row' : 'column'} columnGap={3}>
         <Box flexDirection="column">
-          {spriteOf(level).map((line, index) => (
+          {spriteLines(species, owned.genomeSeed, owned.stars >= MAX_STARS).map((line, index) => (
             <Text key={`sprite-${index}`} color="claude">
               {line}
             </Text>
           ))}
         </Box>
-        {stats}
-      </Box>
-      <Box marginTop={1} flexDirection="column">
-        {gear}
+        <Box flexDirection="column">
+          <Text bold>{species.name}</Text>
+          <Text color={RARITY_COLORS[species.rarity]}>
+            {`${RARITY_LABELS[species.rarity]} · ${AFFINITY_LABELS[species.affinity]}`}
+          </Text>
+          <Text color={AFFINITY_COLORS[species.affinity]}>{starsOf(owned.stars, options.glyphs)}</Text>
+          <Text dimColor wrap="truncate-end">
+            {species.flavor}
+          </Text>
+        </Box>
       </Box>
       <Box marginTop={1}>
-        <Text dimColor wrap="truncate-end">
-          {`${save.stats.edits} edits · ${save.stats.testsGreen} green · ${save.stats.testsRed} red · ${save.stats.commits} commits · ${save.stats.foes} foes`}
-        </Text>
+        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
       </Box>
-      {save.streak > 1 && <Text color="success">{`Green streak ${save.streak}`}</Text>}
+      <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)} · ${commaOf(save.stats.hatches)} hatches`}</Text>
+      <Text dimColor wrap="truncate-end">
+        {`${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.commits)} commits`}
+      </Text>
     </Box>
   )
 }
 
-function inventoryTab(kit: Kit, save: Save, options: Options, actions: PaneActions): RenderElement {
+function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions): RenderElement {
   const { Box, Text, Button } = kit
-  const rows: RenderElement[] = []
+  const { found, total } = completionOf(save)
+  const ordered = [...SPECIES].sort(
+    (left, right) => RARITY_RANK[right.rarity] - RARITY_RANK[left.rarity] || left.name.localeCompare(right.name),
+  )
+  const rows: RenderElement[] = [
+    <Text key="guide-head" dimColor>{`Found ${commaOf(found)} / ${commaOf(total)} — duplicates add stars`}</Text>,
+  ]
 
-  for (const slot of SLOT_ORDER) {
-    const owned = save.inventory
-      .map(entry => itemOf(entry.itemId))
-      .filter((item): item is Item => item !== null && item.slot === slot)
-      .sort((left, right) => TIER_RANK[right.tier] - TIER_RANK[left.tier] || left.name.localeCompare(right.name))
+  for (const species of ordered) {
+    const owned = save.roster.find(entry => entry.speciesId === species.id)
 
-    if (owned.length === 0) continue
-
-    rows.push(
-      <Text key={`slot-${slot}`} bold>
-        {SLOT_LABELS[slot]}
-      </Text>,
-    )
-
-    for (const item of owned) {
-      const isEquipped = save.equipped[slot] === item.id
-
+    if (owned === undefined) {
       rows.push(
-        <Box key={item.id}>
-          <Text color={TIER_COLORS[item.tier]}>{`${glyphOf(item, options.glyphs)} ${fit(item.name, 22)}`}</Text>
-          <Text dimColor>{` ${fit(TIER_LABELS[item.tier], 9)} ${fit(perkText(item.perk), 24)}  `}</Text>
-          {isEquipped ? (
-            <Button key={`${item.id}-off`} plain onPress={() => actions.unequip(slot)}>
-              equipped · take off
-            </Button>
-          ) : (
-            <Button key={`${item.id}-on`} plain onPress={() => actions.equip(slot, item.id)}>
-              equip
-            </Button>
-          )}
+        <Box key={species.id}>
+          <Text dimColor>{`?  ${fit('???', 16)} not seen`}</Text>
         </Box>,
       )
-    }
-  }
 
-  if (rows.length === 0) {
-    return (
-      <Box flexDirection="column">
-        <Text dimColor>Nothing yet. A clean edit, a green test run or a commit can drop gear.</Text>
-      </Box>
+      continue
+    }
+
+    const isActive = save.activeSpeciesId === species.id
+
+    rows.push(
+      <Box key={species.id}>
+        <Text color={RARITY_COLORS[species.rarity]}>
+          {`${options.glyphs === 'ascii' ? `[${species.ascii}]` : species.glyph} ${fit(species.name, 16)}`}
+        </Text>
+        <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)} ${starsOf(owned.stars, options.glyphs)}  `}</Text>
+        {isActive ? (
+          <Text color="success">active</Text>
+        ) : (
+          <Button key={`${species.id}-focus`} plain onPress={() => actions.focus(species.id)}>
+            set active
+          </Button>
+        )}
+      </Box>,
     )
   }
 
@@ -271,11 +238,11 @@ export function paneView(
 ): RenderElement {
   const { Box, Text } = kit
   const body =
-    tab === 'inventory'
-      ? inventoryTab(kit, save, options, actions)
+    tab === 'guide'
+      ? guideTab(kit, save, options, actions)
       : tab === 'log'
         ? logTab(kit, save, now)
-        : heroTab(kit, save, options, columns)
+        : familiarTab(kit, save, options, columns)
 
   return (
     <Box flexDirection="column">
@@ -285,7 +252,7 @@ export function paneView(
       </Box>
       <Box marginTop={1}>
         <Text dimColor wrap="truncate-end">
-          {clip('/quest · /inv · /equip <slot> <item> · /card — Esc closes', columns)}
+          {clip('/quest · /card — Esc closes', columns)}
         </Text>
       </Box>
     </Box>

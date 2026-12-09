@@ -4,13 +4,13 @@
     "name": "Tolga Sümer"
   },
   "metadata": {
-    "description": "Claude Quest: a local idle RPG for Claude Code sessions"
+    "description": "Claude Quest: hatch original code creatures from your Claude Code sessions"
   },
   "plugins": [
     {
       "name": "quest",
       "source": "./plugins/quest",
-      "description": "Turn clean edits, green test runs and commits into idle RPG progress. Local only, no tokens spent on play."
+      "description": "One bar, one egg. Edits, green tests and commits hatch patchlings. Local only, no tokens spent on play."
     }
   ]
 }

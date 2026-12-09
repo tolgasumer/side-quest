@@ -1,23 +1,28 @@
-export type Slot = 'hand' | 'armor' | 'trinket' | 'pet'
-export type Tier = 'common' | 'rare' | 'epic' | 'legendary'
-export type Tab = 'hero' | 'inventory' | 'log'
+export type Rarity = 'common' | 'uncommon' | 'rare' | 'anomaly'
+export type Affinity = 'pulse' | 'moss' | 'prism' | 'static'
+export type Body = 'blob' | 'quad' | 'bird' | 'serpent' | 'shard' | 'moth'
+export type Tab = 'familiar' | 'guide' | 'log'
 
-export type PerkKind = 'tests' | 'drops' | 'guard' | 'damage' | 'gold' | 'health'
-
-/** One effect an item carries. `amount` is a percentage for tests, drops and gold, else a flat number. */
-export type Perk = { kind: PerkKind; amount: number }
-
-export type Item = {
+/** One original patchling in the field guide. */
+export type Species = {
   id: string
   name: string
-  slot: Slot
-  tier: Tier
+  rarity: Rarity
+  affinity: Affinity
+  body: Body
   glyph: string
   ascii: string
-  perk: Perk
+  flavor: string
 }
 
-export type Owned = { itemId: string; at: number; isNew: boolean }
+/** A species the keeper has met. Stars count duplicate hatches, up to three. */
+export type Owned = {
+  speciesId: string
+  stars: number
+  genomeSeed: string
+  firstFoundAt: number
+  lastFoundAt: number
+}
 
 export type LogEntry = { at: number; text: string }
 
@@ -27,45 +32,48 @@ export type Stats = {
   testsGreen: number
   testsRed: number
   commits: number
-  rolls: number
-  foes: number
-  deaths: number
   actions: number
-  drops: number
+  points: number
+  hatches: number
+  duplicates: number
 }
-
-export type Encounter = { foe: string; hp: number; maxHp: number; round: number }
 
 export type Save = {
   schemaVersion: number
-  hero: { name: string; level: number; xp: number; gold: number; hp: number }
-  equipped: Record<Slot, string | null>
-  inventory: Owned[]
+  activeSpeciesId: string | null
+  /** Points toward the next egg, 0..HATCH_COST-1. */
+  progress: number
+  hatches: number
+  roster: Owned[]
   stats: Stats
-  streak: number
-  guard: number
-  encounter: Encounter | null
   log: LogEntry[]
   createdAt: number
   updatedAt: number
 }
 
-export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash' | 'turn'
+export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
 
 export type Action = {
   kind: ActionKind
   tool: string
   lines: number
-  isNight: boolean
   at: number
   seed: string
+}
+
+export type Hatch = {
+  species: Species
+  isNew: boolean
+  stars: number
+  isAnomaly: boolean
+  isPrismatic: boolean
+  label: string
 }
 
 export type Outcome = {
   save: Save
   notes: string[]
-  isLevelUp: boolean
-  isLegendary: boolean
+  hatches: Hatch[]
 }
 
 export type ToolEvent = {

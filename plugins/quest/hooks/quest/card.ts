@@ -1,12 +1,12 @@
-import { SLOT_LABELS, classOf, itemOf } from './catalog'
-import { maxHpOf, perkText, xpToNext } from './engine'
+import { AFFINITY_LABELS, RARITY_LABELS, speciesOf } from './catalog'
+import { HATCH_COST } from './constants'
+import { activeOwned, completionOf } from './engine'
 import type { Options } from './settings'
-import { barOf, cellsOf, clip, commaOf, fit, glyphOf } from './text'
-import type { Save, Slot } from './types'
+import { spriteLines } from './sprite'
+import { barOf, cellsOf, clip, commaOf, fit, starsOf } from './text'
+import type { Save } from './types'
 
-const SLOT_ORDER: readonly Slot[] = ['hand', 'armor', 'trinket', 'pet']
-
-const CARD_WIDTH = 42
+const CARD_WIDTH = 44
 
 function lineOf(text: string, width: number): string {
   return `| ${fit(text, width - 4)} |`
@@ -19,64 +19,59 @@ function ruleOf(width: number): string {
 /** A shareable card, plain ASCII so it pastes into a chat window without breaking. */
 export function cardText(save: Save, options: Options): string {
   const width = CARD_WIDTH
-  const level = save.hero.level
-  const need = xpToNext(level)
-  const maxHp = maxHpOf(save)
-  const isAscii = options.glyphs === 'ascii'
-  const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST', width), ruleOf(width)]
+  const active = activeOwned(save)
+  const species = active === null ? null : speciesOf(active.speciesId)
+  const { found, total } = completionOf(save)
+  const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST · FIELD CARD', width), ruleOf(width)]
 
-  rows.push(lineOf(`${save.hero.name} · Lv.${level} ${classOf(save)}`, width))
-  rows.push(lineOf(`XP ${barOf(need === 0 ? 1 : save.hero.xp / need, 10, options.glyphs)} ${need === 0 ? 'MAX' : `${save.hero.xp}/${need}`}`, width))
-  rows.push(
-    lineOf(`HP ${barOf(maxHp === 0 ? 0 : save.hero.hp / maxHp, 10, options.glyphs)} ${save.hero.hp}/${maxHp}`, width),
-  )
-  rows.push(lineOf(`${isAscii ? 'g' : '◆'} ${commaOf(save.hero.gold)} gold · ${commaOf(save.stats.foes)} foes felled`, width))
-  rows.push(ruleOf(width))
+  rows.push(lineOf(`Keeper    ${options.keeperName}`, width))
 
-  for (const slot of SLOT_ORDER) {
-    const item = itemOf(save.equipped[slot])
-
+  if (active !== null && species !== null) {
+    rows.push(lineOf(`Familiar  ${species.name}`, width))
     rows.push(
-      item === null
-        ? lineOf(`${fit(SLOT_LABELS[slot], 10)} -`, width)
-        : lineOf(`${fit(SLOT_LABELS[slot], 10)} ${glyphOf(item, options.glyphs)} ${item.name} (${perkText(item.perk)})`, width),
+      lineOf(
+        `${fit(RARITY_LABELS[species.rarity], 9)} ${fit(AFFINITY_LABELS[species.affinity], 7)} ${starsOf(active.stars, 'ascii')}`,
+        width,
+      ),
     )
+
+    for (const line of spriteLines(species, active.genomeSeed, active.stars >= 3)) {
+      rows.push(lineOf(`  ${line}`, width))
+    }
+  } else {
+    rows.push(lineOf('Familiar  —', width))
   }
 
   rows.push(ruleOf(width))
+  rows.push(lineOf(`Egg       ${barOf(save.progress / HATCH_COST, 10, options.glyphs)} ${save.progress}/${HATCH_COST}`, width))
+  rows.push(lineOf(`Found     ${commaOf(found)} / ${commaOf(total)} species`, width))
   rows.push(
     lineOf(
-      `${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.testsRed)} red`,
+      `Work      ${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.commits)} commits`,
       width,
     ),
   )
-  rows.push(lineOf(`best streak ${commaOf(save.streak)} · ${commaOf(save.stats.commits)} commits`, width))
   rows.push(ruleOf(width))
 
   return rows.join('\n')
 }
 
-/**
- * One line to paste at the bottom of a pull request or a message. Up to three
- * parts, the gear last, so a narrow view keeps the numbers.
- */
+/** One line to paste under a pull request or in a message. */
 export function footerLine(save: Save, options: Options): string {
-  const isAscii = options.glyphs === 'ascii'
-  const level = save.hero.level
-  const gear = SLOT_ORDER.map(slot => itemOf(save.equipped[slot]))
-    .filter((item): item is NonNullable<typeof item> => item !== null)
-    .slice(0, 3)
-    .map(item => glyphOf(item, options.glyphs))
-    .join(' ')
+  const active = activeOwned(save)
+  const species = active === null ? null : speciesOf(active.speciesId)
+  const { found, total } = completionOf(save)
+  const mark = options.glyphs === 'ascii' ? '*' : '🧬'
+  const familiar =
+    active === null || species === null
+      ? 'No patchling yet'
+      : `${species.name} ${starsOf(active.stars, options.glyphs)}`
 
-  const parts = [
-    `${isAscii ? '*' : '⚔'} ${save.hero.name} · Lv.${level} ${classOf(save)}`,
-    `${commaOf(save.stats.foes)} foes · ${commaOf(save.stats.testsGreen)} green runs`,
-  ]
-
-  if (gear !== '') parts.push(gear)
-
-  return parts.join(' · ')
+  return [
+    `${mark} ${familiar}`,
+    `${commaOf(found)}/${commaOf(total)} found`,
+    `${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green`,
+  ].join(' · ')
 }
 
 /** The card as one screen: the box, then a dim hint on how to get the next one. */

@@ -2,12 +2,13 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 
 import { actionOf } from './quest/actions'
 import { cardText, footerLine } from './quest/card'
+import { speciesOf } from './quest/catalog'
 import { PANE_ID, SAVE_KEY } from './quest/constants'
-import { applyAction, equipItem } from './quest/engine'
+import { applyAction, ensureStarter, setActive } from './quest/engine'
 import { defaultSave, normalizeSave } from './quest/save'
 import { optionsOf, type Options } from './quest/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './quest/sheet'
-import type { Action, Save, Slot, Tab, ToolEvent } from './quest/types'
+import type { Action, Save, Tab, ToolEvent } from './quest/types'
 
 /** Cells a self-opened pane needs before the engine seats it beside the transcript. */
 const AUTO_OPEN_COLUMNS = 144
@@ -64,37 +65,21 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown): ToolEvent | null {
   }
 }
 
-const SLOT_WORDS: Record<string, Slot> = {
-  hand: 'hand',
-  hands: 'hand',
-  main: 'hand',
-  'main-hand': 'hand',
-  weapon: 'hand',
-  armor: 'armor',
-  armour: 'armor',
-  shield: 'armor',
-  body: 'armor',
-  trinket: 'trinket',
-  charm: 'trinket',
-  amulet: 'trinket',
-  pet: 'pet',
-  companion: 'pet',
-}
-
 const TAB_WORDS: Record<string, Tab> = {
-  hero: 'hero',
-  sheet: 'hero',
-  character: 'hero',
-  inv: 'inventory',
-  inventory: 'inventory',
-  items: 'inventory',
+  familiar: 'familiar',
+  sheet: 'familiar',
+  home: 'familiar',
+  guide: 'guide',
+  field: 'guide',
+  codex: 'guide',
   log: 'log',
-  loot: 'log',
+  deeds: 'log',
+  history: 'log',
 }
 
 /**
- * Registers the game: the save, the XP and loot engine, the band, the
- * character pane, the spinner suffix and four commands.
+ * Registers the game: the save, the one-bar egg engine, the band, the field
+ * guide and two commands.
  *
  * Play spends no tokens: every hook observes and draws, and no command returns
  * text except `/card`, which the person asked for.
@@ -109,9 +94,9 @@ export function register(on: On, raw: PluginOptions) {
   let version = 0
   let isDirty = false
   let isOpen = false
-  let tab: Tab = 'hero'
+  let tab: Tab = 'familiar'
   let isAutoOpenTried = false
-  let hasPlayed = false
+  let sessionCwd = 'session'
 
   function draw(): void {
     engine?.invalidate()
@@ -153,14 +138,36 @@ export function register(on: On, raw: PluginOptions) {
 
     if (bound === null) return
 
-    const read = await bound.storeRead(SAVE_KEY)
+    let read: { value: unknown; version: number }
+
+    try {
+      read = await bound.storeRead(SAVE_KEY)
+    } catch {
+      // A store that cannot answer on start must not stop the game from starting.
+      read = { value: undefined, version: 0 }
+    }
 
     version = read.version
-    save = normalizeSave(read.value, nowMs(), options.heroName)
+
+    const base = normalizeSave(read.value, nowMs())
+    const next = ensureStarter(base, sessionCwd === '' ? 'session' : sessionCwd, nowMs())
+
+    if (next !== base) {
+      const joined = next.roster[0] === undefined ? null : speciesOf(next.roster[0].speciesId)
+
+      isDirty = true
+      try {
+        if (joined !== null) bound.log(`Claude Quest — ${joined.name} joined you from this repo`)
+      } catch {
+        // A log line is a nicety; a first session must still start without it.
+      }
+    }
+
+    save = next
   }
 
   function ensureSave(): Save {
-    if (save === null) save = defaultSave(nowMs(), options.heroName)
+    if (save === null) save = defaultSave(nowMs())
 
     return save
   }
@@ -187,17 +194,10 @@ export function register(on: On, raw: PluginOptions) {
 
     save = outcome.save
     isDirty = true
-    hasPlayed = true
 
-    if (outcome.isLevelUp) {
-      engine?.log(`Claude Quest — level ${outcome.save.hero.level}, ${outcome.notes.at(-1) ?? 'a new height'}`)
-    }
+    const hatch = outcome.hatches.at(-1)
 
-    if (outcome.isLegendary) engine?.toast('Claude Quest — a legendary drop! Open /quest', TOAST_MS)
-
-    if (outcome.notes.some(line => line.startsWith('Retreat'))) {
-      engine?.toast('Claude Quest — you retreated. Half health back, streak lost', TOAST_MS)
-    }
+    if (hatch !== undefined) engine?.toast(`Claude Quest — ${hatch.label} · /quest`, TOAST_MS)
 
     draw()
   }
@@ -235,34 +235,21 @@ export function register(on: On, raw: PluginOptions) {
       toast: text => $.ui.toast(text, { timeoutMs: TOAST_MS }),
     }
 
+    if (typeof e.cwd === 'string' && e.cwd !== '') sessionCwd = e.cwd
+
     await Promise.all([
       engine
         .registerCommand({
           name: 'quest',
-          description: 'Open the Claude Quest character sheet',
-          argumentHint: '[hero|inv|log]',
-          immediate: true,
-        })
-        .catch(() => undefined),
-      engine
-        .registerCommand({
-          name: 'inv',
-          description: 'Show the Claude Quest inventory',
-          immediate: true,
-        })
-        .catch(() => undefined),
-      engine
-        .registerCommand({
-          name: 'equip',
-          description: 'Equip a Claude Quest item by slot',
-          argumentHint: '<hand|armor|trinket|pet> <name|#n|none>',
+          description: 'Open the Claude Quest field guide',
+          argumentHint: '[familiar|guide|log]',
           immediate: true,
         })
         .catch(() => undefined),
       engine
         .registerCommand({
           name: 'card',
-          description: 'Print a shareable Claude Quest hero card',
+          description: 'Print a shareable Claude Quest card',
           argumentHint: '[--footer]',
           immediate: true,
         })
@@ -271,7 +258,9 @@ export function register(on: On, raw: PluginOptions) {
 
     await load()
 
-    return next(e)
+    const result = await next(e)
+
+    return result
   })
 
   on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, ($, e, next) => {
@@ -304,22 +293,6 @@ export function register(on: On, raw: PluginOptions) {
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
 
-    try {
-      if (e.reason === 'answer' && !hasPlayed && save !== null) {
-        applyAndDraw({
-          kind: 'turn',
-          tool: 'turn',
-          lines: 0,
-          isNight: false,
-          at: nowMs(),
-          seed: `turn:${save.hero.level}:${save.hero.xp}:${nowMs()}`,
-        })
-      }
-    } catch {
-      // A turn that ends oddly is still a turn that ended.
-    }
-
-    hasPlayed = false
     await flush().catch(() => undefined)
 
     return result
@@ -339,36 +312,6 @@ export function register(on: On, raw: PluginOptions) {
     if (choice !== undefined) tab = choice
 
     await openPane(true)
-
-    return {}
-  }).catch(($, e, next) => (next.called ? next(e) : {}))
-
-  on('command.run', { command: 'inv' }, async ($, e, next) => {
-    tab = 'inventory'
-
-    await openPane(true)
-
-    return {}
-  }).catch(($, e, next) => (next.called ? next(e) : {}))
-
-  on('command.run', { command: 'equip' }, async ($, e, next) => {
-    const words = e.args.trim().split(/\s+/)
-    const slot = SLOT_WORDS[(words[0] ?? '').toLowerCase()]
-    const query = words.slice(1).join(' ').trim()
-    const current = ensureSave()
-
-    if (slot === undefined || (query === '' && words.length < 2)) {
-      engine?.log('Claude Quest — /equip <hand|armor|trinket|pet> <name|#n|none>')
-
-      return {}
-    }
-
-    const outcome = equipItem(current, slot, query === '' ? 'none' : query)
-
-    save = outcome.save
-    isDirty = true
-    engine?.log(`Claude Quest — ${outcome.message}`)
-    draw()
 
     return {}
   }).catch(($, e, next) => (next.called ? next(e) : {}))
@@ -402,18 +345,8 @@ export function register(on: On, raw: PluginOptions) {
         tab = nextTab
         draw()
       },
-      equip: (slot, itemId) => {
-        const outcome = equipItem(ensureSave(), slot, itemId)
-
-        save = outcome.save
-        isDirty = true
-        engine?.log(`Claude Quest — ${outcome.message}`)
-        draw()
-      },
-      unequip: slot => {
-        const outcome = equipItem(ensureSave(), slot, 'none')
-
-        save = outcome.save
+      focus: (speciesId) => {
+        save = setActive(ensureSave(), speciesId, nowMs())
         isDirty = true
         draw()
       },
@@ -422,17 +355,6 @@ export function register(on: On, raw: PluginOptions) {
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)
 
     return paneView(kitOf(table), save, options, tab, actions, columns, nowMs())
-  })
-
-  on('ui.render', { component: 'Spinner' }, async ($, e, next) => {
-    if (save === null || save.encounter === null) return next(e)
-
-    const mark = options.glyphs === 'ascii' ? '!' : '⚔'
-
-    return next({
-      ...e,
-      props: { ...e.props, suffix: ` · ${mark} ${save.encounter.foe} ${save.encounter.hp}/${save.encounter.maxHp}` },
-    })
   })
 
   on('ui.close', async ($, e, next) => {

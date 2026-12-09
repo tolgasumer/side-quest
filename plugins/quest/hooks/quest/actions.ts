@@ -1,4 +1,4 @@
-import { isNightHour, type Options } from './settings'
+import type { Options } from './settings'
 import type { Action, ToolEvent } from './types'
 
 const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
@@ -56,14 +56,13 @@ export function isTestCommand(command: string, extra: string): boolean {
 }
 
 /**
- * What an action is worth, or null when it is worth nothing.
- * Reading files never pays, so XP cannot be farmed by re-reading the same file.
+ * What an action is worth, or null when it is worth nothing. Reading files never
+ * pays, so the egg cannot be farmed by re-reading the same file.
  */
 export function actionOf(event: ToolEvent, options: Options, seed: string): Action | null {
   const base = {
     tool: event.tool,
     lines: 0,
-    isNight: isNightHour(new Date(event.at).getHours(), options),
     at: event.at,
     seed,
   }

@@ -1,7 +1,9 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
+import { SPECIES, speciesOf } from '../hooks/quest/catalog'
 import { defaultSave } from '../hooks/quest/save'
+import type { Save } from '../hooks/quest/types'
 
 type Held = { value: unknown; version: number }
 
@@ -16,7 +18,11 @@ const newWorld = (save?: unknown): World => ({
 
 /** A store that answers the versioned reads and conditional writes this mod makes. */
 function storeOf(on: On, saved: Map<string, Held>): void {
-  on('store.get', ($, e) => ({ value: { value: saved.get(e.key)?.value, version: saved.get(e.key)?.version ?? 0 } }))
+  on('store.get', ($, e) => {
+    const held = saved.get(e.key)
+
+    return { value: held?.value, version: held?.version ?? 0 }
+  })
   on('store.set', ($, e) => {
     const version = (saved.get(e.key)?.version ?? 0) + 1
 
@@ -88,10 +94,9 @@ const PANE = {
 const turnEnd = (turnId: string) =>
   ({ answer: 'done', durationMs: 1, isAborted: false, turnId, reason: 'answer' }) as const
 
-const heroOf = (world: World): { xp: number; level: number; gold: number; hp: number } =>
-  (world.saved.get('save')?.value as { hero: { xp: number; level: number; gold: number; hp: number } }).hero
+const saveOf = (world: World): Save => world.saved.get('save')?.value as Save
 
-test('a clean edit raises XP, and the band draws the hero and a foe', async ($, on) => {
+test('a clean edit fills one point and the band draws the egg', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -100,28 +105,28 @@ test('a clean edit raises XP, and the band draws the hero and a foe', async ($, 
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /Lv\.1/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /⚔ [A-Z]/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /1\/10/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /found/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
   await ui.unmount()
 })
 
-test('reading a file pays nothing, so the band keeps a hero at zero XP', async ($, on) => {
+test('reading a file pays nothing, so the egg stays at zero', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
   await $.tool.call({ tool: 'Read', file_path: 'src/a.ts' })
   await $.tool.call({ tool: 'Grep', pattern: 'needle' })
-  await $.tool.call({ tool: 'LS', path: 'src' })
+  await $.tool.call({ tool: 'Glob', pattern: 'src/**' })
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: / 0\/60/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /0\/10/ })).toBeDefined()
   await ui.unmount()
 })
 
-test('a green test run pays more than a clean edit', async ($, on) => {
+test('a green test run fills more of the egg than a clean edit', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -130,26 +135,43 @@ test('a green test run pays more than a clean edit', async ($, on) => {
   await $.tool.call({ tool: 'Edit', file_path: 'a.ts', old_string: 'a', new_string: 'b' })
   await $.turn.complete(turnEnd('t1'))
 
-  const afterEdit = heroOf(world)
+  const afterEdit = saveOf(world).progress
 
   await $.tool.call({ tool: 'Bash', command: 'npm test' })
   await $.turn.complete(turnEnd('t2'))
 
-  const afterTest = heroOf(world)
-
-  expect(afterTest.level * 1000 + afterTest.xp).toBeGreaterThan(afterEdit.level * 1000 + afterEdit.xp)
+  expect(saveOf(world).progress).toBeGreaterThan(afterEdit)
 })
 
-test('session start registers four commands', async ($, on) => {
+test('session start registers two commands', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
-  expect(world.commands.sort()).toEqual(['card', 'equip', 'inv', 'quest'])
+  expect(world.commands.sort()).toEqual(['card', 'quest'])
 })
 
-test('the pane draws the hero, the inventory and the log', async ($, on) => {
+test('two commits hatch a patchling and the save keeps it', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "one"' })
+  await $.turn.complete(turnEnd('t1'))
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "two"' })
+  await $.turn.complete(turnEnd('t2'))
+
+  const save = saveOf(world)
+
+  expect(save.hatches).toBe(1)
+  expect(save.stats.hatches).toBe(1)
+  expect(save.progress).toBe(0)
+  expect(save.roster.length).toBeGreaterThanOrEqual(1)
+})
+
+test('the pane draws the familiar, the field guide and the log', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -157,59 +179,79 @@ test('the pane draws the hero, the inventory and the log', async ($, on) => {
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /Wanderer/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Main hand/ })).toBeDefined()
+  expect(await ui.find({ key: 'familiar' })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Found 1 of/ })).toBeDefined()
 
-  await ui.press({ key: 'inventory' })
-  expect(await ui.find({ type: 'Text', text: /Nothing yet/ })).toBeDefined()
+  await ui.press({ key: 'guide' })
+  expect(await ui.find({ type: 'Text', text: /not seen/ })).toBeDefined()
 
   await ui.press({ key: 'log' })
-  expect(await ui.find({ type: 'Text', text: /No deeds yet/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /joined you from this repo/ })).toBeDefined()
 
   await ui.unmount()
 })
 
-test('the inventory lists a stored item, and a press equips it', async ($, on) => {
-  const save = defaultSave(1_700_000_000_000, 'Ada')
-  const world = newWorld(save)
+test('the guide can make another found creature active', async ($, on) => {
+  const save = defaultSave(1_700_000_000_000)
 
-  save.inventory.push({ itemId: 'grep-blade', at: 1_700_000_000_000, isNew: true })
+  save.roster.push(
+    { speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 1, lastFoundAt: 1 },
+    { speciesId: 'mossbit', stars: 1, genomeSeed: 'b', firstFoundAt: 1, lastFoundAt: 1 },
+  )
+  save.activeSpeciesId = 'nib'
+
+  const world = newWorld(save)
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.command.run({ command: 'inv', args: '', ...RUN })
 
   const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /Grep Blade/ })).toBeDefined()
-
-  await ui.press({ key: 'grep-blade-on' })
-  expect(await ui.find({ key: 'grep-blade-off' })).toBeDefined()
-
-  await ui.press({ key: 'grep-blade-off' })
-  expect(await ui.find({ key: 'grep-blade-on' })).toBeDefined()
+  await ui.press({ key: 'guide' })
+  await ui.press({ key: 'mossbit-focus' })
+  expect(await ui.find({ key: 'mossbit-focus' })).toBeUndefined()
 
   await ui.unmount()
+  await $.turn.complete(turnEnd('t'))
+
+  expect(saveOf(world).activeSpeciesId).toBe('mossbit')
 })
 
-test('only /card prints text; the rest show the model nothing', async ($, on) => {
+test('the widget shows the egg at a glance', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal', props: { ...PANE.props, placement: 'widget' } })
+
+  expect(await ui.find({ type: 'Text', text: /0\/10/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('only /card prints text; /quest shows the model nothing', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.turn.complete(turnEnd('t0'))
+
   expect((await $.command.run({ command: 'quest', args: '', ...RUN })).text).toBeUndefined()
-  expect((await $.command.run({ command: 'inv', args: '', ...RUN })).text).toBeUndefined()
-  expect((await $.command.run({ command: 'equip', args: 'hand none', ...RUN })).text).toBeUndefined()
 
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
   expect(card.text).toContain('CLAUDE QUEST')
 
+  const save = saveOf(world)
+  const species = speciesOf(save.roster[0]?.speciesId ?? null)
+
+  expect(species).not.toBeNull()
+
   const footer = await $.command.run({ command: 'card', args: '--footer', ...RUN })
 
   expect(footer.text).not.toContain('\n')
-  expect(footer.text).toContain('Lv.1')
+  expect(footer.text).toContain(species?.name ?? '')
+  expect(footer.text).toContain(`/${SPECIES.length} found`)
 })
 
 test('a finished turn writes the save to the store', async ($, on) => {
@@ -223,21 +265,11 @@ test('a finished turn writes the save to the store', async ($, on) => {
   await $.tool.call({ tool: 'Bash', command: 'git commit -m "work"' })
   await $.turn.complete(turnEnd('t'))
 
-  const written = world.saved.get('save')?.value as { hero: { xp: number }; stats: { commits: number } } | undefined
+  const written = saveOf(world)
 
   expect(written).toBeDefined()
-  expect(written?.stats.commits).toBe(1)
-  expect(written?.hero.xp).toBeGreaterThan(0)
-})
-
-test('an empty turn still pays a few XP', async ($, on) => {
-  const world = newWorld()
-
-  stubsOf(on, world)
-  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.turn.complete(turnEnd('t'))
-
-  expect(heroOf(world).xp).toBe(5)
+  expect(written.stats.commits).toBe(1)
+  expect(written.progress).toBe(5)
 })
 
 test('a survey in the band is left to the survey', async ($, on) => {
@@ -248,26 +280,7 @@ test('a survey in the band is left to the survey', async ($, on) => {
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal', props: { ...BAND.props, hasSurvey: true } })
 
-  expect(await ui.find({ type: 'Text', text: /Lv\.1/ })).toBeUndefined()
+  expect(await ui.find({ type: 'Text', text: /\/10/ })).toBeUndefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
   await ui.unmount()
-})
-
-test('/equip takes a slot word and an item, and says so in the log', async ($, on) => {
-  const save = defaultSave(1_700_000_000_000, 'Ada')
-  const world = newWorld(save)
-
-  save.inventory.push({ itemId: 'ci-cuirass', at: 1_700_000_000_000, isNew: true })
-
-  stubsOf(on, world)
-  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.command.run({ command: 'equip', args: 'shield ci', ...RUN })
-
-  expect(world.logs.join('\n')).toContain('CI Cuirass')
-
-  await $.turn.complete(turnEnd('t'))
-
-  const written = world.saved.get('save')?.value as { equipped: { armor: string | null } } | undefined
-
-  expect(written?.equipped.armor).toBe('ci-cuirass')
 })

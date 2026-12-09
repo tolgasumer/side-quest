@@ -2,12 +2,22 @@ import { expect, test } from 'claude-code/testing'
 
 import { actionOf, deletedLinesOf } from '../hooks/quest/actions'
 import { cardText, footerLine } from '../hooks/quest/card'
-import { ITEMS, SLOT_LABELS, classOf, itemOf, spriteOf } from '../hooks/quest/catalog'
-import { applyAction, equipItem, maxHpOf, perkText, xpToNext } from '../hooks/quest/engine'
+import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/quest/catalog'
+import { HATCH_COST } from '../hooks/quest/constants'
+import {
+  activeOwned,
+  applyAction,
+  completionOf,
+  ensureStarter,
+  pointsOf,
+  setActive,
+  speciesForSeed,
+  starterFor,
+} from '../hooks/quest/engine'
 import { rollOf } from '../hooks/quest/rng'
 import { defaultSave, normalizeSave } from '../hooks/quest/save'
 import { optionsOf } from '../hooks/quest/settings'
-import { barOf, cellsOf, clip, fit } from '../hooks/quest/text'
+import { barOf, cellsOf, clip, fit, starsOf } from '../hooks/quest/text'
 import type { Action, ToolEvent } from '../hooks/quest/types'
 
 const OPTIONS = optionsOf({})
@@ -29,37 +39,28 @@ const actionOfKind = (kind: Action['kind']): Action => ({
   kind,
   tool: 'Bash',
   lines: 0,
-  isNight: false,
   at: AT,
   seed: `${kind}-seed`,
 })
 
-test('the item catalog is twenty items over four slots and four tiers', () => {
-  expect(ITEMS).toHaveLength(20)
+test('the catalog is original, unique and spread over four rarities', () => {
+  expect(SPECIES.length).toBeGreaterThanOrEqual(12)
+  expect(new Set(SPECIES.map(species => species.id)).size).toBe(SPECIES.length)
+  expect(new Set(SPECIES.map(species => species.name)).size).toBe(SPECIES.length)
 
-  const slots = new Set(ITEMS.map(item => item.slot))
-  const tiers = new Set(ITEMS.map(item => item.tier))
+  const rarities = new Set(SPECIES.map(species => species.rarity))
 
-  expect([...slots].sort()).toEqual(['armor', 'hand', 'pet', 'trinket'])
-  expect([...tiers].sort()).toEqual(['common', 'epic', 'legendary', 'rare'])
-  expect(new Set(ITEMS.map(item => item.id)).size).toBe(ITEMS.length)
-})
+  expect([...rarities].sort()).toEqual(['anomaly', 'common', 'rare', 'uncommon'])
 
-test('a slot has an item at every tier', () => {
-  for (const slot of ['hand', 'armor', 'trinket', 'pet'] as const) {
-    const tiers = new Set(ITEMS.filter(item => item.slot === slot).map(item => item.tier))
-
-    expect(tiers.has('legendary')).toBe(true)
+  for (const species of SPECIES) {
+    expect(species.name.length).toBeGreaterThan(2)
+    expect(species.flavor.length).toBeGreaterThan(10)
+    expect(RARITY_LABELS[species.rarity].length).toBeGreaterThan(2)
+    expect(species.ascii.length).toBe(1)
   }
 })
 
-test('xp to the next level climbs by forty', () => {
-  expect(xpToNext(1)).toBe(60)
-  expect(xpToNext(2)).toBe(100)
-  expect(xpToNext(50)).toBe(0)
-})
-
-test('a roll is stable for its seed and stays under one', () => {
+test('a seeded roll is stable and stays under one', () => {
   for (let index = 0; index < 200; index += 1) {
     const seed = `seed-${index}`
     const first = rollOf(seed)
@@ -67,6 +68,16 @@ test('a roll is stable for its seed and stays under one', () => {
     expect(first).toBe(rollOf(seed))
     expect(first).toBeGreaterThanOrEqual(0)
     expect(first).toBeLessThan(1)
+  }
+})
+
+test('a hatch is stable for its seed and belongs to a real species', () => {
+  for (let index = 0; index < 100; index += 1) {
+    const seed = `hatch-${index}`
+    const first = speciesForSeed(seed)
+
+    expect(first).toBe(speciesForSeed(seed))
+    expect(SPECIES).toContain(first)
   }
 })
 
@@ -108,7 +119,7 @@ test('a green test run, a red one, a commit and other bash each read as they are
   expect(actionOf(toolEvent({ tool: 'Bash', command: 'ls -la' }), OPTIONS, '6')?.kind).toBe('bash')
 })
 
-test('reading earns nothing, so XP cannot be farmed', () => {
+test('reading earns nothing, so the egg cannot be farmed', () => {
   for (const tool of ['Read', 'Grep', 'Glob', 'LS', 'WebFetch', 'WebSearch', 'TodoWrite']) {
     expect(actionOf(toolEvent({ tool }), OPTIONS, tool)).toBeNull()
   }
@@ -126,200 +137,187 @@ test('an extra test pattern counts a test run', () => {
   expect(actionOf(toolEvent({ tool: 'Bash', command: './verify.sh' }), custom, '1')?.kind).toBe('test-green')
 })
 
-test('a wooded night hour follows the range, including past midnight', () => {
-  expect(optionsOf({ nightHours: '22-5' }).nightStart).toBe(22)
-  expect(optionsOf({ nightHours: '23-1' }).nightEnd).toBe(1)
-  expect(optionsOf({ nightHours: 'oops' }).nightStart).toBe(22)
+test('the point table is make, check, ship', () => {
+  expect(pointsOf('edit')).toBe(1)
+  expect(pointsOf('delete')).toBe(4)
+  expect(pointsOf('test-green')).toBe(3)
+  expect(pointsOf('test-red')).toBe(0)
+  expect(pointsOf('commit')).toBe(5)
+  expect(pointsOf('bash')).toBe(0)
 })
 
-test('green tests raise XP and the streak, and a red one takes the streak back', () => {
-  let save = defaultSave(AT, 'Wanderer')
+test('ten points hatch exactly one patchling', () => {
+  let save = defaultSave(AT)
+
+  save = applyAction(save, actionOfKind('commit')).save
+  expect(save.progress).toBe(5)
+  expect(save.roster).toHaveLength(0)
+
+  save = applyAction(save, actionOfKind('commit')).save
+  expect(save.progress).toBe(0)
+  expect(save.roster).toHaveLength(1)
+  expect(save.hatches).toBe(1)
+  expect(save.stats.hatches).toBe(1)
+})
+
+test('progress carries the overflow into the next egg', () => {
+  let save = defaultSave(AT)
+
+  save.progress = HATCH_COST - 1
+  save = applyAction(save, actionOfKind('commit')).save
+
+  expect(save.progress).toBe(4)
+  expect(save.roster).toHaveLength(1)
+})
+
+test('a duplicate adds a star, and a third star makes it prismatic', () => {
+  const seed = 'dup-seed'
+  const species = speciesForSeed(`${seed}:hatch:0`)
+  let save = defaultSave(AT)
+
+  save.roster.push({ speciesId: species.id, stars: 1, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT })
+  save.activeSpeciesId = species.id
+  save.progress = HATCH_COST - 1
+
+  const first = applyAction(save, { ...actionOfKind('edit'), seed })
+
+  expect(first.hatches).toHaveLength(1)
+  expect(first.hatches[0]?.isNew).toBe(false)
+  expect(first.save.roster[0]?.stars).toBe(2)
+  expect(first.save.stats.duplicates).toBe(1)
+
+  const twoStar = defaultSave(AT)
+
+  twoStar.roster.push({ speciesId: species.id, stars: 2, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT })
+  twoStar.activeSpeciesId = species.id
+  twoStar.progress = HATCH_COST - 1
+
+  const second = applyAction(twoStar, { ...actionOfKind('edit'), seed })
+
+  expect(second.save.roster[0]?.stars).toBe(3)
+  expect(second.hatches[0]?.isPrismatic).toBe(true)
+})
+
+test('a creature never climbs past three stars', () => {
+  const seed = 'max-seed'
+  const species = speciesForSeed(`${seed}:hatch:0`)
+  const save = defaultSave(AT)
+
+  save.roster.push({ speciesId: species.id, stars: 3, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT })
+  save.progress = HATCH_COST - 1
+
+  const outcome = applyAction(save, { ...actionOfKind('edit'), seed })
+
+  expect(outcome.save.roster[0]?.stars).toBe(3)
+  expect(outcome.hatches[0]?.isPrismatic).toBe(true)
+  expect(outcome.hatches[0]?.label).toContain('already at three stars')
+})
+
+test('a red test costs nothing and breaks nothing', () => {
+  let save = defaultSave(AT)
 
   save = applyAction(save, actionOfKind('test-green')).save
-  save = applyAction(save, actionOfKind('test-green')).save
-
-  expect(save.stats.testsGreen).toBe(2)
-  expect(save.streak).toBe(2)
-  expect(save.hero.xp).toBeGreaterThan(0)
+  const before = save.progress
 
   save = applyAction(save, actionOfKind('test-red')).save
 
-  expect(save.streak).toBe(0)
+  expect(save.progress).toBe(before)
   expect(save.stats.testsRed).toBe(1)
 })
 
-test('the Cowl absorbs one broken build before the streak goes', () => {
-  let save = defaultSave(AT, 'Wanderer')
+test('a repo-seeded starter is common, deterministic and added once', () => {
+  const first = ensureStarter(defaultSave(AT), '/work/repo', AT)
 
-  save.guard = 1
-  save.streak = 3
-  save = applyAction(save, actionOfKind('test-red')).save
+  expect(first.roster).toHaveLength(1)
+  expect(first.hatches).toBe(0)
+  expect(first.activeSpeciesId).toBe(first.roster[0]?.speciesId)
+  expect(first.roster[0]?.speciesId).toBe(starterFor('/work/repo').id)
+  expect(speciesByRarity('common').some(species => species.id === first.roster[0]?.speciesId)).toBe(true)
+  expect(ensureStarter(first, '/work/repo', AT)).toBe(first)
 
-  expect(save.streak).toBe(3)
-  expect(save.guard).toBe(0)
+  const again = ensureStarter(defaultSave(AT), '/work/repo', AT)
+
+  expect(again.roster[0]?.speciesId).toBe(first.roster[0]?.speciesId)
 })
 
-test('levels carry the leftover XP forward and never overrun the cap', () => {
-  let save = defaultSave(AT, 'Wanderer')
+test('setActive chooses an owned species and ignores the rest', () => {
+  const save = defaultSave(AT)
 
-  for (let index = 0; index < 60; index += 1) save = applyAction(save, actionOfKind('test-green')).save
+  save.roster.push(
+    { speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'mossbit', stars: 1, genomeSeed: 'b', firstFoundAt: AT, lastFoundAt: AT },
+  )
+  save.activeSpeciesId = 'nib'
 
-  expect(save.hero.level).toBeGreaterThan(1)
-  expect(save.hero.level).toBeLessThanOrEqual(50)
-
-  const need = xpToNext(save.hero.level)
-
-  if (need > 0) expect(save.hero.xp).toBeLessThan(need)
-})
-
-test('more level means more health, and the hero never stands above it', () => {
-  let save = defaultSave(AT, 'Wanderer')
-  const first = maxHpOf(save)
-
-  for (let index = 0; index < 40; index += 1) save = applyAction(save, actionOfKind('test-green')).save
-
-  expect(maxHpOf(save)).toBeGreaterThan(first)
-  expect(save.hero.hp).toBeLessThanOrEqual(maxHpOf(save))
-})
-
-test('one copy of an item at most, however many rolls land', () => {
-  let save = defaultSave(AT, 'Wanderer')
-
-  for (let index = 0; index < 200; index += 1) {
-    save = applyAction(save, { ...actionOfKind('test-green'), seed: `seed-${index}` }).save
-  }
-
-  const ids = save.inventory.map(entry => entry.itemId)
-
-  expect(new Set(ids).size).toBe(ids.length)
-  expect(save.inventory.length).toBeLessThanOrEqual(ITEMS.length)
-})
-
-test('a defeat pays XP and gold, and the foe leaves', () => {
-  let save = defaultSave(AT, 'Wanderer')
-  let paid = false
-
-  for (let index = 0; index < 40 && !paid; index += 1) {
-    const next = applyAction(save, { ...actionOfKind('edit'), seed: `foe-${index}` }).save
-
-    if (next.stats.foes > 0) paid = true
-
-    save = next
-  }
-
-  expect(paid).toBe(true)
-  expect(save.hero.gold).toBeGreaterThan(0)
-})
-
-test('a hero at zero health retreats to half, and loses the streak', () => {
-  let save = defaultSave(AT, 'Wanderer')
-
-  save.hero.hp = 1
-  save.streak = 4
-  save.encounter = { foe: 'Legacy Golem', hp: 10_000, maxHp: 10_000, round: 3 }
-  save = applyAction(save, actionOfKind('bash')).save
-
-  for (let index = 0; index < 20; index += 1) {
-    if (save.hero.hp > 0 && save.hero.hp < maxHpOf(save)) break
-
-    save.encounter = { foe: 'Legacy Golem', hp: 10_000, maxHp: 10_000, round: 3 }
-    save.hero.hp = 1
-    save = applyAction(save, actionOfKind('bash')).save
-  }
-
-  expect(save.hero.hp).toBeGreaterThan(0)
-  expect(save.hero.hp).toBeLessThanOrEqual(maxHpOf(save))
-})
-
-test('equipping works by name, by index and by none', () => {
-  let save = defaultSave(AT, 'Wanderer')
-
-  save.inventory.push({ itemId: 'grep-blade', at: AT, isNew: true })
-
-  const byName = equipItem(save, 'hand', 'grep')
-
-  expect(byName.save.equipped.hand).toBe('grep-blade')
-
-  const off = equipItem(byName.save, 'hand', 'none')
-
-  expect(off.save.equipped.hand).toBeNull()
-
-  const byIndex = equipItem(save, 'hand', '#1')
-
-  expect(byIndex.save.equipped.hand).toBe('grep-blade')
-  expect(equipItem(save, 'hand', 'nothing-like-this').save.equipped.hand).toBeNull()
-})
-
-test('an item can only go in its own slot', () => {
-  const save = defaultSave(AT, 'Wanderer')
-
-  save.inventory.push({ itemId: 'grep-blade', at: AT, isNew: true })
-
-  expect(equipItem(save, 'armor', 'grep').save.equipped.armor).toBeNull()
+  expect(setActive(save, 'mossbit', AT).activeSpeciesId).toBe('mossbit')
+  expect(setActive(save, 'nope', AT)).toBe(save)
+  expect(activeOwned(save)?.speciesId).toBe('nib')
 })
 
 test('a damaged save keeps what it can and refuses what it cannot', () => {
   const raw = {
-    hero: { name: '  Ada  ', level: 999, xp: -5, gold: 12.7, hp: 999_999 },
-    equipped: { hand: 'grep-blade', armor: 'not-an-item' },
-    inventory: [{ itemId: 'grep-blade' }, { itemId: 'grep-blade' }, { itemId: 'nope' }, 'junk'],
-    stats: { edits: 3 },
-    streak: -2,
+    activeSpeciesId: 'missing',
+    progress: 25,
+    hatches: 4.9,
+    roster: [
+      { speciesId: 'nib', stars: 99, genomeSeed: '', firstFoundAt: 10 },
+      { speciesId: 'nib', stars: 2 },
+      { speciesId: 'nope' },
+      'junk',
+    ],
+    stats: { edits: 3, commits: 2 },
     log: [{ at: 1, text: 'hi' }, { at: 2, text: '' }],
   }
-  const save = normalizeSave(raw, AT, 'Wanderer')
+  const save = normalizeSave(raw, AT)
 
-  expect(save.hero.name).toBe('Ada')
-  expect(save.hero.level).toBe(50)
-  expect(save.hero.xp).toBe(0)
-  expect(save.hero.gold).toBe(12)
-  expect(save.inventory).toHaveLength(1)
-  expect(save.equipped.hand).toBe('grep-blade')
-  expect(save.equipped.armor).toBeNull()
-  expect(save.streak).toBe(0)
+  expect(save.roster).toHaveLength(1)
+  expect(save.roster[0]?.stars).toBe(3)
+  expect(save.activeSpeciesId).toBe('nib')
+  expect(save.progress).toBe(HATCH_COST - 1)
+  expect(save.hatches).toBe(4)
+  expect(save.stats.edits).toBe(3)
+  expect(save.stats.commits).toBe(2)
   expect(save.log).toHaveLength(1)
 })
 
 test('a save that is not an object becomes a fresh one', () => {
   for (const raw of [null, undefined, 7, 'text', []]) {
-    const save = normalizeSave(raw, AT, 'Ada')
+    const save = normalizeSave(raw, AT)
 
-    expect(save.hero.level).toBe(1)
-    expect(save.hero.name).toBe('Ada')
-    expect(save.inventory).toEqual([])
+    expect(save.roster).toEqual([])
+    expect(save.progress).toBe(0)
+    expect(save.hatches).toBe(0)
   }
 })
 
-test('the class follows what the hero does most', () => {
-  const save = defaultSave(AT, 'Wanderer')
+test('the field guide counts found species out of the catalog', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
 
-  save.stats.testsGreen = 10
-  expect(classOf(save)).toBe('Type-Paladin')
-
-  save.stats.testsGreen = 0
-  save.stats.linesDeleted = 400
-  expect(classOf(save)).toBe('Reaper')
-
-  expect(classOf(defaultSave(AT, 'Wanderer'))).toBe('Wanderer')
+  expect(completionOf(save)).toEqual({ found: 1, total: SPECIES.length })
 })
 
-test('perks read in words', () => {
-  expect(perkText({ kind: 'tests', amount: 25 })).toBe('+25% test XP')
-  expect(perkText({ kind: 'damage', amount: 4 })).toBe('+4 damage')
-  expect(perkText({ kind: 'guard', amount: 1 })).toBe('absorbs one broken build')
+test('the card fits its frame and names the keeper and the familiar', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
+  const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
+  const card = cardText(save, OPTIONS)
+  const lines = card.split('\n')
+  const widths = new Set(lines.map(cellsOf))
+
+  expect(widths.size).toBe(1)
+  expect(card).toContain('CLAUDE QUEST')
+  expect(card).toContain('Keeper')
+  expect(species).toBeDefined()
+  expect(card).toContain(species?.name ?? '')
 })
 
-test('every item has a name, a perk line and a sprite band', () => {
-  for (const item of ITEMS) {
-    expect(item.name.length).toBeGreaterThan(2)
-    expect(perkText(item.perk).length).toBeGreaterThan(2)
-    expect(SLOT_LABELS[item.slot].length).toBeGreaterThan(2)
-    expect(itemOf(item.id)).toBe(item)
-  }
+test('the footer is one line with the familiar and the egg count', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
+  const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
+  const footer = footerLine(save, OPTIONS)
 
-  expect(itemOf('nope')).toBeNull()
-  expect(spriteOf(1)).toHaveLength(5)
-  expect(spriteOf(30)).toHaveLength(5)
+  expect(footer).not.toContain('\n')
+  expect(footer).toContain(species?.name ?? '')
+  expect(footer).toContain(`${SPECIES.length}`)
 })
 
 test('a bar fills in proportion and never past its ends', () => {
@@ -331,6 +329,13 @@ test('a bar fills in proportion and never past its ends', () => {
   expect(barOf(Number.NaN, 8, 'ascii')).toBe('--------')
 })
 
+test('stars read at three and stop there', () => {
+  expect(starsOf(1, 'ascii')).toBe('*--')
+  expect(starsOf(3, 'ascii')).toBe('***')
+  expect(starsOf(9, 'ascii')).toBe('***')
+  expect(starsOf(0, 'emoji')).toBe('☆☆☆')
+})
+
 test('a wide glyph takes two cells, and a cut line ends in an ellipsis', () => {
   expect(cellsOf('abc')).toBe(3)
   expect(cellsOf('🦉')).toBe(2)
@@ -339,33 +344,4 @@ test('a wide glyph takes two cells, and a cut line ends in an ellipsis', () => {
   expect(clip('abcdef', 4)).toBe('abc…')
   expect(clip('ab', 4)).toBe('ab')
   expect(cellsOf(clip('abcdef', 4))).toBeLessThanOrEqual(4)
-})
-
-test('the card fits its frame and names the hero and the gear', () => {
-  const save = defaultSave(AT, 'Ada')
-
-  save.equipped.hand = 'reapers-scythe'
-  save.inventory.push({ itemId: 'reapers-scythe', at: AT, isNew: true })
-
-  const card = cardText(save, OPTIONS)
-  const lines = card.split('\n')
-  const widths = new Set(lines.map(cellsOf))
-
-  expect(widths.size).toBe(1)
-  expect(card).toContain('CLAUDE QUEST')
-  expect(card).toContain('Ada')
-  expect(card).toContain("Reaper's Scythe")
-})
-
-test('the footer is one line, gear last', () => {
-  const save = defaultSave(AT, 'Ada')
-
-  save.equipped.hand = 'grep-blade'
-  save.inventory.push({ itemId: 'grep-blade', at: AT, isNew: true })
-
-  const footer = footerLine(save, OPTIONS)
-
-  expect(footer).not.toContain('\n')
-  expect(footer).toContain('Ada')
-  expect(footer).toContain('Lv.1')
 })

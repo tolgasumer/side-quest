@@ -1,131 +1,180 @@
-import type { Item, Save, Slot, Tier } from './types'
+import type { Affinity, Rarity, Species } from './types'
 
-export const ITEMS: readonly Item[] = [
-  // Main hand
-  { id: 'rusty-wrench', name: 'Rusty Wrench', slot: 'hand', tier: 'common', glyph: '🔧', ascii: 'w', perk: { kind: 'damage', amount: 2 } },
-  { id: 'grep-blade', name: 'Grep Blade', slot: 'hand', tier: 'rare', glyph: '🗡️', ascii: 'g', perk: { kind: 'damage', amount: 4 } },
-  { id: 'refactor-hammer', name: 'Refactor Hammer', slot: 'hand', tier: 'epic', glyph: '🔨', ascii: 'h', perk: { kind: 'damage', amount: 7 } },
-  { id: 'reapers-scythe', name: "Reaper's Scythe", slot: 'hand', tier: 'legendary', glyph: '⚔️', ascii: 'S', perk: { kind: 'damage', amount: 11 } },
-
-  // Armor and shield
-  { id: 'denim-apron', name: 'Denim Apron', slot: 'armor', tier: 'common', glyph: '🥼', ascii: 'a', perk: { kind: 'health', amount: 10 } },
-  { id: 'ci-cuirass', name: 'CI Cuirass', slot: 'armor', tier: 'rare', glyph: '🛡️', ascii: 'c', perk: { kind: 'health', amount: 20 } },
-  { id: 'aegis-of-types', name: 'Aegis of Types', slot: 'armor', tier: 'epic', glyph: '💎', ascii: 'A', perk: { kind: 'health', amount: 35 } },
-  { id: 'cowl-of-the-night-owl', name: 'Cowl of the Night Owl', slot: 'armor', tier: 'legendary', glyph: '🦉', ascii: 'O', perk: { kind: 'guard', amount: 1 } },
-
-  // Trinket
-  { id: 'coffee-charm', name: 'Coffee Charm', slot: 'trinket', tier: 'common', glyph: '☕', ascii: 'k', perk: { kind: 'gold', amount: 10 } },
-  { id: 'sticky-note-ward', name: 'Sticky Note Ward', slot: 'trinket', tier: 'common', glyph: '📝', ascii: 'n', perk: { kind: 'health', amount: 5 } },
-  { id: 'rubber-duck', name: 'Rubber Duck', slot: 'trinket', tier: 'rare', glyph: '🦆', ascii: 'd', perk: { kind: 'drops', amount: 5 } },
-  { id: 'linters-eye', name: "Linter's Eye", slot: 'trinket', tier: 'epic', glyph: '👁️', ascii: 'e', perk: { kind: 'drops', amount: 10 } },
-  { id: 'semicolon-talisman', name: 'Semicolon Talisman', slot: 'trinket', tier: 'epic', glyph: '❣️', ascii: 's', perk: { kind: 'gold', amount: 25 } },
-  { id: 'compiler-sigil', name: 'Compiler Sigil', slot: 'trinket', tier: 'legendary', glyph: '🔯', ascii: 'X', perk: { kind: 'tests', amount: 25 } },
-
-  // Companion pet
-  { id: 'desk-moth', name: 'Desk Moth', slot: 'pet', tier: 'common', glyph: '🦋', ascii: 'm', perk: { kind: 'drops', amount: 2 } },
-  { id: 'compile-cricket', name: 'Compile Cricket', slot: 'pet', tier: 'common', glyph: '🦗', ascii: 'q', perk: { kind: 'gold', amount: 5 } },
-  { id: 'stack-trace-ferret', name: 'Stack Trace Ferret', slot: 'pet', tier: 'rare', glyph: '🦦', ascii: 'f', perk: { kind: 'damage', amount: 3 } },
-  { id: 'cache-falcon', name: 'Cache Falcon', slot: 'pet', tier: 'rare', glyph: '🦅', ascii: 'F', perk: { kind: 'gold', amount: 15 } },
-  { id: 'merge-owl', name: 'Merge Owl', slot: 'pet', tier: 'epic', glyph: '🦉', ascii: 'M', perk: { kind: 'tests', amount: 15 } },
-  { id: 'rubber-duck-prime', name: 'Rubber Duck Prime', slot: 'pet', tier: 'legendary', glyph: '🐉', ascii: 'D', perk: { kind: 'drops', amount: 15 } },
+/**
+ * Every patchling is original. The names are developer wordplay, the shapes are
+ * abstract, and the sprites are generated from the shape and a seed.
+ */
+export const SPECIES: readonly Species[] = [
+  {
+    id: 'nib',
+    name: 'Nib',
+    rarity: 'common',
+    affinity: 'pulse',
+    body: 'blob',
+    glyph: '✏️',
+    ascii: 'n',
+    flavor: 'It finishes your sentences and eats stray semicolons.',
+  },
+  {
+    id: 'mossbit',
+    name: 'Mossbit',
+    rarity: 'common',
+    affinity: 'moss',
+    body: 'blob',
+    glyph: '🌱',
+    ascii: 'm',
+    flavor: 'It grows in the quiet gaps between commits.',
+  },
+  {
+    id: 'prismite',
+    name: 'Prismite',
+    rarity: 'common',
+    affinity: 'prism',
+    body: 'shard',
+    glyph: '🔹',
+    ascii: 'p',
+    flavor: 'It turns type errors into harmless little rainbows.',
+  },
+  {
+    id: 'static',
+    name: 'Static',
+    rarity: 'common',
+    affinity: 'static',
+    body: 'blob',
+    glyph: '⚡',
+    ascii: 's',
+    flavor: 'A fuzzy glitch that naps on flaky tests.',
+  },
+  {
+    id: 'lint-lark',
+    name: 'Lint Lark',
+    rarity: 'common',
+    affinity: 'prism',
+    body: 'bird',
+    glyph: '🐦',
+    ascii: 'l',
+    flavor: 'It sings only when the linter is quiet.',
+  },
+  {
+    id: 'patch-pup',
+    name: 'Patch Pup',
+    rarity: 'common',
+    affinity: 'moss',
+    body: 'quad',
+    glyph: '🐕',
+    ascii: 'd',
+    flavor: 'It sleeps on clean diffs and wakes for walks.',
+  },
+  {
+    id: 'cache-crow',
+    name: 'Cache Crow',
+    rarity: 'uncommon',
+    affinity: 'static',
+    body: 'bird',
+    glyph: '🪶',
+    ascii: 'c',
+    flavor: 'It hoards stale data in a nest of old branches.',
+  },
+  {
+    id: 'merge-moth',
+    name: 'Merge Moth',
+    rarity: 'uncommon',
+    affinity: 'moss',
+    body: 'moth',
+    glyph: '🦋',
+    ascii: 'M',
+    flavor: 'It is drawn to conflict markers and leaves them calm.',
+  },
+  {
+    id: 'null-newt',
+    name: 'Null Newt',
+    rarity: 'uncommon',
+    affinity: 'prism',
+    body: 'serpent',
+    glyph: '🦎',
+    ascii: 'N',
+    flavor: 'It eats null pointers for breakfast.',
+  },
+  {
+    id: 'stackling',
+    name: 'Stackling',
+    rarity: 'rare',
+    affinity: 'pulse',
+    body: 'quad',
+    glyph: '📚',
+    ascii: 'S',
+    flavor: 'A stack of blocks with very big ambitions.',
+  },
+  {
+    id: 'kernel-kite',
+    name: 'Kernel Kite',
+    rarity: 'rare',
+    affinity: 'pulse',
+    body: 'shard',
+    glyph: '🪁',
+    ascii: 'K',
+    flavor: 'It rides the scheduler across the sky.',
+  },
+  {
+    id: 'gilded-wisp',
+    name: 'Gilded Wisp',
+    rarity: 'anomaly',
+    affinity: 'pulse',
+    body: 'shard',
+    glyph: '✨',
+    ascii: 'G',
+    flavor: 'A passing build touched it. It hums in gold.',
+  },
 ]
 
-export const FOES: readonly string[] = [
-  'Gutter Slime',
-  'Off-By-One Imp',
-  'Merge Conflict Wraith',
-  'Null Pointer Hydra',
-  'Legacy Golem',
-  'Flaky Test Specter',
-  'YAML Dragon',
-  'Dependency Kraken',
-]
-
-export const SLOT_LABELS: Record<Slot, string> = {
-  hand: 'Main hand',
-  armor: 'Armor',
-  trinket: 'Trinket',
-  pet: 'Companion',
+export const RARITY_WEIGHTS: Record<Rarity, number> = {
+  common: 70,
+  uncommon: 22,
+  rare: 7,
+  anomaly: 1,
 }
 
-export const TIER_LABELS: Record<Tier, string> = {
+export const RARITY_LABELS: Record<Rarity, string> = {
   common: 'common',
+  uncommon: 'uncommon',
   rare: 'rare',
-  epic: 'epic',
-  legendary: 'legendary',
+  anomaly: 'anomaly',
 }
 
-export const TIER_COLORS: Record<Tier, string> = {
+export const RARITY_COLORS: Record<Rarity, string> = {
   common: 'inactive',
+  uncommon: 'success',
   rare: 'suggestion',
-  epic: 'claude',
-  legendary: 'warning',
+  anomaly: 'warning',
 }
 
-export const TIER_GOLD: Record<Tier, number> = {
-  common: 10,
-  rare: 40,
-  epic: 150,
-  legendary: 600,
+export const RARITY_RANK: Record<Rarity, number> = {
+  anomaly: 3,
+  rare: 2,
+  uncommon: 1,
+  common: 0,
 }
 
-export function itemOf(id: string | null | undefined): Item | null {
+export const AFFINITY_LABELS: Record<Affinity, string> = {
+  pulse: 'Pulse',
+  moss: 'Moss',
+  prism: 'Prism',
+  static: 'Static',
+}
+
+export const AFFINITY_COLORS: Record<Affinity, string> = {
+  pulse: 'claude',
+  moss: 'success',
+  prism: 'suggestion',
+  static: 'warning',
+}
+
+export function speciesOf(id: string | null | undefined): Species | null {
   if (!id) return null
 
-  return ITEMS.find(candidate => candidate.id === id) ?? null
+  return SPECIES.find(candidate => candidate.id === id) ?? null
 }
 
-export function itemsOfSlot(slot: Slot): readonly Item[] {
-  return ITEMS.filter(item => item.slot === slot)
-}
-
-export function itemsOfTier(slot: Slot, tier: Tier): readonly Item[] {
-  return ITEMS.filter(item => item.slot === slot && item.tier === tier)
-}
-
-/** The sprite for a level band. Three bands, so growth reads at a glance without a spritesheet. */
-export function spriteOf(level: number): readonly string[] {
-  if (level >= 25) {
-    return [
-      '  ╱╲   ╱╲  ',
-      ' ╭┴─╮ ╭─┴╮ ',
-      ' │  ◉ ◉  │ ',
-      ' ╰┬──┴──┬╯ ',
-      '  ⚔  ▣  ⚔  ',
-    ]
-  }
-
-  if (level >= 10) {
-    return [
-      '   ╭───╮   ',
-      ' ╭─┤ ◉ ├─╮ ',
-      ' │ │   │ │ ',
-      ' ╰─┴─┬─┴─╯ ',
-      '    ⚔ ▣    ',
-    ]
-  }
-
-  return [
-    '   ╭───╮   ',
-    '   │ ◉ │   ',
-    ' ╭─┴───┴─╮ ',
-    ' │  ▣ ⚔  │ ',
-    ' ╰───────╯ ',
-  ]
-}
-
-/** The class follows what the hero actually does most. */
-export function classOf(save: Save): string {
-  const tests = save.stats.testsGreen * 2 + save.streak
-  const reaping = Math.floor(save.stats.linesDeleted / 40)
-  const nights = save.stats.commits * 2
-  const tinkering = Math.floor(save.stats.edits / 15)
-  const best = Math.max(tests, reaping, nights, tinkering)
-
-  if (best === 0) return 'Wanderer'
-  if (best === tests) return 'Type-Paladin'
-  if (best === reaping) return 'Reaper'
-  if (best === nights) return 'Night Owl'
-
-  return 'Tinker'
+export function speciesByRarity(rarity: Rarity): readonly Species[] {
+  return SPECIES.filter(species => species.rarity === rarity)
 }

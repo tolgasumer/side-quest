@@ -1,5 +1,4 @@
 import type { Options } from './settings'
-import type { Item } from './types'
 
 const isWideCode = (code: number): boolean =>
   (code >= 0x1100 && code <= 0x115f) ||
@@ -81,6 +80,11 @@ export function barOf(fraction: number, width: number, glyphs: Options['glyphs']
   return `${'█'.repeat(filled)}${'░'.repeat(size - filled)}`
 }
 
-export function glyphOf(item: Item, glyphs: Options['glyphs']): string {
-  return glyphs === 'ascii' ? `[${item.ascii}]` : item.glyph
+/** Filled and empty stars, in whichever glyph set the terminal can draw. */
+export function starsOf(stars: number, glyphs: Options['glyphs']): string {
+  const filled = Math.min(3, Math.max(0, Math.floor(stars)))
+  const full = glyphs === 'ascii' ? '*' : '★'
+  const empty = glyphs === 'ascii' ? '-' : '☆'
+
+  return `${full.repeat(filled)}${empty.repeat(3 - filled)}`
 }
