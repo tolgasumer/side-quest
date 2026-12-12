@@ -154,8 +154,9 @@ const tests = testInventory()
 const checks = checksOf()
 // Building the page itself touches docs/, so only count changes outside it.
 const dirty = git('status --porcelain')
-  .split('\n')
-  .filter(line => line.trim() !== '' && !line.slice(3).startsWith('docs/'))
+  .split(/\r?\n/)
+  .map(line => line.replace(/^..\s*/, '').trim())
+  .filter(path => path !== '' && !path.startsWith('docs/'))
   .length > 0
 
 const payload = {
