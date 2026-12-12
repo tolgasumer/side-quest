@@ -11,9 +11,9 @@ converted from individual 16x16 tiles in "Tiny Creatures" by Clint Bellanger:
 Tiny Creatures is released under CC0 1.0 (public domain dedication):
 https://creativecommons.org/publicdomain/zero/1.0/
 
-Converted tiles used: #47 (nib), #14 (mossbit), #90 (prismite), #141 (static),
-#104 (lint-lark), #102 (patch-pup), #138 (cache-crow), #142 (merge-moth),
-#147 (null-newt), #145 (stackling), #60 (kernel-kite), #46 (gilded-wisp).
+Converted tiles used: #47 (nib), #1 (mossbit), #27 (prismite), #141 (static),
+#151 (lint-lark), #178 (patch-pup), #118 (cache-crow), #135 (merge-moth),
+#147 (null-newt), #120 (stackling), #31 (kernel-kite), #36 (gilded-wisp).
 
 The original PNG tiles are not redistributed in this plugin. Each tile was
 converted to a 16x16 palette-index grid and is drawn as colored half-block

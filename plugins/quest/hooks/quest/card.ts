@@ -3,7 +3,7 @@ import { HATCH_COST, MAX_STARS } from './constants'
 import { activeOwned, completionOf } from './engine'
 import { titledName } from './names'
 import type { Options } from './settings'
-import { spriteShade } from './sprite'
+import { spriteStamp } from './sprite'
 import { barOf, cellsOf, clip, commaOf, fit, starsOf } from './text'
 import type { Save } from './types'
 
@@ -44,7 +44,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   if (active !== null && species !== null) {
     const indent = ' '.repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)))
 
-    for (const line of spriteShade(species)) rows.push(lineOf(`${indent}${line}`, width))
+    for (const line of spriteStamp(species)) rows.push(lineOf(`${indent}${line}`, width))
 
     rows.push(lineOf('', width))
     rows.push(lineOf(`  ${titledName(species.name, active.genomeSeed)}`, width))

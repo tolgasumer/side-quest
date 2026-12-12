@@ -60,7 +60,7 @@ A duplicate creature adds a mastery star, up to three. Three stars unlocks a pri
 
 Your first patchling is a common seeded from the repository you open, so every project starts with its own familiar.
 
-Every patchling carries a seeded epithet, such as `Nib the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
+Every patchling carries a seeded epithet, such as `Bloop the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
 ## Commands
 
@@ -70,7 +70,7 @@ Every patchling carries a seeded epithet, such as `Nib the Patient`, and a three
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
-`/card` frames your familiar's shaded portrait with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version.
+`/card` frames your familiar's ASCII silhouette with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.
 
@@ -114,7 +114,7 @@ The engine writes `plugins/quest/.claude-plugin/types/claude-code/index.d.ts` wh
 
 ## Credits
 
-The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. In `ascii` mode the pane falls back to original procedural line art; the share card draws a shaded ASCII portrait of the same tile.
+The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. In `ascii` mode the pane falls back to original procedural line art; the share card draws a solid ASCII silhouette of the same tile.
 
 ## Layout
 
