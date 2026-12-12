@@ -264,6 +264,8 @@ test('only /card prints text; /quest shows the model nothing', async ($, on) => 
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
   expect(card.text).toContain('CLAUDE QUEST')
+  expect(card.text).toContain('Repo')
+  expect(card.text).toContain('work')
 
   const save = saveOf(world)
   const species = speciesOf(save.roster[0]?.speciesId ?? null)
@@ -274,6 +276,7 @@ test('only /card prints text; /quest shows the model nothing', async ($, on) => 
 
   expect(footer.text).not.toContain('\n')
   expect(footer.text).toContain(species?.name ?? '')
+  expect(footer.text).toContain('work')
   expect(footer.text).toContain(`/${SPECIES.length} found`)
 })
 

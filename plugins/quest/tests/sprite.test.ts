@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { SPECIES } from '../hooks/quest/catalog'
-import { spriteLines, spriteRuns } from '../hooks/quest/sprite'
+import { spriteLines, spriteRuns, spriteShade } from '../hooks/quest/sprite'
 import { TILE_SPRITES } from '../hooks/quest/tile_sprites'
 
 const INDEX_CHARS = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -57,5 +57,23 @@ test('the line sprite still draws five rows for the card and ascii mode', () => 
   for (const species of SPECIES) {
     expect(spriteLines(species, 'seed', false)).toHaveLength(5)
     expect(spriteLines(species, 'seed', true)).toHaveLength(5)
+  }
+})
+
+test('the card portrait is width-safe ascii over eight rows', () => {
+  for (const species of SPECIES) {
+    const rows = spriteShade(species)
+
+    expect(rows.length).toBeGreaterThan(0)
+    expect(rows.length).toBeLessThanOrEqual(8)
+    expect(rows.some(row => row.trim() !== '')).toBe(true)
+
+    for (const row of rows) {
+      expect(row).toHaveLength(16)
+
+      for (const glyph of row) {
+        expect('@%#+. '.includes(glyph)).toBe(true)
+      }
+    }
   }
 })

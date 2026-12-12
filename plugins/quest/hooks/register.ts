@@ -1,7 +1,7 @@
 import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurface } from 'claude-code'
 
 import { actionOf } from './quest/actions'
-import { cardText, footerLine } from './quest/card'
+import { cardText, footerLine, repoNameOf } from './quest/card'
 import { speciesOf } from './quest/catalog'
 import { PANE_ID, SAVE_KEY } from './quest/constants'
 import { applyAction, ensureStarter, setActive } from './quest/engine'
@@ -327,8 +327,9 @@ export function register(on: On, raw: PluginOptions) {
   on('command.run', { command: 'card' }, async ($, e, next) => {
     const current = ensureSave()
     const wantsFooter = e.args.trim().toLowerCase() === '--footer'
+    const repo = repoNameOf(sessionCwd)
 
-    return { text: wantsFooter ? footerLine(current, options) : cardText(current, options) }
+    return { text: wantsFooter ? footerLine(current, options, repo) : cardText(current, options, repo) }
   }).catch(($, e, next) => (next.called ? next(e) : {}))
 
   // ------------------------------------------------------------------ draw

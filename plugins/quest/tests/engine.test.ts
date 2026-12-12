@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { actionOf, deletedLinesOf } from '../hooks/quest/actions'
-import { cardText, footerLine } from '../hooks/quest/card'
+import { cardText, footerLine, repoNameOf } from '../hooks/quest/card'
 import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/quest/catalog'
 import { HATCH_COST } from '../hooks/quest/constants'
 import {
@@ -345,27 +345,37 @@ test('the field guide counts found species out of the catalog', () => {
   expect(completionOf(save)).toEqual({ found: 1, total: SPECIES.length })
 })
 
-test('the card fits its frame and names the keeper and the familiar', () => {
-  const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
+test('the card fits its frame and names the keeper, the familiar and the repo', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/claude-quest', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
-  const card = cardText(save, OPTIONS)
+  const card = cardText(save, OPTIONS, 'claude-quest')
   const lines = card.split('\n')
   const widths = new Set(lines.map(cellsOf))
 
   expect(widths.size).toBe(1)
   expect(card).toContain('CLAUDE QUEST')
   expect(card).toContain('Keeper')
+  expect(card).toContain('Repo')
+  expect(card).toContain('claude-quest')
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')
+  expect(lines.length).toBeGreaterThan(12)
 })
 
-test('the footer is one line with the familiar and the egg count', () => {
+test('the repo line reads the last path segment from either separator', () => {
+  expect(repoNameOf('D:\\work\\claude-quest')).toBe('claude-quest')
+  expect(repoNameOf('/home/me/game/')).toBe('game')
+  expect(repoNameOf('')).toBeNull()
+})
+
+test('the footer is one line with the familiar, the repo and the egg count', () => {
   const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
-  const footer = footerLine(save, OPTIONS)
+  const footer = footerLine(save, OPTIONS, 'repo')
 
   expect(footer).not.toContain('\n')
   expect(footer).toContain(species?.name ?? '')
+  expect(footer).toContain('repo')
   expect(footer).toContain(`${SPECIES.length}`)
 })
 

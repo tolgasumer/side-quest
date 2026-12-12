@@ -17,8 +17,9 @@ Converted tiles used: #47 (nib), #14 (mossbit), #90 (prismite), #141 (static),
 
 The original PNG tiles are not redistributed in this plugin. Each tile was
 converted to a 16x16 palette-index grid and is drawn as colored half-block
-text at runtime; prismatic variants hue-rotate the palette. Crediting Clint
-Bellanger is not mandatory under CC0 and is given voluntarily.
+text at runtime; prismatic variants hue-rotate the palette. The share card
+draws a shaded ASCII portrait from the same grid. Crediting Clint Bellanger
+is not mandatory under CC0 and is given voluntarily.
 
-The spriteLines() shapes in hooks/quest/sprite.ts and the share card are
-original procedural text art, not derived from the tiles above.
+The spriteLines() shapes used in ascii mode are original procedural text art,
+not derived from the tiles above.

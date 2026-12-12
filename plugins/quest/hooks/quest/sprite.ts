@@ -166,3 +166,64 @@ export function spriteRuns(species: Species, isPrismatic: boolean): readonly (re
 
   return rows
 }
+
+const SHADES = ['@', '%', '#', '+', '.']
+
+function luminanceOf(hex: string): number {
+  const red = Number.parseInt(hex.slice(1, 3), 16) / 255
+  const green = Number.parseInt(hex.slice(3, 5), 16) / 255
+  const blue = Number.parseInt(hex.slice(5, 7), 16) / 255
+
+  return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+}
+
+/**
+ * An eight-row shaded portrait for surfaces that cannot draw color, such as the
+ * share card. Two pixel rows share one text cell, and shades are normalized per
+ * sprite so a flat tile still shows its shape. All glyphs are width-safe ASCII.
+ */
+export function spriteShade(species: Species): readonly string[] {
+  const sprite = TILE_SPRITES[species.id]
+
+  if (sprite === undefined) return []
+
+  const luminances = sprite.palette.map(luminanceOf)
+  const low = Math.min(...luminances)
+  const high = Math.max(...luminances)
+  const span = high - low === 0 ? 1 : high - low
+  const rows: string[] = []
+
+  for (let y = 0; y < sprite.rows.length; y += 2) {
+    let line = ''
+
+    for (let x = 0; x < 16; x += 1) {
+      const values: number[] = []
+
+      for (const pixelRow of [y, y + 1]) {
+        const glyph = sprite.rows[pixelRow]?.[x] ?? '.'
+        const index = INDEX_CHARS.indexOf(glyph)
+
+        if (index < 0) continue
+
+        values.push(luminances[index] ?? high)
+      }
+
+      if (values.length === 0) {
+        line += ' '
+        continue
+      }
+
+      const average = values.reduce((sum, value) => sum + value, 0) / values.length
+      const shade = Math.round((1 - (average - low) / span) * (SHADES.length - 1))
+
+      line += SHADES[Math.max(0, Math.min(SHADES.length - 1, shade))] ?? '.'
+    }
+
+    rows.push(line)
+  }
+
+  while (rows.length > 0 && (rows[0]?.trim() ?? '') === '') rows.shift()
+  while (rows.length > 0 && (rows[rows.length - 1]?.trim() ?? '') === '') rows.pop()
+
+  return rows
+}
