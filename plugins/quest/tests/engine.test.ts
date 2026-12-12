@@ -174,7 +174,7 @@ test('the point table is make, check, ship', () => {
   expect(pointsOf('bash')).toBe(0)
 })
 
-test('ten points hatch exactly one patchling', () => {
+test('ten points hatch exactly one pet', () => {
   let save = defaultSave(AT)
 
   save = applyAction(save, actionOfKind('commit')).save
@@ -424,7 +424,7 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   const widths = new Set(lines.map(cellsOf))
 
   expect(widths.size).toBe(1)
-  expect(card).toContain('CLAUDE QUEST')
+  expect(card).toContain('VIBE PETS')
   expect(card).toContain('Keeper')
   expect(card).toContain('Repo')
   expect(card).toContain('claude-quest')

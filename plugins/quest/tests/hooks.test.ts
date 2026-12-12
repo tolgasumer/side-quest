@@ -89,7 +89,7 @@ const PANE = {
   requestId: 'quest',
   viewport: { columns: 120, rows: 40 },
   props: {
-    title: 'Claude Quest',
+    title: 'Vibe Pets',
     isFocused: true,
     bodyColumns: 60,
     placement: 'inline',
@@ -159,7 +159,7 @@ test('session start registers two commands', async ($, on) => {
   expect(world.commands.sort()).toEqual(['card', 'quest'])
 })
 
-test('two commits hatch a patchling and the save keeps it', async ($, on) => {
+test('two commits hatch a pet and the save keeps it', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -240,7 +240,7 @@ test('the pane draws the familiar, the field guide and the log', async ($, on) =
 
   expect(await ui.find({ key: 'familiar' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Found 1 of/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /points hatches a patchling/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /points hatches a pet/ })).toBeDefined()
 
   await ui.press({ key: 'guide' })
   expect(await ui.find({ type: 'Text', text: /not seen/ })).toBeDefined()
@@ -300,7 +300,7 @@ test('only /card prints text; /quest shows the model nothing', async ($, on) => 
 
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
-  expect(card.text).toContain('CLAUDE QUEST')
+  expect(card.text).toContain('VIBE PETS')
   expect(card.text).toContain('Repo')
   expect(card.text).toContain('work')
 

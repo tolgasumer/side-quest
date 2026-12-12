@@ -1,4 +1,4 @@
 {
-  "description": "Claude Quest: the one-bar egg loop hooks module",
+  "description": "Vibe Pets: the one-bar egg loop hooks module",
   "modules": ["./register.ts"]
 }

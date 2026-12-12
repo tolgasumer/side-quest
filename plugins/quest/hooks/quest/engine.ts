@@ -3,7 +3,7 @@ import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { pickOf, rollOf } from './rng'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
 
-/** The whole economy: make, check, ship. Every ten points hatches one patchling. */
+/** The whole economy: make, check, ship. Every ten points hatches one pet. */
 const POINTS: Record<ActionKind, number> = {
   edit: 1,
   delete: 4,

@@ -43,7 +43,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const active = activeOwned(save)
   const species = active === null ? null : speciesOf(active.speciesId)
   const { found, total } = completionOf(save)
-  const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST - FIELD CARD', width), ruleOf(width)]
+  const rows: string[] = [ruleOf(width), lineOf('VIBE PETS - FIELD CARD', width), ruleOf(width)]
 
   rows.push(lineOf(`Keeper    ${asciiOf(options.keeperName)}`, width))
 
@@ -95,7 +95,7 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
   const mark = options.glyphs === 'ascii' ? '*' : '🧬'
   const familiar =
     active === null || species === null
-      ? 'No patchling yet'
+      ? 'No pet yet'
       : `${species.name} ${starsOf(active.stars, options.glyphs)}`
   const repoName = repo?.trim() ?? ''
   const pieces = [

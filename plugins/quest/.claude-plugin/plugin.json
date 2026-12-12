@@ -1,8 +1,8 @@
 {
   "name": "quest",
-  "displayName": "Claude Quest",
-  "version": "0.3.0",
-  "description": "Hatch original code creatures from the work you already do in Claude Code. One bar, one egg, no model calls and no network.",
+  "displayName": "Vibe Pets",
+  "version": "0.4.0",
+  "description": "Hatch original little pets from the work you already do in Claude Code. One bar, one egg, no model calls and no network.",
   "license": "MIT",
   "author": {
     "name": "Tolga Sümer"

@@ -52,8 +52,8 @@ const EYES: readonly string[] = ['o', 'O', '0', '@', '*']
 const ACCENTS: readonly string[] = ['*', '+', '#', '%', '~', '^', 'x']
 
 /**
- * A patchling's five-line sprite. The seed varies the eye and the carried
- * accent; a three-star patchling is prismatic.
+ * A pet's five-line sprite. The seed varies the eye and the carried
+ * accent; a three-star pet is prismatic.
  */
 export function spriteLines(species: Species, genomeSeed: string, isPrismatic: boolean): readonly string[] {
   const hash = hashOf(`${species.id}:${genomeSeed}`)
@@ -115,7 +115,7 @@ function rotateHue(hex: string, degrees: number): string {
 /**
  * The familiar-tab sprite: the species' tile as eight rows of colored half-block runs.
  * Two pixel rows share one text cell — `▀` carries the top pixel as its color and the
- * bottom pixel as its background. A three-star patchling is prismatic: every color is
+ * bottom pixel as its background. A three-star pet is prismatic: every color is
  * hue-rotated, so the variant reads at a glance. The share card uses `spriteStamp`;
  * ASCII mode keeps `spriteLines`.
  */

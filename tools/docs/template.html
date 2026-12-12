@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Claude Quest — living documentation</title>
-<meta name="description" content="The single, generated overview of Claude Quest: status, economy, familiars, card maker, architecture and changelog.">
+<title>Vibe Pets — living documentation</title>
+<meta name="description" content="The single, generated overview of Vibe Pets: status, economy, familiars, card maker, architecture and changelog.">
 <style>
   :root {
     --bg: #1a1117;
@@ -335,7 +335,7 @@
   <aside class="sidebar">
     <a class="brand" href="#overview">
       <img id="brand-icon" alt="" width="44" height="44">
-      <span>Claude Quest<small>living docs</small></span>
+      <span>Vibe Pets<small>living docs</small></span>
     </a>
     <nav id="nav" aria-label="Sections">
       <a href="#overview"><span class="key">01</span> Overview</a>
@@ -361,8 +361,8 @@
           <p class="kicker">Claude Code · one bar · local only</p>
           <h1>Hatch a small creature from the work you already do.</h1>
           <p class="lead">
-            Claude Quest is a tiny collection game for Claude Code. Edits, green tests and commits
-            fill a single egg. Every ten points hatches a <b>patchling</b>: an original creature that
+            Vibe Pets is a tiny collection game for Claude Code. Edits, green tests and commits
+            fill a single egg. Every ten points hatches a <b>pet</b>: an original creature that
             joins a field guide shared by your projects on this machine.
           </p>
           <div class="chips">
@@ -377,7 +377,7 @@
             No network, no model calls, no tokens spent on play.
           </p>
         </div>
-        <div class="hero-art"><img id="hero-icon" alt="Claude Quest icon: a blue pixel slime" width="148" height="148"></div>
+        <div class="hero-art"><img id="hero-icon" alt="Vibe Pets icon: a blue pixel slime" width="148" height="148"></div>
       </div>
 
       <div class="grid grid-3" style="margin-top:28px">
@@ -430,8 +430,9 @@
           <pre><code>node tools/build_docs.mjs --check</code></pre>
         </article>
         <article class="card">
-          <h3>What changed in 0.3.0</h3>
+          <h3>What changed recently</h3>
           <ul class="clean">
+            <li class="done"><b>New name.</b> Claude Quest is now Vibe Pets. The plugin id, commands, save key, species IDs and repository path are unchanged, so existing installs keep working.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -517,7 +518,7 @@
       <p class="kicker">The cast</p>
       <h2>Familiars</h2>
       <p class="lead">
-        Twelve original patchlings, drawn from CC0 tiles and given soft, sayable names. The coding
+        Twelve original pets, drawn from CC0 tiles and given soft, sayable names. The coding
         wink lives in the flavor text, not the name. Duplicates add mastery stars; at three the
         palette turns prismatic.
       </p>
@@ -1013,7 +1014,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function cardText(state) {
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const width = CARD_WIDTH;
-    const rows = [ruleOf(width), lineOf("CLAUDE QUEST - FIELD CARD", width), ruleOf(width)];
+    const rows = [ruleOf(width), lineOf("VIBE PETS - FIELD CARD", width), ruleOf(width)];
     rows.push(lineOf("Keeper    " + asciiOf(state.keeper), width));
     if (state.repo.trim() !== "") rows.push(lineOf("Repo      " + asciiOf(state.repo.trim()), width));
     rows.push(ruleOf(width));

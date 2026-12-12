@@ -117,7 +117,7 @@ export function widgetView(kit: Kit, save: Save, options: Options): RenderElemen
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`${familiar?.species.name ?? 'No patchling yet'}${crown}`}</Text>
+      <Text bold>{`${familiar?.species.name ?? 'No pet yet'}${crown}`}</Text>
       <Text>{`${barOf(save.progress / HATCH_COST, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
     </Box>
   )
@@ -204,7 +204,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
       </Box>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
-          {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a patchling.`}
+          {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a pet.`}
         </Text>
       ) : null}
       <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)}${separator}${commaOf(save.stats.hatches)} hatches`}</Text>

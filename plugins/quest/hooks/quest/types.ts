@@ -3,7 +3,7 @@ export type Affinity = 'pulse' | 'moss' | 'prism' | 'static'
 export type Body = 'blob' | 'quad' | 'bird' | 'serpent' | 'shard' | 'moth'
 export type Tab = 'familiar' | 'guide' | 'log'
 
-/** One original patchling in the field guide. */
+/** One original pet in the field guide. */
 export type Species = {
   id: string
   name: string

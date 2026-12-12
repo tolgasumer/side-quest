@@ -1,8 +1,10 @@
-# Claude Quest
+# Vibe Pets
 
-Hatch original code creatures from the work you already do in Claude Code.
+Hatch original little pets from the work you already do in Claude Code.
 
-Every edit, green test run and commit fills one egg. Every ten points hatches a patchling: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
+Vibe Pets was formerly Claude Quest. The plugin id, commands, save key and repository path are unchanged, so existing installs keep working.
+
+Every edit, green test run and commit fills one egg. Every ten points hatches a pet: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
 
 No model calls, no network, no tokens spent on play. The game runs inside Claude Code's plugin API and keeps one save in Claude Code's plugin store.
 
@@ -26,7 +28,7 @@ Then restart the session.
 claude --plugin-dir ./plugins/quest
 ```
 
-A band appears above the prompt with your current patchling. Type `/quest` for the field guide.
+A band appears above the prompt with your current pet. Type `/quest` for the field guide.
 
 For a generated, interactive overview of the project — status, economy, the whole cast, a live card maker and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with `node tools/build_docs.mjs --check`.
 
@@ -41,7 +43,7 @@ For a generated, interactive overview of the project — status, economy, the wh
 | Test run that fails | 0 |
 | Reading, searching and other Bash | 0 |
 
-Ten points hatch one patchling. Progress carries over, so a busy commit can leave most of the next egg already full.
+Ten points hatch one pet. Progress carries over, so a busy commit can leave most of the next egg already full.
 
 The band hints when the egg is close — `warm`, `wobbling`, `one to go` — and a hatch keeps its own line on the band until your next action, so the reveal stays up long enough to read.
 
@@ -60,9 +62,9 @@ Rarity is rolled when the egg hatches:
 
 A duplicate creature adds a mastery star, up to three. Three stars unlocks a prismatic sprite variant. That is the only duplicate rule.
 
-Your first patchling is a common seeded from the repository you first open, so a new guide starts with a familiar that belongs to that project. Later projects join the same guide.
+Your first pet is a common seeded from the repository you first open, so a new guide starts with a familiar that belongs to that project. Later projects join the same guide.
 
-Every patchling carries a seeded epithet, such as `Bloop the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
+Every pet carries a seeded epithet, such as `Bloop the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
 ## Commands
 

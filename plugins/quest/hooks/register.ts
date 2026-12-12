@@ -234,7 +234,7 @@ export function register(on: On, raw: PluginOptions) {
       isDirty = false
 
       try {
-        bound.log('Claude Quest - save is from a newer version; playing without saving')
+        bound.log('Vibe Pets - save is from a newer version; playing without saving')
       } catch {
         // A log line is a nicety; the session must still start.
       }
@@ -252,7 +252,7 @@ export function register(on: On, raw: PluginOptions) {
 
       isDirty = true
       try {
-        if (joined !== null) bound.log(`Claude Quest — ${joined.name} joined you from this repo`)
+        if (joined !== null) bound.log(`Vibe Pets — ${joined.name} joined you from this repo`)
       } catch {
         // A log line is a nicety; a first session must still start without it.
       }
@@ -274,7 +274,7 @@ export function register(on: On, raw: PluginOptions) {
 
     const pane: PaneOpenArgs = {
       id: PANE_ID,
-      title: 'Claude Quest',
+      title: 'Vibe Pets',
       ...(isFocused && { focus: true as const }),
     }
 
@@ -299,7 +299,7 @@ export function register(on: On, raw: PluginOptions) {
       ceremony = hatch
       const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
 
-      engine?.toast(`Claude Quest — ${hatch.label}${separator}/quest`, TOAST_MS)
+      engine?.toast(`Vibe Pets — ${hatch.label}${separator}/quest`, TOAST_MS)
     }
 
     draw()
@@ -340,7 +340,7 @@ export function register(on: On, raw: PluginOptions) {
       engine
         .registerCommand({
           name: 'quest',
-          description: 'Open the Claude Quest field guide',
+          description: 'Open the Vibe Pets field guide',
           argumentHint: '[familiar|guide|log]',
           immediate: true,
         })
@@ -348,7 +348,7 @@ export function register(on: On, raw: PluginOptions) {
       engine
         .registerCommand({
           name: 'card',
-          description: 'Print a shareable Claude Quest card',
+          description: 'Print a shareable Vibe Pets card',
           argumentHint: '[--footer]',
           immediate: true,
         })

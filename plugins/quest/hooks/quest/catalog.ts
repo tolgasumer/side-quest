@@ -1,7 +1,7 @@
 import type { Affinity, Rarity, Species } from './types'
 
 /**
- * Every patchling is original. The names are soft and sayable so anyone can
+ * Every pet is original. The names are soft and sayable so anyone can
  * repeat them; the coding flavor lives in the flavor text, where a developer
  * finds the wink. The tiles are CC0 art, recolored only through their palette.
  */

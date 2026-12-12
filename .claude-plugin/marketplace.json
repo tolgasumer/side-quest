@@ -4,13 +4,13 @@
     "name": "Tolga Sümer"
   },
   "metadata": {
-    "description": "Claude Quest: hatch original code creatures from your Claude Code sessions"
+    "description": "Vibe Pets: hatch original little pets from your coding sessions"
   },
   "plugins": [
     {
       "name": "quest",
       "source": "./plugins/quest",
-      "description": "One bar, one egg. Edits, green tests and commits hatch patchlings. Local only, no tokens spent on play."
+      "description": "One bar, one egg. Edits, green tests and commits hatch pets. Local only, no tokens spent on play."
     }
   ]
 }
