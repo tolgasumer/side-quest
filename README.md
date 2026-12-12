@@ -41,6 +41,8 @@ A band appears above the prompt with your current patchling. Type `/quest` for t
 
 Ten points hatch one patchling. Progress carries over, so a busy commit can leave most of the next egg already full.
 
+The band hints when the egg is close — `warm`, `wobbling`, `one to go` — and a hatch keeps its own line on the band until your next action, so the reveal stays up long enough to read.
+
 Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A red test costs nothing and breaks no streak. There is no streak.
 
 ## The hatch
@@ -57,6 +59,8 @@ Rarity is rolled when the egg hatches:
 A duplicate creature adds a mastery star, up to three. Three stars unlocks a prismatic sprite variant. That is the only duplicate rule.
 
 Your first patchling is a common seeded from the repository you open, so every project starts with its own familiar.
+
+Every patchling carries a seeded epithet, such as `Nib the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
 ## Commands
 

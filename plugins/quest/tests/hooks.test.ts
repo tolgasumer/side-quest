@@ -171,6 +171,28 @@ test('two commits hatch a patchling and the save keeps it', async ($, on) => {
   expect(save.roster.length).toBeGreaterThanOrEqual(1)
 })
 
+test('a hatch holds on the band until the next action', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "one"' })
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "two"' })
+
+  const revealed = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await revealed.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeDefined()
+  await revealed.unmount()
+
+  await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'a', new_string: 'b' })
+
+  const after = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await after.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeUndefined()
+  await after.unmount()
+})
+
 test('the pane draws the familiar, the field guide and the log', async ($, on) => {
   const world = newWorld()
 
@@ -181,6 +203,7 @@ test('the pane draws the familiar, the field guide and the log', async ($, on) =
 
   expect(await ui.find({ key: 'familiar' })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Found 1 of/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /points hatches a patchling/ })).toBeDefined()
 
   await ui.press({ key: 'guide' })
   expect(await ui.find({ type: 'Text', text: /not seen/ })).toBeDefined()

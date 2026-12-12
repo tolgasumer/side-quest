@@ -14,10 +14,11 @@ import {
 } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { activeOwned, completionOf } from './engine'
+import { titledName } from './names'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
-import { agoOf, barOf, clip, commaOf, fit, starsOf } from './text'
-import type { Owned, Save, Species, Tab } from './types'
+import { agoOf, barOf, clip, commaOf, eggTellOf, fit, starsOf } from './text'
+import type { Hatch, Owned, Save, Species, Tab } from './types'
 
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
@@ -41,10 +42,13 @@ function familiarOf(save: Save): { owned: Owned; species: Species } | null {
 export function bandLine(save: Save, options: Options, columns: number): string {
   const familiar = familiarOf(save)
   const mark = options.glyphs === 'ascii' ? '*' : '🧬'
+  const crown =
+    familiar !== null && familiar.owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? ' *' : ' ✦') : ''
+  const tell = eggTellOf(save.progress)
   const { found } = completionOf(save)
   const pieces: string[] = [
-    `${mark} ${familiar?.species.name ?? 'Unhatched'}`,
-    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}`,
+    `${mark} ${familiar?.species.name ?? 'Unhatched'}${crown}`,
+    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : ` · ${tell}`}`,
     `${commaOf(found)} found`,
   ]
 
@@ -58,6 +62,16 @@ export function bandLine(save: Save, options: Options, columns: number): string 
   return clip(line, columns)
 }
 
+/** The one line a hatch leaves on the band: what it was, and what it became. */
+export function ceremonyLine(hatch: Hatch, options: Options): string {
+  const star = options.glyphs === 'ascii' ? '*' : '★'
+
+  if (hatch.isNew) return `${hatch.isAnomaly ? 'ANOMALY' : 'NEW'} · ${hatch.species.name} hatched!`
+  if (hatch.stars >= MAX_STARS) return `${hatch.species.name} is prismatic ${options.glyphs === 'ascii' ? '*' : '✦'}`
+
+  return `${hatch.species.name} reached ${star.repeat(hatch.stars)}`
+}
+
 /** The band's own row, placed under whatever the engine and the other mods draw there. */
 export function bandView(
   kit: Kit,
@@ -65,12 +79,18 @@ export function bandView(
   options: Options,
   columns: number,
   theirs: RenderElement | null,
+  ceremony: Hatch | null,
 ): RenderElement {
   const { Box, Text } = kit
 
   return (
     <Box flexDirection="column">
       {theirs}
+      {ceremony === null ? null : (
+        <Text color={RARITY_COLORS[ceremony.species.rarity]} wrap="truncate-end">
+          {ceremonyLine(ceremony, options)}
+        </Text>
+      )}
       <Text wrap="truncate-end">{bandLine(save, options, columns)}</Text>
     </Box>
   )
@@ -80,10 +100,11 @@ export function bandView(
 export function widgetView(kit: Kit, save: Save, options: Options): RenderElement {
   const { Box, Text } = kit
   const familiar = familiarOf(save)
+  const crown = familiar !== null && familiar.owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? ' *' : ' ✦') : ''
 
   return (
     <Box flexDirection="column">
-      <Text bold>{familiar?.species.name ?? 'No patchling yet'}</Text>
+      <Text bold>{`${familiar?.species.name ?? 'No patchling yet'}${crown}`}</Text>
       <Text>{`${barOf(save.progress / HATCH_COST, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
     </Box>
   )
@@ -124,6 +145,8 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
 
   const { owned, species } = familiar
   const isWide = columns >= 52
+  const isPrismatic = owned.stars >= MAX_STARS
+  const tell = eggTellOf(save.progress)
 
   return (
     <Box flexDirection="column">
@@ -150,7 +173,9 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
           </Box>
         )}
         <Box flexDirection="column">
-          <Text bold>{species.name}</Text>
+          <Text bold wrap="truncate-end">
+            {`${isPrismatic ? (options.glyphs === 'ascii' ? '+ ' : '✦ ') : ''}${titledName(species.name, owned.genomeSeed)}`}
+          </Text>
           <Text color={RARITY_COLORS[species.rarity]}>
             {`${RARITY_LABELS[species.rarity]} · ${AFFINITY_LABELS[species.affinity]}`}
           </Text>
@@ -161,8 +186,13 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
         </Box>
       </Box>
       <Box marginTop={1}>
-        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
+        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : ` · ${tell}`}`}</Text>
       </Box>
+      {save.hatches === 0 ? (
+        <Text dimColor wrap="truncate-end">
+          {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a patchling.`}
+        </Text>
+      ) : null}
       <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)} · ${commaOf(save.stats.hatches)} hatches`}</Text>
       <Text dimColor wrap="truncate-end">
         {`${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.commits)} commits`}
@@ -202,6 +232,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions):
           {`${options.glyphs === 'ascii' ? `[${species.ascii}]` : species.glyph} ${fit(species.name, 16)}`}
         </Text>
         <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)} ${starsOf(owned.stars, options.glyphs)}  `}</Text>
+        <Text color="suggestion">{owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? '* ' : '✦ ') : '  '}</Text>
         {isActive ? (
           <Text color="success">active</Text>
         ) : (

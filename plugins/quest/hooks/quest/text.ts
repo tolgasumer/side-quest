@@ -1,3 +1,4 @@
+import { HATCH_COST } from './constants'
 import type { Options } from './settings'
 
 const isWideCode = (code: number): boolean =>
@@ -87,4 +88,18 @@ export function starsOf(stars: number, glyphs: Options['glyphs']): string {
   const empty = glyphs === 'ascii' ? '-' : '☆'
 
   return `${full.repeat(filled)}${empty.repeat(3 - filled)}`
+}
+
+/**
+ * What the egg is doing, when there is something worth saying. Silence in the
+ * middle of an egg; a short line near the end so the hatch has a build-up.
+ */
+export function eggTellOf(progress: number): string | null {
+  if (progress >= HATCH_COST) return null
+  if (progress === 0) return 'edit to fill'
+  if (progress >= HATCH_COST - 1) return 'one to go'
+  if (progress >= HATCH_COST - 2) return 'wobbling'
+  if (progress >= HATCH_COST - 3) return 'warm'
+
+  return null
 }

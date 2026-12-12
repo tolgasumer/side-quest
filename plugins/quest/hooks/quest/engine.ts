@@ -53,6 +53,24 @@ export function starterFor(seed: string): Species {
   return pickOf(speciesByRarity('common'), `starter:${seed}`) ?? (SPECIES[0] as Species)
 }
 
+/**
+ * What an egg hatches. A creature already at three stars steps aside for an
+ * unseen one of the same rarity, so a finished favourite never blocks the
+ * guide. Everything else stays a plain seeded roll.
+ */
+export function hatchSpeciesFor(seed: string, roster: readonly Owned[]): Species {
+  const rolled = speciesForSeed(seed)
+  const isMaxed = roster.some(entry => entry.speciesId === rolled.id && entry.stars >= MAX_STARS)
+
+  if (!isMaxed) return rolled
+
+  const unseen = speciesByRarity(rolled.rarity).filter(
+    species => !roster.some(entry => entry.speciesId === species.id),
+  )
+
+  return pickOf(unseen, `${seed}:unseen`) ?? rolled
+}
+
 export function activeOwned(save: Save): Owned | null {
   if (save.activeSpeciesId !== null) {
     const chosen = save.roster.find(entry => entry.speciesId === save.activeSpeciesId)
@@ -65,7 +83,7 @@ export function activeOwned(save: Save): Owned | null {
 
 function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
   const index = save.hatches
-  const species = speciesForSeed(`${action.seed}:hatch:${index}`)
+  const species = hatchSpeciesFor(`${action.seed}:hatch:${index}`, save.roster)
   const isAnomaly = species.rarity === 'anomaly'
   const existing = save.roster.find(entry => entry.speciesId === species.id)
 

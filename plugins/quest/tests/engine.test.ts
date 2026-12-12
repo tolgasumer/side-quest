@@ -9,15 +9,17 @@ import {
   applyAction,
   completionOf,
   ensureStarter,
+  hatchSpeciesFor,
   pointsOf,
   setActive,
   speciesForSeed,
   starterFor,
 } from '../hooks/quest/engine'
+import { epithetOf, titledName } from '../hooks/quest/names'
 import { rollOf } from '../hooks/quest/rng'
 import { defaultSave, normalizeSave } from '../hooks/quest/save'
 import { optionsOf } from '../hooks/quest/settings'
-import { barOf, cellsOf, clip, fit, starsOf } from '../hooks/quest/text'
+import { barOf, cellsOf, clip, eggTellOf, fit, starsOf } from '../hooks/quest/text'
 import type { Action, ToolEvent } from '../hooks/quest/types'
 
 const OPTIONS = optionsOf({})
@@ -203,14 +205,61 @@ test('a creature never climbs past three stars', () => {
   const species = speciesForSeed(`${seed}:hatch:0`)
   const save = defaultSave(AT)
 
-  save.roster.push({ speciesId: species.id, stars: 3, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT })
+  for (const each of SPECIES) {
+    save.roster.push({ speciesId: each.id, stars: 3, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT })
+  }
   save.progress = HATCH_COST - 1
 
   const outcome = applyAction(save, { ...actionOfKind('edit'), seed })
+  const kept = outcome.save.roster.find(entry => entry.speciesId === species.id)
 
-  expect(outcome.save.roster[0]?.stars).toBe(3)
+  expect(kept?.stars).toBe(3)
+  expect(outcome.hatches[0]?.species.id).toBe(species.id)
   expect(outcome.hatches[0]?.isPrismatic).toBe(true)
   expect(outcome.hatches[0]?.label).toContain('already at three stars')
+})
+
+test('a maxed creature steps aside for an unseen one of its rarity', () => {
+  let chosen: { seed: string; species: ReturnType<typeof speciesForSeed> } | null = null
+
+  for (let index = 0; index < 100 && chosen === null; index += 1) {
+    const seed = `bias-${index}`
+    const species = speciesForSeed(`${seed}:hatch:0`)
+
+    if (speciesByRarity(species.rarity).length > 1) chosen = { seed, species }
+  }
+
+  expect(chosen).not.toBeNull()
+
+  if (chosen === null) return
+
+  const save = defaultSave(AT)
+
+  save.roster.push({
+    speciesId: chosen.species.id,
+    stars: 3,
+    genomeSeed: 'g',
+    firstFoundAt: AT,
+    lastFoundAt: AT,
+  })
+  save.progress = HATCH_COST - 1
+
+  const outcome = applyAction(save, { ...actionOfKind('edit'), seed: chosen.seed })
+  const hatch = outcome.hatches[0]
+
+  expect(hatch?.species.id).not.toBe(chosen.species.id)
+  expect(hatch?.species.rarity).toBe(chosen.species.rarity)
+  expect(hatch?.isNew).toBe(true)
+  expect(hatchSpeciesFor(`${chosen.seed}:hatch:0`, [])).toBe(chosen.species)
+})
+
+test('a familiar keeps a seeded epithet', () => {
+  expect(titledName('Nib', 'genome-1')).toBe(titledName('Nib', 'genome-1'))
+  expect(titledName('Nib', 'genome-1')).toContain('Nib ')
+
+  const epithets = new Set(Array.from({ length: 40 }, (_, index) => epithetOf(`genome-${index}`)))
+
+  expect(epithets.size).toBeGreaterThan(4)
 })
 
 test('a red test costs nothing and breaks nothing', () => {
@@ -318,6 +367,15 @@ test('the footer is one line with the familiar and the egg count', () => {
   expect(footer).not.toContain('\n')
   expect(footer).toContain(species?.name ?? '')
   expect(footer).toContain(`${SPECIES.length}`)
+})
+
+test('the egg hints when it is nearly ready', () => {
+  expect(eggTellOf(0)).toBe('edit to fill')
+  expect(eggTellOf(5)).toBeNull()
+  expect(eggTellOf(HATCH_COST - 3)).toBe('warm')
+  expect(eggTellOf(HATCH_COST - 2)).toBe('wobbling')
+  expect(eggTellOf(HATCH_COST - 1)).toBe('one to go')
+  expect(eggTellOf(HATCH_COST)).toBeNull()
 })
 
 test('a bar fills in proportion and never past its ends', () => {

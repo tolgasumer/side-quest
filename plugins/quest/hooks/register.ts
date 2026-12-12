@@ -8,7 +8,7 @@ import { applyAction, ensureStarter, setActive } from './quest/engine'
 import { defaultSave, normalizeSave } from './quest/save'
 import { optionsOf, type Options } from './quest/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './quest/sheet'
-import type { Action, Save, Tab, ToolEvent } from './quest/types'
+import type { Action, Hatch, Save, Tab, ToolEvent } from './quest/types'
 
 /** Cells a self-opened pane needs before the engine seats it beside the transcript. */
 const AUTO_OPEN_COLUMNS = 144
@@ -97,6 +97,8 @@ export function register(on: On, raw: PluginOptions) {
   let tab: Tab = 'familiar'
   let isAutoOpenTried = false
   let sessionCwd = 'session'
+  /** The last hatch, held on the band until the keeper does something else. */
+  let ceremony: Hatch | null = null
 
   function draw(): void {
     engine?.invalidate()
@@ -189,6 +191,8 @@ export function register(on: On, raw: PluginOptions) {
   }
 
   function applyAndDraw(action: Action): void {
+    ceremony = null
+
     const current = ensureSave()
     const outcome = applyAction(current, action)
 
@@ -197,7 +201,10 @@ export function register(on: On, raw: PluginOptions) {
 
     const hatch = outcome.hatches.at(-1)
 
-    if (hatch !== undefined) engine?.toast(`Claude Quest — ${hatch.label} · /quest`, TOAST_MS)
+    if (hatch !== undefined) {
+      ceremony = hatch
+      engine?.toast(`Claude Quest — ${hatch.label} · /quest`, TOAST_MS)
+    }
 
     draw()
   }
@@ -219,6 +226,7 @@ export function register(on: On, raw: PluginOptions) {
 
   function reloadForNewSession(): void {
     isAutoOpenTried = false
+    ceremony = null
     void load().then(draw).catch(() => undefined)
   }
 
@@ -332,7 +340,7 @@ export function register(on: On, raw: PluginOptions) {
 
     const theirs = await next(e)
 
-    return bandView(kitOf($.ui.resolve(e)), save, options, Math.max(8, wholeOf(e.props.bodyColumns)), theirs)
+    return bandView(kitOf($.ui.resolve(e)), save, options, Math.max(8, wholeOf(e.props.bodyColumns)), theirs, ceremony)
   })
 
   on('ui.render', { component: 'Pane' }, async ($, e, next) => {
