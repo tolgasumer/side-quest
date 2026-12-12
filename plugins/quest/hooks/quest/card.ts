@@ -18,6 +18,18 @@ function ruleOf(width: number): string {
   return `+${'-'.repeat(width - 2)}+`
 }
 
+/**
+ * Folds a person's text to printable ASCII so the card pastes cleanly even if
+ * the keeper name or repo has an accent or an emoji. Accents lose their mark;
+ * anything else outside ASCII becomes `?`.
+ */
+function asciiOf(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^\x20-\x7e]/gu, '?')
+}
+
 /** The repository a session runs in, from its working directory. */
 export function repoNameOf(cwd: string): string | null {
   const parts = cwd.split(/[\\/]+/).filter(part => part !== '' && part !== '.')
@@ -33,9 +45,9 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const { found, total } = completionOf(save)
   const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST - FIELD CARD', width), ruleOf(width)]
 
-  rows.push(lineOf(`Keeper    ${options.keeperName}`, width))
+  rows.push(lineOf(`Keeper    ${asciiOf(options.keeperName)}`, width))
 
-  const repoName = repo?.trim() ?? ''
+  const repoName = asciiOf(repo?.trim() ?? '')
 
   if (repoName !== '') rows.push(lineOf(`Repo      ${repoName}`, width))
 

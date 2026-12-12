@@ -1,0 +1,1221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Quest — living documentation</title>
+<meta name="description" content="The single, generated overview of Claude Quest: status, economy, familiars, card maker, architecture and changelog.">
+<style>
+  :root {
+    --bg: #1a1117;
+    --bg-2: #211620;
+    --panel: #2b1c26;
+    --panel-2: #342330;
+    --line: #4a3240;
+    --line-soft: rgba(74, 50, 64, .55);
+    --ink: #f3ebe5;
+    --ink-soft: #d8cbd0;
+    --muted: #b9a8ae;
+    --faint: #8c7a81;
+    --cyan: #6fd3f2;
+    --cyan-deep: #3aa6c9;
+    --gold: #ffd66b;
+    --green: #8ee6a8;
+    --red: #ff9d9d;
+    --violet: #c9a6ff;
+    --sans: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    --mono: "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, "DejaVu Sans Mono", monospace;
+    --radius: 16px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 600px at 78% -10%, rgba(111, 211, 242, .09), transparent 60%),
+      radial-gradient(900px 500px at 8% 4%, rgba(201, 166, 255, .07), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  :focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+
+  .shell {
+    display: grid;
+    grid-template-columns: 264px minmax(0, 1fr);
+    max-width: 1500px;
+    margin: 0 auto;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    padding: 28px 20px 20px;
+    border-right: 1px solid var(--line-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: linear-gradient(180deg, rgba(33, 22, 32, .6), rgba(26, 17, 23, .2));
+    backdrop-filter: blur(8px);
+  }
+
+  .brand { display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 17px; color: var(--ink); }
+  .brand:hover { text-decoration: none; }
+  .brand img { width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line); }
+  .brand small { display: block; font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+
+  nav { display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+  nav a {
+    display: flex; align-items: center; gap: 10px;
+    padding: 8px 10px; border-radius: 9px; border-left: 2px solid transparent;
+    color: var(--muted); font-size: 14px;
+  }
+  nav a .key { font-family: var(--mono); font-size: 10px; color: var(--faint); min-width: 14px; }
+  nav a:hover { background: rgba(255, 255, 255, .04); color: var(--ink); text-decoration: none; }
+  nav a.active { background: rgba(111, 211, 242, .09); border-left-color: var(--cyan); color: #fff; }
+  nav a.active .key { color: var(--cyan); }
+
+  .sidebar-foot {
+    margin-top: auto; font-size: 11px; color: var(--faint); font-family: var(--mono);
+    display: flex; flex-direction: column; gap: 6px; border-top: 1px solid var(--line-soft); padding-top: 14px;
+  }
+
+  main { padding: 34px 46px 80px; min-width: 0; }
+
+  section { padding: 58px 0; border-top: 1px solid var(--line-soft); scroll-margin-top: 20px; }
+  section:first-of-type { border-top: 0; padding-top: 10px; }
+
+  h1, h2, h3 { letter-spacing: -.02em; line-height: 1.12; margin: 0; }
+  h1 { font-size: clamp(32px, 4.6vw, 54px); letter-spacing: -.035em; }
+  h2 { font-size: clamp(23px, 2.6vw, 31px); margin-bottom: 8px; }
+  h3 { font-size: 17px; }
+  p { margin: 10px 0; }
+  .kicker { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  .lead { font-size: 17.5px; line-height: 1.62; color: var(--ink-soft); max-width: 74ch; }
+  .muted { color: var(--muted); }
+  .faint { color: var(--faint); }
+  .mono { font-family: var(--mono); }
+  .nowrap { white-space: nowrap; }
+
+  .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 34px; align-items: center; padding: 26px 0 8px; }
+  .hero-art {
+    width: 176px; height: 176px; border-radius: 34px; border: 1px solid var(--line);
+    display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, rgba(111,211,242,.18), transparent 62%);
+    box-shadow: 0 20px 60px rgba(0,0,0,.35); flex: none;
+  }
+  .hero-art img { width: 148px; height: 148px; border-radius: 30px; }
+
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 6px; }
+  .chip {
+    display: inline-flex; align-items: center; gap: 7px; padding: 5px 10px; border-radius: 999px;
+    border: 1px solid var(--line); background: rgba(255,255,255,.03); font-size: 12px; color: var(--ink-soft);
+  }
+  .chip b { color: var(--ink); font-weight: 600; }
+  .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px rgba(142,230,168,.6); }
+  .dot.warn { background: var(--gold); box-shadow: 0 0 10px rgba(255,214,107,.5); }
+  .dot.bad { background: var(--red); box-shadow: 0 0 10px rgba(255,157,157,.5); }
+
+  .grid { display: grid; gap: 16px; }
+  .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+  .card {
+    background: linear-gradient(180deg, rgba(52, 35, 48, .78), rgba(43, 28, 38, .74));
+    border: 1px solid var(--line); border-radius: var(--radius); padding: 18px;
+  }
+  .card h3 { margin-bottom: 4px; }
+  .card p { color: var(--muted); font-size: 14px; }
+  .card .big { font-size: 28px; font-weight: 700; letter-spacing: -.03em; }
+  .card .label { font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--faint); }
+
+  .note {
+    border-left: 3px solid var(--gold); background: rgba(255, 214, 107, .06);
+    padding: 12px 16px; border-radius: 0 10px 10px 0; color: var(--ink-soft); font-size: 14px;
+  }
+  .note b { color: var(--gold); }
+  .note.info { border-left-color: var(--cyan); background: rgba(111, 211, 242, .06); }
+  .note.info b { color: var(--cyan); }
+
+  ul.clean { list-style: none; padding: 0; margin: 10px 0; display: grid; gap: 8px; }
+  ul.clean li { position: relative; padding-left: 22px; color: var(--ink-soft); font-size: 14px; }
+  ul.clean li::before { content: ""; position: absolute; left: 4px; top: .55em; width: 7px; height: 7px; border-radius: 2px; background: var(--cyan); opacity: .8; }
+  ul.clean li.done::before { background: var(--green); }
+  ul.clean li.next::before { background: var(--gold); }
+  ul.clean li.idea::before { background: var(--violet); }
+  ul.clean li b { color: var(--ink); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 10px; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--line-soft); vertical-align: top; }
+  th { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+  tr:last-child td { border-bottom: 0; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  code, pre, .mono { font-family: var(--mono); }
+  code { font-size: .92em; color: #e7d9c9; background: rgba(255,255,255,.045); padding: 1px 5px; border-radius: 5px; }
+  pre {
+    margin: 12px 0; padding: 14px 16px; border-radius: 11px; border: 1px solid var(--line);
+    background: #150e13; color: #e9e0da; overflow: auto; font-size: 13px; line-height: 1.45;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: inherit; }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+  .pill {
+    font-size: 10.5px; text-transform: uppercase; letter-spacing: .09em; padding: 3px 8px;
+    border-radius: 999px; border: 1px solid var(--line); color: var(--muted);
+  }
+  .pill.common { color: #cbbcc2; border-color: #6b5660; }
+  .pill.uncommon { color: var(--green); border-color: rgba(142,230,168,.45); }
+  .pill.rare { color: #8cc8ff; border-color: rgba(140,200,255,.45); }
+  .pill.anomaly { color: var(--gold); border-color: rgba(255,214,107,.5); }
+
+  .stat-row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; }
+  .stat-row:last-child { border-bottom: 0; }
+  .stat-row span:first-child { color: var(--muted); }
+  .stat-row b { font-variant-numeric: tabular-nums; }
+
+  .btn {
+    appearance: none; cursor: pointer; font: inherit; font-size: 13px; color: var(--ink);
+    background: #3a2733; border: 1px solid var(--line); border-radius: 9px; padding: 8px 12px;
+    transition: border-color .15s, transform .05s, color .15s;
+  }
+  .btn:hover { border-color: var(--cyan); color: #fff; }
+  .btn:active { transform: translateY(1px); }
+  .btn.primary { background: linear-gradient(180deg, #7fddf8, #4bb4d6); border-color: transparent; color: #10232c; font-weight: 700; }
+  .btn.primary:hover { color: #06171d; filter: brightness(1.05); }
+  .btn.ghost { background: transparent; }
+  .btn.small { padding: 5px 9px; font-size: 12px; }
+  .btn[aria-pressed="true"] { border-color: var(--cyan); color: #fff; background: rgba(111,211,242,.13); }
+
+  .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 14px 0 18px; }
+  .toolbar .spacer { flex: 1; }
+  .switch { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); cursor: pointer; user-select: none; }
+
+  /* Familiars */
+  .familiars { display: grid; grid-template-columns: repeat(auto-fill, minmax(244px, 1fr)); gap: 14px; }
+  .familiar {
+    display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 14px;
+    background: linear-gradient(180deg, rgba(52,35,48,.7), rgba(36,24,33,.7)); overflow: hidden;
+  }
+  .familiar[hidden] { display: none; }
+  .familiar-art { display: grid; place-items: center; padding: 16px 0 10px; min-height: 150px; position: relative; }
+  .familiar-art::after { content: ""; position: absolute; inset: auto 22% 6px; height: 10px; border-radius: 50%; background: rgba(0,0,0,.35); filter: blur(6px); }
+  .familiar-art.rarity-common { background: radial-gradient(circle at 50% 42%, rgba(203,188,194,.13), transparent 66%); }
+  .familiar-art.rarity-uncommon { background: radial-gradient(circle at 50% 42%, rgba(142,230,168,.13), transparent 66%); }
+  .familiar-art.rarity-rare { background: radial-gradient(circle at 50% 42%, rgba(140,200,255,.15), transparent 66%); }
+  .familiar-art.rarity-anomaly { background: radial-gradient(circle at 50% 42%, rgba(255,214,107,.17), transparent 66%); }
+  .familiar-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+  .familiar-body h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 17px; }
+  .familiar-body .epithet { font-size: 12px; font-weight: 400; color: var(--faint); font-style: italic; }
+  .familiar-body p { margin: 4px 0 8px; color: var(--muted); font-size: 13px; line-height: 1.5; flex: 1; }
+  .familiar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .familiar-foot .glyph { font-size: 17px; }
+  .familiar-foot .ascii { font-family: var(--mono); font-size: 11px; color: var(--faint); }
+
+  .sprite { display: inline-block; font-family: var(--mono); line-height: 1; letter-spacing: 0; white-space: pre; user-select: none; }
+  .sprite > div { height: 1em; }
+
+  /* Loop simulator */
+  .sim { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: 18px; }
+  .segbar { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin: 14px 0 8px; }
+  .seg { height: 16px; border-radius: 4px; background: #392633; border: 1px solid #4a3240; transition: background .18s, border-color .18s; }
+  .seg.on { background: linear-gradient(180deg, #8ee7ff, #3fa9cc); border-color: #8ee7ff; box-shadow: 0 0 12px rgba(111,211,242,.25); }
+  .sim-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+  .sim-head .egg { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+  .sim-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .sim-actions .btn { min-width: 96px; }
+  .log { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 5px; font-family: var(--mono); font-size: 12px; color: var(--muted); min-height: 148px; }
+  .log li { padding: 6px 9px; border-radius: 7px; background: rgba(255,255,255,.035); border-left: 2px solid var(--line); }
+  .log li.hatch { border-left-color: var(--gold); color: var(--gold); background: rgba(255,214,107,.07); }
+  .log li.big { border-left-color: var(--cyan); color: var(--ink); }
+  .sim.hatch-pop .egg-shell { animation: pop .7s ease; }
+  @keyframes pop { 0% { transform: scale(1); } 30% { transform: scale(1.025); } 100% { transform: scale(1); } }
+
+  .odds { display: grid; gap: 9px; margin-top: 12px; }
+  .odds-row { display: grid; grid-template-columns: 74px 1fr 46px; align-items: center; gap: 10px; font-size: 12.5px; }
+  .odds-track { height: 8px; border-radius: 999px; background: #392633; overflow: hidden; }
+  .odds-fill { height: 100%; border-radius: 999px; }
+  .odds-row .num { text-align: right; font-family: var(--mono); color: var(--muted); }
+
+  /* Card maker */
+  .maker { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--faint); }
+  .field input[type="text"], .field input[type="number"], .field select {
+    width: 100%; background: #170f14; color: var(--ink); border: 1px solid var(--line);
+    border-radius: 8px; padding: 8px 9px; font: inherit; font-size: 13px;
+  }
+  .field input[type="range"] { accent-color: var(--cyan); width: 100%; }
+  .field .value { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .output { display: grid; gap: 12px; min-width: 0; }
+  .output-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .output-head h3 { margin-right: auto; }
+  pre.card { font-size: 12.5px; line-height: 1.16; margin: 0; min-height: 430px; }
+  pre.footer { margin: 0; white-space: pre-wrap; word-break: break-word; font-size: 12.5px; }
+  .copy-state { font-size: 11px; color: var(--green); min-height: 14px; }
+
+  /* Architecture */
+  .tree { font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: var(--muted); }
+  .tree b { color: var(--ink); font-weight: 500; }
+  .tree .c { color: var(--faint); }
+  .checks { display: grid; gap: 8px; }
+  .check { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.02); }
+  .check .name { font-weight: 600; font-size: 13px; min-width: 108px; }
+  .check .detail { color: var(--faint); font-family: var(--mono); font-size: 11px; flex-basis: 100%; margin-left: 0; }
+  .status { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; padding: 2px 7px; border-radius: 999px; }
+  .status.pass { color: var(--green); background: rgba(142,230,168,.1); border: 1px solid rgba(142,230,168,.4); }
+  .status.fail { color: var(--red); background: rgba(255,157,157,.1); border: 1px solid rgba(255,157,157,.4); }
+  .status.unknown { color: var(--gold); background: rgba(255,214,107,.08); border: 1px solid rgba(255,214,107,.35); }
+
+  .commit-list { display: grid; gap: 8px; margin-top: 12px; }
+  .commit { display: grid; grid-template-columns: 72px 92px minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 10px; border: 1px solid var(--line-soft); border-radius: 9px; background: rgba(255,255,255,.02); }
+  .commit code { color: var(--gold); background: none; padding: 0; }
+  .commit time { color: var(--faint); font-family: var(--mono); font-size: 11px; }
+  .commit span { color: var(--ink-soft); font-size: 13.5px; }
+
+  footer.page-foot { border-top: 1px solid var(--line-soft); padding-top: 22px; margin-top: 20px; color: var(--faint); font-size: 12px; display: grid; gap: 5px; }
+
+  .skip-link { position: absolute; left: -9999px; top: 8px; background: var(--cyan); color: #10232c; padding: 8px 12px; border-radius: 8px; z-index: 100; }
+  .skip-link:focus { left: 12px; }
+
+  @media (max-width: 1120px) {
+    .grid-2, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .sim, .maker { grid-template-columns: minmax(0, 1fr); }
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero-art { display: none; }
+  }
+  @media (max-width: 900px) {
+    .shell { grid-template-columns: minmax(0, 1fr); }
+    .sidebar { position: static; height: auto; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+    .sidebar-foot { display: none; }
+    nav { flex-direction: row; gap: 2px; width: 100%; overflow-x: auto; padding-bottom: 2px; }
+    nav a { white-space: nowrap; padding: 6px 9px; }
+    nav a .key { display: none; }
+    main { padding: 22px 18px 60px; }
+    section { padding: 40px 0; scroll-margin-top: 10px; }
+    .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .hero-art { display: none; }
+  }
+  @media (max-width: 620px) {
+    .grid-2, .grid-3, .grid-4 { grid-template-columns: minmax(0, 1fr); }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
+    .commit { grid-template-columns: 66px minmax(0, 1fr); }
+    .commit time { grid-column: 2; }
+    pre.card { font-size: 10.5px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition: none !important; }
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .sidebar, .hero-art, .toolbar, .sim-actions, .maker .form-grid, .copy-state, .skip-link { display: none !important; }
+    .shell { display: block; }
+    main { padding: 0; }
+    section { break-inside: avoid; border-color: #ccc; }
+    .card, .familiar, pre, .check, .commit { background: #fff; border-color: #ccc; box-shadow: none; }
+    pre { color: #111; }
+    a { color: #0b5c78; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#overview">Skip to content</a>
+<div class="shell">
+  <aside class="sidebar">
+    <a class="brand" href="#overview">
+      <img id="brand-icon" alt="" width="44" height="44">
+      <span>Claude Quest<small>living docs</small></span>
+    </a>
+    <nav id="nav" aria-label="Sections">
+      <a href="#overview"><span class="key">01</span> Overview</a>
+      <a href="#status"><span class="key">02</span> Status</a>
+      <a href="#loop"><span class="key">03</span> The loop</a>
+      <a href="#familiars"><span class="key">04</span> Familiars</a>
+      <a href="#card"><span class="key">05</span> Card maker</a>
+      <a href="#architecture"><span class="key">06</span> Architecture</a>
+      <a href="#install"><span class="key">07</span> Install</a>
+      <a href="#changelog"><span class="key">08</span> Changelog</a>
+    </nav>
+    <div class="sidebar-foot">
+      <span id="side-version">v—</span>
+      <span id="side-build">generated —</span>
+      <a href="https://github.com/tolgasumer/claude-quest">source on GitHub</a>
+    </div>
+  </aside>
+
+  <main>
+    <section id="overview">
+      <div class="hero">
+        <div>
+          <p class="kicker">Claude Code · one bar · local only</p>
+          <h1>Hatch a small creature from the work you already do.</h1>
+          <p class="lead">
+            Claude Quest is a tiny collection game for Claude Code. Edits, green tests and commits
+            fill a single egg. Every ten points hatches a <b>patchling</b>: an original creature that
+            joins a field guide shared by your projects on this machine.
+          </p>
+          <div class="chips">
+            <span class="chip"><span class="dot" id="health-dot"></span> <b id="chip-check">checks</b></span>
+            <span class="chip">version <b id="chip-version">—</b></span>
+            <span class="chip"><b id="chip-tests">—</b> tests declared</span>
+            <span class="chip">license <b id="chip-license">MIT</b></span>
+            <span class="chip">art <b>CC0</b></span>
+          </div>
+          <p class="muted" style="margin-top:16px">
+            No combat. No currency. No inventory. No types. No streaks. No second bar.
+            No network, no model calls, no tokens spent on play.
+          </p>
+        </div>
+        <div class="hero-art"><img id="hero-icon" alt="Claude Quest icon: a blue pixel slime" width="148" height="148"></div>
+      </div>
+
+      <div class="grid grid-3" style="margin-top:28px">
+        <article class="card">
+          <span class="label">One counter</span>
+          <h3 style="margin-top:6px">Ten points, one egg</h3>
+          <p>Edit 1 · delete 100+ lines 4 · green test 3 · commit 5. Red tests and reading pay 0. Overflow carries into the next egg.</p>
+        </article>
+        <article class="card">
+          <span class="label">Twelve familiars</span>
+          <h3 style="margin-top:6px">70 / 22 / 7 / 1</h3>
+          <p>Common, uncommon, rare, anomaly. Duplicates add mastery stars to three; three stars unlocks a prismatic palette.</p>
+        </article>
+        <article class="card">
+          <span class="label">Local and quiet</span>
+          <h3 style="margin-top:6px">One save, merged safely</h3>
+          <p>Versioned writes in Claude Code's plugin store. If another session wrote first, the guides merge instead of overwriting.</p>
+        </article>
+      </div>
+
+      <div class="note info" style="margin-top:18px">
+        <b>This page is generated.</b> It reads the catalog, sprite tiles, manifest, tests and git log at build time.
+        Rebuild it with <code>node tools/build_docs.mjs --check</code> after a change, then reload this file.
+      </div>
+    </section>
+
+    <section id="status">
+      <p class="kicker">Where the project stands</p>
+      <h2>Status</h2>
+      <p class="lead">
+        The v0 loop is shipped and the post-launch review is closed. The save path now merges two
+        sessions instead of overwriting one, the “ASCII” surfaces are actually ASCII, test detection
+        no longer pays for reading a config file, and the plugin passes the directory checks for
+        license and icon.
+      </p>
+
+      <div class="grid grid-4" style="margin-top:20px">
+        <article class="card"><span class="label">Version</span><div class="big" id="stat-version">—</div><p class="faint" id="stat-description" style="margin:4px 0 0"></p></article>
+        <article class="card"><span class="label">Tests declared</span><div class="big" id="stat-tests">—</div><p class="faint" id="stat-testfiles" style="margin:4px 0 0"></p></article>
+        <article class="card"><span class="label">Last commit</span><div class="big mono" id="stat-commit" style="font-size:20px">—</div><p class="faint" id="stat-commit-date" style="margin:4px 0 0"></p></article>
+        <article class="card"><span class="label">Working tree at build</span><div class="big" id="stat-tree">—</div><p class="faint" id="stat-branch" style="margin:4px 0 0"></p></article>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px">
+        <article class="card">
+          <h3>Last recorded checks</h3>
+          <p>Recorded by <code>--check</code>; the docs can be built without rerunning them.</p>
+          <div class="checks" id="checks" style="margin-top:12px"></div>
+          <p class="faint" id="checks-stamp" style="margin-top:10px"></p>
+          <pre><code>node tools/build_docs.mjs --check</code></pre>
+        </article>
+        <article class="card">
+          <h3>What changed in 0.3.0</h3>
+          <ul class="clean">
+            <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log. A failed read never writes over the store. A newer schema is left untouched.</li>
+            <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
+            <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
+            <li class="done"><b>Packaging.</b> LICENSE, 512×512 icon, version bump, corrected copy, and the sprite generator moved into <code>tools/</code>.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px">
+        <article class="card">
+          <h3>Open decisions</h3>
+          <ul class="clean">
+            <li class="next"><b>One global guide.</b> The collection is shared across projects; the starter is seeded from the first repo. Per-project saves would be a larger change.</li>
+            <li class="next"><b>Distribution.</b> Install is local via the marketplace. Publishing to the plugin directory still needs a portal submission and review.</li>
+            <li class="next"><b>Sprite generator source.</b> The CC0 PNGs are not committed; <code>tools/gen_tile_data.py</code> documents the download and reproduces the data exactly.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>Known tradeoffs</h3>
+          <ul class="clean">
+            <li><b>Shared store.</b> Two sessions on one machine share a save; cloud sessions do not.</li>
+            <li><b>Card is monochrome.</b> The silhouette survives any paste; color lives in the pane.</li>
+            <li><b>Delete credit needs old text.</b> Files over 4 MiB cannot be read first, so they score as edits.</li>
+            <li><b>Log keeps 50 entries.</b> It records commits, test results, deletions and hatches, not every 1-point edit.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="note" style="margin-top:16px">
+        <b>Next candidates.</b> A compact hatch animation, a few more species, a per-project “postcard”
+        summary, and a hook test for the <code>Write</code> read-before-classify path.
+      </div>
+    </section>
+
+    <section id="loop">
+      <p class="kicker">The only economy</p>
+      <h2>The loop</h2>
+      <p class="lead">
+        Points come from work that leaves a trace. The egg never asks for anything else: no currency,
+        no pity timer, no daily reset. Progress carries over, so a commit can leave most of the next egg full.
+      </p>
+
+      <div class="grid grid-2" style="margin-top:18px; align-items:start">
+        <article class="card">
+          <h3>What fills the egg</h3>
+          <table>
+            <thead><tr><th>Action</th><th class="num">Points</th></tr></thead>
+            <tbody>
+              <tr><td>Edit, write or notebook edit</td><td class="num">1</td></tr>
+              <tr><td>Edit or write that removes 100+ lines</td><td class="num">4</td></tr>
+              <tr><td>Test run that passes</td><td class="num">3</td></tr>
+              <tr><td><code>git commit</code></td><td class="num">5</td></tr>
+              <tr><td>Test run that fails</td><td class="num">0</td></tr>
+              <tr><td>Reading, searching, listing, other Bash</td><td class="num">0</td></tr>
+            </tbody>
+          </table>
+          <div class="odds" id="odds" style="margin-top:18px"></div>
+          <p class="faint" style="font-size:12px;margin-top:10px">Rarity is rolled per hatch. A duplicate adds a star; three stars is prismatic.</p>
+        </article>
+
+        <article class="card egg-shell sim">
+          <div class="sim-head">
+            <h3>Try the loop</h3>
+            <span class="egg" id="sim-count">egg 0/10 · 0 hatches</span>
+          </div>
+          <div class="segbar" id="segbar" aria-hidden="true"></div>
+          <p class="faint" id="sim-hint" style="font-size:12px;margin:4px 0 0">This demo uses an unseeded roll; the game seeds every hatch.</p>
+          <div class="sim-actions">
+            <button class="btn" data-add="edit">Edit <span class="faint">+1</span></button>
+            <button class="btn" data-add="delete">Delete 100+ <span class="faint">+4</span></button>
+            <button class="btn" data-add="green">Green test <span class="faint">+3</span></button>
+            <button class="btn" data-add="commit">Commit <span class="faint">+5</span></button>
+            <button class="btn ghost" data-add="red">Red test <span class="faint">0</span></button>
+            <button class="btn ghost" data-add="ls">ls <span class="faint">0</span></button>
+            <button class="btn ghost" id="sim-reset" style="margin-left:auto">Reset</button>
+          </div>
+          <ul class="log" id="sim-log" aria-live="polite"></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="familiars">
+      <p class="kicker">The cast</p>
+      <h2>Familiars</h2>
+      <p class="lead">
+        Twelve original patchlings, drawn from CC0 tiles and given soft, sayable names. The coding
+        wink lives in the flavor text, not the name. Duplicates add mastery stars; at three the
+        palette turns prismatic.
+      </p>
+      <div class="toolbar">
+        <button class="btn small" data-rarity="all" aria-pressed="true">All</button>
+        <button class="btn small" data-rarity="common" aria-pressed="false">Common</button>
+        <button class="btn small" data-rarity="uncommon" aria-pressed="false">Uncommon</button>
+        <button class="btn small" data-rarity="rare" aria-pressed="false">Rare</button>
+        <button class="btn small" data-rarity="anomaly" aria-pressed="false">Anomaly</button>
+        <span class="spacer"></span>
+        <label class="switch"><input type="checkbox" id="prismatic-toggle"> prismatic preview</label>
+      </div>
+      <div class="familiars" id="familiar-grid"></div>
+    </section>
+
+    <section id="card">
+      <p class="kicker">Share the work</p>
+      <h2>Card maker</h2>
+      <p class="lead">
+        <code>/card</code> prints a 48-column ASCII card with your familiar's silhouette, keeper,
+        repo, stars and completion. <code>/card --footer</code> is one line for a pull request.
+        Edit anything below to preview the output.
+      </p>
+
+      <div class="maker" style="margin-top:18px">
+        <form class="form-grid" id="card-form" autocomplete="off">
+          <div class="field"><label for="f-keeper">Keeper</label><input type="text" id="f-keeper" value="Keeper" maxlength="24"></div>
+          <div class="field"><label for="f-repo">Repo</label><input type="text" id="f-repo" value="claude-quest" maxlength="28"></div>
+          <div class="field full"><label for="f-species">Familiar</label><select id="f-species"></select></div>
+          <div class="field"><label for="f-stars">Mastery stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
+          <div class="field"><label for="f-seed">Genome seed</label><input type="text" id="f-seed" value="nib:demo"></div>
+          <div class="field full"><label for="f-progress">Egg progress <span class="value" id="f-progress-value">0 / 10</span></label><input type="range" id="f-progress" min="0" max="9" value="0"></div>
+          <div class="field"><label for="f-found">Species found</label><input type="number" id="f-found" min="1" max="12" value="1"></div>
+          <div class="field"><label for="f-hatches">Hatches</label><input type="number" id="f-hatches" min="0" value="0"></div>
+          <div class="field"><label for="f-edits">Edits</label><input type="number" id="f-edits" min="0" value="0"></div>
+          <div class="field"><label for="f-green">Green tests</label><input type="number" id="f-green" min="0" value="0"></div>
+          <div class="field"><label for="f-commits">Commits</label><input type="number" id="f-commits" min="0" value="0"></div>
+          <div class="field"><label for="f-glyphs">Footer glyphs</label><select id="f-glyphs"><option value="emoji">emoji</option><option value="ascii">ascii</option></select></div>
+          <div class="field full"><button class="btn primary" type="button" id="copy-card">Copy card</button> <button class="btn" type="button" id="copy-footer">Copy footer</button> <button class="btn ghost" type="button" id="card-reset">Reset</button> <span class="copy-state" id="copy-state"></span></div>
+        </form>
+
+        <div class="output">
+          <div class="output-head"><h3>Card</h3><span class="faint mono" style="font-size:11px">48 columns · plain ASCII</span></div>
+          <pre class="card" id="card-out" aria-live="polite"></pre>
+          <div class="output-head"><h3>Footer</h3><span class="faint mono" style="font-size:11px">follows your glyph setting</span></div>
+          <pre class="footer" id="footer-out" aria-live="polite"></pre>
+        </div>
+      </div>
+      <div class="note info" style="margin-top:16px">
+        This preview mirrors <code>hooks/quest/card.ts</code>. The real card reads your save; the
+        numbers here are only for exploring the layout.
+      </div>
+    </section>
+
+    <section id="architecture">
+      <p class="kicker">How it is built</p>
+      <h2>Architecture</h2>
+      <p class="lead">
+        A Claude Code plugin in one module: hooks observe the session, a pure engine turns actions
+        into points, and one save value lives in the plugin store. Nothing here calls a model or
+        opens a socket.
+      </p>
+
+      <div class="grid grid-2" style="margin-top:18px; align-items:start">
+        <article class="card">
+          <h3>Layout</h3>
+          <div class="tree" style="margin-top:10px">
+            claude-quest/<br>
+            ├── .claude-plugin/marketplace.json <span class="c">marketplace</span><br>
+            ├── plugins/quest/<br>
+            │&nbsp;&nbsp; ├── .claude-plugin/plugin.json <span class="c">manifest + options</span><br>
+            │&nbsp;&nbsp; ├── .claude-plugin/icon.png <span class="c">listing icon</span><br>
+            │&nbsp;&nbsp; ├── hooks/hooks.json <span class="c">module entry</span><br>
+            │&nbsp;&nbsp; ├── hooks/register.ts <span class="c">hook wiring + save lifecycle</span><br>
+            │&nbsp;&nbsp; ├── hooks/quest/ <span class="c">actions · engine · save · card · sheet · sprite · catalog</span><br>
+            │&nbsp;&nbsp; └── tests/ <span class="c">engine, hooks, sprite</span><br>
+            ├── tools/ <span class="c">sprite + icon generators, docs builder</span><br>
+            ├── docs/index.html <span class="c">this page</span><br>
+            ├── LICENSE<br>
+            └── README.md
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Hooks</h3>
+          <table>
+            <tbody>
+              <tr><td><code>session.start</code></td><td>Binds the engine surface, registers <code>/quest</code> and <code>/card</code>, loads the save.</td></tr>
+              <tr><td><code>classic.SessionStart</code></td><td>On clear, resume or fork: re-reads cwd and project root, reloads the save, then continues.</td></tr>
+              <tr><td><code>tool.call</code></td><td>Classifies the finished tool call, updates the egg. Reads a file first for <code>Write</code>/<code>NotebookEdit</code> deletions.</td></tr>
+              <tr><td><code>turn.complete</code></td><td>Flushes the save through one serialized queue.</td></tr>
+              <tr><td><code>session.end</code></td><td>Flushes the save before the session closes.</td></tr>
+              <tr><td><code>command.run</code></td><td><code>quest</code> opens the pane; <code>card</code> is the only command that returns text.</td></tr>
+              <tr><td><code>ui.render</code></td><td>The band above the prompt, the pane tabs, or the desktop widget.</td></tr>
+              <tr><td><code>ui.close</code></td><td>Tracks whether the pane is open so auto-open does not fight a person.</td></tr>
+            </tbody>
+          </table>
+        </article>
+      </div>
+
+      <div class="grid grid-2" style="margin-top:16px; align-items:start">
+        <article class="card">
+          <h3>Save shape</h3>
+          <pre><code>{
+  "schemaVersion": 2,
+  "activeSpeciesId": "nib",
+  "progress": 7,
+  "hatches": 4,
+  "roster": [
+    { "speciesId": "nib", "stars": 3,
+      "genomeSeed": "…", "firstFoundAt": 0, "lastFoundAt": 0 }
+  ],
+  "stats": { "edits": 12, "testsGreen": 8, "commits": 6, … },
+  "log": [ { "at": 0, "text": "Committed (+5)" } ],
+  "createdAt": 0,
+  "updatedAt": 0
+}</code></pre>
+          <p class="faint" style="font-size:12px">Normalized on read: unknown species, bad numbers and duplicate entries are dropped or clamped.</p>
+        </article>
+        <article class="card">
+          <h3>Invariants</h3>
+          <ul class="clean">
+            <li>No model call, no network request, no MCP tool.</li>
+            <li>No text is sent to the model from a hook; only <code>/card</code> answers with text.</li>
+            <li>No file is written outside Claude Code's plugin store; the repo is never edited.</li>
+            <li>The save is written with a version; a conflicting write merges instead of clobbering.</li>
+            <li>Every hook tolerates an event shape it does not know.</li>
+            <li>Play spends no tokens.</li>
+          </ul>
+        </article>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3>Test inventory</h3>
+        <p>Declared in <code>plugins/quest/tests/</code>. Counts are read at build time.</p>
+        <div id="test-inventory" class="grid grid-3" style="margin-top:10px"></div>
+        <pre><code>cd plugins/quest
+npx -y -p typescript@5.9.3 tsc -p tsconfig.json
+npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
+npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
+      </div>
+    </section>
+
+    <section id="install">
+      <p class="kicker">Run it</p>
+      <h2>Install</h2>
+      <div class="grid grid-2" style="margin-top:18px; align-items:start">
+        <article class="card">
+          <h3>From the marketplace</h3>
+          <pre><code>/plugin marketplace add tolgasumer/claude-quest
+/plugin install quest@quest-market</code></pre>
+          <p>Then restart the session. A band appears above the prompt with your familiar and the egg.</p>
+          <h3 style="margin-top:18px">From a checkout</h3>
+          <pre><code>claude --plugin-dir ./plugins/quest</code></pre>
+          <p>Type <code>/quest</code> for the field guide, or <code>/card</code> for the share card.</p>
+        </article>
+        <article class="card">
+          <h3>Options</h3>
+          <table>
+            <tbody>
+              <tr><td><code>keeperName</code></td><td><code>Keeper</code></td><td>The name on the guide and card.</td></tr>
+              <tr><td><code>panel</code></td><td><code>command</code></td><td><code>auto</code> opens at 144+ columns; <code>command</code> only on <code>/quest</code>; <code>off</code> never.</td></tr>
+              <tr><td><code>glyphs</code></td><td><code>emoji</code></td><td><code>ascii</code> switches to plain text for narrow or misaligned terminals.</td></tr>
+              <tr><td><code>testPattern</code></td><td>empty</td><td>Extra regex; a matching shell command counts as a test run.</td></tr>
+              <tr><td><code>bashSignals</code></td><td><code>true</code></td><td>Off earns from file edits alone.</td></tr>
+            </tbody>
+          </table>
+          <h3 style="margin-top:18px">Credits</h3>
+          <p class="muted" style="font-size:13px">
+            Sprites are converted from <a href="https://opengameart.org/content/tiny-creatures">Tiny Creatures</a>
+            by Clint Bellanger, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.
+            The plugin code is <a href="https://github.com/tolgasumer/claude-quest/blob/main/LICENSE">MIT</a>.
+            A full provenance list lives in <code>plugins/quest/NOTICE</code>.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <section id="changelog">
+      <p class="kicker">Recent history</p>
+      <h2>Changelog</h2>
+      <p class="lead">The last commits on the default branch, read from git when this page was built.</p>
+      <div class="commit-list" id="commits"></div>
+      <p style="margin-top:14px"><a href="https://github.com/tolgasumer/claude-quest/commits/main">All commits on GitHub</a></p>
+      <footer class="page-foot">
+        <span id="foot-build">Generated —</span>
+        <span>Source: <a href="https://github.com/tolgasumer/claude-quest">tolgasumer/claude-quest</a>. Rebuild with <code>node tools/build_docs.mjs --check</code>.</span>
+      </footer>
+    </section>
+  </main>
+</div>
+
+<script id="quest-data" type="application/json">__QUEST_DATA__</script>
+<script>
+(() => {
+  "use strict";
+
+  const data = JSON.parse(document.getElementById("quest-data").textContent);
+  const species = data.species;
+  const constants = data.constants;
+  const epithets = data.epithets;
+  const rarityOrder = ["common", "uncommon", "rare", "anomaly"];
+  const rarityRank = { common: 0, uncommon: 1, rare: 2, anomaly: 3 };
+  const INDEX_CHARS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+  const MAX_STARS = constants.maxStars;
+  const HATCH_COST = constants.hatchCost;
+  const CARD_WIDTH = 48;
+  const PORTRAIT_COLUMNS = 16;
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+
+  // ---------------------------------------------------------------- status
+  const status = data.status;
+  const checks = status.checks || { items: [] };
+  const passed = checks.items.filter((item) => item.status === "pass").length;
+
+  $("brand-icon").src = data.icon;
+  $("hero-icon").src = data.icon;
+  $("chip-version").textContent = status.version;
+  $("chip-tests").textContent = String(status.tests.declared);
+  $("chip-license").textContent = status.license;
+  $("side-version").textContent = "v" + status.version;
+  $("side-build").textContent = "built " + data.generatedAt.slice(0, 10);
+  $("stat-version").textContent = "v" + status.version;
+  $("stat-description").textContent = status.description;
+  $("stat-tests").textContent = String(status.tests.declared);
+  $("stat-testfiles").textContent = status.tests.files.map((file) => file.name.replace(".test.ts", "")).join(" · ");
+  $("stat-commit").textContent = status.lastCommit.hash;
+  $("stat-commit-date").textContent = status.lastCommit.date + " · " + status.lastCommit.subject;
+  $("stat-tree").textContent = status.dirty ? "dirty" : "clean";
+  $("stat-branch").textContent = "branch " + status.branch;
+
+  if (checks.items.length === 0) {
+    $("chip-check").textContent = "no check run";
+    $("health-dot").className = "dot warn";
+  } else {
+    const failed = checks.items.some((item) => item.status !== "pass");
+    $("chip-check").textContent = failed ? "a check failed" : "all checks pass";
+    $("health-dot").className = "dot" + (failed ? " bad" : "");
+  }
+
+  const checksEl = $("checks");
+  if (checks.items.length === 0) {
+    checksEl.innerHTML = '<div class="check"><span class="status unknown">unknown</span><span class="name">No checks recorded</span><span class="detail">run --check</span></div>';
+  } else {
+    checksEl.innerHTML = checks.items.map((item) =>
+      '<div class="check"><span class="status ' + esc(item.status) + '">' + esc(item.status) +
+      '</span><span class="name">' + esc(item.name) + '</span><span class="muted" style="font-size:12px">' +
+      esc(item.summary) + '</span><span class="detail">' + esc(item.command) + '</span></div>'
+    ).join("");
+    $("checks-stamp").textContent = "Checked " + checks.checkedAt.slice(0, 10) + " at " + checks.commit + " · " + passed + "/" + checks.items.length + " pass";
+  }
+  if (!data.icon) { $("brand-icon").style.display = "none"; }
+
+  $("test-inventory").innerHTML = status.tests.files.map((file) =>
+    '<div class="card" style="padding:12px 14px"><span class="label">' + esc(file.name) +
+    '</span><div class="big" style="font-size:22px">' + file.count + '</div><p class="faint" style="margin:0">test cases</p></div>'
+  ).join("");
+
+  // ------------------------------------------------------------- navigation
+  const links = Array.from(document.querySelectorAll("#nav a"));
+  const sections = links.map((link) => document.querySelector(link.getAttribute("href"))).filter(Boolean);
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      const id = "#" + entry.target.id;
+      for (const link of links) link.classList.toggle("active", link.getAttribute("href") === id);
+    }
+  }, { rootMargin: "-35% 0px -55% 0px", threshold: 0 });
+  sections.forEach((section) => observer.observe(section));
+
+  // ---------------------------------------------------------------- sprites
+  function rotateHue(hex, degrees) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255;
+    const g = parseInt(hex.slice(3, 5), 16) / 255;
+    const b = parseInt(hex.slice(5, 7), 16) / 255;
+    const max = Math.max(r, g, b);
+    const min = Math.min(r, g, b);
+    const lightness = (max + min) / 2;
+    if (max === min) return hex;
+    const delta = max - min;
+    const saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min);
+    let hue;
+    if (max === r) hue = ((g - b) / delta + (g < b ? 6 : 0)) * 60;
+    else if (max === g) hue = ((b - r) / delta + 2) * 60;
+    else hue = ((r - g) / delta + 4) * 60;
+    hue = (hue + degrees + 360) % 360;
+    const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation;
+    const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1));
+    const m = lightness - chroma / 2;
+    const sector = Math.floor(hue / 60);
+    const rgb = sector === 0 ? [chroma, x, 0] : sector === 1 ? [x, chroma, 0] : sector === 2 ? [0, chroma, x]
+      : sector === 3 ? [0, x, chroma] : sector === 4 ? [x, 0, chroma] : [chroma, 0, x];
+    const channel = (value) => Math.round((value + m) * 255).toString(16).padStart(2, "0");
+    return "#" + channel(rgb[0]) + channel(rgb[1]) + channel(rgb[2]);
+  }
+
+  function paletteOf(tile, prismatic) {
+    return prismatic ? tile.palette.map((color) => rotateHue(color, 150)) : tile.palette;
+  }
+
+  function colorAt(tile, palette, x, y) {
+    const glyph = (tile.rows[y] || "")[x] || ".";
+    if (glyph === ".") return null;
+    const index = INDEX_CHARS.indexOf(glyph);
+    return index < 0 ? null : (palette[index] || null);
+  }
+
+  function spriteHtml(sp, prismatic) {
+    const tile = data.tileSprites[sp.id];
+    if (!tile) return '<span class="faint">no tile</span>';
+    const palette = paletteOf(tile, prismatic);
+    const rows = [];
+    for (let y = 0; y + 1 < tile.rows.length; y += 2) {
+      let spans = "";
+      let last = null;
+      let buffer = "";
+      const flush = () => {
+        if (buffer === "") return;
+        const style = last && last.bg
+          ? 'color:' + last.color + ";background:" + last.bg
+          : 'color:' + (last ? last.color : "inherit");
+        spans += '<span style="' + style + '">' + buffer + "</span>";
+        buffer = "";
+      };
+      for (let x = 0; x < 16; x += 1) {
+        const top = colorAt(tile, palette, x, y);
+        const bottom = colorAt(tile, palette, x, y + 1);
+        let glyph = " ";
+        let color = null;
+        let bg = null;
+        if (top && bottom) {
+          if (top === bottom) { glyph = "█"; color = top; }
+          else { glyph = "▀"; color = top; bg = bottom; }
+        } else if (top) { glyph = "▀"; color = top; }
+        else if (bottom) { glyph = "▄"; color = bottom; }
+        const key = color + "|" + bg + "|" + (color ? "x" : " ");
+        if (last && last.key === key) buffer += glyph;
+        else { flush(); last = { key, color, bg }; buffer = glyph; }
+      }
+      flush();
+      rows.push("<div>" + spans + "</div>");
+    }
+    return '<div class="sprite" style="font-size:var(--sprite-size,14px)">' + rows.join("") + "</div>";
+  }
+
+  function stampOf(id) {
+    const tile = data.tileSprites[id];
+    if (!tile) return [];
+    const rows = [];
+    for (let y = 0; y + 1 < tile.rows.length; y += 2) {
+      let line = "";
+      for (let x = 0; x < 16; x += 1) {
+        line += ((tile.rows[y] || "")[x] || ".") !== "." || ((tile.rows[y + 1] || "")[x] || ".") !== "." ? "#" : " ";
+      }
+      rows.push(line);
+    }
+    while (rows.length && rows[0].trim() === "") rows.shift();
+    while (rows.length && rows[rows.length - 1].trim() === "") rows.pop();
+    return rows;
+  }
+
+  // ------------------------------------------------------------- epithets
+  function hashOf(text) {
+    let hash = 0x811c9dc5;
+    for (let index = 0; index < text.length; index += 1) {
+      hash ^= text.charCodeAt(index);
+      hash = Math.imul(hash, 0x01000193) >>> 0;
+    }
+    return hash >>> 0;
+  }
+  function epithetOf(seed) {
+    return epithets[hashOf("epithet:" + seed) % epithets.length] || "the Curious";
+  }
+  function titledName(name, seed) {
+    return name + " " + epithetOf(seed);
+  }
+
+  // ------------------------------------------------------------ familiars
+  let rarityFilter = "all";
+  let showPrismatic = false;
+  const grid = $("familiar-grid");
+  const sorted = [...species].sort((left, right) =>
+    rarityRank[right.rarity] - rarityRank[left.rarity] || left.name.localeCompare(right.name));
+
+  function renderFamiliars() {
+    grid.innerHTML = sorted.map((sp) => {
+      const hidden = rarityFilter !== "all" && sp.rarity !== rarityFilter;
+      return '<article class="familiar" data-rarity="' + sp.rarity + '"' + (hidden ? " hidden" : "") + ">" +
+        '<div class="familiar-art rarity-' + sp.rarity + '">' + spriteHtml(sp, showPrismatic) + "</div>" +
+        '<div class="familiar-body">' +
+        "<h3>" + esc(sp.name) + ' <span class="epithet">' + esc(epithetOf(sp.id + ":demo")) + "</span></h3>" +
+        '<div class="pills"><span class="pill ' + sp.rarity + '">' + esc(sp.rarity) + "</span>" +
+        '<span class="pill">' + esc(sp.affinity) + "</span>" +
+        '<span class="pill">' + esc(sp.body) + "</span></div>" +
+        "<p>" + esc(sp.flavor) + "</p>" +
+        '<div class="familiar-foot"><span><span class="glyph">' + esc(sp.glyph) + '</span> <span class="ascii">' + esc(sp.ascii) + "</span></span>" +
+        '<button class="btn small" data-use="' + sp.id + '">Use in card</button></div>' +
+        "</div></article>";
+    }).join("");
+  }
+  renderFamiliars();
+
+  document.querySelectorAll("[data-rarity]").forEach((button) => {
+    button.addEventListener("click", () => {
+      rarityFilter = button.getAttribute("data-rarity");
+      document.querySelectorAll("[data-rarity]").forEach((other) =>
+        other.setAttribute("aria-pressed", String(other === button)));
+      renderFamiliars();
+    });
+  });
+
+  $("prismatic-toggle").addEventListener("change", (event) => {
+    showPrismatic = event.target.checked;
+    renderFamiliars();
+  });
+
+  // ------------------------------------------------------------ card maker
+  const fields = {
+    keeper: $("f-keeper"),
+    repo: $("f-repo"),
+    species: $("f-species"),
+    stars: $("f-stars"),
+    seed: $("f-seed"),
+    progress: $("f-progress"),
+    found: $("f-found"),
+    hatches: $("f-hatches"),
+    edits: $("f-edits"),
+    green: $("f-green"),
+    commits: $("f-commits"),
+    glyphs: $("f-glyphs"),
+  };
+
+  fields.species.innerHTML = sorted.map((sp) =>
+    '<option value="' + sp.id + '">' + esc(sp.name) + " · " + esc(sp.rarity) + "</option>").join("");
+  fields.species.value = "nib";
+
+  function cellsOf(text) {
+    let width = 0;
+    for (const glyph of text) {
+      const code = glyph.codePointAt(0) || 0;
+      if (code === 0xfe0f || code === 0x200d || (code >= 0x0300 && code <= 0x036f)) continue;
+      width += (code >= 0x1100 && code <= 0x115f) || (code >= 0x2e80 && code <= 0xa4cf) ||
+        (code >= 0xac00 && code <= 0xd7a3) || (code >= 0xf900 && code <= 0xfaff) ||
+        (code >= 0xfe30 && code <= 0xfe6f) || (code >= 0xff00 && code <= 0xff60) ||
+        (code >= 0xffe0 && code <= 0xffe6) || (code >= 0x2600 && code <= 0x27bf) ||
+        (code >= 0x1f000 && code <= 0x1faff) ? 2 : 1;
+    }
+    return width;
+  }
+  function clip(text, width) {
+    if (width <= 0) return "";
+    if (cellsOf(text) <= width) return text;
+    let kept = "";
+    let used = 0;
+    for (const glyph of text) {
+      const code = glyph.codePointAt(0) || 0;
+      const size = code === 0xfe0f || code === 0x200d ? 0 : cellsOf(glyph);
+      if (used + size > width - 1) break;
+      kept += glyph;
+      used += size;
+    }
+    return kept + "…";
+  }
+  function fit(text, width) {
+    const cut = clip(text, width);
+    return cut + " ".repeat(Math.max(0, width - cellsOf(cut)));
+  }
+  function lineOf(text, width) {
+    return "| " + fit(text, width - 4).replaceAll("…", "~") + " |";
+  }
+  function asciiOf(text) {
+    return String(text).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^\x20-\x7e]/gu, "?");
+  }
+  function ruleOf(width) {
+    return "+" + "-".repeat(width - 2) + "+";
+  }
+  function commaOf(value) {
+    return String(Math.max(0, Math.floor(Number(value) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  function barOf(progress, width) {
+    const safe = Math.min(1, Math.max(0, progress));
+    const filled = Math.round(safe * Math.max(4, width));
+    return "=".repeat(filled) + "-".repeat(Math.max(4, width) - filled);
+  }
+  function starText(stars, glyphs) {
+    const filled = Math.min(3, Math.max(0, Math.floor(stars)));
+    const full = glyphs === "ascii" ? "*" : "★";
+    const empty = glyphs === "ascii" ? "-" : "☆";
+    return full.repeat(filled) + empty.repeat(3 - filled);
+  }
+  function cardText(state) {
+    const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
+    const width = CARD_WIDTH;
+    const rows = [ruleOf(width), lineOf("CLAUDE QUEST - FIELD CARD", width), ruleOf(width)];
+    rows.push(lineOf("Keeper    " + asciiOf(state.keeper), width));
+    if (state.repo.trim() !== "") rows.push(lineOf("Repo      " + asciiOf(state.repo.trim()), width));
+    rows.push(ruleOf(width));
+    const stamp = stampOf(sp.id);
+    const indent = " ".repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)));
+    for (const line of stamp) rows.push(lineOf(indent + line, width));
+    rows.push(lineOf("", width));
+    rows.push(lineOf("  " + titledName(sp.name, state.seed || sp.id + ":demo"), width));
+    const prismatic = state.stars >= MAX_STARS ? " | prismatic" : "";
+    rows.push(lineOf("  " + sp.rarity + " | " + data.affinityLabels[sp.affinity] + prismatic + " | " + starText(state.stars, "ascii"), width));
+    rows.push(ruleOf(width));
+    rows.push(lineOf("Egg       " + barOf(state.progress / HATCH_COST, 10) + " " + state.progress + "/" + HATCH_COST, width));
+    rows.push(lineOf("Found     " + commaOf(state.found) + " / " + commaOf(species.length) + " species | " + commaOf(state.hatches) + " hatches", width));
+    rows.push(lineOf("Work      " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " green | " + commaOf(state.commits) + " commits", width));
+    rows.push(ruleOf(width));
+    return rows.join("\n");
+  }
+  function footerLine(state) {
+    const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
+    const mark = state.glyphs === "ascii" ? "*" : "🧬";
+    const pieces = [
+      mark + " " + sp.name + " " + starText(state.stars, state.glyphs),
+      ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),
+      commaOf(state.found) + "/" + commaOf(species.length) + " found",
+      commaOf(state.edits) + " edits | " + commaOf(state.green) + " green",
+    ];
+    return pieces.join(" | ");
+  }
+
+  function stateOfForm() {
+    return {
+      keeper: fields.keeper.value || "Keeper",
+      repo: fields.repo.value,
+      speciesId: fields.species.value,
+      stars: Number(fields.stars.value),
+      seed: fields.seed.value,
+      progress: Number(fields.progress.value),
+      found: Math.max(1, Math.min(species.length, Number(fields.found.value) || 1)),
+      hatches: Math.max(0, Number(fields.hatches.value) || 0),
+      edits: Math.max(0, Number(fields.edits.value) || 0),
+      green: Math.max(0, Number(fields.green.value) || 0),
+      commits: Math.max(0, Number(fields.commits.value) || 0),
+      glyphs: fields.glyphs.value,
+    };
+  }
+
+  function renderCard() {
+    const state = stateOfForm();
+    $("f-progress-value").textContent = state.progress + " / " + HATCH_COST;
+    $("card-out").textContent = cardText(state);
+    $("footer-out").textContent = footerLine(state);
+  }
+
+  $("card-form").addEventListener("input", renderCard);
+  fields.species.addEventListener("change", () => {
+    fields.seed.value = fields.species.value + ":demo";
+    renderCard();
+  });
+  renderCard();
+
+  $("card-reset").addEventListener("click", () => {
+    fields.keeper.value = "Keeper";
+    fields.repo.value = "claude-quest";
+    fields.species.value = "nib";
+    fields.stars.value = "1";
+    fields.seed.value = "nib:demo";
+    fields.progress.value = "0";
+    fields.found.value = "1";
+    fields.hatches.value = "0";
+    fields.edits.value = "0";
+    fields.green.value = "0";
+    fields.commits.value = "0";
+    fields.glyphs.value = "emoji";
+    renderCard();
+  });
+
+  function copyText(text, label) {
+    const done = () => {
+      $("copy-state").textContent = label + " copied";
+      setTimeout(() => { $("copy-state").textContent = ""; }, 1800);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(fallback);
+    } else fallback();
+    function fallback() {
+      const area = document.createElement("textarea");
+      area.value = text;
+      area.style.position = "fixed";
+      area.style.opacity = "0";
+      document.body.appendChild(area);
+      area.select();
+      try { document.execCommand("copy"); done(); } catch { $("copy-state").textContent = "copy failed"; }
+      area.remove();
+    }
+  }
+
+  $("copy-card").addEventListener("click", () => copyText($("card-out").textContent, "Card"));
+  $("copy-footer").addEventListener("click", () => copyText($("footer-out").textContent, "Footer"));
+
+  grid.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-use]");
+    if (!button) return;
+    const id = button.getAttribute("data-use");
+    fields.species.value = id;
+    fields.seed.value = id + ":demo";
+    renderCard();
+    location.hash = "#card";
+    $("copy-state").textContent = "Familiar loaded";
+    setTimeout(() => { $("copy-state").textContent = ""; }, 1600);
+  });
+
+  // --------------------------------------------------------------- sim
+  const sim = { progress: 0, hatches: 0, log: [] };
+  const segbar = $("segbar");
+  const simLog = $("sim-log");
+
+  function renderSim() {
+    segbar.innerHTML = Array.from({ length: HATCH_COST }, (_, index) =>
+      '<span class="seg' + (index < sim.progress ? " on" : "") + '"></span>').join("");
+    $("sim-count").textContent = "egg " + sim.progress + "/" + HATCH_COST + " · " + sim.hatches + (sim.hatches === 1 ? " hatch" : " hatches");
+    simLog.innerHTML = sim.log.slice(-7).map((entry) =>
+      '<li class="' + entry.kind + '">' + esc(entry.text) + "</li>").join("");
+  }
+
+  function logSim(text, kind) {
+    sim.log.push({ text, kind: kind || "" });
+  }
+
+  function hatch() {
+    const weights = data.rarityWeights;
+    const total = Object.values(weights).reduce((sum, value) => sum + value, 0);
+    let roll = Math.random() * total;
+    let rarity = "common";
+    for (const name of ["anomaly", "rare", "uncommon"]) {
+      if (roll < weights[name]) { rarity = name; break; }
+      roll -= weights[name];
+    }
+    const pool = species.filter((sp) => sp.rarity === rarity);
+    const sp = pool[Math.floor(Math.random() * pool.length)] || species[0];
+    sim.hatches += 1;
+    logSim((rarity === "anomaly" ? "ANOMALY — " : "HATCH — ") + sp.name + " (" + sp.rarity + ")!", "hatch");
+    document.querySelector(".sim").classList.add("hatch-pop");
+    setTimeout(() => document.querySelector(".sim").classList.remove("hatch-pop"), 750);
+  }
+
+  const POINTS = { edit: 1, delete: 4, green: 3, commit: 5, red: 0, ls: 0 };
+  const VERBS = {
+    edit: "Edit +1",
+    delete: "Removed 100+ lines +4",
+    green: "Green tests +3",
+    commit: "Commit +5",
+    red: "Red tests 0",
+    ls: "ls 0",
+  };
+
+  document.querySelectorAll("[data-add]").forEach((button) => {
+    button.addEventListener("click", () => {
+      const kind = button.getAttribute("data-add");
+      const points = POINTS[kind] || 0;
+      const next = sim.progress + points;
+      const tail = points > 0 ? " · egg " + (next % HATCH_COST) + "/" + HATCH_COST : " · egg unchanged";
+      logSim(VERBS[kind] + tail, points > 0 ? "big" : "");
+      if (points > 0) {
+        sim.progress = next;
+        while (sim.progress >= HATCH_COST) {
+          sim.progress -= HATCH_COST;
+          hatch();
+        }
+      }
+      if (next >= HATCH_COST) logSim("The egg cracked: overflow carries into the next egg.", "big");
+      renderSim();
+    });
+  });
+
+  $("sim-reset").addEventListener("click", () => {
+    sim.progress = 0;
+    sim.hatches = 0;
+    sim.log = [];
+    renderSim();
+  });
+
+  renderSim();
+
+  // ---------------------------------------------------------------- odds
+  const weights = data.rarityWeights;
+  const weightTotal = Object.values(weights).reduce((sum, value) => sum + value, 0);
+  const oddsColors = { common: "#b9a8ae", uncommon: "#8ee6a8", rare: "#8cc8ff", anomaly: "#ffd66b" };
+  $("odds").innerHTML = rarityOrder.map((rarity) => {
+    const percent = (weights[rarity] / weightTotal) * 100;
+    return '<div class="odds-row"><span class="pill ' + rarity + '">' + rarity + '</span>' +
+      '<span class="odds-track"><span class="odds-fill" style="width:' + percent + '%;background:' + oddsColors[rarity] + '"></span></span>' +
+      '<span class="num">' + percent.toFixed(1).replace(/\.0$/, "") + "%</span></div>";
+  }).join("");
+
+  // ------------------------------------------------------------ changelog
+  $("commits").innerHTML = data.commits.map((commit) =>
+    '<div class="commit"><code>' + esc(commit.hash) + "</code><time>" + esc(commit.date) + "</time>" +
+    '<span><a href="https://github.com/tolgasumer/claude-quest/commit/' + esc(commit.hash) + '">' + esc(commit.subject) + "</a></span></div>"
+  ).join("");
+
+  $("foot-build").textContent = "Built " + new Date(data.generatedAt).toUTCString() + " from " + status.lastCommit.hash + (status.dirty ? " (working tree dirty)" : "");
+})();
+</script>
+</body>
+</html>

@@ -4,7 +4,7 @@ import { hashOf } from './rng'
  * A patchling's epithet is seeded from its genome, so the same creature keeps
  * the same personality across sessions and machines without a name field.
  */
-const EPITHETS: readonly string[] = [
+export const EPITHETS: readonly string[] = [
   'the Patient',
   'the Nocturnal',
   'the Sleepy',

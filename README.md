@@ -28,6 +28,8 @@ claude --plugin-dir ./plugins/quest
 
 A band appears above the prompt with your current patchling. Type `/quest` for the field guide.
 
+For a generated, interactive overview of the project — status, economy, the whole cast, a live card maker and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with `node tools/build_docs.mjs --check`.
+
 ## What fills the egg
 
 | What you did | Points |
@@ -110,6 +112,14 @@ claude plugin test
 
 `claude plugin validate` reads the hooks module the way the engine does. `claude plugin test` runs the unit and hook tests in `tests/` with no session and no network.
 
+The docs page is generated from the catalog, sprite tiles, manifest, tests and git log:
+
+```bash
+node tools/build_docs.mjs --check
+```
+
+`--check` runs the typecheck, the tests and the validator first and records the result in `docs/checks.json`. Without it, the page reuses the last recorded checks.
+
 The engine writes `plugins/quest/.claude-plugin/types/claude-code/index.d.ts` when it loads the plugin. That file is ignored by git; without it, `tsc` cannot resolve `claude-code`.
 
 ## Credits
@@ -128,7 +138,8 @@ claude-quest/
 │   ├── hooks/register.ts             hook wiring
 │   ├── hooks/quest/                  save, egg engine, catalog, sprites, drawing, card
 │   └── tests/                        unit and hook tests
-├── tools/                            sprite and icon generators
+├── tools/                            sprite and icon generators, docs builder
+├── docs/index.html                   generated living documentation
 ├── LICENSE
 └── README.md
 ```

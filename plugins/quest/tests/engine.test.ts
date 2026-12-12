@@ -445,6 +445,15 @@ test('the share card is plain ASCII, with or without a familiar', () => {
   const asciiFooter = footerLine(withFamiliar, optionsOf({ glyphs: 'ascii' }), 'repo')
 
   for (const glyph of asciiFooter) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+
+  const decorated = cardText(
+    withFamiliar,
+    optionsOf({ keeperName: 'Tolga 🫧 Sümer' }),
+    'café 🫧',
+  )
+
+  for (const glyph of decorated) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+  expect(decorated).toContain('Tolga ? Sumer')
 })
 
 test('ascii-mode line sprites are plain ASCII', () => {

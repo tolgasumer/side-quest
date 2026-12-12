@@ -20,6 +20,20 @@ The script floods the black backdrop and the plum sticker outline away from the
 edges, then writes a 16×16 palette-index grid for each species. The species to
 tile mapping is at the top of the script and matches `plugins/quest/NOTICE`.
 
+## Build the living documentation
+
+`docs/index.html` is the single project overview. It is generated from the
+catalog, sprite tiles, manifest, test inventory and git log, with an optional
+fresh check run:
+
+```bash
+node tools/build_docs.mjs            # reuse the last recorded checks
+node tools/build_docs.mjs --check    # typecheck, tests and validate first
+```
+
+The source template is `tools/docs/template.html`; edit that, not the generated
+page. `--check` rewrites `docs/checks.json`, which the status panel reads.
+
 ## Regenerate the plugin icon
 
 ```bash
