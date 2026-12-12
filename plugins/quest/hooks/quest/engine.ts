@@ -1,4 +1,4 @@
-import { RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
+import { RARITY_WEIGHTS, SPECIES, speciesByRarity } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { pickOf, rollOf } from './rng'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
@@ -100,7 +100,7 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
 
     const label =
       existing.stars > before
-        ? `${species.name} reached ${'★'.repeat(existing.stars)}`
+        ? `${species.name} reached ${'*'.repeat(existing.stars)}`
         : `${species.name} is already at three stars`
 
     note(save, notes, label, action.at)
@@ -134,12 +134,17 @@ export function applyAction(save: Save, action: Action): Outcome {
   if (action.kind === 'edit' || action.kind === 'delete') {
     next.stats.edits += 1
     next.stats.linesDeleted += action.lines
+
+    if (action.kind === 'delete') note(next, notes, `Removed ${action.lines} lines (+4)`, action.at)
   } else if (action.kind === 'test-green') {
     next.stats.testsGreen += 1
+    note(next, notes, 'Green tests (+3)', action.at)
   } else if (action.kind === 'test-red') {
     next.stats.testsRed += 1
+    note(next, notes, 'Red tests (0)', action.at)
   } else if (action.kind === 'commit') {
     next.stats.commits += 1
+    note(next, notes, 'Committed (+5)', action.at)
   }
 
   const points = pointsOf(action.kind)
@@ -198,8 +203,4 @@ export function setActive(save: Save, speciesId: string, now: number): Save {
 
 export function completionOf(save: Save): { found: number; total: number } {
   return { found: save.roster.length, total: SPECIES.length }
-}
-
-export function speciesOfOwned(entry: Owned | null): Species | null {
-  return entry === null ? null : speciesOf(entry.speciesId)
 }

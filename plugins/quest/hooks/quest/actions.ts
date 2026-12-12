@@ -3,33 +3,65 @@ import type { Action, ToolEvent } from './types'
 
 const WRITE_TOOLS = new Set(['Edit', 'Write', 'MultiEdit', 'NotebookEdit'])
 
-const TEST_PATTERNS: readonly RegExp[] = [
-  /\b(?:npm|pnpm|yarn|bun)\s+(?:run\s+)?test\b/,
-  /\bpytest\b/,
-  /\bgo\s+test\b/,
-  /\bcargo\s+test\b/,
-  /\bvitest\b/,
-  /\bjest\b/,
-  /\bmake\s+test\b/,
-  /\bctest\b/,
-  /\bphpunit\b/,
-  /\btox\b/,
-  /\bdotnet\s+test\b/,
-  /\bmix\s+test\b/,
-  /\brspec\b/,
-  /\bdeno\s+test\b/,
-  /\bmvn\b[^\n]*\b(?:test|verify|check)\b/,
-  /\bgradlew?\b[^\n]*\b(?:test|check|verify)\b/,
-  /\b(?:mise|nix)\b[^\n]*\b(?:test|verify)\b/,
+/** Commands that only look at the world. A test name in their arguments is not a test run. */
+const READ_ONLY_COMMANDS = new Set([
+  'cat',
+  'cd',
+  'date',
+  'df',
+  'dir',
+  'du',
+  'echo',
+  'file',
+  'find',
+  'git',
+  'grep',
+  'head',
+  'less',
+  'ls',
+  'man',
+  'more',
+  'printf',
+  'pwd',
+  'rg',
+  'sort',
+  'stat',
+  'tail',
+  'tree',
+  'type',
+  'uniq',
+  'wc',
+  'where',
+  'which',
+  'whoami',
+])
+
+/** Wrappers that stand before the command that actually runs. */
+const WRAPPERS = new Set(['command', 'env', 'exec', 'nohup', 'sudo', 'time'])
+
+/**
+ * A test run must start the shell segment. This keeps `cat vitest.config.ts`,
+ * `echo pytest` and a test name inside an argument from paying out.
+ */
+const TEST_COMMANDS: readonly RegExp[] = [
+  /^(?:npm|pnpm|yarn|bun)\s+(?:(?:--?\S+)\s+)*(?:run\s+)?test(?::[A-Za-z0-9:_-]+)?(?:\s|$)/i,
+  /^(?:npx|pnpx|bunx)\s+(?:(?:--?\S+)\s+)*(?:vitest|jest|mocha|ava|tap|playwright|cypress)(?:\s|$)/i,
+  /^(?:python(?:3)?\s+-m\s+)?(?:vitest|jest|mocha|ava|tap|pytest|tox|phpunit|rspec|ctest|playwright|cypress)(?:\s|$)/i,
+  /^(?:bundle\s+exec\s+)?rspec(?:\s|$)/i,
+  /^(?:go|cargo|dotnet|mix|deno|make)\s+test(?:\s|$)/i,
+  /^(?:mvn|gradlew?|mise|nix)\b[^\n]*\b(?:test|verify|check|it)\b/i,
+  /^(?:\.{0,2}[\\/])?(?:\S*[\\/])?(?:vitest|jest|mocha|ava|pytest|phpunit|rspec)(?:\s|$)/i,
+  /^(?:\.{0,2}[\\/])?(?:\S*[\\/])?(?:gradlew|mvnw)(?:\s+(?:--?\S+))*\s+(?:test|check|verify|it)(?:\s|$)/i,
 ]
 
-const COMMIT_PATTERN = /\bgit\s+commit\b/
+const COMMIT_COMMAND =
+  /^git(?:\s+(?:(?:-C|-c|--git-dir|--work-tree|--namespace)\s+\S+|--no-pager|--paginate|-p|--no-optional-locks))*\s+commit(?:\s|$)/i
 
 export function countLines(text: string): number {
   return text === '' ? 0 : text.split('\n').length
 }
 
-/** Lines an edit removes. A Write has no old text, so it removes none. */
+/** Lines an edit removes. A Write has no old text unless the hook read it first. */
 export function deletedLinesOf(event: ToolEvent): number {
   if (event.edits.length > 0) {
     let total = 0
@@ -44,15 +76,59 @@ export function deletedLinesOf(event: ToolEvent): number {
   return Math.max(0, countLines(event.oldText) - countLines(event.newText))
 }
 
-export function isTestCommand(command: string, extra: string): boolean {
-  if (TEST_PATTERNS.some(pattern => pattern.test(command))) return true
-  if (extra === '') return false
+/** Split a pipeline into the commands a shell would actually run. */
+function segmentsOf(command: string): string[] {
+  return command
+    .split(/&&|\|\||[;|\n]/)
+    .map(segment => segment.trim())
+    .filter(segment => segment !== '')
+}
 
-  try {
-    return new RegExp(extra, 'i').test(command)
-  } catch {
-    return false
+/** Drop leading `NAME=value` assignments and wrappers, leaving the command itself. */
+function commandOf(segment: string): string {
+  let rest = segment.replace(/^(?:[A-Za-z_][A-Za-z0-9_]*=\S*\s+)+/, '').trim()
+
+  for (;;) {
+    const word = (rest.split(/\s+/)[0] ?? '').toLowerCase()
+
+    if (!WRAPPERS.has(word)) return rest
+
+    rest = rest.slice(word.length).trim()
   }
+}
+
+function wordOf(segment: string): string {
+  return (commandOf(segment).split(/\s+/)[0] ?? '').toLowerCase()
+}
+
+export function isTestCommand(command: string, extra: string): boolean {
+  for (const segment of segmentsOf(command)) {
+    if (READ_ONLY_COMMANDS.has(wordOf(segment))) continue
+
+    const rest = commandOf(segment)
+
+    if (TEST_COMMANDS.some(pattern => pattern.test(rest))) return true
+
+    if (extra !== '') {
+      try {
+        if (new RegExp(extra, 'i').test(rest)) return true
+      } catch {
+        return false
+      }
+    }
+  }
+
+  return false
+}
+
+export function isCommitCommand(command: string): boolean {
+  return segmentsOf(command).some(segment => COMMIT_COMMAND.test(commandOf(segment)))
+}
+
+function isReadOnly(command: string): boolean {
+  const segments = segmentsOf(command)
+
+  return segments.length > 0 && segments.every(segment => READ_ONLY_COMMANDS.has(wordOf(segment)))
 }
 
 /**
@@ -83,8 +159,9 @@ export function actionOf(event: ToolEvent, options: Options, seed: string): Acti
 
   if (event.tool !== 'Bash' || !options.bashSignals) return null
 
+  if (isCommitCommand(event.command)) return { ...base, kind: 'commit' }
   if (isTestCommand(event.command, options.testPattern)) return { ...base, kind: 'test-green' }
-  if (COMMIT_PATTERN.test(event.command)) return { ...base, kind: 'commit' }
+  if (isReadOnly(event.command)) return null
 
   return { ...base, kind: 'bash' }
 }

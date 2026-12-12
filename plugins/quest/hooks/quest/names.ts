@@ -7,14 +7,12 @@ import { hashOf } from './rng'
 const EPITHETS: readonly string[] = [
   'the Patient',
   'the Nocturnal',
-  'the Semicolon-Eater',
-  'the Unmerged',
-  'the Well-Tested',
+  'the Sleepy',
+  'the Sunny',
+  'the Gentle',
   'the Flaky',
   'the Mercurial',
   'the Methodical',
-  'the Caffeinated',
-  'the Rebased',
   'the Curious',
   'the Quiet',
   'the Ambitious',
@@ -22,9 +20,11 @@ const EPITHETS: readonly string[] = [
   'the Stubborn',
   'the Luminous',
   'the Cautious',
-  'the Irreproducible',
+  'the Dreamy',
   'the Half-Asleep',
   'the Victorious',
+  'the Bouncy',
+  'the Cozy',
 ]
 
 export function epithetOf(seed: string): string {

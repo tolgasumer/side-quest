@@ -4,14 +4,14 @@ import { activeOwned, completionOf } from './engine'
 import { titledName } from './names'
 import type { Options } from './settings'
 import { spriteStamp } from './sprite'
-import { barOf, cellsOf, clip, commaOf, fit, starsOf } from './text'
+import { barOf, commaOf, fit, starsOf } from './text'
 import type { Save } from './types'
 
 const CARD_WIDTH = 48
 const PORTRAIT_COLUMNS = 16
 
 function lineOf(text: string, width: number): string {
-  return `| ${fit(text, width - 4)} |`
+  return `| ${fit(text, width - 4).replaceAll('…', '~')} |`
 }
 
 function ruleOf(width: number): string {
@@ -31,7 +31,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const active = activeOwned(save)
   const species = active === null ? null : speciesOf(active.speciesId)
   const { found, total } = completionOf(save)
-  const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST · FIELD CARD', width), ruleOf(width)]
+  const rows: string[] = [ruleOf(width), lineOf('CLAUDE QUEST - FIELD CARD', width), ruleOf(width)]
 
   rows.push(lineOf(`Keeper    ${options.keeperName}`, width))
 
@@ -49,24 +49,24 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
     rows.push(lineOf('', width))
     rows.push(lineOf(`  ${titledName(species.name, active.genomeSeed)}`, width))
 
-    const prismatic = active.stars >= MAX_STARS ? ' · prismatic' : ''
+    const prismatic = active.stars >= MAX_STARS ? ' | prismatic' : ''
 
     rows.push(
       lineOf(
-        `  ${RARITY_LABELS[species.rarity]} · ${AFFINITY_LABELS[species.affinity]}${prismatic} · ${starsOf(active.stars, 'ascii')}`,
+        `  ${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}${prismatic} | ${starsOf(active.stars, 'ascii')}`,
         width,
       ),
     )
   } else {
-    rows.push(lineOf('Familiar  —', width))
+    rows.push(lineOf('Familiar  -', width))
   }
 
   rows.push(ruleOf(width))
   rows.push(lineOf(`Egg       ${barOf(save.progress / HATCH_COST, 10, 'ascii')} ${save.progress}/${HATCH_COST}`, width))
-  rows.push(lineOf(`Found     ${commaOf(found)} / ${commaOf(total)} species · ${commaOf(save.stats.hatches)} hatches`, width))
+  rows.push(lineOf(`Found     ${commaOf(found)} / ${commaOf(total)} species | ${commaOf(save.stats.hatches)} hatches`, width))
   rows.push(
     lineOf(
-      `Work      ${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.commits)} commits`,
+      `Work      ${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green | ${commaOf(save.stats.commits)} commits`,
       width,
     ),
   )
@@ -90,21 +90,8 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
     `${mark} ${familiar}`,
     ...(repoName === '' ? [] : [repoName]),
     `${commaOf(found)}/${commaOf(total)} found`,
-    `${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green`,
+    `${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green`,
   ]
 
-  return pieces.join(' · ')
-}
-
-/** The card as one screen: the box, then a dim hint on how to get the next one. */
-export function cardHint(columns: number): string {
-  return clip('Share with /card --footer for a one-line version', columns)
-}
-
-export function cardWidth(): number {
-  return CARD_WIDTH
-}
-
-export function cardCells(text: string): number {
-  return Math.max(...text.split('\n').map(cellsOf))
+  return pieces.join(' | ')
 }

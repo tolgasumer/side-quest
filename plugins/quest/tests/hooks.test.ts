@@ -24,7 +24,13 @@ function storeOf(on: On, saved: Map<string, Held>): void {
     return { value: held?.value, version: held?.version ?? 0 }
   })
   on('store.set', ($, e) => {
-    const version = (saved.get(e.key)?.version ?? 0) + 1
+    const current = saved.get(e.key)?.version ?? 0
+
+    if (typeof e.ifVersion === 'number' && e.ifVersion !== current) {
+      return { value: { isSet: false, version: current } }
+    }
+
+    const version = current + 1
 
     saved.set(e.key, { value: e.value, version })
 
@@ -38,6 +44,7 @@ type Registered = { command: string; dispose: () => Promise<void> }
 function stubsOf(on: On, world: World): void {
   storeOf(on, world.saved)
   on('session.start', () => ({ cwd: '/work' }))
+  on('classic.SessionStart', () => ({}))
   on('command.register', ($, e) => {
     world.commands.push(e.name)
 
@@ -193,6 +200,36 @@ test('a hatch holds on the band until the next action', async ($, on) => {
   await after.unmount()
 })
 
+test('a stray read does not wipe the hatch reveal', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "one"' })
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "two"' })
+  await $.tool.call({ tool: 'Bash', command: 'ls -la' })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeDefined()
+  await ui.unmount()
+})
+
+test('the log records work deeds, not only hatches', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "ship"' })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  await ui.press({ key: 'log' })
+  expect(await ui.find({ type: 'Text', text: /Committed \(\+5\)/ })).toBeDefined()
+  await ui.unmount()
+})
+
 test('the pane draws the familiar, the field guide and the log', async ($, on) => {
   const world = newWorld()
 
@@ -296,6 +333,60 @@ test('a finished turn writes the save to the store', async ($, on) => {
   expect(written).toBeDefined()
   expect(written.stats.commits).toBe(1)
   expect(written.progress).toBe(5)
+})
+
+test('a conflicting write merges the other session instead of overwriting it', async ($, on) => {
+  const start = defaultSave(1_700_000_000_000)
+
+  start.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 1, lastFoundAt: 1 })
+  start.activeSpeciesId = 'nib'
+
+  const world = newWorld(start)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "ours"' })
+
+  // Another session landed a newer save before this turn flushed.
+  const remote = defaultSave(1_700_000_000_000)
+
+  remote.roster.push({ speciesId: 'mossbit', stars: 1, genomeSeed: 'b', firstFoundAt: 2, lastFoundAt: 2 })
+  remote.activeSpeciesId = 'mossbit'
+  remote.stats.commits = 3
+  remote.stats.points = 5
+  remote.progress = 5
+  world.saved.set('save', { value: remote, version: 2 })
+
+  await $.turn.complete(turnEnd('t'))
+
+  const written = saveOf(world)
+
+  expect(written.roster.map(entry => entry.speciesId).sort()).toEqual(['mossbit', 'nib'])
+  expect(written.stats.commits).toBe(3)
+  expect(written.stats.points).toBe(5)
+  expect(written.progress).toBe(5)
+  expect(world.saved.get('save')?.version).toBe(3)
+})
+
+test('a resume reloads the store instead of showing the old session', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const resumed = defaultSave(1_700_000_000_000)
+
+  resumed.roster.push({ speciesId: 'mossbit', stars: 1, genomeSeed: 'b', firstFoundAt: 1, lastFoundAt: 1 })
+  resumed.activeSpeciesId = 'mossbit'
+  world.saved.set('save', { value: resumed, version: 2 })
+
+  await $.classic.SessionStart({ source: 'resume', cwd: '/other' })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /Fern/ })).toBeDefined()
+  await ui.unmount()
 })
 
 test('a survey in the band is left to the survey', async ($, on) => {

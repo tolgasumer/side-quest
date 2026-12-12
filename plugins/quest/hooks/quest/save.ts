@@ -75,6 +75,92 @@ const logOf = (value: unknown): LogEntry[] => {
   return kept
 }
 
+/** True when the stored value was written by a newer build this one must not downgrade. */
+export function isFutureSave(raw: unknown): boolean {
+  if (typeof raw !== 'object' || raw === null) return false
+
+  const version = (raw as Record<string, unknown>).schemaVersion
+
+  return typeof version === 'number' && Number.isFinite(version) && version > SAVE_SCHEMA
+}
+
+const STAT_KEYS: readonly (keyof Stats)[] = [
+  'edits',
+  'linesDeleted',
+  'testsGreen',
+  'testsRed',
+  'commits',
+  'actions',
+  'points',
+  'hatches',
+  'duplicates',
+]
+
+/**
+ * Combines two saves without losing either side's roster, log or counters. Two
+ * sessions may earn at the same time; the union of their guides is safer than
+ * whichever snapshot happened to land last.
+ */
+export function mergeSaves(local: Save, remote: Save): Save {
+  const owned = new Map<string, Owned>()
+
+  for (const entry of [...remote.roster, ...local.roster]) {
+    const kept = owned.get(entry.speciesId)
+
+    if (kept === undefined) {
+      owned.set(entry.speciesId, { ...entry })
+      continue
+    }
+
+    kept.stars = Math.max(kept.stars, entry.stars)
+    kept.firstFoundAt = Math.min(kept.firstFoundAt, entry.firstFoundAt)
+    kept.lastFoundAt = Math.max(kept.lastFoundAt, entry.lastFoundAt)
+  }
+
+  const roster = [...owned.values()]
+  const stats = statsOf({})
+
+  for (const key of STAT_KEYS) stats[key] = Math.max(local.stats[key], remote.stats[key])
+
+  const seen = new Set<string>()
+  const log = [...local.log, ...remote.log]
+    .filter(entry => {
+      const key = `${entry.at}:${entry.text}`
+
+      if (seen.has(key)) return false
+
+      seen.add(key)
+
+      return true
+    })
+    .sort((left, right) => right.at - left.at)
+    .slice(0, LOG_LIMIT)
+  const hatches = Math.max(local.hatches, remote.hatches, stats.hatches)
+  const progress = Math.min(HATCH_COST - 1, Math.max(local.progress, remote.progress))
+
+  stats.hatches = Math.max(stats.hatches, hatches)
+  // Keep the normal invariant points = hatches * HATCH_COST + progress.
+  stats.points = Math.max(stats.points, progress + hatches * HATCH_COST)
+
+  const activeSpeciesId =
+    (local.activeSpeciesId !== null && owned.has(local.activeSpeciesId) ? local.activeSpeciesId : null) ??
+    (remote.activeSpeciesId !== null && owned.has(remote.activeSpeciesId) ? remote.activeSpeciesId : null) ??
+    roster[0]?.speciesId ??
+    null
+
+  return {
+    schemaVersion: SAVE_SCHEMA,
+    activeSpeciesId,
+    progress,
+    hatches,
+    roster,
+    stats,
+    log,
+    createdAt: Math.min(local.createdAt, remote.createdAt),
+    updatedAt: Math.max(local.updatedAt, remote.updatedAt),
+  }
+}
+
 export function defaultSave(now: number): Save {
   return {
     schemaVersion: SAVE_SCHEMA,

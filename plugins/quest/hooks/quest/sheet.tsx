@@ -28,6 +28,17 @@ export type PaneActions = {
   focus: (speciesId: string) => void
 }
 
+function separatorOf(options: Options): string {
+  return options.glyphs === 'ascii' ? ' | ' : ' · '
+}
+
+/** Cut to fit, and keep the ascii mode free of typographic punctuation. */
+function cutTo(text: string, columns: number, options: Options): string {
+  const cut = clip(text, columns)
+
+  return options.glyphs === 'ascii' ? cut.replaceAll('…', '~') : cut
+}
+
 function familiarOf(save: Save): { owned: Owned; species: Species } | null {
   const owned = activeOwned(save)
   const species = owned === null ? null : speciesOf(owned.speciesId)
@@ -46,27 +57,29 @@ export function bandLine(save: Save, options: Options, columns: number): string 
     familiar !== null && familiar.owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? ' *' : ' ✦') : ''
   const tell = eggTellOf(save.progress)
   const { found } = completionOf(save)
+  const separator = separatorOf(options)
   const pieces: string[] = [
     `${mark} ${familiar?.species.name ?? 'Unhatched'}${crown}`,
-    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : ` · ${tell}`}`,
+    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`,
     `${commaOf(found)} found`,
   ]
 
-  let line = pieces.join(' · ')
+  let line = pieces.join(separator)
 
   while (clip(line, columns) !== line && pieces.length > 2) {
     pieces.pop()
-    line = pieces.join(' · ')
+    line = pieces.join(separator)
   }
 
-  return clip(line, columns)
+  return cutTo(line, columns, options)
 }
 
 /** The one line a hatch leaves on the band: what it was, and what it became. */
 export function ceremonyLine(hatch: Hatch, options: Options): string {
   const star = options.glyphs === 'ascii' ? '*' : '★'
+  const separator = separatorOf(options)
 
-  if (hatch.isNew) return `${hatch.isAnomaly ? 'ANOMALY' : 'NEW'} · ${hatch.species.name} hatched!`
+  if (hatch.isNew) return `${hatch.isAnomaly ? 'ANOMALY' : 'NEW'}${separator}${hatch.species.name} hatched!`
   if (hatch.stars >= MAX_STARS) return `${hatch.species.name} is prismatic ${options.glyphs === 'ascii' ? '*' : '✦'}`
 
   return `${hatch.species.name} reached ${star.repeat(hatch.stars)}`
@@ -138,7 +151,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
     return (
       <Box flexDirection="column">
         <Text bold>Your guide is empty.</Text>
-        <Text dimColor>A starter appears on the next session start.</Text>
+        <Text dimColor>A starter appears when the save store is available.</Text>
       </Box>
     )
   }
@@ -147,6 +160,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
   const isWide = columns >= 52
   const isPrismatic = owned.stars >= MAX_STARS
   const tell = eggTellOf(save.progress)
+  const separator = separatorOf(options)
 
   return (
     <Box flexDirection="column">
@@ -177,7 +191,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
             {`${isPrismatic ? (options.glyphs === 'ascii' ? '+ ' : '✦ ') : ''}${titledName(species.name, owned.genomeSeed)}`}
           </Text>
           <Text color={RARITY_COLORS[species.rarity]}>
-            {`${RARITY_LABELS[species.rarity]} · ${AFFINITY_LABELS[species.affinity]}`}
+            {`${RARITY_LABELS[species.rarity]}${separator}${AFFINITY_LABELS[species.affinity]}`}
           </Text>
           <Text color={AFFINITY_COLORS[species.affinity]}>{starsOf(owned.stars, options.glyphs)}</Text>
           <Text dimColor wrap="truncate-end">
@@ -186,38 +200,40 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
         </Box>
       </Box>
       <Box marginTop={1}>
-        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : ` · ${tell}`}`}</Text>
+        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`}</Text>
       </Box>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
           {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a patchling.`}
         </Text>
       ) : null}
-      <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)} · ${commaOf(save.stats.hatches)} hatches`}</Text>
+      <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)}${separator}${commaOf(save.stats.hatches)} hatches`}</Text>
       <Text dimColor wrap="truncate-end">
-        {`${commaOf(save.stats.edits)} edits · ${commaOf(save.stats.testsGreen)} green · ${commaOf(save.stats.commits)} commits`}
+        {`${commaOf(save.stats.edits)} edits${separator}${commaOf(save.stats.testsGreen)} green${separator}${commaOf(save.stats.commits)} commits`}
       </Text>
     </Box>
   )
 }
 
-function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions): RenderElement {
+function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, columns: number): RenderElement {
   const { Box, Text, Button } = kit
   const { found, total } = completionOf(save)
+  const isNarrow = columns < 44
   const ordered = [...SPECIES].sort(
     (left, right) => RARITY_RANK[right.rarity] - RARITY_RANK[left.rarity] || left.name.localeCompare(right.name),
   )
   const rows: RenderElement[] = [
-    <Text key="guide-head" dimColor>{`Found ${commaOf(found)} / ${commaOf(total)} — duplicates add stars`}</Text>,
+    <Text key="guide-head" dimColor>{`Found ${commaOf(found)} / ${commaOf(total)}${separatorOf(options)}duplicates add stars`}</Text>,
   ]
 
   for (const species of ordered) {
     const owned = save.roster.find(entry => entry.speciesId === species.id)
+    const icon = options.glyphs === 'ascii' ? `[${species.ascii}]` : species.glyph
 
     if (owned === undefined) {
       rows.push(
         <Box key={species.id}>
-          <Text dimColor>{`?  ${fit('???', 16)} not seen`}</Text>
+          <Text dimColor>{`?  ${fit('???', isNarrow ? 8 : 16)} not seen`}</Text>
         </Box>,
       )
 
@@ -226,11 +242,28 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions):
 
     const isActive = save.activeSpeciesId === species.id
 
+    if (isNarrow) {
+      rows.push(
+        <Box key={species.id}>
+          <Text color={RARITY_COLORS[species.rarity]}>
+            {`${icon} ${fit(species.name, 8)} ${starsOf(owned.stars, options.glyphs)} `}
+          </Text>
+          {isActive ? (
+            <Text color="success">active</Text>
+          ) : (
+            <Button key={`${species.id}-focus`} plain onPress={() => actions.focus(species.id)}>
+              set
+            </Button>
+          )}
+        </Box>,
+      )
+
+      continue
+    }
+
     rows.push(
       <Box key={species.id}>
-        <Text color={RARITY_COLORS[species.rarity]}>
-          {`${options.glyphs === 'ascii' ? `[${species.ascii}]` : species.glyph} ${fit(species.name, 16)}`}
-        </Text>
+        <Text color={RARITY_COLORS[species.rarity]}>{`${icon} ${fit(species.name, 16)}`}</Text>
         <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)} ${starsOf(owned.stars, options.glyphs)}  `}</Text>
         <Text color="suggestion">{owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? '* ' : '✦ ') : '  '}</Text>
         {isActive ? (
@@ -284,7 +317,7 @@ export function paneView(
   const { Box, Text } = kit
   const body =
     tab === 'guide'
-      ? guideTab(kit, save, options, actions)
+      ? guideTab(kit, save, options, actions, columns)
       : tab === 'log'
         ? logTab(kit, save, now)
         : familiarTab(kit, save, options, columns)
@@ -297,7 +330,7 @@ export function paneView(
       </Box>
       <Box marginTop={1}>
         <Text dimColor wrap="truncate-end">
-          {clip('/quest · /card — Esc closes', columns)}
+          {cutTo(options.glyphs === 'ascii' ? '/quest | /card - Esc closes' : '/quest · /card — Esc closes', columns, options)}
         </Text>
       </Box>
     </Box>

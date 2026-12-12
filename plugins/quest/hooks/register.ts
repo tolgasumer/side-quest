@@ -5,7 +5,7 @@ import { cardText, footerLine, repoNameOf } from './quest/card'
 import { speciesOf } from './quest/catalog'
 import { PANE_ID, SAVE_KEY } from './quest/constants'
 import { applyAction, ensureStarter, setActive } from './quest/engine'
-import { defaultSave, normalizeSave } from './quest/save'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './quest/save'
 import { optionsOf, type Options } from './quest/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './quest/sheet'
 import type { Action, Hatch, Save, Tab, ToolEvent } from './quest/types'
@@ -37,8 +37,27 @@ type Raw = Record<string, unknown>
 const rawOf = (value: unknown): Raw =>
   typeof value === 'object' && value !== null ? (value as Raw) : ({} as Raw)
 
+/** The source of one notebook cell, from the notebook JSON read before an edit. */
+function notebookSourceOf(text: string, cellId: string): string {
+  if (text === '' || cellId === '') return ''
+
+  try {
+    const notebook = rawOf(JSON.parse(text) as unknown)
+    const cells = Array.isArray(notebook.cells) ? notebook.cells : []
+    const cell = cells.map(rawOf).find(entry => textOf(entry.id) === cellId)
+
+    if (cell === undefined) return ''
+
+    const source = cell.source
+
+    return Array.isArray(source) ? source.map(textOf).join('') : textOf(source)
+  } catch {
+    return ''
+  }
+}
+
 /** The tool call as this mod reads it. The engine's event is a union this narrows by hand. */
-function toolEventOf(eventRaw: unknown, resultRaw: unknown): ToolEvent | null {
+function toolEventOf(eventRaw: unknown, resultRaw: unknown, priorText = ''): ToolEvent | null {
   const event = rawOf(eventRaw)
   const answer = rawOf(resultRaw)
   const tool = textOf(event.tool)
@@ -57,8 +76,8 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown): ToolEvent | null {
     tool,
     command: textOf(event.command),
     filePath: textOf(event.file_path) || textOf(event.notebook_path),
-    oldText: textOf(event.old_string),
-    newText: textOf(event.new_string) || textOf(event.content),
+    oldText: priorText !== '' ? priorText : textOf(event.old_string),
+    newText: textOf(event.new_string) || textOf(event.content) || textOf(event.new_source),
     edits,
     isError: answer.isError === true || answer.deny !== undefined,
     at: nowMs(),
@@ -97,41 +116,94 @@ export function register(on: On, raw: PluginOptions) {
   let tab: Tab = 'familiar'
   let isAutoOpenTried = false
   let sessionCwd = 'session'
+  let sessionRoot = ''
   /** The last hatch, held on the band until the keeper does something else. */
   let ceremony: Hatch | null = null
+  /** One flush at a time, so two hooks cannot race the same version. */
+  let flushQueue: Promise<void> = Promise.resolve()
+  /** A failed read means the next write must look at the store before trusting itself. */
+  let isStoreUnreadable = false
+  /** A save from a newer build is left alone rather than silently downgraded. */
+  let isFutureSaveBlocked = false
 
   function draw(): void {
     engine?.invalidate()
   }
 
-  async function flush(): Promise<void> {
+  function repoSeed(): string {
+    if (sessionRoot !== '') return sessionRoot
+    if (sessionCwd !== '') return sessionCwd
+
+    return 'session'
+  }
+
+  function flush(): Promise<void> {
+    const run = flushQueue.then(flushOnce)
+
+    flushQueue = run.catch(() => undefined)
+
+    return run
+  }
+
+  async function flushOnce(): Promise<void> {
     const bound = engine
-    const snapshot = save
 
-    if (bound === null || snapshot === null || !isDirty) return
+    if (bound === null || isFutureSaveBlocked) return
 
-    try {
-      const first = await bound.storeWrite(SAVE_KEY, snapshot, version)
+    for (let attempt = 0; attempt < 4; attempt += 1) {
+      const target = save
 
-      if (first.isSet) {
-        version = first.version
-        if (save === snapshot) isDirty = false
+      if (target === null || !isDirty) return
+
+      try {
+        let value = target
+
+        if (isStoreUnreadable) {
+          const read = await bound.storeRead(SAVE_KEY)
+
+          if (isFutureSave(read.value)) {
+            isFutureSaveBlocked = true
+            isDirty = false
+
+            return
+          }
+
+          version = read.version
+          isStoreUnreadable = false
+          value = mergeSaves(ensureStarter(normalizeSave(read.value, nowMs()), repoSeed(), nowMs()), target)
+          save = value
+          draw()
+        }
+
+        const written = await bound.storeWrite(SAVE_KEY, value, version)
+
+        if (written.isSet) {
+          version = written.version
+          if (save === target || save === value) isDirty = false
+
+          return
+        }
+
+        // Another session wrote first. Keep both guides instead of pasting ours over it.
+        const read = await bound.storeRead(SAVE_KEY)
+
+        if (isFutureSave(read.value)) {
+          isFutureSaveBlocked = true
+          isDirty = false
+
+          return
+        }
+
+        version = read.version
+        save = mergeSaves(save ?? target, normalizeSave(read.value, nowMs()))
+        isDirty = true
+        draw()
+      } catch {
+        // Look again before the next write; never write over a store we could not read.
+        isStoreUnreadable = true
 
         return
       }
-
-      const read = await bound.storeRead(SAVE_KEY)
-
-      version = read.version
-
-      const second = await bound.storeWrite(SAVE_KEY, snapshot, version)
-
-      if (second.isSet) {
-        version = second.version
-        if (save === snapshot) isDirty = false
-      }
-    } catch {
-      // The save stays dirty, so the next flush tries again.
     }
   }
 
@@ -145,14 +217,35 @@ export function register(on: On, raw: PluginOptions) {
     try {
       read = await bound.storeRead(SAVE_KEY)
     } catch {
-      // A store that cannot answer on start must not stop the game from starting.
-      read = { value: undefined, version: 0 }
+      // A store that cannot answer must not be written over with a guess.
+      isStoreUnreadable = true
+      save = defaultSave(nowMs())
+      isDirty = false
+
+      return
     }
 
+    isStoreUnreadable = false
     version = read.version
 
+    if (isFutureSave(read.value)) {
+      isFutureSaveBlocked = true
+      save = defaultSave(nowMs())
+      isDirty = false
+
+      try {
+        bound.log('Claude Quest - save is from a newer version; playing without saving')
+      } catch {
+        // A log line is a nicety; the session must still start.
+      }
+
+      return
+    }
+
+    isFutureSaveBlocked = false
+
     const base = normalizeSave(read.value, nowMs())
-    const next = ensureStarter(base, sessionCwd === '' ? 'session' : sessionCwd, nowMs())
+    const next = ensureStarter(base, repoSeed(), nowMs())
 
     if (next !== base) {
       const joined = next.roster[0] === undefined ? null : speciesOf(next.roster[0].speciesId)
@@ -191,7 +284,8 @@ export function register(on: On, raw: PluginOptions) {
   }
 
   function applyAndDraw(action: Action): void {
-    ceremony = null
+    // Zero-point work (a stray `ls`, a red test) must not eat the last reveal.
+    if (action.kind !== 'bash' && action.kind !== 'test-red') ceremony = null
 
     const current = ensureSave()
     const outcome = applyAction(current, action)
@@ -203,7 +297,9 @@ export function register(on: On, raw: PluginOptions) {
 
     if (hatch !== undefined) {
       ceremony = hatch
-      engine?.toast(`Claude Quest — ${hatch.label} · /quest`, TOAST_MS)
+      const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
+
+      engine?.toast(`Claude Quest — ${hatch.label}${separator}/quest`, TOAST_MS)
     }
 
     draw()
@@ -224,12 +320,6 @@ export function register(on: On, raw: PluginOptions) {
     void openPane(false)
   }
 
-  function reloadForNewSession(): void {
-    isAutoOpenTried = false
-    ceremony = null
-    void load().then(draw).catch(() => undefined)
-  }
-
   // ------------------------------------------------------------------ start
 
   on('session.start', async ($, e, next) => {
@@ -243,7 +333,8 @@ export function register(on: On, raw: PluginOptions) {
       toast: text => $.ui.toast(text, { timeoutMs: TOAST_MS }),
     }
 
-    if (typeof e.cwd === 'string' && e.cwd !== '') sessionCwd = e.cwd
+    sessionCwd = typeof e.cwd === 'string' && e.cwd !== '' ? e.cwd : 'session'
+    sessionRoot = await $.session.root().catch(() => sessionCwd)
 
     await Promise.all([
       engine
@@ -271,8 +362,22 @@ export function register(on: On, raw: PluginOptions) {
     return result
   })
 
-  on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, ($, e, next) => {
-    reloadForNewSession()
+  on('classic.SessionStart', { source: ['clear', 'resume', 'fork'] }, async ($, e, next) => {
+    isAutoOpenTried = false
+    ceremony = null
+
+    try {
+      const cwd = await $.session.cwd()
+
+      if (cwd !== '') sessionCwd = cwd
+
+      sessionRoot = await $.session.root().catch(() => sessionCwd)
+    } catch {
+      // Keep the last known directory when the session cannot answer.
+    }
+
+    await load().catch(() => undefined)
+    draw()
 
     return next(e)
   }).catch(($, e, next) => next(e))
@@ -280,10 +385,31 @@ export function register(on: On, raw: PluginOptions) {
   // ------------------------------------------------------------------- play
 
   on('tool.call', async ($, e, next) => {
+    const raw = rawOf(e)
+    const tool = textOf(raw.tool)
+    let priorText = ''
+
+    // A Write replaces a file without sending its old text, and a NotebookEdit
+    // sends only the new cell. Read the target first so a large deletion earns
+    // the same four points an Edit would.
+    if (tool === 'Write' || tool === 'NotebookEdit') {
+      const path = textOf(raw.file_path) || textOf(raw.notebook_path)
+
+      if (path !== '') {
+        try {
+          const stored = await $.fs.read(path)
+
+          priorText = tool === 'NotebookEdit' ? notebookSourceOf(stored, textOf(raw.cell_id)) : stored
+        } catch {
+          priorText = ''
+        }
+      }
+    }
+
     const result = await next(e)
 
     try {
-      const event = toolEventOf(e, result)
+      const event = toolEventOf(e, result, priorText)
 
       if (event !== null) {
         const id = textOf(rawOf(e).tool_use_id)
@@ -327,7 +453,7 @@ export function register(on: On, raw: PluginOptions) {
   on('command.run', { command: 'card' }, async ($, e, next) => {
     const current = ensureSave()
     const wantsFooter = e.args.trim().toLowerCase() === '--footer'
-    const repo = repoNameOf(sessionCwd)
+    const repo = repoNameOf(sessionRoot !== '' ? sessionRoot : sessionCwd)
 
     return { text: wantsFooter ? footerLine(current, options, repo) : cardText(current, options, repo) }
   }).catch(($, e, next) => (next.called ? next(e) : {}))

@@ -1,0 +1,6 @@
+# Downloaded CC0 source art. See tools/README.md.
+art/
+
+# Python bytecode from the generator scripts.
+__pycache__/
+*.pyc

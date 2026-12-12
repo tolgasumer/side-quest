@@ -18,8 +18,12 @@ Converted tiles used: #47 (nib), #1 (mossbit), #27 (prismite), #141 (static),
 The original PNG tiles are not redistributed in this plugin. Each tile was
 converted to a 16x16 palette-index grid and is drawn as colored half-block
 text at runtime; prismatic variants hue-rotate the palette. The share card
-draws a shaded ASCII portrait from the same grid. Crediting Clint Bellanger
+draws a solid ASCII silhouette from the same grid. Crediting Clint Bellanger
 is not mandatory under CC0 and is given voluntarily.
 
 The spriteLines() shapes used in ascii mode are original procedural text art,
 not derived from the tiles above.
+
+The repository's tools/gen_tile_data.py regenerates tile_sprites.ts from a local
+copy of the CC0 PNGs; tools/README.md explains the download step. The PNGs are
+not committed.

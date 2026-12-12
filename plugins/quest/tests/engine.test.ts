@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import { actionOf, deletedLinesOf } from '../hooks/quest/actions'
 import { cardText, footerLine, repoNameOf } from '../hooks/quest/card'
 import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/quest/catalog'
-import { HATCH_COST } from '../hooks/quest/constants'
+import { HATCH_COST, SAVE_SCHEMA } from '../hooks/quest/constants'
 import {
   activeOwned,
   applyAction,
@@ -17,8 +17,9 @@ import {
 } from '../hooks/quest/engine'
 import { epithetOf, titledName } from '../hooks/quest/names'
 import { rollOf } from '../hooks/quest/rng'
-import { defaultSave, normalizeSave } from '../hooks/quest/save'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/quest/save'
 import { optionsOf } from '../hooks/quest/settings'
+import { spriteLines } from '../hooks/quest/sprite'
 import { barOf, cellsOf, clip, eggTellOf, fit, starsOf } from '../hooks/quest/text'
 import type { Action, ToolEvent } from '../hooks/quest/types'
 
@@ -118,7 +119,8 @@ test('a green test run, a red one, a commit and other bash each read as they are
   expect(actionOf(toolEvent({ tool: 'Bash', command: 'go test ./...' }), OPTIONS, '3')?.kind).toBe('test-green')
   expect(actionOf(toolEvent({ tool: 'Bash', command: 'npm test', isError: true }), OPTIONS, '4')?.kind).toBe('test-red')
   expect(actionOf(toolEvent({ tool: 'Bash', command: 'git commit -m "x"' }), OPTIONS, '5')?.kind).toBe('commit')
-  expect(actionOf(toolEvent({ tool: 'Bash', command: 'ls -la' }), OPTIONS, '6')?.kind).toBe('bash')
+  expect(actionOf(toolEvent({ tool: 'Bash', command: 'npm run build' }), OPTIONS, '6')?.kind).toBe('bash')
+  expect(actionOf(toolEvent({ tool: 'Bash', command: 'ls -la' }), OPTIONS, '7')).toBeNull()
 })
 
 test('reading earns nothing, so the egg cannot be farmed', () => {
@@ -137,6 +139,30 @@ test('an extra test pattern counts a test run', () => {
   const custom = optionsOf({ testPattern: 'verify\\.sh' })
 
   expect(actionOf(toolEvent({ tool: 'Bash', command: './verify.sh' }), custom, '1')?.kind).toBe('test-green')
+})
+
+test('reads and arguments do not masquerade as test runs', () => {
+  const bash = (command: string) => actionOf(toolEvent({ tool: 'Bash', command }), OPTIONS, command)
+
+  expect(bash('cat jest.config.js')).toBeNull()
+  expect(bash('cat vitest.config.ts')).toBeNull()
+  expect(bash('cat tox.ini')).toBeNull()
+  expect(bash('echo pytest')).toBeNull()
+  expect(bash('grep -r "npm test" .')).toBeNull()
+  expect(bash('ls -la')).toBeNull()
+  expect(bash('git status')).toBeNull()
+  expect(bash('git commit -m "add npm test script"')?.kind).toBe('commit')
+  expect(bash('npx vitest run')?.kind).toBe('test-green')
+  expect(bash('cd app && npm test')?.kind).toBe('test-green')
+  expect(bash('python -m pytest -q')?.kind).toBe('test-green')
+  expect(bash('node vitest.config.ts')?.kind).toBe('bash')
+})
+
+test('a write that replaces a long file earns the deletion rule', () => {
+  const event = toolEvent({ tool: 'Write', oldText: 'x\n'.repeat(120), newText: 'y\n' })
+
+  expect(deletedLinesOf(event)).toBeGreaterThanOrEqual(100)
+  expect(actionOf(event, OPTIONS, 'write-delete')?.kind).toBe('delete')
 })
 
 test('the point table is make, check, ship', () => {
@@ -339,6 +365,51 @@ test('a save that is not an object becomes a fresh one', () => {
   }
 })
 
+test('two saves merge their guides, counters and logs without duplicates', () => {
+  const left = defaultSave(AT)
+  const right = defaultSave(AT)
+
+  left.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 10, lastFoundAt: 10 })
+  right.roster.push({ speciesId: 'mossbit', stars: 2, genomeSeed: 'b', firstFoundAt: 5, lastFoundAt: 20 })
+  left.activeSpeciesId = 'nib'
+  left.stats.commits = 2
+  right.stats.edits = 4
+  left.log.push({ at: 1, text: 'a' })
+  right.log.push({ at: 1, text: 'a' }, { at: 2, text: 'b' })
+
+  const merged = mergeSaves(left, right)
+
+  expect(merged.roster.map(entry => entry.speciesId).sort()).toEqual(['mossbit', 'nib'])
+  expect(merged.stats.commits).toBe(2)
+  expect(merged.stats.edits).toBe(4)
+  expect(merged.log.map(entry => entry.text)).toEqual(['b', 'a'])
+  expect(merged.activeSpeciesId).toBe('nib')
+})
+
+test('a save from a newer build is recognized instead of downgraded', () => {
+  expect(isFutureSave({ schemaVersion: SAVE_SCHEMA + 1 })).toBe(true)
+  expect(isFutureSave({ schemaVersion: SAVE_SCHEMA })).toBe(false)
+  expect(isFutureSave({})).toBe(false)
+  expect(isFutureSave(null)).toBe(false)
+})
+
+test('bad settings fall back to safe defaults', () => {
+  const raw = {
+    keeperName: '   ',
+    panel: 'sometimes',
+    glyphs: 'blocks',
+    testPattern: 3,
+    bashSignals: false,
+  } as unknown as Parameters<typeof optionsOf>[0]
+  const options = optionsOf(raw)
+
+  expect(options.keeperName).toBe('Keeper')
+  expect(options.panel).toBe('command')
+  expect(options.glyphs).toBe('emoji')
+  expect(options.testPattern).toBe('')
+  expect(options.bashSignals).toBe(false)
+})
+
 test('the field guide counts found species out of the catalog', () => {
   const save = ensureStarter(defaultSave(AT), '/work/repo', AT)
 
@@ -360,6 +431,28 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')
   expect(lines.length).toBeGreaterThan(12)
+})
+
+test('the share card is plain ASCII, with or without a familiar', () => {
+  const withFamiliar = ensureStarter(defaultSave(AT), '/work/claude-quest', AT)
+
+  for (const save of [withFamiliar, defaultSave(AT)]) {
+    const card = cardText(save, OPTIONS, 'claude-quest')
+
+    for (const glyph of card) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+  }
+
+  const asciiFooter = footerLine(withFamiliar, optionsOf({ glyphs: 'ascii' }), 'repo')
+
+  for (const glyph of asciiFooter) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+})
+
+test('ascii-mode line sprites are plain ASCII', () => {
+  for (const species of SPECIES) {
+    for (const line of spriteLines(species, 'genome-seed', false)) {
+      for (const glyph of line) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+    }
+  }
 })
 
 test('the repo line reads the last path segment from either separator', () => {

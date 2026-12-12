@@ -33,7 +33,7 @@ A band appears above the prompt with your current patchling. Type `/quest` for t
 | What you did | Points |
 | --- | ---: |
 | Edit, write or notebook edit | 1 |
-| Edit that removes 100 lines or more | 4 |
+| Edit or write that removes 100 lines or more | 4 |
 | Test run that passes | 3 |
 | `git commit` | 5 |
 | Test run that fails | 0 |
@@ -58,7 +58,7 @@ Rarity is rolled when the egg hatches:
 
 A duplicate creature adds a mastery star, up to three. Three stars unlocks a prismatic sprite variant. That is the only duplicate rule.
 
-Your first patchling is a common seeded from the repository you open, so every project starts with its own familiar.
+Your first patchling is a common seeded from the repository you first open, so a new guide starts with a familiar that belongs to that project. Later projects join the same guide.
 
 Every patchling carries a seeded epithet, such as `Bloop the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
@@ -70,7 +70,7 @@ Every patchling carries a seeded epithet, such as `Bloop the Patient`, and a thr
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
-`/card` frames your familiar's ASCII silhouette with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version.
+`/card` frames your familiar's ASCII silhouette with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.
 
@@ -82,13 +82,13 @@ Set these in `/plugin configure quest` or in your settings.
 | --- | --- | --- |
 | `keeperName` | `Keeper` | The name on the field guide and the card |
 | `panel` | `command` | `auto` opens the pane in a fullscreen terminal of 144 columns or more. `command` opens it only when you ask. `off` never opens it |
-| `glyphs` | `emoji` | `ascii` draws letters and line sprites, for terminals where emoji or block colors misalign |
+| `glyphs` | `emoji` | `ascii` draws letters and ASCII line sprites, for terminals where emoji or block colors misalign |
 | `testPattern` | empty | A regular expression; a Bash command that matches counts as a test run |
 | `bashSignals` | `true` | Turn off to earn from file edits alone |
 
 ## Where the save lives
 
-One JSON value under the key `save` in Claude Code's plugin store, which sits under `~/.claude/plugins/store/`. Writes are versioned and happen when a turn ends and when a session ends, so two sessions cannot overwrite each other's work silently.
+One JSON value under the key `save` in Claude Code's plugin store, which sits under `~/.claude/plugins/store/`. Writes are versioned and happen when a turn ends and when a session ends. If another session wrote first, the two guides and their counters are merged, so two sessions cannot overwrite each other's work silently. A save written by a newer build is left untouched rather than downgraded.
 
 The store is shared by every session on the machine, not by cloud sessions. A save from one machine does not follow you to another.
 
@@ -114,7 +114,7 @@ The engine writes `plugins/quest/.claude-plugin/types/claude-code/index.d.ts` wh
 
 ## Credits
 
-The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. In `ascii` mode the pane falls back to original procedural line art; the share card draws a solid ASCII silhouette of the same tile.
+The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. `tools/gen_tile_data.py` regenerates that file from a local copy of the PNGs. In `ascii` mode the pane falls back to original procedural line art; the share card draws a solid ASCII silhouette of the same tile.
 
 ## Layout
 
@@ -123,9 +123,12 @@ claude-quest/
 ├── .claude-plugin/marketplace.json   the marketplace this plugin is installed from
 ├── plugins/quest/
 │   ├── .claude-plugin/plugin.json    manifest and options
+│   ├── .claude-plugin/icon.png       listing icon
 │   ├── hooks/hooks.json              names the hooks module
 │   ├── hooks/register.ts             hook wiring
 │   ├── hooks/quest/                  save, egg engine, catalog, sprites, drawing, card
 │   └── tests/                        unit and hook tests
+├── tools/                            sprite and icon generators
+├── LICENSE
 └── README.md
 ```
