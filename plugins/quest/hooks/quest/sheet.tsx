@@ -15,7 +15,7 @@ import {
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { activeOwned, completionOf } from './engine'
 import type { Options } from './settings'
-import { spriteLines } from './sprite'
+import { spriteLines, spriteRuns } from './sprite'
 import { agoOf, barOf, clip, commaOf, fit, starsOf } from './text'
 import type { Owned, Save, Species, Tab } from './types'
 
@@ -128,13 +128,27 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
   return (
     <Box flexDirection="column">
       <Box flexDirection={isWide ? 'row' : 'column'} columnGap={3}>
-        <Box flexDirection="column">
-          {spriteLines(species, owned.genomeSeed, owned.stars >= MAX_STARS).map((line, index) => (
-            <Text key={`sprite-${index}`} color="claude">
-              {line}
-            </Text>
-          ))}
-        </Box>
+        {options.glyphs === 'ascii' ? (
+          <Box flexDirection="column">
+            {spriteLines(species, owned.genomeSeed, owned.stars >= MAX_STARS).map((line, index) => (
+              <Text key={`sprite-${index}`} color="claude">
+                {line}
+              </Text>
+            ))}
+          </Box>
+        ) : (
+          <Box flexDirection="column">
+            {spriteRuns(species, owned.stars >= MAX_STARS).map((row, rowIndex) => (
+              <Box key={`sprite-${rowIndex}`} flexDirection="row">
+                {row.map((run, runIndex) => (
+                  <Text key={`run-${runIndex}`} color={run.color} backgroundColor={run.backgroundColor}>
+                    {run.text}
+                  </Text>
+                ))}
+              </Box>
+            ))}
+          </Box>
+        )}
         <Box flexDirection="column">
           <Text bold>{species.name}</Text>
           <Text color={RARITY_COLORS[species.rarity]}>

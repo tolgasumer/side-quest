@@ -2,7 +2,7 @@
 
 Hatch original code creatures from the work you already do in Claude Code.
 
-Every edit, green test run and commit fills one egg. Every ten points hatches a patchling: a small, procedurally drawn creature that joins your field guide. There is no combat, no inventory and no second currency. One bar, one egg.
+Every edit, green test run and commit fills one egg. Every ten points hatches a patchling: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
 
 No model calls, no network, no tokens spent on play. The game runs inside Claude Code's plugin API and keeps one save in Claude Code's plugin store.
 
@@ -76,7 +76,7 @@ Set these in `/plugin configure quest` or in your settings.
 | --- | --- | --- |
 | `keeperName` | `Keeper` | The name on the field guide and the card |
 | `panel` | `command` | `auto` opens the pane in a fullscreen terminal of 144 columns or more. `command` opens it only when you ask. `off` never opens it |
-| `glyphs` | `emoji` | `ascii` draws letters, for terminals where emoji misalign |
+| `glyphs` | `emoji` | `ascii` draws letters and line sprites, for terminals where emoji or block colors misalign |
 | `testPattern` | empty | A regular expression; a Bash command that matches counts as a test run |
 | `bashSignals` | `true` | Turn off to earn from file edits alone |
 
@@ -105,6 +105,10 @@ claude plugin test
 `claude plugin validate` reads the hooks module the way the engine does. `claude plugin test` runs the unit and hook tests in `tests/` with no session and no network.
 
 The engine writes `plugins/quest/.claude-plugin/types/claude-code/index.d.ts` when it loads the plugin. That file is ignored by git; without it, `tsc` cannot resolve `claude-code`.
+
+## Credits
+
+The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. In `ascii` mode and on the share card, sprites fall back to original procedural line art.
 
 ## Layout
 

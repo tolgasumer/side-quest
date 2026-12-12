@@ -1,0 +1,24 @@
+Claude Quest
+============
+
+Sprite attribution
+------------------
+The familiar-tab sprites in hooks/quest/tile_sprites.ts are palette data
+converted from individual 16x16 tiles in "Tiny Creatures" by Clint Bellanger:
+
+  https://opengameart.org/content/tiny-creatures
+
+Tiny Creatures is released under CC0 1.0 (public domain dedication):
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Converted tiles used: #47 (nib), #14 (mossbit), #90 (prismite), #141 (static),
+#104 (lint-lark), #102 (patch-pup), #138 (cache-crow), #142 (merge-moth),
+#147 (null-newt), #145 (stackling), #60 (kernel-kite), #46 (gilded-wisp).
+
+The original PNG tiles are not redistributed in this plugin. Each tile was
+converted to a 16x16 palette-index grid and is drawn as colored half-block
+text at runtime; prismatic variants hue-rotate the palette. Crediting Clint
+Bellanger is not mandatory under CC0 and is given voluntarily.
+
+The spriteLines() shapes in hooks/quest/sprite.ts and the share card are
+original procedural text art, not derived from the tiles above.
