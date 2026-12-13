@@ -293,6 +293,13 @@ export default Plugin.define({
 
         outcome = next
         save = reconcile(save, next.save)
+
+        // A hatch becomes the familiar everyone sees, the way it does in the
+        // Claude Code adapter, even though reconcile prefers the local choice.
+        if (next.hatches.length > 0) {
+          save = { ...save, activeSpeciesId: next.save.activeSpeciesId }
+        }
+
         revision = Math.max(revision, stored.revision) + 1
 
         await ctx.storage.set(SAVE_KEY, { revision, save })

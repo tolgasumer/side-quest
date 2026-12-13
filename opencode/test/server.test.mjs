@@ -102,6 +102,11 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   assert.equal(game.events.filter(event => event.name === 'changed').length, 2)
   assert.equal(game.events.filter(event => event.name === 'hatched').length, 1)
 
+  const hatched = game.events.find(event => event.name === 'hatched')
+
+  assert.ok(hatched)
+  assert.equal(state.familiar.name, hatched.data.name)
+
   const card = await game.handlers.card({})
 
   assert.match(card.card, /VIBE PETS/)
