@@ -3,7 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import { strikeOf } from '../hooks/pets/battle'
 import { bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
-import { applyTurn, changeSpecies, discardCharm, equipCharm, powerOf } from '../hooks/pets/engine'
+import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet, powerOf } from '../hooks/pets/engine'
 import {
   activeLuck,
   activePower,
@@ -14,7 +14,7 @@ import {
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
-import { PET_LOOK, petGlyph, petTitle, stageOf, workXpOf } from '../hooks/pets/pet'
+import { PET_LOOK, cleanPetName, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
@@ -210,6 +210,25 @@ test('pet stages and species titles are stable', () => {
   expect(PET_LOOK.owl.glyph).toBe('🦉')
 })
 
+test('a pet name is cleaned, kept and shown on the card', () => {
+  expect(cleanPetName('  Mochi  ')).toBe('Mochi')
+  expect(cleanPetName('Mochi\u0007 the  Fox')).toBe('Mochi the Fox')
+  expect(cleanPetName('<Mochi>')).toBe('Mochi')
+  expect(cleanPetName('Mochi'.repeat(10)).length).toBe(20)
+  expect(cleanPetName(42)).toBe('')
+
+  const named = namePet(defaultSave(AT), '  Mochi  ', AT + 1)
+  expect(named.pet.name).toBe('Mochi')
+  expect(petTitleOf(named.pet)).toBe('Mochi the Fox · kit')
+  expect(petTitleOf(defaultSave(AT).pet)).toBe('Fox · kit')
+
+  const card = cardText(named, optionsOf({ keeperName: 'Tolga' }))
+  const footer = footerLine(named, optionsOf({ keeperName: 'Tolga' }))
+
+  expect(card).toMatch(/Mochi the Fox/)
+  expect(footer).toContain('Mochi')
+})
+
 test('the pet look locks after the first work turn', () => {
   const fresh = changeSpecies(defaultSave(AT), 'owl', AT + 1)
   expect(fresh.pet.species).toBe('owl')
@@ -227,7 +246,7 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   const restored = normalizeSave(
     {
       schemaVersion: 2,
-      pet: { species: 'owl', level: 6, xp: 3, threshold: 35, power: 14 },
+      pet: { species: 'owl', name: '  Mochi  ', level: 6, xp: 3, threshold: 35, power: 14 },
       charm: { name: 'Old Charm', style: 'precise', rarity: 'epic', power: 2, luck: 0.1 },
       pendingCharm: { name: 'Waiting', style: 'wild', rarity: 'rare', power: 1 },
       boss: { depth: 3, hp: 10, maxHp: 30, elite: false },
@@ -238,6 +257,7 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   )
 
   expect(restored.pet.species).toBe('owl')
+  expect(restored.pet.name).toBe('Mochi')
   expect(restored.pet.level).toBe(6)
   expect(restored.charm?.style).toBe('precise')
   expect(restored.pendingCharm?.name).toBe('Waiting')
@@ -267,6 +287,7 @@ test('merge keeps the further pet and a newer pending charm', () => {
 
 test('a pets postcard round-trips the pet, boss and charm', () => {
   const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
   save.pet.level = 4
   save.pet.xp = 6
   save.boss.depth = 3
@@ -277,6 +298,7 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   const code = encodePostcard(card)
 
   expect(card.v).toBe(2)
+  expect(card.nm).toBe('Mochi')
   expect(card.pwr).toBe(6)
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)

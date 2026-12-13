@@ -3,8 +3,8 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
-import { applyTurn, changeSpecies, discardCharm, equipCharm } from './pets/engine'
-import { canChangeSpecies, speciesOf } from './pets/pet'
+import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet } from './pets/engine'
+import { canChangeSpecies, cleanPetName, speciesOf } from './pets/pet'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
@@ -269,7 +269,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets pane',
-          argumentHint: '[equip|discard|pet]',
+          argumentHint: '[equip|discard|pet|name]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -424,6 +424,21 @@ export function register(on: On, raw: PluginOptions): void {
         isDirty = true
         draw()
         toast(`${species} chosen`)
+      }
+
+      return {}
+    }
+
+    if (verb === 'name') {
+      const name = cleanPetName(words.slice(1).join(' '))
+
+      if (name === '') {
+        toast(`name your pet: /pets name <name>`)
+      } else {
+        save = namePet(current, name, nowMs())
+        isDirty = true
+        draw()
+        toast(`now called ${name}`)
       }
 
       return {}

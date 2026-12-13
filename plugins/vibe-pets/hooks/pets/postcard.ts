@@ -8,6 +8,7 @@ import type { Options } from './settings'
 export type PetPostcard = {
   v: 2
   sp: PetSpecies
+  nm?: string
   lvl: number
   pwr: number
   boss: number
@@ -152,9 +153,11 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
     }
   }
 
+  const petName = cleanText(save.pet.name, 20)
   const keeper = cleanText(options.keeperName, 32)
   const project = cleanText(repo?.trim() ?? '', 48)
 
+  if (petName !== '') card.nm = petName
   if (keeper !== '') card.k = keeper
   if (project !== '') card.p = project
 
@@ -211,6 +214,7 @@ export function decodePostcard(code: string): PetPostcard | null {
   return {
     v: 2,
     sp: species,
+    ...(cleanText(record.nm, 20) === '' ? {} : { nm: cleanText(record.nm, 20) }),
     lvl: whole(record.lvl, 1),
     pwr: whole(record.pwr, 0),
     boss: whole(record.boss, 1),

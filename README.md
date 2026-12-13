@@ -3,9 +3,9 @@
 A tiny work-driven slot adventure for Claude Code and OpenCode.
 
 Your work earns XP. The XP grows one pet. The pet fights a boss with three
-trick reels, and a defeated boss drops a procedural charm. One pet, one charm, one
-boss, three reels. No classes, no pet collection, no retirement, no second
-currency. No model calls and no network.
+trick reels, and a defeated boss drops a procedural charm. This is one companion,
+not a collection: one pet, one charm, one boss, three reels. No classes, no
+retirement, no lineage, no second currency. No model calls and no network.
 
 ## Requirements
 
@@ -36,7 +36,8 @@ A band appears above the prompt with your pet, the boss and the last hit. Type
 /pets                         open the pet pane
 /pets equip                   equip the waiting charm
 /pets discard                 discard the waiting charm
-/pets pet cat|fox|owl         change the pet's look
+/pets pet cat|fox|owl         choose the pet's look before the first turn
+/pets name Mochi              name the pet (rename anytime)
 /card                          print the pet card
 /card --footer                 one line for a pull request
 /card --link                   print a static share link (public Pages build)
@@ -78,8 +79,9 @@ Bosses:
 ## Pets
 
 One pet for the whole run. Choose a cat, fox or owl look with `/pets pet` before
-the first work turn; after that the look is the pet's identity. The species is
-cosmetic; the charm is the build.
+the first work turn; after that the look is the pet's identity. Name it with
+`/pets name Mochi` to make the card and band read **Mochi the Fox**; a rename is
+always allowed. The species is cosmetic; the charm is the build.
 
 The pet evolves through four stages:
 

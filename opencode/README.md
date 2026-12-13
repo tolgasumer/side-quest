@@ -17,6 +17,8 @@ the Claude Code plugin.
 - Drops one procedural charm with a style, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
 - Lets you choose the pet look before the first work turn, then locks it.
+- Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
+  pane, pill and card.
 - Shows a one-line band and a pet panel in the TUI.
 - Ships the Desktop GUI: a composer pill, the pet panel, `/pets` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
@@ -48,6 +50,7 @@ Then use:
 /pets equip
 /pets discard
 /pets pet cat|fox|owl
+/pets name Mochi
 /card
 /card --footer
 /card --link

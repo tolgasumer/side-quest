@@ -1,7 +1,7 @@
 import { strikeOf } from './battle'
 import { BOSS_LIMIT, bossOf } from './boss'
 import { activeLuck, activePower, activeXp, charmOf } from './loot'
-import { LEVEL_POWER, THRESHOLD_STEP, canChangeSpecies, stageOf, workXpOf } from './pet'
+import { LEVEL_POWER, THRESHOLD_STEP, canChangeSpecies, cleanPetName, stageOf, workXpOf } from './pet'
 import { cloneSave } from './save'
 import type { Action, Charm, PetSave, PetSpecies, TurnResult } from './types'
 
@@ -94,6 +94,19 @@ export function changeSpecies(save: PetSave, species: PetSpecies, now: number): 
 
   const next = cloneSave(save)
   next.pet.species = species
+  next.updatedAt = now
+
+  return next
+}
+
+/** Name the pet. A rename is always allowed; the species is the identity that locks. */
+export function namePet(save: PetSave, name: string, now: number): PetSave {
+  const clean = cleanPetName(name)
+
+  if (clean === '' || clean === save.pet.name) return save
+
+  const next = cloneSave(save)
+  next.pet.name = clean
   next.updatedAt = now
 
   return next

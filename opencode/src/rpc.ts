@@ -20,6 +20,15 @@ export const VibePetsRpc = Rpc.define({
       },
       output: empty,
     },
+    name: {
+      input: {
+        type: 'object',
+        properties: { name: { type: 'string' } },
+        required: ['name'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
     card: { input: empty, output: object },
   },
   events: {
@@ -53,6 +62,7 @@ export type StrikeView = {
 
 export type PetView = {
   species: PetSpecies
+  name: string
   stage: string
   glyph: string
   level: number

@@ -178,6 +178,17 @@ test('the pet command changes the look and is saved', async ($, on) => {
   expect(next.pet.power).toBe(4)
 })
 
+test('the name command names the pet and is saved', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.command.run({ command: 'pets', args: 'name   Mochi  ', ...RUN })
+  await $.turn.complete(turnEnd('flush'))
+
+  expect(saveOf(world).pet.name).toBe('Mochi')
+})
+
 test('the card command prints a static share link', async ($, on) => {
   const world = newWorld()
 

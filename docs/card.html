@@ -158,17 +158,19 @@
   } else {
     const pet = PETS[card.sp];
     const stage = stageOf(card.lvl);
+    const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
+    const title = name === pet.label ? name : `${name} the ${pet.label}`;
     const charmStyle = card.ch && card.ch.s ? card.ch.s : 'no';
     $('card').hidden = false;
-    document.title = `${pet.label} · Lv.${card.lvl} · Vibe Pets`;
-    $('sigil').textContent = pet.glyph;
-    $('title').textContent = `${pet.label} · Lv.${card.lvl}`;
-    $('sub').textContent = `${stage} · ${charmStyle} charm`;
+    document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
+    $('sigil').textContent = pet.glyph + (stage === 'radiant' ? '✦' : stage === 'mythic' ? '✧' : '');
+    $('title').textContent = `${title} · Lv.${card.lvl}`;
+    $('sub').textContent = `${pet.label} · ${stage} · ${charmStyle} charm`;
     $('power').textContent = String(card.pwr ?? 0);
     $('boss').textContent = String(card.boss ?? 1);
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
-    $('petline').textContent = `${pet.label} · ${stage}`;
+    $('petline').textContent = `${name} · ${stage}`;
 
     if (card.ch && typeof card.ch.n === 'string' && card.ch.n !== '') {
       const charm = document.createElement('div');

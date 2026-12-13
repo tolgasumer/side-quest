@@ -106,16 +106,18 @@ await mkdir(project, { recursive: true })
   const game = await makeGame()
 
   await game.handlers.pet({ species: 'owl' })
+  await game.handlers.name({ name: '  Mochi  ' })
 
   const state = await game.handlers.getState({})
 
   assert.equal(state.pet.species, 'owl')
+  assert.equal(state.pet.name, 'Mochi')
 
   const card = await game.handlers.card({})
 
   assert.match(card.card, /VIBE PETS/)
-  assert.match(card.card, /Owl/)
-  assert.match(card.footer, /Owl/)
+  assert.match(card.card, /Mochi the Owl/)
+  assert.match(card.footer, /Mochi/)
 
   await game.cleanup()
 }

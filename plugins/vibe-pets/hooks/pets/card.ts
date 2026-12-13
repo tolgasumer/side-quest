@@ -1,6 +1,6 @@
 import { chanceText, charmEffectText, oneInText } from './loot'
 import { powerOf } from './engine'
-import { PET_LOOK, petTitle } from './pet'
+import { petNameOf, petTitleOf } from './pet'
 import { CARD_WIDTH } from './constants'
 import { commaOf, fit } from './text'
 import type { Charm, PetSave } from './types'
@@ -89,7 +89,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
-  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitle(pet.species, pet.level))}`, width))
+  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
   rows.push(lineOf(`${labelOf('Boss')}  ${commaOf(save.boss.depth)}${save.boss.elite ? ' · elite' : ''}`, width))
@@ -106,7 +106,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
 export function footerLine(save: PetSave, options: Options, repo: string | null = null): string {
   const pet = save.pet
   const pieces = [
-    `* ${PET_LOOK[pet.species].label} Lv.${pet.level} P${powerOf(save)}`,
+    `* ${petNameOf(pet)} Lv.${pet.level} P${powerOf(save)}`,
     ...(repo === null || repo.trim() === '' ? [] : [asciiOf(repo.trim())]),
     `Boss ${save.boss.depth}`,
     `${pet.xp}/${pet.threshold} XP`,

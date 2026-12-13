@@ -131,6 +131,7 @@ const payload = {
     JSON.stringify({
       v: 2,
       sp: 'fox',
+      nm: 'Mochi',
       lvl: 4,
       pwr: 12,
       boss: 6,

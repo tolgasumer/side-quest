@@ -20,6 +20,7 @@ type PetClient = {
   equip(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
+  name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
   events: { on(name: 'changed', handler: () => void): () => void }
 }
@@ -34,6 +35,12 @@ function bossBarOf(state: PetState): string {
 
 function petMark(state: PetState): string {
   return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
+}
+
+function petTitleOf(state: PetState): string {
+  const label = state.pet.species.slice(0, 1).toUpperCase() + state.pet.species.slice(1)
+
+  return state.pet.name === '' ? label : `${state.pet.name} the ${label}`
 }
 
 function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -67,7 +74,7 @@ function Band(props: { state: PetState | null }) {
               <text fg="#ffd66b">Charm ready · /pets equip or discard</text>
             </Show>
             <text>
-              {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
+              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
             </text>
           </>
         )}
@@ -85,7 +92,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
           {(state: () => PetState) => (
             <>
               <text fg="#ffd66b">
-                {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
+                {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
               </text>
               <text>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</text>
               <text fg={state().boss.elite ? '#ffd66b' : undefined}>
@@ -119,7 +126,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
               <text>One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit.</text>
-              <text>/pets pet cat | fox | owl changes the look.</text>
+              <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}
         </Show>
@@ -183,6 +190,15 @@ export default Plugin.define({
       }
     }
 
+    const setName = async (name: string): Promise<void> => {
+      try {
+        await pets.name({ name })
+        await refresh()
+      } catch {
+        context.ui.toast.show({ message: 'Could not name the pet.', variant: 'error' })
+      }
+    }
+
     const showCard = async (footer: boolean, link: boolean): Promise<void> => {
       try {
         const next = await pets.card({})
@@ -243,6 +259,20 @@ export default Plugin.define({
               }
 
               void setPet(species)
+
+              return
+            }
+
+            if (verb === 'name') {
+              const name = words.slice(1).join(' ')
+
+              if (name === '') {
+                context.ui.toast.show({ message: 'Name your pet: /pets name <name>', variant: 'info' })
+
+                return
+              }
+
+              void setName(name)
 
               return
             }

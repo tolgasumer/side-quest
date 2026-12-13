@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  pet: { species: 'fox', stage: 'kit', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10, canChangeSpecies: true },
+  pet: { species: 'fox', name: '', stage: 'kit', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10, canChangeSpecies: true },
   boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
   charm: null,
   drop: null,
@@ -38,6 +38,11 @@ const ctx = {
       },
       pet: async input => {
         calls.push({ method: 'pet', input })
+
+        return undefined
+      },
+      name: async input => {
+        calls.push({ method: 'name', input })
 
         return undefined
       },
@@ -123,7 +128,7 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.equal(pills.length, 1)
 assert.equal(pills[0].id, 'band')
-assert.equal(pills[0].show().label, '🦊 fox Lv.3 · ███░░░░░ 4/10 XP')
+assert.equal(pills[0].show().label, '🦊 Fox Lv.3 · ███░░░░░ 4/10 XP')
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
@@ -142,6 +147,11 @@ pets.run('pet owl')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'pet' && call.input.species === 'owl'))
+
+pets.run('name Mochi')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'name' && call.input.name === 'Mochi'))
 
 card.run('')
 await new Promise(resolve => setImmediate(resolve))

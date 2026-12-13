@@ -11,10 +11,11 @@ import {
   changeSpecies,
   discardCharm,
   equipCharm,
+  namePet,
   powerOf,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { canChangeSpecies, petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { canChangeSpecies, cleanPetName, petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
   defaultSave,
   isFutureSave,
@@ -101,6 +102,7 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
 
 const petView = (save: PetSave): PetView => ({
   species: save.pet.species,
+  name: save.pet.name,
   stage: stageOf(save.pet.level),
   glyph: petGlyph(save.pet.species, save.pet.level),
   level: save.pet.level,
@@ -401,6 +403,19 @@ export default Plugin.define({
 
         if (species !== null) {
           save = changeSpecies(current, species, now())
+          isDirty = true
+          await persist()
+          await emitRpc?.('changed', {})
+        }
+
+        return {}
+      },
+      name: async input => {
+        const name = cleanPetName(recordOf(input).name)
+        const current = save ?? defaultSave(now())
+
+        if (name !== '') {
+          save = namePet(current, name, now())
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})

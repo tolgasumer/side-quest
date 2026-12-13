@@ -6,7 +6,7 @@ import type { Elements, RenderElement } from 'claude-code'
 import { powerOf } from './engine'
 import { BOSS_LIMIT } from './boss'
 import { chanceText, charmEffectText, oneInText } from './loot'
-import { petGlyph, petTitle } from './pet'
+import { petGlyph, petTitleOf } from './pet'
 import { reelText } from './reels'
 import { barOf } from './text'
 import type { Options } from './settings'
@@ -92,7 +92,7 @@ export function bandView(
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
-      <Text wrap="truncate-end">{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
+      <Text wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
 }
@@ -103,7 +103,7 @@ export function widgetView(kit: Kit, save: PetSave, options: Options): RenderEle
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)}`}</Text>
+      <Text bold>{`${petMark(save, options)} ${petTitleOf(save.pet)}`}</Text>
       <Text>{`${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold}`}</Text>
     </Box>
   )
@@ -126,13 +126,13 @@ export function paneView(
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
-      <Text bold>{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · Lv.${save.pet.level}`}</Text>
+      <Text bold>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.elite ? 'warning' : undefined}>
           {`Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}`}
         </Text>
-        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp}`}</Text>
+        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">
@@ -146,7 +146,7 @@ export function paneView(
 
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP`}
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
 

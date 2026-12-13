@@ -40,6 +40,8 @@ export type Charm = {
 
 export type Pet = {
   species: PetSpecies
+  /** The keeper's name for the pet; empty means the species label. */
+  name: string
   level: number
   xp: number
   threshold: number

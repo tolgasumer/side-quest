@@ -1,4 +1,4 @@
-import type { Action, ActionKind, PetSave, PetSpecies } from './types'
+import type { Action, ActionKind, Pet, PetSave, PetSpecies } from './types'
 
 export const PET_SPECIES: readonly PetSpecies[] = ['cat', 'fox', 'owl']
 
@@ -7,6 +7,8 @@ export const PET_LOOK: Record<PetSpecies, { label: string; glyph: string }> = {
   fox: { label: 'Fox', glyph: '🦊' },
   owl: { label: 'Owl', glyph: '🦉' },
 }
+
+export const MAX_PET_NAME = 20
 
 export const START_LEVEL = 1
 export const START_XP = 0
@@ -52,6 +54,32 @@ export function speciesOf(value: unknown): PetSpecies | null {
 
 export function petTitle(species: PetSpecies, level: number): string {
   return `${PET_LOOK[species].label} · ${stageOf(level)}`
+}
+
+/** A pet name is a short label, not a place to smuggle control codes into a card. */
+export function cleanPetName(value: unknown): string {
+  if (typeof value !== 'string') return ''
+
+  return value
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/[^\p{L}\p{N} '\-]/gu, '')
+    .trim()
+    .slice(0, MAX_PET_NAME)
+    .trim()
+}
+
+/** The keeper's name, or the species label when the pet is still unnamed. */
+export function petNameOf(pet: Pet): string {
+  return pet.name === '' ? PET_LOOK[pet.species].label : pet.name
+}
+
+/** A named pet reads as "Mochi the Fox · grown"; an unnamed one as "Fox · grown". */
+export function petTitleOf(pet: Pet): string {
+  const look = PET_LOOK[pet.species].label
+  const stage = stageOf(pet.level)
+
+  return pet.name === '' ? `${look} · ${stage}` : `${pet.name} the ${look} · ${stage}`
 }
 
 /** The look is chosen before the first work turn, then it is the pet's identity. */

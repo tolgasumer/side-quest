@@ -8,6 +8,7 @@ import {
   START_THRESHOLD,
   START_XP,
   THRESHOLD_STEP,
+  cleanPetName,
   speciesOf,
 } from './pet'
 import type { Boss, Charm, PetSave, Pet, Rarity } from './types'
@@ -61,6 +62,7 @@ function petOf(raw: unknown): Pet {
 
   return {
     species: (PET_SPECIES as readonly string[]).includes(species) ? species : 'fox',
+    name: cleanPetName(source.name),
     level,
     xp: whole(source.xp, START_XP, 0, 1_000_000),
     threshold,
@@ -89,6 +91,7 @@ export function defaultSave(now: number): PetSave {
     schemaVersion: SCHEMA_VERSION,
     pet: {
       species: 'fox',
+      name: '',
       level: START_LEVEL,
       xp: START_XP,
       threshold: START_THRESHOLD,

@@ -14,6 +14,7 @@ type PetClient = {
   equip(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
+  name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
   events: { on(name: 'changed', handler: () => void): () => void }
 }
@@ -34,6 +35,12 @@ function bossBarOf(state: PetState): string {
 
 function petMark(state: PetState): string {
   return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
+}
+
+function petTitleOf(state: PetState): string {
+  const label = state.pet.species.slice(0, 1).toUpperCase() + state.pet.species.slice(1)
+
+  return state.pet.name === '' ? label : `${state.pet.name} the ${label}`
 }
 
 function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -67,7 +74,7 @@ function PetPanel(props: {
         {(state: () => PetState) => (
           <>
             <div style={{ color: '#ffd66b', 'font-weight': 700 }}>
-              {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
+              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
             </div>
             <div style={{ opacity: .65, 'font-size': '12px' }}>
               {`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}
@@ -109,7 +116,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit. /pets pet cat | fox | owl changes the look.
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}
@@ -178,6 +185,15 @@ export default Plugin.define({
       }
     }
 
+    const setName = async (name: string): Promise<void> => {
+      try {
+        await pets.name({ name })
+        await refresh()
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not name the pet', variant: 'error' })
+      }
+    }
+
     const showCard = async (footerOnly: boolean, linkOnly: boolean): Promise<void> => {
       try {
         const next = await pets.card({})
@@ -202,7 +218,7 @@ export default Plugin.define({
         if (current === null) return undefined
 
         return {
-          label: `${petMark(current)} ${current.pet.species} Lv.${current.pet.level} · ${barOfState(current)} ${current.pet.xp}/${current.pet.threshold} XP`,
+          label: `${petMark(current)} ${petTitleOf(current)} Lv.${current.pet.level} · ${barOfState(current)} ${current.pet.xp}/${current.pet.threshold} XP`,
           title: 'Vibe Pets',
           tone: current.drop !== null ? ('warning' as const) : undefined,
           run: open,
@@ -259,6 +275,19 @@ export default Plugin.define({
           }
 
           void setPet(species)
+          return
+        }
+
+        if (verb === 'name') {
+          const name = words.slice(1).join(' ')
+
+          if (name === '') {
+            ctx.toast.show({ title: 'Vibe Pets', description: 'Name your pet: /pets name <name>', variant: 'default' })
+
+            return
+          }
+
+          void setName(name)
           return
         }
 
