@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  opencode:
+    name: OpenCode adapter
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: opencode
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: opencode/package-lock.json
+      - run: npm ci
+      - run: npx tsc -p tsconfig.json
+      - run: npm test
+
+  claude-plugin:
+    name: Claude Code plugin
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: plugins/vibe-pets
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The engine writes .claude-plugin/types/claude-code/index.d.ts when it
+      # loads the plugin, so a fresh clone has no types for `tsc`. The test
+      # harness loads the plugin the same way the engine does, which exercises
+      # the code without that generated file.
+      - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
+      - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .
