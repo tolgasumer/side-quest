@@ -119,7 +119,7 @@ In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card*
 
 ## Share
 
-`/card --link` prints a link to a static field card page. The link carries the pet, title, stars, rank and work stats in the URL, so there is no account and no database. The page unfurls with the Vibe Pets icon when pasted into a chat.
+`/card --link` prints a link to a static field card page. The link carries the pet, title, stars, rank and work stats in the URL, so there is no account and no database. The page unfurls with the Vibe Pets icon when pasted into a chat. The live page is [tolgasumer.github.io/vibe-pets/card.html](https://tolgasumer.github.io/vibe-pets/card.html).
 
 The page has a **Copy visit code** button. A friend with the plugin pastes `/pets visit <code>` to see the pet as a visitor in their Pet tab. The visitor is cosmetic: it is not part of their guide, cannot be set active, and clears when the session ends or with `/pets visit`.
 
