@@ -3,7 +3,7 @@
 /* @jsxFrag Fragment */
 import type { Elements, RenderElement } from 'claude-code'
 
-import { CLASS_MOVES, CLASS_ORDER, CLASS_STATS } from './classes'
+import { CLASS_MOVES, CLASS_ORDER, CLASS_REEL_RULES, CLASS_STATS } from './classes'
 import { heroPowerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
 import { reelText } from './reels'
@@ -81,7 +81,7 @@ export function bandView(
       {theirs}
       {lastBattle === null ? null : (
         <Text color={lastBattle.won ? 'success' : 'error'} wrap="truncate-end">
-          {`${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+          {`${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)}${lastBattle.note === null ? '' : ` ${lastBattle.note}`} · ${lastBattle.line} · +${lastBattle.xp} XP`}
         </Text>
       )}
       {drop === null ? null : (
@@ -139,6 +139,7 @@ export function paneView(
       <Text bold color={CLASS_COLORS[hero.className]}>{`${hero.className} · Lv.${hero.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(hero, options)} ${hero.xp}/${hero.threshold} XP`}</Text>
       <Text dimColor>{`Record ${hero.wins}W / ${hero.losses}L · ${CLASS_STATS[hero.className]} · ${CLASS_MOVES[hero.className]}`}</Text>
+      <Text dimColor>{CLASS_REEL_RULES[hero.className]}</Text>
       <Box marginTop={1} flexDirection="column">
         <Text color={hero.charm === null ? undefined : RARITY_COLORS[hero.charm.rarity]}>
           {`${mark} ${charmLine(hero.charm)}`}
@@ -153,7 +154,7 @@ export function paneView(
 
       {lastBattle === null ? null : (
         <Text color={lastBattle.won ? 'success' : 'error'}>
-          {`Last: ${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+          {`Last: ${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)}${lastBattle.note === null ? '' : ` ${lastBattle.note}`} · ${lastBattle.line} · +${lastBattle.xp} XP`}
         </Text>
       )}
 
@@ -176,7 +177,7 @@ export function paneView(
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Commits train Warrior. Tests train Rogue. Edits train Mage.</Text>
         <Text dimColor>Elite every 5 levels. Rogue wins exact ties.</Text>
-        <Text dimColor>Omen reels add +1 power per hit; three add +2 more.</Text>
+        <Text dimColor>Omen reels add +1 power per hit. Each class resolves them differently.</Text>
       </Box>
     </Box>
   )

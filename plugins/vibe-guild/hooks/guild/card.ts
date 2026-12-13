@@ -1,4 +1,5 @@
 import type { Charm, GuildSave } from './types'
+import { CLASS_REEL_RULES } from './classes'
 import { heroPowerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
 import type { Options } from './settings'
@@ -89,6 +90,7 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
   rows.push(lineOf(`${labelOf('Class')}  ${hero.className}`, width))
+  rows.push(lineOf(`${labelOf('Rule')}  ${CLASS_REEL_RULES[hero.className]}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(hero.level)}`, width))
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(heroPowerOf(save))}`, width))
   rows.push(...charmLines(hero.charm, width))

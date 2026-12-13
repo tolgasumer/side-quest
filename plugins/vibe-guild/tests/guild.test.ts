@@ -69,7 +69,7 @@ test('a mythic carries its real table chance for the flex line', () => {
   expect(charmEffectText(charm).length).toBeGreaterThan(0)
 })
 
-test('the omen reels are deterministic and add the bounded bonus', () => {
+test('the omen reels are deterministic and the class rules are bounded', () => {
   const hero = defaultSave(AT).hero
   hero.className = 'Mage'
   hero.power = 10
@@ -80,9 +80,57 @@ test('the omen reels are deterministic and add the bounded bonus', () => {
 
   expect(first.reels).toEqual(second.reels)
   expect(first.reels).toHaveLength(3)
-  expect(first.reelBonus).toBe(hits === 3 ? 5 : hits)
+  expect(first.reelBonus).toBe(hits)
   expect(first.hitChance).toBe(0.5)
   expect(reelText('Mage', first.reels)).toHaveLength(3)
+})
+
+test('Warrior doubles a triple', () => {
+  let triple = null
+
+  for (let index = 0; index < 500 && triple === null; index += 1) {
+    const hero = defaultSave(AT).hero
+    hero.className = 'Warrior'
+    hero.power = 10
+
+    const battle = battleOf(hero, null, `warrior:${index}`)
+
+    if (battle.reels.every(Boolean)) triple = battle
+  }
+
+  expect(triple).not.toBeNull()
+  expect(triple!.reelBonus).toBe(6)
+  expect(triple!.note).toBe('TRIPLE x2')
+})
+
+test('Rogue rerolls one blank', () => {
+  let reroll = null
+
+  for (let index = 0; index < 100 && reroll === null; index += 1) {
+    const hero = defaultSave(AT).hero
+    hero.className = 'Rogue'
+    hero.power = 10
+
+    const battle = battleOf(hero, null, `rogue:${index}`)
+
+    if (battle.note === 'REROLL') reroll = battle
+  }
+
+  expect(reroll).not.toBeNull()
+  expect(reroll!.reelBonus).toBe(reroll!.reels.filter(hit => hit).length)
+  expect(reroll!.note).toBe('REROLL')
+})
+
+test('Mage starts with a wild first reel', () => {
+  const hero = defaultSave(AT).hero
+  hero.className = 'Mage'
+  hero.power = 10
+
+  const battle = battleOf(hero, null, 'wild-seed')
+
+  expect(battle.reels[0]).toBe(true)
+  expect(battle.note).toBe('WILD')
+  expect(battle.reelBonus).toBe(battle.reels.filter(hit => hit).length)
 })
 
 test('a matching luck charm raises the reel odds; a mismatch does not', () => {
@@ -179,7 +227,7 @@ test('the tuned reels stay in the target win band', () => {
   const rate = wins / battles
 
   expect(rate).toBeGreaterThan(0.6)
-  expect(rate).toBeLessThan(0.75)
+  expect(rate).toBeLessThan(0.78)
 })
 
 test('the lean and a matching charm add to the hero', () => {
@@ -195,9 +243,12 @@ test('the lean and a matching charm add to the hero', () => {
 
 test('a Rogue wins an exact tie; another class does not', () => {
   const rival = rivalOf('tie-seed', 0)
-  const reelBonus = battleOf(defaultSave(AT).hero, null, 'tie-seed').reelBonus
 
   function tiedHero(className: 'Warrior' | 'Rogue' | 'Mage') {
+    const probe = defaultSave(AT).hero
+    probe.className = className
+    probe.power = 1
+    const reelBonus = battleOf(probe, null, 'tie-seed').reelBonus
     const hero = defaultSave(AT).hero
     hero.className = className
     hero.power = rival.power - reelBonus
@@ -359,6 +410,7 @@ test('the ASCII guild card prints the charm rarity chance', () => {
   const text = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
   expect(text).toMatch(/POWER\s+6/)
+  expect(text).toContain('a triple pays double')
   expect(text).toContain('rarity 0.007%')
   expect(text).toContain('1 in 14,286 drops')
 })

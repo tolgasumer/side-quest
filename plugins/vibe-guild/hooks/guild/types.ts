@@ -81,6 +81,8 @@ export type Battle = {
   reels: [boolean, boolean, boolean]
   reelBonus: number
   hitChance: number
+  /** A class-rule moment for the band: TRIPLE ×2, REROLL, or WILD. */
+  note: string | null
 }
 
 export type TurnResult = {

@@ -5,7 +5,7 @@ import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-guild/hooks/guild/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-guild/hooks/guild/card'
-import { CLASS_ORDER } from '../../plugins/vibe-guild/hooks/guild/classes'
+import { CLASS_ORDER, CLASS_REEL_RULES } from '../../plugins/vibe-guild/hooks/guild/classes'
 import {
   applyTurn,
   chooseClass,
@@ -104,6 +104,7 @@ const battleView = (battle: Battle | null): BattleView | null =>
         reels: [...battle.reels],
         reelBonus: battle.reelBonus,
         hitChance: battle.hitChance,
+        note: battle.note,
       }
 
 export default Plugin.define({
@@ -237,6 +238,7 @@ export default Plugin.define({
           threshold: hero.threshold,
           wins: hero.wins,
           losses: hero.losses,
+          reelRule: CLASS_REEL_RULES[hero.className],
         },
         charm: charmView(hero.charm),
         drop: charmView(current.pendingCharm),

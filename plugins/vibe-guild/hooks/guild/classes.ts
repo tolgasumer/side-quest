@@ -15,6 +15,12 @@ export const CLASS_MOVES: Record<ClassName, string> = {
   Mage: 'Arcane',
 }
 
+export const CLASS_REEL_RULES: Record<ClassName, string> = {
+  Warrior: 'a triple pays double',
+  Rogue: 'reroll one blank · wins ties',
+  Mage: 'the first reel is wild',
+}
+
 /** The class a single deed trains. Reads and failed commands train nothing. */
 export function classOfAction(kind: ActionKind): ClassName | null {
   if (kind === 'commit' || kind === 'delete') return 'Warrior'

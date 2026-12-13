@@ -68,6 +68,7 @@ function GuildPanel(props: {
             <div style={{ color: CLASS_INK[state().hero.className], 'font-weight': 700 }}>
               {`${state().hero.className} · Lv.${state().hero.level} · power ${state().hero.power}`}
             </div>
+            <div style={{ opacity: .65, 'font-size': '12px' }}>{state().hero.reelRule}</div>
             <div style={{ opacity: .65, 'font-size': '12px' }}>
               {`${barOfState(state())} ${state().hero.xp}/${state().hero.threshold} XP · ${state().hero.wins}W / ${state().hero.losses}L`}
             </div>
@@ -84,7 +85,7 @@ function GuildPanel(props: {
             <Show when={state().lastBattle}>
               {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                 <div style={{ color: battle().won ? '#8ee6a8' : '#ff8b9a', 'font-size': '12px' }}>
-                  {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())} · ${battle().line} · +${battle().xp} XP`}
+                  {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())}${battle().note === null ? '' : ` ${battle().note}`} · ${battle().line} · +${battle().xp} XP`}
                 </div>
               )}
             </Show>

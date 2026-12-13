@@ -5,8 +5,9 @@ A tiny class-and-loot game for the work you already do in Claude Code.
 Every earning turn sends your class into one automatic battle, unless a class
 choice or a waiting charm is due. Wins and losses grant XP. A full bar becomes a
 class choice. Each fight spins three omen reels: every class sigil adds +1 power,
-and three add +2 more. Battles can drop a procedurally named charm, and every
-fifth level is an elite with a guaranteed rare or better drop.
+and the class rule decides how the reels resolve. Battles can drop a procedurally
+named charm, and every fifth level is an elite with a guaranteed rare or better
+drop.
 
 One class, one charm, one bar, three reels. No pets, no collection, no retirement,
 no second currency. No model calls, no network, no tokens spent on play.
@@ -58,20 +59,20 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 - A full bar pauses the battle until you choose a class.
 - A waiting charm pauses the battle until you equip or discard it.
 - Every fifth level is an elite: more power, guaranteed rare or better loot.
-- **Omen reels:** each class sigil adds +1 power; three sigils add +2 more.
+- **Omen reels:** each class sigil adds +1 power. Each class resolves the reels differently.
 - A matching charm with **luck** raises the hit chance. The rival keeps a fixed guard.
 
 ## Classes
 
-| Class | Stat | Move | Trains from |
-| --- | --- | --- | --- |
-| Warrior | STR | Cleave | commits, big deletions |
-| Rogue | AGI | Backstab | passing tests |
-| Mage | INT | Arcane | edits |
+| Class | Stat | Move | Trains from | Reel rule |
+| --- | --- | --- | --- | --- |
+| Warrior | STR | Cleave | commits, big deletions | a triple pays double |
+| Rogue | AGI | Backstab | passing tests | reroll one blank · wins ties |
+| Mage | INT | Arcane | edits | the first reel is wild |
 
 The work lean adds +1 power when your class matches what the turn trained. The
-class choice decides which charm works and whether the lean pays. The charm is the
-variable reward.
+class choice decides which charm works, whether the lean pays and which reel rule
+you play. The charm is the variable reward.
 
 ## Charms
 

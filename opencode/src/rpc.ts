@@ -50,6 +50,7 @@ export type BattleView = {
   reels: boolean[]
   reelBonus: number
   hitChance: number
+  note: string | null
 }
 
 export type HeroView = {
@@ -60,6 +61,7 @@ export type HeroView = {
   threshold: number
   wins: number
   losses: number
+  reelRule: string
 }
 
 export type GuildState = {

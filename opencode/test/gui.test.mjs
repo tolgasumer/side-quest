@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  hero: { className: 'Warrior', power: 12, level: 3, xp: 4, threshold: 8, wins: 2, losses: 1 },
+  hero: { className: 'Warrior', power: 12, level: 3, xp: 4, threshold: 8, wins: 2, losses: 1, reelRule: 'a triple pays double' },
   charm: null,
   drop: null,
   lastBattle: null,

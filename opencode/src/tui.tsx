@@ -49,7 +49,7 @@ function Band(props: { state: GuildState | null }) {
             <Show when={state().lastBattle}>
               {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                 <text fg={battle().won ? '#8ee6a8' : '#ff8b9a'}>
-                  {`${battle().won ? 'WIN' : 'LOSS'} ${reelStripOf(state(), battle())} ${battle().line} · +${battle().xp} XP`}
+                  {`${battle().won ? 'WIN' : 'LOSS'} ${reelStripOf(state(), battle())}${battle().note === null ? '' : ` ${battle().note}`} ${battle().line} · +${battle().xp} XP`}
                 </text>
               )}
             </Show>
@@ -82,6 +82,7 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
               <text fg={CLASS_INK[state().hero.className]}>
                 {`${state().hero.className} · Lv.${state().hero.level} · power ${state().hero.power}`}
               </text>
+              <text>{state().hero.reelRule}</text>
               <text>{`${barOfState(state())} ${state().hero.xp}/${state().hero.threshold} XP`}</text>
               <text>{`Record ${state().hero.wins}W / ${state().hero.losses}L`}</text>
               <text>
@@ -95,7 +96,7 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
               <Show when={state().lastBattle}>
                 {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                   <text fg={battle().won ? '#8ee6a8' : '#ff8b9a'}>
-                    {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())} · ${battle().line}`}
+                    {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())}${battle().note === null ? '' : ` ${battle().note}`} · ${battle().line}`}
                   </text>
                 )}
               </Show>
