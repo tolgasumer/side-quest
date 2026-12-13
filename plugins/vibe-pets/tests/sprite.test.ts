@@ -59,6 +59,38 @@ test('a grown and a radiant tile sprite recolor the base one', () => {
   expect(grown).not.toBe(radiant)
 })
 
+test('each element has its own grown and radiant palette', () => {
+  for (const affinity of ['fire', 'water', 'earth', 'air'] as const) {
+    const species = SPECIES.find(candidate => candidate.affinity === affinity)
+
+    expect(species).toBeDefined()
+
+    if (species === undefined) continue
+
+    const base = JSON.stringify(spriteRuns(species, 1))
+    const grown = JSON.stringify(spriteRuns(species, 2))
+    const radiant = JSON.stringify(spriteRuns(species, 3))
+
+    expect(grown).not.toBe(base)
+    expect(radiant).not.toBe(base)
+    expect(grown).not.toBe(radiant)
+  }
+})
+
+test('the radiant line sprite carries the element mark', () => {
+  const marks = { fire: '*', water: '~', earth: '#', air: '^' } as const
+
+  for (const affinity of ['fire', 'water', 'earth', 'air'] as const) {
+    const species = SPECIES.find(candidate => candidate.affinity === affinity)
+
+    expect(species).toBeDefined()
+
+    if (species === undefined) continue
+
+    expect(spriteLines(species, 'seed', 3).join('\n')).toContain(marks[affinity])
+  }
+})
+
 test('the line sprite draws five rows at every stage', () => {
   for (const species of SPECIES) {
     expect(spriteLines(species, 'seed', 1)).toHaveLength(5)

@@ -1,5 +1,6 @@
 import type { Body, Species, Stage } from './types'
 import { hashOf } from './rng'
+import { STAGE_PALETTES } from './stage'
 import { TILE_SPRITES } from './tile_sprites'
 
 /** Five-row abstract shapes, pure ASCII. No creature is traced from another game. */
@@ -53,12 +54,14 @@ const ACCENTS: readonly string[] = ['*', '+', '#', '%', '~', '^', 'x']
 
 /**
  * A pet's five-line sprite. The seed varies the eye and the carried accent;
- * grown pets carry a steadier mark, and radiant pets are starred.
+ * grown pets carry a steadier mark, and radiant pets carry the element mark.
  */
 export function spriteLines(species: Species, genomeSeed: string, stage: Stage): readonly string[] {
   const hash = hashOf(`${species.id}:${genomeSeed}`)
   const eye = EYES[hash % EYES.length] ?? 'o'
-  const accent = stage === 3 ? '*' : stage === 2 ? '+' : (ACCENTS[(hash >>> 8) % ACCENTS.length] ?? '*')
+  const element = { fire: '*', water: '~', earth: '#', air: '^' }[species.affinity]
+  const accent =
+    stage === 3 ? element : stage === 2 ? '+' : (ACCENTS[(hash >>> 8) % ACCENTS.length] ?? '*')
   const template = TEMPLATES[species.body]
 
   return template.map(line => line.replaceAll('{eye}', eye).replaceAll('{accent}', accent))
@@ -69,67 +72,51 @@ export type SpriteRun = { text: string; color?: string; backgroundColor?: string
 
 const INDEX_CHARS = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
-function rotateHue(hex: string, degrees: number): string {
+const luminanceOf = (hex: string): number => {
   const r = Number.parseInt(hex.slice(1, 3), 16) / 255
   const g = Number.parseInt(hex.slice(3, 5), 16) / 255
   const b = Number.parseInt(hex.slice(5, 7), 16) / 255
-  const max = Math.max(r, g, b)
-  const min = Math.min(r, g, b)
-  const lightness = (max + min) / 2
 
-  if (max === min) return hex
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b
+}
 
-  const delta = max - min
-  const saturation = lightness > 0.5 ? delta / (2 - max - min) : delta / (max + min)
-  let hue: number
+/**
+ * Recolors a species' base tile into the element's grown/radiant ramp. The
+ * original palette is sorted by luminance, so the outline stays dark and the
+ * highlights stay bright instead of every color rotating by the same angle.
+ */
+export function stagePaletteOf(species: Species, stage: Stage): readonly string[] {
+  const sprite = TILE_SPRITES[species.id]
 
-  if (max === r) hue = ((g - b) / delta + (g < b ? 6 : 0)) * 60
-  else if (max === g) hue = ((b - r) / delta + 2) * 60
-  else hue = ((r - g) / delta + 4) * 60
+  if (sprite === undefined) return []
+  if (stage === 1) return sprite.palette
 
-  hue = (hue + degrees + 360) % 360
-  const chroma = (1 - Math.abs(2 * lightness - 1)) * saturation
-  const x = chroma * (1 - Math.abs(((hue / 60) % 2) - 1))
-  const m = lightness - chroma / 2
-  const sector = Math.floor(hue / 60)
-  const rgb =
-    sector === 0
-      ? [chroma, x, 0]
-      : sector === 1
-        ? [x, chroma, 0]
-        : sector === 2
-          ? [0, chroma, x]
-          : sector === 3
-            ? [0, x, chroma]
-            : sector === 4
-              ? [x, 0, chroma]
-              : [chroma, 0, x]
-  const channel = (value: number): string =>
-    Math.round((value + m) * 255)
-      .toString(16)
-      .padStart(2, '0')
+  const ramp = STAGE_PALETTES[species.affinity][stage]
+  const unique = [...new Set(sprite.palette)].sort((left, right) => luminanceOf(left) - luminanceOf(right))
+  const colors = new Map<string, string>()
 
-  return `#${channel(rgb[0] ?? 0)}${channel(rgb[1] ?? 0)}${channel(rgb[2] ?? 0)}`
+  unique.forEach((color, index) => {
+    const at = unique.length === 1 ? 0 : Math.round((index / (unique.length - 1)) * (ramp.length - 1))
+
+    colors.set(color, ramp[at] ?? ramp[0] ?? color)
+  })
+
+  return sprite.palette.map(color => colors.get(color) ?? color)
 }
 
 /**
  * The familiar-tab sprite: the species' tile as eight rows of colored half-block runs.
  * Two pixel rows share one text cell — `▀` carries the top pixel as its color and the
- * bottom pixel as its background. A grown pet is hue-rotated a little; a radiant pet
- * is hue-rotated further, so the stage reads at a glance. The share card uses
- * `spriteStamp`; ASCII mode keeps `spriteLines`.
+ * bottom pixel as its background. A grown pet uses the element's warm/cool ramp; a
+ * radiant pet uses its brightest ramp. The share card uses `spriteStamp`; ASCII mode
+ * keeps `spriteLines`.
  */
 export function spriteRuns(species: Species, stage: Stage): readonly (readonly SpriteRun[])[] {
   const sprite = TILE_SPRITES[species.id]
 
   if (sprite === undefined) return []
 
-  const palette =
-    stage === 3
-      ? sprite.palette.map(color => rotateHue(color, 150))
-      : stage === 2
-        ? sprite.palette.map(color => rotateHue(color, 60))
-        : sprite.palette
+  const palette = stagePaletteOf(species, stage)
   const colorAt = (x: number, y: number): string | null => {
     const glyph = sprite.rows[y]?.[x] ?? '.'
 

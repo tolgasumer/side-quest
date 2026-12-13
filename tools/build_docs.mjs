@@ -122,10 +122,11 @@ function commitsOf() {
   })
 }
 
-const [{ SPECIES, RARITY_WEIGHTS, AFFINITY_LABELS, RARITY_LABELS }, constants, { TILE_SPRITES }] = await Promise.all([
+const [{ SPECIES, RARITY_WEIGHTS, AFFINITY_LABELS, RARITY_LABELS }, constants, { TILE_SPRITES }, { STAGE_PALETTES }] = await Promise.all([
   load('plugins/vibe-pets/hooks/pets/catalog.ts'),
   load('plugins/vibe-pets/hooks/pets/constants.ts'),
   load('plugins/vibe-pets/hooks/pets/tile_sprites.ts'),
+  load('plugins/vibe-pets/hooks/pets/stage.ts'),
 ])
 
 /**
@@ -170,6 +171,7 @@ const payload = {
   rarityWeights: RARITY_WEIGHTS,
   affinityLabels: AFFINITY_LABELS,
   tileSprites: TILE_SPRITES,
+  stagePalettes: STAGE_PALETTES,
   epithets: EPITHETS,
   constants: {
     hatchCost: constants.HATCH_COST,
@@ -203,6 +205,8 @@ const cardPayload = {
   species: SPECIES,
   affinityLabels: AFFINITY_LABELS,
   rarityLabels: RARITY_LABELS,
+  tileSprites: TILE_SPRITES,
+  stagePalettes: STAGE_PALETTES,
 }
 const cardTemplate = fs.readFileSync(cardTemplatePath, 'utf8')
 const cardJson = JSON.stringify(cardPayload).replaceAll('<', '\\u003c')
