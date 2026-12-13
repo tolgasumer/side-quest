@@ -1,7 +1,7 @@
 import { strikeOf } from './battle'
-import { bossOf } from './boss'
+import { BOSS_LIMIT, bossOf } from './boss'
 import { activeLuck, activePower, activeXp, charmOf } from './loot'
-import { LEVEL_POWER, THRESHOLD_STEP, workXpOf } from './pet'
+import { LEVEL_POWER, THRESHOLD_STEP, canChangeSpecies, stageOf, workXpOf } from './pet'
 import { cloneSave } from './save'
 import type { Action, Charm, PetSave, PetSpecies, TurnResult } from './types'
 
@@ -17,26 +17,38 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   next.pet.xp += xp + activeXp(next.charm)
 
   let leveled = false
+  let evolved = false
 
   while (next.pet.xp >= next.pet.threshold) {
+    const previousStage = stageOf(next.pet.level)
     next.pet.level += 1
     next.pet.power += LEVEL_POWER
     next.pet.xp -= next.pet.threshold
     next.pet.threshold += THRESHOLD_STEP
     leveled = true
+
+    if (stageOf(next.pet.level) !== previousStage) {
+      next.pet.power += 1
+      evolved = true
+    }
   }
 
   const attack = strikeOf(next.pet, next.charm, seed)
   const boss = next.boss
   const hp = Math.max(0, boss.hp - attack.damage)
+  const hits = boss.hits + 1
   const killed = hp === 0
+  const escaped = !killed && hits >= BOSS_LIMIT
   let drop: Charm | null = null
 
-  next.boss = killed ? bossOf(boss.depth + 1) : { ...boss, hp }
-
   if (killed) {
+    next.boss = bossOf(boss.depth + 1)
     drop = charmOf(`${seed}:charm`, boss.elite, activeLuck(next.charm))
     next.pendingCharm = drop
+  } else if (escaped) {
+    next.boss = bossOf(boss.depth)
+  } else {
+    next.boss = { ...boss, hp, hits }
   }
 
   next.updatedAt = now
@@ -47,7 +59,9 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       ...attack,
       xp,
       leveled,
+      evolved,
       killed,
+      escaped,
       drop,
       bossName: boss.name,
     },
@@ -74,8 +88,10 @@ export function discardCharm(save: PetSave, now: number): PetSave {
   return next
 }
 
-/** Change only the pet's look. Species has no mechanical effect. */
+/** Change the pet's look before the first work turn, then it is the pet's identity. */
 export function changeSpecies(save: PetSave, species: PetSpecies, now: number): PetSave {
+  if (!canChangeSpecies(save)) return save
+
   const next = cloneSave(save)
   next.pet.species = species
   next.updatedAt = now

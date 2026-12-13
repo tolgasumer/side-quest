@@ -4,7 +4,7 @@ import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
 import { applyTurn, changeSpecies, discardCharm, equipCharm } from './pets/engine'
-import { speciesOf } from './pets/pet'
+import { canChangeSpecies, speciesOf } from './pets/pet'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
@@ -417,6 +417,8 @@ export function register(on: On, raw: PluginOptions): void {
 
       if (species === null) {
         toast(`pick Cat, Fox or Owl`)
+      } else if (!canChangeSpecies(current)) {
+        toast(`the look is set once work begins`)
       } else {
         save = changeSpecies(current, species, nowMs())
         isDirty = true

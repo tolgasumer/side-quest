@@ -76,7 +76,7 @@ function PetPanel(props: {
               {`Boss ${state().boss.depth}${state().boss.elite ? ' · ELITE' : ''} · ${state().boss.name}`}
             </div>
             <div style={{ opacity: .65, 'font-size': '12px' }}>
-              {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
+              {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
             </div>
             <div style={{ 'font-size': '12px' }}>
               {state().charm === null
@@ -91,7 +91,7 @@ function PetPanel(props: {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <div style={{ color: strike().killed ? '#8ee6a8' : '#a89bb8', 'font-size': '12px' }}>
-                  {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().bossName} · +${strike().xp} XP`}
+                  {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : strike().bossName} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
                 </div>
               )}
             </Show>
@@ -162,6 +162,14 @@ export default Plugin.define({
     }
 
     const setPet = async (species: string): Promise<void> => {
+      const current = state()
+
+      if (current !== null && !current.pet.canChangeSpecies) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'The look is set once work begins', variant: 'default' })
+
+        return
+      }
+
       try {
         await pets.pet({ species })
         await refresh()

@@ -9,16 +9,19 @@ the Claude Code plugin.
 - Turns meaningful work into XP and one boss hit per turn.
 - Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
-- Levels the pet automatically at +2 power per level, with evolutions at 5, 10
-  and 15.
+- Levels the pet automatically at +2 power per level, with +1 extra power and a
+  new stage at evolutions 5, 10 and 15.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
+- A boss escapes after 12 hits. No charm, same depth retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one procedural charm with a style, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
+- Lets you choose the pet look before the first work turn, then locks it.
 - Shows a one-line band and a pet panel in the TUI.
 - Ships the Desktop GUI: a composer pill, the pet panel, `/pets` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
-  plugin ID. Earlier saves use a different plugin ID and stay untouched.
+  plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
+  `save` key is untouched.
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
 

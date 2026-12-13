@@ -4,6 +4,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
+import { BOSS_LIMIT } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import {
   applyTurn,
@@ -13,7 +14,7 @@ import {
   powerOf,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { canChangeSpecies, petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
   defaultSave,
   isFutureSave,
@@ -92,7 +93,9 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         note: strike.note,
         xp: strike.xp,
         leveled: strike.leveled,
+        evolved: strike.evolved,
         killed: strike.killed,
+        escaped: strike.escaped,
         bossName: strike.bossName,
       }
 
@@ -104,6 +107,7 @@ const petView = (save: PetSave): PetView => ({
   power: powerOf(save),
   xp: save.pet.xp,
   threshold: save.pet.threshold,
+  canChangeSpecies: canChangeSpecies(save),
 })
 
 const bossView = (save: PetSave): BossView => ({
@@ -112,6 +116,8 @@ const bossView = (save: PetSave): BossView => ({
   hp: save.boss.hp,
   maxHp: save.boss.maxHp,
   elite: save.boss.elite,
+  hits: save.boss.hits,
+  limit: BOSS_LIMIT,
 })
 
 export default Plugin.define({

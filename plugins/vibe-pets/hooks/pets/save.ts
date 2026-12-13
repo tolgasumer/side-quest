@@ -80,6 +80,7 @@ function bossOfSave(raw: unknown): Boss {
     hp: whole(source.hp, maxHp, 0, maxHp),
     maxHp,
     elite: generated.elite,
+    hits: whole(source.hits, 0, 0, 1_000),
   }
 }
 

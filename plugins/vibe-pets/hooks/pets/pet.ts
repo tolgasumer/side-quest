@@ -1,4 +1,4 @@
-import type { Action, ActionKind, PetSpecies } from './types'
+import type { Action, ActionKind, PetSave, PetSpecies } from './types'
 
 export const PET_SPECIES: readonly PetSpecies[] = ['cat', 'fox', 'owl']
 
@@ -52,6 +52,15 @@ export function speciesOf(value: unknown): PetSpecies | null {
 
 export function petTitle(species: PetSpecies, level: number): string {
   return `${PET_LOOK[species].label} · ${stageOf(level)}`
+}
+
+/** The look is chosen before the first work turn, then it is the pet's identity. */
+export function canChangeSpecies(save: PetSave): boolean {
+  return save.pet.level === 1
+    && save.pet.xp === 0
+    && save.boss.depth === 1
+    && save.boss.hits === 0
+    && save.boss.hp === save.boss.maxHp
 }
 
 /** The species glyph with a small aura at the later evolutions. */

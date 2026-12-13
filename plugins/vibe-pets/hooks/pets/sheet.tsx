@@ -4,6 +4,7 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import { powerOf } from './engine'
+import { BOSS_LIMIT } from './boss'
 import { chanceText, charmEffectText, oneInText } from './loot'
 import { petGlyph, petTitle } from './pet'
 import { reelText } from './reels'
@@ -79,11 +80,11 @@ export function bandView(
       {theirs}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : undefined} wrap="truncate-end">
-          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
+          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
-        {`Boss ${save.boss.depth}${save.boss.elite ? ' ELITE' : ''} · ${save.boss.name} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp}`}
+        {`Boss ${save.boss.depth}${save.boss.elite ? ' ELITE' : ''} · ${save.boss.name} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
@@ -145,7 +146,7 @@ export function paneView(
 
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP`}
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP`}
         </Text>
       )}
 

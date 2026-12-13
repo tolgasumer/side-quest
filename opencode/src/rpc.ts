@@ -45,7 +45,9 @@ export type StrikeView = {
   note: string | null
   xp: number
   leveled: boolean
+  evolved: boolean
   killed: boolean
+  escaped: boolean
   bossName: string
 }
 
@@ -57,6 +59,7 @@ export type PetView = {
   power: number
   xp: number
   threshold: number
+  canChangeSpecies: boolean
 }
 
 export type BossView = {
@@ -65,6 +68,8 @@ export type BossView = {
   hp: number
   maxHp: number
   elite: boolean
+  hits: number
+  limit: number
 }
 
 export type PetState = {

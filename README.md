@@ -60,6 +60,7 @@ edits still count as one edit, so the loop rewards meaningful work, not edit spa
 The pet levels automatically:
 
 - **+2 power** per level
+- **+1 extra power** at each evolution (levels 5, 10 and 15)
 - XP threshold starts at 10 and rises by 5 each level
 - evolves at levels 5, 10 and 15
 
@@ -68,15 +69,17 @@ No level-up menu. No class choice.
 Bosses:
 
 - Every work turn deals one hit from the pet.
-- A boss has a visible HP bar.
+- A boss has a visible HP bar and an escape counter.
 - Defeat it to earn a charm and move to the next boss.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better.
-- There is no fail state. The boss is progress, not a punishment.
+- A boss **escapes after 12 hits**. It leaves no charm, and the same depth is retried.
+- There is no pet death. The escape is the soft fail.
 
 ## Pets
 
-One pet for the whole run. Choose a cat, fox or owl look with `/pets pet`. The
-species is cosmetic; the charm is the build.
+One pet for the whole run. Choose a cat, fox or owl look with `/pets pet` before
+the first work turn; after that the look is the pet's identity. The species is
+cosmetic; the charm is the build.
 
 The pet evolves through four stages:
 

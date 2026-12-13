@@ -52,6 +52,8 @@ export type Boss = {
   hp: number
   maxHp: number
   elite: boolean
+  /** Hits landed against this boss; it escapes at the limit. */
+  hits: number
 }
 
 /** The whole game. The old collection save is not read or migrated. */
@@ -74,7 +76,9 @@ export type Strike = {
   note: string | null
   xp: number
   leveled: boolean
+  evolved: boolean
   killed: boolean
+  escaped: boolean
   drop: Charm | null
   bossName: string
 }

@@ -51,12 +51,12 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <text fg={strike().killed ? '#8ee6a8' : '#f4eef8'}>
-                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : `${strike().bossName} ${state().boss.hp}/${state().boss.maxHp}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
+                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : `${strike().bossName} ${state().boss.hp}/${state().boss.maxHp}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
                 </text>
               )}
             </Show>
             <text fg={state().boss.elite ? '#ffd66b' : '#a89bb8'}>
-              {`Boss ${state().boss.depth}${state().boss.elite ? ' ELITE' : ''} · ${state().boss.name} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
+              {`Boss ${state().boss.depth}${state().boss.elite ? ' ELITE' : ''} · ${state().boss.name} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
@@ -91,7 +91,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <text fg={state().boss.elite ? '#ffd66b' : undefined}>
                 {`Boss ${state().boss.depth}${state().boss.elite ? ' · ELITE' : ''} · ${state().boss.name}`}
               </text>
-              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</text>
+              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</text>
               <text>
                 {state().charm === null
                   ? 'No charm equipped'
@@ -103,7 +103,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
                   <text fg={strike().killed ? '#8ee6a8' : '#a89bb8'}>
-                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().bossName}`}
+                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : strike().bossName}`}
                   </text>
                 )}
               </Show>
@@ -167,6 +167,14 @@ export default Plugin.define({
     }
 
     const setPet = async (species: string): Promise<void> => {
+      const current = state()
+
+      if (current !== null && !current.pet.canChangeSpecies) {
+        context.ui.toast.show({ message: 'The look is set once work begins.', variant: 'info' })
+
+        return
+      }
+
       try {
         await pets.pet({ species })
         await refresh()

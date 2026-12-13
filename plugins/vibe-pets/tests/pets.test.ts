@@ -14,7 +14,7 @@ import {
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
-import { PET_LOOK, petTitle, stageOf, workXpOf } from '../hooks/pets/pet'
+import { PET_LOOK, petGlyph, petTitle, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
@@ -74,6 +74,33 @@ test('a boss kill drops a charm, advances the depth and blocks the next turn', (
   expect(result?.save.boss.depth).toBe(2)
   expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
   expect(applyTurn(result!.save, [deed('edit')], 'blocked', AT + 2)).toBeNull()
+})
+
+test('a boss escapes after twelve hits without a drop', () => {
+  const save = defaultSave(AT)
+  save.boss.hits = 11
+  const result = applyTurn(save, [deed('edit')], 'escape', AT + 1)
+
+  expect(result?.strike.killed).toBe(false)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.drop).toBeNull()
+  expect(result?.save.pendingCharm).toBeNull()
+  expect(result?.save.boss.depth).toBe(1)
+  expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
+  expect(result?.save.boss.hits).toBe(0)
+})
+
+test('an evolution adds a bonus power step', () => {
+  const save = defaultSave(AT)
+  save.pet.level = 4
+  save.pet.threshold = 25
+  save.pet.xp = 24
+  save.pet.power = 10
+  const result = applyTurn(save, [deed('edit')], 'evolve', AT + 1)
+
+  expect(result?.save.pet.level).toBe(5)
+  expect(result?.save.pet.power).toBe(13)
+  expect(result?.strike.evolved).toBe(true)
 })
 
 test('equipping or discarding clears the pending charm', () => {
@@ -176,10 +203,21 @@ test('pet stages and species titles are stable', () => {
   expect(stageOf(10)).toBe('radiant')
   expect(stageOf(15)).toBe('mythic')
   expect(petTitle('fox', 5)).toBe('Fox · grown')
+  expect(petGlyph('fox', 10)).toBe('🦊✦')
 
   const save = changeSpecies(defaultSave(AT), 'owl', AT + 1)
   expect(save.pet.species).toBe('owl')
   expect(PET_LOOK.owl.glyph).toBe('🦉')
+})
+
+test('the pet look locks after the first work turn', () => {
+  const fresh = changeSpecies(defaultSave(AT), 'owl', AT + 1)
+  expect(fresh.pet.species).toBe('owl')
+
+  const worked = applyTurn(fresh, [deed('edit')], 'work', AT + 2)!.save
+  const locked = changeSpecies(worked, 'cat', AT + 3)
+
+  expect(locked.pet.species).toBe('owl')
 })
 
 test('a save is normalized and a foreign schema starts fresh', () => {

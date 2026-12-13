@@ -1,6 +1,7 @@
 import type { Boss } from './types'
 
 export const ELITE_EVERY = 5
+export const BOSS_LIMIT = 12
 
 const NAMES = [
   'The Dust Bunny',
@@ -37,7 +38,7 @@ export function bossOf(depth: number): Boss {
   const maxHp = bossHpOf(safeDepth, elite)
   const name = NAMES[(safeDepth - 1) % NAMES.length] ?? 'The Unknown Boss'
 
-  return { name, depth: safeDepth, hp: maxHp, maxHp, elite }
+  return { name, depth: safeDepth, hp: maxHp, maxHp, elite, hits: 0 }
 }
 
 export function bossNameOf(depth: number): string {
