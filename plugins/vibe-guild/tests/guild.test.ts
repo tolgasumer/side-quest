@@ -4,7 +4,9 @@ import { battleOf, rivalOf } from '../hooks/guild/battle'
 import { beats, classOfAction, leanOf } from '../hooks/guild/classes'
 import { applyTurn, chooseClass, discardCharm, equipCharm, heroPowerOf } from '../hooks/guild/engine'
 import { activePower, activeTie, activeXp, charmEffectText, charmOf } from '../hooks/guild/loot'
+import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/guild/postcard'
 import { defaultSave, mergeSaves, normalizeSave, isLevelReady } from '../hooks/guild/save'
+import { optionsOf } from '../hooks/guild/settings'
 import type { Action, ActionKind } from '../hooks/guild/types'
 
 const AT = 1_700_000_000_000
@@ -167,6 +169,31 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(broken.hero.className).toBe('Warrior')
   expect(broken.hero.power).toBe(4)
   expect(broken.hero.level).toBe(0)
+})
+
+test('a guild postcard round-trips the class, charm and record', () => {
+  const save = defaultSave(AT)
+  save.hero.className = 'Mage'
+  save.hero.level = 3
+  save.hero.power = 9
+  save.hero.wins = 4
+  save.hero.losses = 2
+  save.hero.charm = {
+    id: 'charm',
+    name: 'Stormy Copper Staff of the Tide',
+    className: 'Mage',
+    rarity: 'rare',
+    power: 2,
+    xp: 0,
+    tie: false,
+  }
+
+  const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+  const code = encodePostcard(card)
+
+  expect(decodePostcard(code)).toEqual(card)
+  expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
+  expect(decodePostcard('nope')).toBeNull()
 })
 
 test('the further save wins a merge, and the record keeps the largest counts', () => {
