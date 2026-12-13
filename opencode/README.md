@@ -42,9 +42,14 @@ Then use:
 ```text
 /pets
 /pets guide
+/pets focus
 /card
 /card --footer
 ```
+
+`/pets focus` is the terminal way to pick the active pet. `/card --footer`
+prints the one-line footer in Claude Code, copies it in the Desktop GUI and
+shows it in a TUI toast.
 
 ## Scope
 
@@ -52,6 +57,10 @@ This is the server, TUI and Desktop GUI adapter. The GUI bundle is one
 prebuilt CommonJS file at `dist/gui-experimental.cjs`; rebuild it after GUI
 changes. `patch` is currently counted as an edit for deletion credit (the
 prior files are not read for a multi-file patch).
+
+For the Desktop GUI, add the package to the **global** `opencode.json(c)`; the
+project config is not read for GUI parts. A project config still loads the
+server and TUI.
 
 ## Develop
 

@@ -93,6 +93,8 @@ Every pet carries a seeded epithet, such as `Bloop the Patient`, and a three-sta
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
+In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card** copies it; `/card --footer` copies the footer. In the terminal TUI, `/card --footer` shows the footer in a toast, and `/pets focus` picks the active pet.
+
 `/card` frames your familiar's ASCII silhouette with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.

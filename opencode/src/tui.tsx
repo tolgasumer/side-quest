@@ -114,6 +114,7 @@ function GuideTab(props: { state: VibePetsState }) {
           </text>
         )}
       </For>
+      <text>/pets focus sets the active pet</text>
     </box>
   )
 }
@@ -128,10 +129,10 @@ function LogTab(props: { state: VibePetsState }) {
   )
 }
 
-function CardTab(props: { card: VibePetsCard | null }) {
+function CardTab(props: { card: VibePetsCard | null; loading: boolean }) {
   return (
     <box flexDirection="column">
-      <Show when={props.card} fallback={<text>Run /card to draw the card.</text>}>
+      <Show when={props.card} fallback={<text>{props.loading ? 'Drawing the card…' : 'Run /card to draw the card.'}</text>}>
         {(card: () => VibePetsCard) => (
           <box flexDirection="column">
             <For each={card().card.split('\n')}>{line => <text>{line}</text>}</For>
@@ -149,6 +150,7 @@ function GuidePanel(props: {
   state: VibePetsState | null
   tab: PanelTab
   card: VibePetsCard | null
+  cardLoading: boolean
 }) {
   return (
     <Show when={props.panel.name === 'vibe-pets.guide'}>
@@ -167,7 +169,7 @@ function GuidePanel(props: {
                 <LogTab state={state()} />
               </Show>
               <Show when={props.tab === 'card'}>
-                <CardTab card={props.card} />
+                <CardTab card={props.card} loading={props.cardLoading} />
               </Show>
             </box>
           )}
@@ -184,7 +186,24 @@ export default Plugin.define({
     const [state, setState] = createSignal<VibePetsState | null>(null)
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
+    const [isLoadingCard, setLoadingCard] = createSignal(false)
     const quest = context.client.rpc(VibePetsRpc) as unknown as QuestClient
+
+    const loadCard = async (): Promise<VibePetsCard | null> => {
+      setLoadingCard(true)
+
+      try {
+        const next = await quest.card({})
+
+        setCard(next)
+
+        return next
+      } catch {
+        return null
+      } finally {
+        setLoadingCard(false)
+      }
+    }
 
     const refresh = (): void => {
       void quest
@@ -193,11 +212,60 @@ export default Plugin.define({
         .catch(() => undefined)
     }
 
-    const open = (next: PanelTab): void => {
+    const open = (next: PanelTab, isFresh = true): void => {
       setTab(next)
+
+      if (next === 'card' && isFresh) void loadCard()
 
       if (!context.ui.panel.open('vibe-pets.guide')) {
         context.ui.toast.show({ message: 'Open a session to view Vibe Pets', variant: 'info' })
+      }
+    }
+
+    /** Picks the familiar the band and the guide show, from the pets already found. */
+    const chooseFamiliar = async (): Promise<void> => {
+      const current = state()
+
+      if (current === null) {
+        context.ui.toast.show({ message: 'Vibe Pets is still loading', variant: 'warning' })
+
+        return
+      }
+
+      const owned = current.guide.filter(entry => entry.owned)
+
+      if (owned.length === 0) {
+        context.ui.toast.show({ message: 'No pets yet. Work fills the egg.', variant: 'info' })
+
+        return
+      }
+
+      const choice = await context.ui.dialog.select({
+        title: 'Vibe Pets — choose your familiar',
+        placeholder: 'Search found pets',
+        current: current.familiar?.id,
+        options: owned.map(entry => ({
+          title: entry.name,
+          value: entry.id,
+          description: `${entry.rarity} · ${entry.affinity} · ${starsOf(entry.stars, current.options.glyphs)}`,
+        })),
+        search: (query, options) => {
+          const wanted = query.trim().toLowerCase()
+
+          return wanted === ''
+            ? options
+            : options.filter(option => option.title.toLowerCase().includes(wanted))
+        },
+      })
+
+      if (choice === undefined) return
+
+      try {
+        await quest.focus({ speciesID: choice })
+        refresh()
+        open('guide')
+      } catch {
+        context.ui.toast.show({ message: 'Could not change the familiar', variant: 'error' })
       }
     }
 
@@ -218,7 +286,13 @@ export default Plugin.define({
     const disposePanel = context.ui.slot({
       append: 'session.panel',
       render: panel => (
-        <GuidePanel panel={panel as PanelInput} state={state()} tab={tab()} card={card()} />
+        <GuidePanel
+          panel={panel as PanelInput}
+          state={state()}
+          tab={tab()}
+          card={card()}
+          cardLoading={isLoadingCard()}
+        />
       ),
     })
 
@@ -231,7 +305,13 @@ export default Plugin.define({
           group: 'Vibe Pets',
           suggested: true,
           slash: { name: 'pets', arguments: true },
-          run: input => open(tabOf(input)),
+          run: input => {
+            const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
+
+            if (word === 'focus') return chooseFamiliar()
+
+            open(tabOf(input))
+          },
         },
         {
           id: 'vibe-pets.card',
@@ -239,18 +319,18 @@ export default Plugin.define({
           group: 'Vibe Pets',
           slash: { name: 'card', arguments: true },
           run: async input => {
-            try {
-              const next = await quest.card({})
+            const next = await loadCard()
 
-              setCard(next)
-
-              if ((input ?? '').includes('--footer')) {
-                context.ui.toast.show({ message: next.footer, variant: 'info', duration: 10_000 })
-              } else {
-                open('card')
-              }
-            } catch {
+            if (next === null) {
               context.ui.toast.show({ message: 'Vibe Pets is still loading', variant: 'warning' })
+
+              return
+            }
+
+            if ((input ?? '').toLowerCase().includes('--footer')) {
+              context.ui.toast.show({ message: next.footer, variant: 'info', duration: 10_000 })
+            } else {
+              open('card', false)
             }
           },
         },

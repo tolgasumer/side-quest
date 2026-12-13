@@ -181,9 +181,12 @@ function LogTab(props: { state: VibePetsState }) {
   )
 }
 
-function CardTab(props: { card: VibePetsCard | null; onCopy: () => void }) {
+function CardTab(props: { card: VibePetsCard | null; loading: boolean; onCopy: () => void }) {
   return (
-    <Show when={props.card} fallback={<p style={{ opacity: .65 }}>Run /card to draw the card.</p>}>
+    <Show
+      when={props.card}
+      fallback={<p style={{ opacity: .65 }}>{props.loading ? 'Drawing the card…' : 'Run /card to draw the card.'}</p>}
+    >
       {(card: () => VibePetsCard) => (
         <div style={{ display: 'flex', 'flex-direction': 'column', gap: '10px' }}>
           <pre
@@ -216,6 +219,7 @@ function VibePetsPanel(props: {
   state: VibePetsState | null
   tab: PanelTab
   card: VibePetsCard | null
+  cardLoading: boolean
   onTab: (next: PanelTab) => void
   onFocus: (id: string) => void
   onCopy: () => void
@@ -243,7 +247,7 @@ function VibePetsPanel(props: {
               <LogTab state={state()} />
             </Show>
             <Show when={props.tab === 'card'}>
-              <CardTab card={props.card} onCopy={props.onCopy} />
+              <CardTab card={props.card} loading={props.cardLoading} onCopy={props.onCopy} />
             </Show>
           </div>
         )}
@@ -257,6 +261,7 @@ export default Plugin.define({
     const [state, setState] = createSignal<VibePetsState | null>(null)
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
+    const [isLoadingCard, setLoadingCard] = createSignal(false)
     const quest = ctx.client.rpc(VibePetsRpc) as unknown as QuestClient
 
     // Route calls to the plugin instance that serves the open session, so the
@@ -268,6 +273,8 @@ export default Plugin.define({
     }
 
     const loadCard = async (): Promise<VibePetsCard | null> => {
+      setLoadingCard(true)
+
       try {
         const next = await quest.card({}, at())
         setCard(next)
@@ -275,6 +282,8 @@ export default Plugin.define({
         return next
       } catch {
         return null
+      } finally {
+        setLoadingCard(false)
       }
     }
 
@@ -377,6 +386,7 @@ export default Plugin.define({
           state={state()}
           tab={tab()}
           card={card()}
+          cardLoading={isLoadingCard()}
           onTab={showTab}
           onFocus={id => {
             void quest.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
@@ -400,7 +410,7 @@ export default Plugin.define({
       title: 'Show the Vibe Pets card',
       group: 'Vibe Pets',
       slash: { name: 'card', arguments: true },
-      run: input => showCard((input ?? '').includes('--footer')),
+      run: input => showCard((input ?? '').toLowerCase().includes('--footer')),
     })
 
     const offChanged = quest.events.on('changed', refresh)

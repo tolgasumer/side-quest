@@ -315,7 +315,7 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
 
   expect(species).not.toBeNull()
 
-  const footer = await $.command.run({ command: 'card', args: '--footer', ...RUN })
+  const footer = await $.command.run({ command: 'card', args: '--footer now', ...RUN })
 
   expect(footer.text).not.toContain('\n')
   expect(footer.text).toContain(species?.name ?? '')

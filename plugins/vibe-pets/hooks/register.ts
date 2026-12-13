@@ -460,7 +460,8 @@ export function register(on: On, raw: PluginOptions) {
 
   on('command.run', { command: 'card' }, async ($, e, next) => {
     const current = ensureSave()
-    const wantsFooter = e.args.trim().toLowerCase() === '--footer'
+    const words = e.args.trim().toLowerCase().split(/\s+/)
+    const wantsFooter = words.includes('--footer')
     const repo = repoNameOf(sessionRoot !== '' ? sessionRoot : sessionCwd)
 
     return { text: wantsFooter ? footerLine(current, options, repo) : cardText(current, options, repo) }
