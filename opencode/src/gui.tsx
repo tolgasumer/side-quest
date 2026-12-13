@@ -264,6 +264,9 @@ export default Plugin.define({
     const [isLoadingCard, setLoadingCard] = createSignal(false)
     const pets = ctx.client.rpc(VibePetsRpc) as unknown as PetsClient
 
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let retries = 0
+
     // Route calls to the plugin instance that serves the open session, so the
     // card names the session's repo instead of whichever instance answers.
     const at = (): CallOptions | undefined => {
@@ -290,8 +293,27 @@ export default Plugin.define({
     const refresh = (): void => {
       void pets
         .getState({}, at())
-        .then(next => setState(next))
-        .catch(() => undefined)
+        .then(next => {
+          retries = 0
+
+          if (retryTimer !== undefined) {
+            clearTimeout(retryTimer)
+            retryTimer = undefined
+          }
+
+          setState(next)
+        })
+        .catch(() => {
+          // The GUI can mount before the server plugin answers. Try again,
+          // then let opening the panel or a changed event finish the job.
+          if (retryTimer !== undefined || retries >= 30) return
+
+          retries += 1
+          retryTimer = setTimeout(() => {
+            retryTimer = undefined
+            refresh()
+          }, 1000)
+        })
 
       // Keep an already shown card in step with the save it is describing.
       if (card() !== null) void loadCard()
@@ -319,11 +341,14 @@ export default Plugin.define({
     const showTab = (next: PanelTab): void => {
       setTab(next)
 
+      if (state() === null) refresh()
       if (next === 'card') void loadCard()
     }
 
     const open = (next: PanelTab): void => {
       setTab(next)
+
+      if (state() === null) refresh()
 
       const session = ctx.sessions.current()
 
@@ -427,6 +452,11 @@ export default Plugin.define({
     return () => {
       offChanged()
       offHatched()
+
+      if (retryTimer !== undefined) {
+        clearTimeout(retryTimer)
+        retryTimer = undefined
+      }
     }
   },
 })

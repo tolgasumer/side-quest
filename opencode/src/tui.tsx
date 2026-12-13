@@ -199,6 +199,9 @@ export default Plugin.define({
     const [isLoadingCard, setLoadingCard] = createSignal(false)
     const pets = context.client.rpc(VibePetsRpc) as unknown as PetsClient
 
+    let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let retries = 0
+
     const loadCard = async (): Promise<VibePetsCard | null> => {
       setLoadingCard(true)
 
@@ -218,13 +221,32 @@ export default Plugin.define({
     const refresh = (): void => {
       void pets
         .getState({})
-        .then(next => setState(next))
-        .catch(() => undefined)
+        .then(next => {
+          retries = 0
+
+          if (retryTimer !== undefined) {
+            clearTimeout(retryTimer)
+            retryTimer = undefined
+          }
+
+          setState(next)
+        })
+        .catch(() => {
+          // The TUI can mount before the server plugin answers.
+          if (retryTimer !== undefined || retries >= 30) return
+
+          retries += 1
+          retryTimer = setTimeout(() => {
+            retryTimer = undefined
+            refresh()
+          }, 1000)
+        })
     }
 
     const open = (next: PanelTab, isFresh = true): void => {
       setTab(next)
 
+      if (state() === null) refresh()
       if (next === 'card' && isFresh) void loadCard()
 
       if (!context.ui.panel.open('vibe-pets.guide')) {
@@ -354,6 +376,11 @@ export default Plugin.define({
       offHatched()
       disposeBand()
       disposePanel()
+
+      if (retryTimer !== undefined) {
+        clearTimeout(retryTimer)
+        retryTimer = undefined
+      }
     }
   },
 })
