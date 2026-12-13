@@ -1,9 +1,9 @@
 import { expect, test } from 'claude-code/testing'
 
-import { actionOf, deletedLinesOf } from '../hooks/quest/actions'
-import { cardText, footerLine, repoNameOf } from '../hooks/quest/card'
-import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/quest/catalog'
-import { HATCH_COST, SAVE_SCHEMA } from '../hooks/quest/constants'
+import { actionOf, deletedLinesOf } from '../hooks/pets/actions'
+import { cardText, footerLine, repoNameOf } from '../hooks/pets/card'
+import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/pets/catalog'
+import { HATCH_COST, SAVE_SCHEMA } from '../hooks/pets/constants'
 import {
   activeOwned,
   applyAction,
@@ -14,14 +14,14 @@ import {
   setActive,
   speciesForSeed,
   starterFor,
-} from '../hooks/quest/engine'
-import { epithetOf, titledName } from '../hooks/quest/names'
-import { rollOf } from '../hooks/quest/rng'
-import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/quest/save'
-import { optionsOf } from '../hooks/quest/settings'
-import { spriteLines } from '../hooks/quest/sprite'
-import { barOf, cellsOf, clip, eggTellOf, fit, starsOf } from '../hooks/quest/text'
-import type { Action, ToolEvent } from '../hooks/quest/types'
+} from '../hooks/pets/engine'
+import { epithetOf, titledName } from '../hooks/pets/names'
+import { rollOf } from '../hooks/pets/rng'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
+import { optionsOf } from '../hooks/pets/settings'
+import { spriteLines } from '../hooks/pets/sprite'
+import { barOf, cellsOf, clip, eggTellOf, fit, starsOf } from '../hooks/pets/text'
+import type { Action, ToolEvent } from '../hooks/pets/types'
 
 const OPTIONS = optionsOf({})
 const AT = 1_700_000_000_000
@@ -417,9 +417,9 @@ test('the field guide counts found species out of the catalog', () => {
 })
 
 test('the card fits its frame and names the keeper, the familiar and the repo', () => {
-  const save = ensureStarter(defaultSave(AT), '/work/claude-quest', AT)
+  const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
-  const card = cardText(save, OPTIONS, 'claude-quest')
+  const card = cardText(save, OPTIONS, 'vibe-pets')
   const lines = card.split('\n')
   const widths = new Set(lines.map(cellsOf))
 
@@ -427,17 +427,17 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   expect(card).toContain('VIBE PETS')
   expect(card).toContain('Keeper')
   expect(card).toContain('Repo')
-  expect(card).toContain('claude-quest')
+  expect(card).toContain('vibe-pets')
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')
   expect(lines.length).toBeGreaterThan(12)
 })
 
 test('the share card is plain ASCII, with or without a familiar', () => {
-  const withFamiliar = ensureStarter(defaultSave(AT), '/work/claude-quest', AT)
+  const withFamiliar = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
 
   for (const save of [withFamiliar, defaultSave(AT)]) {
-    const card = cardText(save, OPTIONS, 'claude-quest')
+    const card = cardText(save, OPTIONS, 'vibe-pets')
 
     for (const glyph of card) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
   }
@@ -465,7 +465,7 @@ test('ascii-mode line sprites are plain ASCII', () => {
 })
 
 test('the repo line reads the last path segment from either separator', () => {
-  expect(repoNameOf('D:\\work\\claude-quest')).toBe('claude-quest')
+  expect(repoNameOf('D:\\work\\vibe-pets')).toBe('vibe-pets')
   expect(repoNameOf('/home/me/game/')).toBe('game')
   expect(repoNameOf('')).toBeNull()
 })

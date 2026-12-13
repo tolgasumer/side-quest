@@ -2,7 +2,7 @@
 
 Hatch original little pets from the work you already do in Claude Code.
 
-Vibe Pets was formerly Claude Quest. The plugin id, commands, save key and repository path are unchanged, so existing installs keep working.
+Vibe Pets was formerly Claude Quest. This is a breaking rename: the plugin id, marketplace, install command and field-guide command are new. The save key, schema and species IDs are unchanged, so an existing save still loads after you install Vibe Pets.
 
 Every edit, green test run and commit fills one egg. Every ten points hatches a pet: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
 
@@ -16,8 +16,8 @@ No model calls, no network, no tokens spent on play. The game runs inside Claude
 ## Install
 
 ```text
-/plugin marketplace add tolgasumer/claude-quest
-/plugin install quest@quest-market
+/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market
 ```
 
 Then restart the session.
@@ -25,10 +25,10 @@ Then restart the session.
 ## Try it from a checkout
 
 ```bash
-claude --plugin-dir ./plugins/quest
+claude --plugin-dir ./plugins/vibe-pets
 ```
 
-A band appears above the prompt with your current pet. Type `/quest` for the field guide.
+A band appears above the prompt with your current pet. Type `/pets` for the field guide.
 
 For a generated, interactive overview of the project — status, economy, the whole cast, a live card maker and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with `node tools/build_docs.mjs --check`.
 
@@ -70,7 +70,7 @@ Every pet carries a seeded epithet, such as `Bloop the Patient`, and a three-sta
 
 | Command | What it does |
 | --- | --- |
-| `/quest [familiar\|guide\|log]` | Opens the field guide on that tab |
+| `/pets [familiar\|guide\|log]` | Opens the field guide on that tab |
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
@@ -80,7 +80,7 @@ Only `/card` prints text. Every other command returns nothing to the model, so t
 
 ## Options
 
-Set these in `/plugin configure quest` or in your settings.
+Set these in `/plugin configure vibe-pets` or in your settings.
 
 | Option | Default | What it does |
 | --- | --- | --- |
@@ -106,7 +106,7 @@ The store is shared by every session on the machine, not by cloud sessions. A sa
 ## Develop
 
 ```bash
-cd plugins/quest
+cd plugins/vibe-pets
 claude plugin validate .
 npx tsc -p tsconfig.json
 claude plugin test
@@ -122,23 +122,23 @@ node tools/build_docs.mjs --check
 
 `--check` runs the typecheck, the tests and the validator first and records the result in `docs/checks.json`. Without it, the page reuses the last recorded checks.
 
-The engine writes `plugins/quest/.claude-plugin/types/claude-code/index.d.ts` when it loads the plugin. That file is ignored by git; without it, `tsc` cannot resolve `claude-code`.
+The engine writes `plugins/vibe-pets/.claude-plugin/types/claude-code/index.d.ts` when it loads the plugin. That file is ignored by git; without it, `tsc` cannot resolve `claude-code`.
 
 ## Credits
 
-The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/quest/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. `tools/gen_tile_data.py` regenerates that file from a local copy of the PNGs. In `ascii` mode the pane falls back to original procedural line art; the share card draws a solid ASCII silhouette of the same tile.
+The pane sprites are converted from 16×16 tiles in [Tiny Creatures](https://opengameart.org/content/tiny-creatures) by Clint Bellanger, released under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The original PNGs are not shipped; `hooks/pets/tile_sprites.ts` holds palette-index grids drawn as half-block text, and the plugin's `NOTICE` file lists the tiles used. `tools/gen_tile_data.py` regenerates that file from a local copy of the PNGs. In `ascii` mode the pane falls back to original procedural line art; the share card draws a solid ASCII silhouette of the same tile.
 
 ## Layout
 
 ```text
-claude-quest/
+vibe-pets/
 ├── .claude-plugin/marketplace.json   the marketplace this plugin is installed from
-├── plugins/quest/
+├── plugins/vibe-pets/
 │   ├── .claude-plugin/plugin.json    manifest and options
 │   ├── .claude-plugin/icon.png       listing icon
 │   ├── hooks/hooks.json              names the hooks module
 │   ├── hooks/register.ts             hook wiring
-│   ├── hooks/quest/                  save, egg engine, catalog, sprites, drawing, card
+│   ├── hooks/pets/                   save, egg engine, catalog, sprites, drawing, card
 │   └── tests/                        unit and hook tests
 ├── tools/                            sprite and icon generators, docs builder
 ├── docs/index.html                   generated living documentation

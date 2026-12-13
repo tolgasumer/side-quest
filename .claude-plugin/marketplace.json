@@ -1,5 +1,5 @@
 {
-  "name": "quest-market",
+  "name": "vibe-pets-market",
   "owner": {
     "name": "Tolga Sümer"
   },
@@ -8,8 +8,8 @@
   },
   "plugins": [
     {
-      "name": "quest",
-      "source": "./plugins/quest",
+      "name": "vibe-pets",
+      "source": "./plugins/vibe-pets",
       "description": "One bar, one egg. Edits, green tests and commits hatch pets. Local only, no tokens spent on play."
     }
   ]

@@ -3,7 +3,7 @@ Vibe Pets
 
 Sprite attribution
 ------------------
-The familiar-tab sprites in hooks/quest/tile_sprites.ts are palette data
+The familiar-tab sprites in hooks/pets/tile_sprites.ts are palette data
 converted from individual 16x16 tiles in "Tiny Creatures" by Clint Bellanger:
 
   https://opengameart.org/content/tiny-creatures

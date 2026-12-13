@@ -1,7 +1,7 @@
 {
-  "name": "quest",
+  "name": "vibe-pets",
   "displayName": "Vibe Pets",
-  "version": "0.4.0",
+  "version": "1.0.0",
   "description": "Hatch original little pets from the work you already do in Claude Code. One bar, one egg, no model calls and no network.",
   "license": "MIT",
   "author": {
@@ -17,7 +17,7 @@
     "panel": {
       "type": "string",
       "title": "Field guide pane",
-      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /quest. off never opens it.",
+      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /pets. off never opens it.",
       "default": "command",
       "options": [
         "auto",

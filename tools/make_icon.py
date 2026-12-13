@@ -14,7 +14,7 @@ from gen_tile_data import MAPPING, STICKER, transparent_pixels
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_TILES = Path(os.environ.get("TINY_CREATURES_TILES", ROOT / "art" / "tiny-creatures" / "Tiles"))
-DEFAULT_OUT = ROOT.parent / "plugins" / "quest" / ".claude-plugin" / "icon.png"
+DEFAULT_OUT = ROOT.parent / "plugins" / "vibe-pets" / ".claude-plugin" / "icon.png"
 
 SIZE = 512
 SPRITE = 384

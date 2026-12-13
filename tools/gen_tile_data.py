@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate hooks/quest/tile_sprites.ts from the CC0 Tiny Creatures tiles.
+"""Regenerate hooks/pets/tile_sprites.ts from the CC0 Tiny Creatures tiles.
 
 The source PNGs are not committed. Download "Tiny Creatures" by Clint Bellanger
 from https://opengameart.org/content/tiny-creatures and point this script at its
@@ -16,7 +16,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_TILES = Path(os.environ.get("TINY_CREATURES_TILES", ROOT / "art" / "tiny-creatures" / "Tiles"))
-DEFAULT_OUT = ROOT.parent / "plugins" / "quest" / "hooks" / "quest" / "tile_sprites.ts"
+DEFAULT_OUT = ROOT.parent / "plugins" / "vibe-pets" / "hooks" / "pets" / "tile_sprites.ts"
 
 # Species id -> Tiny Creatures tile number. See NOTICE for provenance.
 # The cast is all animals with faces: slime, frog, sea-dragon, bee, hen, pup,

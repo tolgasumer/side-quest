@@ -1,14 +1,14 @@
 import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurface } from 'claude-code'
 
-import { actionOf } from './quest/actions'
-import { cardText, footerLine, repoNameOf } from './quest/card'
-import { speciesOf } from './quest/catalog'
-import { PANE_ID, SAVE_KEY } from './quest/constants'
-import { applyAction, ensureStarter, setActive } from './quest/engine'
-import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './quest/save'
-import { optionsOf, type Options } from './quest/settings'
-import { bandView, paneView, widgetView, type Kit, type PaneActions } from './quest/sheet'
-import type { Action, Hatch, Save, Tab, ToolEvent } from './quest/types'
+import { actionOf } from './pets/actions'
+import { cardText, footerLine, repoNameOf } from './pets/card'
+import { speciesOf } from './pets/catalog'
+import { PANE_ID, SAVE_KEY } from './pets/constants'
+import { applyAction, ensureStarter, setActive } from './pets/engine'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
+import { optionsOf, type Options } from './pets/settings'
+import { bandView, paneView, widgetView, type Kit, type PaneActions } from './pets/sheet'
+import type { Action, Hatch, Save, Tab, ToolEvent } from './pets/types'
 
 /** Cells a self-opened pane needs before the engine seats it beside the transcript. */
 const AUTO_OPEN_COLUMNS = 144
@@ -299,7 +299,7 @@ export function register(on: On, raw: PluginOptions) {
       ceremony = hatch
       const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
 
-      engine?.toast(`Vibe Pets — ${hatch.label}${separator}/quest`, TOAST_MS)
+      engine?.toast(`Vibe Pets — ${hatch.label}${separator}/pets`, TOAST_MS)
     }
 
     draw()
@@ -339,7 +339,7 @@ export function register(on: On, raw: PluginOptions) {
     await Promise.all([
       engine
         .registerCommand({
-          name: 'quest',
+          name: 'pets',
           description: 'Open the Vibe Pets field guide',
           argumentHint: '[familiar|guide|log]',
           immediate: true,
@@ -440,7 +440,7 @@ export function register(on: On, raw: PluginOptions) {
 
   // --------------------------------------------------------------- commands
 
-  on('command.run', { command: 'quest' }, async ($, e, next) => {
+  on('command.run', { command: 'pets' }, async ($, e, next) => {
     const choice = TAB_WORDS[e.args.trim().toLowerCase().split(/\s+/)[0] ?? '']
 
     if (choice !== undefined) tab = choice

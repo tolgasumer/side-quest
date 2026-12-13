@@ -2,7 +2,7 @@
 
 ## Regenerate the sprite data
 
-`plugins/quest/hooks/quest/tile_sprites.ts` is generated, not hand-drawn. The
+`plugins/vibe-pets/hooks/pets/tile_sprites.ts` is generated, not hand-drawn. The
 source art is **Tiny Creatures** by Clint Bellanger, released under CC0 1.0.
 The PNGs are not committed here.
 
@@ -18,7 +18,7 @@ The PNGs are not committed here.
 
 The script floods the black backdrop and the plum sticker outline away from the
 edges, then writes a 16×16 palette-index grid for each species. The species to
-tile mapping is at the top of the script and matches `plugins/quest/NOTICE`.
+tile mapping is at the top of the script and matches `plugins/vibe-pets/NOTICE`.
 
 ## Build the living documentation
 

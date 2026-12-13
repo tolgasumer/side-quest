@@ -1,9 +1,9 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { SPECIES, speciesOf } from '../hooks/quest/catalog'
-import { defaultSave } from '../hooks/quest/save'
-import type { Save } from '../hooks/quest/types'
+import { SPECIES, speciesOf } from '../hooks/pets/catalog'
+import { defaultSave } from '../hooks/pets/save'
+import type { Save } from '../hooks/pets/types'
 
 type Held = { value: unknown; version: number }
 
@@ -68,7 +68,7 @@ const RUN = {
 } as const
 
 const BAND = {
-  plugin: 'quest',
+  plugin: 'vibe-pets',
   component: 'AbovePrompt',
   requestId: 'band',
   viewport: { columns: 120, rows: 40 },
@@ -84,9 +84,9 @@ const BAND = {
 } as const
 
 const PANE = {
-  plugin: 'quest',
+  plugin: 'vibe-pets',
   component: 'Pane',
-  requestId: 'quest',
+  requestId: 'vibe-pets',
   viewport: { columns: 120, rows: 40 },
   props: {
     title: 'Vibe Pets',
@@ -156,7 +156,7 @@ test('session start registers two commands', async ($, on) => {
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
-  expect(world.commands.sort()).toEqual(['card', 'quest'])
+  expect(world.commands.sort()).toEqual(['card', 'pets'])
 })
 
 test('two commits hatch a pet and the save keeps it', async ($, on) => {
@@ -289,14 +289,14 @@ test('the widget shows the egg at a glance', async ($, on) => {
   await ui.unmount()
 })
 
-test('only /card prints text; /quest shows the model nothing', async ($, on) => {
+test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
   await $.turn.complete(turnEnd('t0'))
 
-  expect((await $.command.run({ command: 'quest', args: '', ...RUN })).text).toBeUndefined()
+  expect((await $.command.run({ command: 'pets', args: '', ...RUN })).text).toBeUndefined()
 
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 

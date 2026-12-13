@@ -1,4 +1,4 @@
-export const PANE_ID = 'quest'
+export const PANE_ID = 'vibe-pets'
 export const SAVE_KEY = 'save'
 export const SAVE_SCHEMA = 2
 

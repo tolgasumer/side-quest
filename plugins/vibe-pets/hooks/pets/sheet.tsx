@@ -330,7 +330,7 @@ export function paneView(
       </Box>
       <Box marginTop={1}>
         <Text dimColor wrap="truncate-end">
-          {cutTo(options.glyphs === 'ascii' ? '/quest | /card - Esc closes' : '/quest · /card — Esc closes', columns, options)}
+          {cutTo(options.glyphs === 'ascii' ? '/pets | /card - Esc closes' : '/pets · /card — Esc closes', columns, options)}
         </Text>
       </Box>
     </Box>

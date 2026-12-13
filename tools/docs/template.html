@@ -350,7 +350,7 @@
     <div class="sidebar-foot">
       <span id="side-version">v—</span>
       <span id="side-build">generated —</span>
-      <a href="https://github.com/tolgasumer/claude-quest">source on GitHub</a>
+      <a href="https://github.com/tolgasumer/vibe-pets">source on GitHub</a>
     </div>
   </aside>
 
@@ -432,7 +432,7 @@
         <article class="card">
           <h3>What changed recently</h3>
           <ul class="clean">
-            <li class="done"><b>New name.</b> Claude Quest is now Vibe Pets. The plugin id, commands, save key, species IDs and repository path are unchanged, so existing installs keep working.</li>
+            <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -546,7 +546,7 @@
       <div class="maker" style="margin-top:18px">
         <form class="form-grid" id="card-form" autocomplete="off">
           <div class="field"><label for="f-keeper">Keeper</label><input type="text" id="f-keeper" value="Keeper" maxlength="24"></div>
-          <div class="field"><label for="f-repo">Repo</label><input type="text" id="f-repo" value="claude-quest" maxlength="28"></div>
+          <div class="field"><label for="f-repo">Repo</label><input type="text" id="f-repo" value="vibe-pets" maxlength="28"></div>
           <div class="field full"><label for="f-species">Familiar</label><select id="f-species"></select></div>
           <div class="field"><label for="f-stars">Mastery stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
           <div class="field"><label for="f-seed">Genome seed</label><input type="text" id="f-seed" value="nib:demo"></div>
@@ -568,7 +568,7 @@
         </div>
       </div>
       <div class="note info" style="margin-top:16px">
-        This preview mirrors <code>hooks/quest/card.ts</code>. The real card reads your save; the
+        This preview mirrors <code>hooks/pets/card.ts</code>. The real card reads your save; the
         numbers here are only for exploring the layout.
       </div>
     </section>
@@ -586,14 +586,14 @@
         <article class="card">
           <h3>Layout</h3>
           <div class="tree" style="margin-top:10px">
-            claude-quest/<br>
+            vibe-pets/<br>
             ├── .claude-plugin/marketplace.json <span class="c">marketplace</span><br>
-            ├── plugins/quest/<br>
+            ├── plugins/vibe-pets/<br>
             │&nbsp;&nbsp; ├── .claude-plugin/plugin.json <span class="c">manifest + options</span><br>
             │&nbsp;&nbsp; ├── .claude-plugin/icon.png <span class="c">listing icon</span><br>
             │&nbsp;&nbsp; ├── hooks/hooks.json <span class="c">module entry</span><br>
             │&nbsp;&nbsp; ├── hooks/register.ts <span class="c">hook wiring + save lifecycle</span><br>
-            │&nbsp;&nbsp; ├── hooks/quest/ <span class="c">actions · engine · save · card · sheet · sprite · catalog</span><br>
+            │&nbsp;&nbsp; ├── hooks/pets/ <span class="c">actions · engine · save · card · sheet · sprite · catalog</span><br>
             │&nbsp;&nbsp; └── tests/ <span class="c">engine, hooks, sprite</span><br>
             ├── tools/ <span class="c">sprite + icon generators, docs builder</span><br>
             ├── docs/index.html <span class="c">this page</span><br>
@@ -606,12 +606,12 @@
           <h3>Hooks</h3>
           <table>
             <tbody>
-              <tr><td><code>session.start</code></td><td>Binds the engine surface, registers <code>/quest</code> and <code>/card</code>, loads the save.</td></tr>
+              <tr><td><code>session.start</code></td><td>Binds the engine surface, registers <code>/pets</code> and <code>/card</code>, loads the save.</td></tr>
               <tr><td><code>classic.SessionStart</code></td><td>On clear, resume or fork: re-reads cwd and project root, reloads the save, then continues.</td></tr>
               <tr><td><code>tool.call</code></td><td>Classifies the finished tool call, updates the egg. Reads a file first for <code>Write</code>/<code>NotebookEdit</code> deletions.</td></tr>
               <tr><td><code>turn.complete</code></td><td>Flushes the save through one serialized queue.</td></tr>
               <tr><td><code>session.end</code></td><td>Flushes the save before the session closes.</td></tr>
-              <tr><td><code>command.run</code></td><td><code>quest</code> opens the pane; <code>card</code> is the only command that returns text.</td></tr>
+              <tr><td><code>command.run</code></td><td><code>pets</code> opens the pane; <code>card</code> is the only command that returns text.</td></tr>
               <tr><td><code>ui.render</code></td><td>The band above the prompt, the pane tabs, or the desktop widget.</td></tr>
               <tr><td><code>ui.close</code></td><td>Tracks whether the pane is open so auto-open does not fight a person.</td></tr>
             </tbody>
@@ -653,9 +653,9 @@
 
       <div class="card" style="margin-top:16px">
         <h3>Test inventory</h3>
-        <p>Declared in <code>plugins/quest/tests/</code>. Counts are read at build time.</p>
+        <p>Declared in <code>plugins/vibe-pets/tests/</code>. Counts are read at build time.</p>
         <div id="test-inventory" class="grid grid-3" style="margin-top:10px"></div>
-        <pre><code>cd plugins/quest
+        <pre><code>cd plugins/vibe-pets
 npx -y -p typescript@5.9.3 tsc -p tsconfig.json
 npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
 npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
@@ -668,19 +668,19 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       <div class="grid grid-2" style="margin-top:18px; align-items:start">
         <article class="card">
           <h3>From the marketplace</h3>
-          <pre><code>/plugin marketplace add tolgasumer/claude-quest
-/plugin install quest@quest-market</code></pre>
+          <pre><code>/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market</code></pre>
           <p>Then restart the session. A band appears above the prompt with your familiar and the egg.</p>
           <h3 style="margin-top:18px">From a checkout</h3>
-          <pre><code>claude --plugin-dir ./plugins/quest</code></pre>
-          <p>Type <code>/quest</code> for the field guide, or <code>/card</code> for the share card.</p>
+          <pre><code>claude --plugin-dir ./plugins/vibe-pets</code></pre>
+          <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card.</p>
         </article>
         <article class="card">
           <h3>Options</h3>
           <table>
             <tbody>
               <tr><td><code>keeperName</code></td><td><code>Keeper</code></td><td>The name on the guide and card.</td></tr>
-              <tr><td><code>panel</code></td><td><code>command</code></td><td><code>auto</code> opens at 144+ columns; <code>command</code> only on <code>/quest</code>; <code>off</code> never.</td></tr>
+              <tr><td><code>panel</code></td><td><code>command</code></td><td><code>auto</code> opens at 144+ columns; <code>command</code> only on <code>/pets</code>; <code>off</code> never.</td></tr>
               <tr><td><code>glyphs</code></td><td><code>emoji</code></td><td><code>ascii</code> switches to plain text for narrow or misaligned terminals.</td></tr>
               <tr><td><code>testPattern</code></td><td>empty</td><td>Extra regex; a matching shell command counts as a test run.</td></tr>
               <tr><td><code>bashSignals</code></td><td><code>true</code></td><td>Off earns from file edits alone.</td></tr>
@@ -690,8 +690,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <p class="muted" style="font-size:13px">
             Sprites are converted from <a href="https://opengameart.org/content/tiny-creatures">Tiny Creatures</a>
             by Clint Bellanger, released under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.
-            The plugin code is <a href="https://github.com/tolgasumer/claude-quest/blob/main/LICENSE">MIT</a>.
-            A full provenance list lives in <code>plugins/quest/NOTICE</code>.
+            The plugin code is <a href="https://github.com/tolgasumer/vibe-pets/blob/main/LICENSE">MIT</a>.
+            A full provenance list lives in <code>plugins/vibe-pets/NOTICE</code>.
           </p>
         </article>
       </div>
@@ -702,21 +702,21 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       <h2>Changelog</h2>
       <p class="lead">The last commits on the default branch, read from git when this page was built.</p>
       <div class="commit-list" id="commits"></div>
-      <p style="margin-top:14px"><a href="https://github.com/tolgasumer/claude-quest/commits/main">All commits on GitHub</a></p>
+      <p style="margin-top:14px"><a href="https://github.com/tolgasumer/vibe-pets/commits/main">All commits on GitHub</a></p>
       <footer class="page-foot">
         <span id="foot-build">Generated —</span>
-        <span>Source: <a href="https://github.com/tolgasumer/claude-quest">tolgasumer/claude-quest</a>. Rebuild with <code>node tools/build_docs.mjs --check</code>.</span>
+        <span>Source: <a href="https://github.com/tolgasumer/vibe-pets">tolgasumer/vibe-pets</a>. Rebuild with <code>node tools/build_docs.mjs --check</code>.</span>
       </footer>
     </section>
   </main>
 </div>
 
-<script id="quest-data" type="application/json">__QUEST_DATA__</script>
+<script id="vibe-pets-data" type="application/json">__VIBE_PETS_DATA__</script>
 <script>
 (() => {
   "use strict";
 
-  const data = JSON.parse(document.getElementById("quest-data").textContent);
+  const data = JSON.parse(document.getElementById("vibe-pets-data").textContent);
   const species = data.species;
   const constants = data.constants;
   const epithets = data.epithets;
@@ -1077,7 +1077,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
 
   $("card-reset").addEventListener("click", () => {
     fields.keeper.value = "Keeper";
-    fields.repo.value = "claude-quest";
+    fields.repo.value = "vibe-pets";
     fields.species.value = "nib";
     fields.stars.value = "1";
     fields.seed.value = "nib:demo";
@@ -1212,7 +1212,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   // ------------------------------------------------------------ changelog
   $("commits").innerHTML = data.commits.map((commit) =>
     '<div class="commit"><code>' + esc(commit.hash) + "</code><time>" + esc(commit.date) + "</time>" +
-    '<span><a href="https://github.com/tolgasumer/claude-quest/commit/' + esc(commit.hash) + '">' + esc(commit.subject) + "</a></span></div>"
+    '<span><a href="https://github.com/tolgasumer/vibe-pets/commit/' + esc(commit.hash) + '">' + esc(commit.subject) + "</a></span></div>"
   ).join("");
 
   $("foot-build").textContent = "Built " + new Date(data.generatedAt).toUTCString() + " from " + status.lastCommit.hash + (status.dirty ? " (working tree dirty)" : "");

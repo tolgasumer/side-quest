@@ -1,8 +1,8 @@
 import { expect, test } from 'claude-code/testing'
 
-import { SPECIES } from '../hooks/quest/catalog'
-import { spriteLines, spriteRuns, spriteStamp } from '../hooks/quest/sprite'
-import { TILE_SPRITES } from '../hooks/quest/tile_sprites'
+import { SPECIES } from '../hooks/pets/catalog'
+import { spriteLines, spriteRuns, spriteStamp } from '../hooks/pets/sprite'
+import { TILE_SPRITES } from '../hooks/pets/tile_sprites'
 
 const INDEX_CHARS = '123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 
