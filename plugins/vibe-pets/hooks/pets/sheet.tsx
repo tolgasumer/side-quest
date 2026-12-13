@@ -22,7 +22,7 @@ import type { Postcard } from './postcard'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
 import { stageFlavorOf, stageLabelOf, stageMarkOf, stageOf } from './stage'
-import { agoOf, barOf, clip, commaOf, eggBarOf, eggTellOf, fit, starsOf } from './text'
+import { agoOf, barOf, cellsOf, clip, commaOf, eggBarOf, eggTellOf, fit, starsOf } from './text'
 import type { ActionKind, Hatch, Owned, Save, Species, Tab } from './types'
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
@@ -60,31 +60,114 @@ function familiarOf(save: Save): { owned: Owned; species: Species } | null {
   return owned === null || species === null ? null : { owned, species }
 }
 
+type BandRun = { text: string; color?: string; dim?: boolean; bold?: boolean }
+
+const BAND_GOLD = 'warning'
+
+function bandRun(text: string, color?: string, dim = false, bold = false): BandRun {
+  return { text, color, dim, bold }
+}
+
+function sameStyle(left: BandRun, right: BandRun): boolean {
+  return left.color === right.color && left.dim === right.dim && left.bold === right.bold
+}
+
+/** The egg bar as colored runs: element fill, a gold leading edge, dim empty cells. */
+function barRuns(bar: string, fill: string, glow: boolean): BandRun[] {
+  const chars = [...bar]
+  const solid: number[] = []
+
+  chars.forEach((char, index) => {
+    if (char === '█' || char === '=' || char === '╲' || char === '\\') solid.push(index)
+  })
+
+  const lit = new Set(solid.slice(glow ? -2 : -1))
+  const runs: BandRun[] = []
+
+  chars.forEach((char, index) => {
+    const crack = char === '╲' || char === '\\'
+    const filled = char === '█' || char === '='
+    const next = crack
+      ? bandRun(char, BAND_GOLD, false, true)
+      : filled
+        ? bandRun(char, lit.has(index) ? BAND_GOLD : fill, false, lit.has(index))
+        : bandRun(char, undefined, true)
+    const last = runs.at(-1)
+
+    if (last !== undefined && sameStyle(last, next)) last.text += next.text
+    else runs.push(next)
+  })
+
+  return runs
+}
+
+/** Cut the runs to `columns`, keeping the colors of the part that survives. */
+function clipRuns(runs: BandRun[], columns: number, ascii: boolean): BandRun[] {
+  const out: BandRun[] = []
+  let used = 0
+
+  for (const run of runs) {
+    const room = columns - used
+
+    if (room <= 0) break
+
+    const text = ascii ? clip(run.text, room).replaceAll('…', '~') : clip(run.text, room)
+
+    if (text !== '') out.push({ ...run, text })
+
+    used += cellsOf(text)
+
+    if (text !== run.text) break
+  }
+
+  return out
+}
+
+/**
+ * The band's runs, tail-first trimmed so a narrow terminal keeps the pet and
+ * the egg. Colors are semantic: the element owns the pet and the fill, gold
+ * owns the stars and the leading edge, and metadata stays dim.
+ */
+function bandRuns(save: Save, options: Options, columns: number, glow = false): BandRun[] {
+  const familiar = familiarOf(save)
+  const separator = separatorOf(options)
+  const ascii = options.glyphs === 'ascii'
+  const { found } = completionOf(save)
+  const tell = eggTellOf(save.progress)
+  const mark = familiar === null ? (ascii ? '*' : '🥚') : ascii ? '*' : familiar.species.glyph
+  const ink = familiar === null ? undefined : AFFINITY_COLORS[familiar.species.affinity]
+
+  const pet: BandRun[] = [
+    bandRun(`${mark} `),
+    ...(familiar === null
+      ? [bandRun('Unhatched', undefined, true)]
+      : [
+          bandRun(petNameOf(familiar.owned, familiar.species), ink, false, true),
+          bandRun(` ${starsOf(familiar.owned.stars, options.glyphs)}`, BAND_GOLD),
+        ]),
+  ]
+  const egg: BandRun[] = [
+    bandRun(separator, undefined, true),
+    ...barRuns(eggBarOf(save.progress, 7, options.glyphs), ink ?? 'inactive', glow),
+    bandRun(` ${save.progress}/${HATCH_COST}`, undefined, true),
+    ...(tell === null ? [] : [bandRun(`${separator}${tell}`, BAND_GOLD, false, true)]),
+  ]
+  const tail: BandRun[] = [bandRun(`${separator}${commaOf(found)} found`, undefined, true)]
+  let groups = [pet, egg, tail]
+
+  while (groups.length > 2 && cellsOf(groups.flat().map(run => run.text).join('')) > columns) {
+    groups = groups.slice(0, -1)
+  }
+
+  return clipRuns(groups.flat(), columns, ascii)
+}
+
 /**
  * One status line, cut to `columns`. The pieces that matter most come first,
  * so what a narrow terminal loses is the tail.
  */
 export function bandLine(save: Save, options: Options, columns: number): string {
-  const familiar = familiarOf(save)
-  const mark = options.glyphs === 'ascii' ? '*' : '🧬'
-  const stars = familiar === null ? '' : ` ${starsOf(familiar.owned.stars, options.glyphs)}`
-  const tell = eggTellOf(save.progress)
-  const { found } = completionOf(save)
-  const separator = separatorOf(options)
-  const pieces: string[] = [
-    `${mark} ${familiar === null ? 'Unhatched' : petNameOf(familiar.owned, familiar.species)}${stars}`,
-    `${eggBarOf(save.progress, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`,
-    `${commaOf(found)} found`,
-  ]
-
-  let line = pieces.join(separator)
-
-  while (clip(line, columns) !== line && pieces.length > 2) {
-    pieces.pop()
-    line = pieces.join(separator)
-  }
-
-  return cutTo(line, columns, options)
+  return bandRuns(save, options, columns).map(run => run.text).join('')
 }
 
 /** The one line a hatch leaves on the band: what it was, and what it became. */
@@ -115,17 +198,39 @@ export function bandView(
   gain: { label: string; kind: ActionKind } | null,
 ): RenderElement {
   const { Box, Text } = kit
+  const ascii = options.glyphs === 'ascii'
+  const spark = ascii ? '*' : '✦'
+  const dust = ascii ? '.' : '✧'
+  const burst = ceremony !== null && (ceremony.isNew || ceremony.isEvolution)
+  const runs = bandRuns(save, options, columns, gain !== null)
 
   return (
     <Box flexDirection="column">
       {theirs}
       {ceremony === null ? null : (
-        <Text color={RARITY_COLORS[ceremony.species.rarity]} wrap="truncate-end">
-          {ceremonyLine(ceremony, options)}
+        <Text wrap="truncate-end">
+          {burst ? <Text color={BAND_GOLD}>{`${spark} ${dust} `}</Text> : null}
+          <Text color={RARITY_COLORS[ceremony.species.rarity]} bold>
+            {ceremonyLine(ceremony, options)}
+          </Text>
+          {burst ? <Text color={BAND_GOLD}>{` ${dust} ${spark}`}</Text> : null}
         </Text>
       )}
-      {gain === null ? null : <Text color={GAIN_COLORS[gain.kind]}>{gain.label}</Text>}
-      <Text wrap="truncate-end">{bandLine(save, options, columns)}</Text>
+      {gain === null ? null : (
+        <Text>
+          <Text color={BAND_GOLD}>{`${spark} `}</Text>
+          <Text color={GAIN_COLORS[gain.kind]} bold>
+            {gain.label}
+          </Text>
+        </Text>
+      )}
+      <Text wrap="truncate-end">
+        {runs.map((run, index) => (
+          <Text key={`band-${index}`} color={run.color} dimColor={run.dim} bold={run.bold}>
+            {run.text}
+          </Text>
+        ))}
+      </Text>
     </Box>
   )
 }
@@ -139,7 +244,9 @@ export function widgetView(kit: Kit, save: Save, options: Options): RenderElemen
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`${familiar === null ? 'No pet yet' : petNameOf(familiar.owned, familiar.species)}${crown}`}</Text>
+      <Text bold color={familiar === null ? undefined : AFFINITY_COLORS[familiar.species.affinity]}>
+        {`${familiar === null ? 'No pet yet' : petNameOf(familiar.owned, familiar.species)}${crown}`}
+      </Text>
       <Text>{`${eggBarOf(save.progress, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
     </Box>
   )

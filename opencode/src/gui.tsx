@@ -945,15 +945,20 @@ export default Plugin.define({
 
         if (current === null) return undefined
 
+        const glyphs = current.options.glyphs
+        const ascii = glyphs === 'ascii'
+        const glyph = current.familiar?.glyph ?? (ascii ? '*' : '🥚')
         const name = current.familiar?.name ?? 'No pet yet'
-        const stars = current.familiar ? ` ${starsOf(current.familiar.stars, current.options.glyphs)}` : ''
+        const stars = current.familiar ? ` ${starsOf(current.familiar.stars, glyphs)}` : ''
         const boost = gain()
+        const bar = eggBarOf(current.progress, 7, glyphs)
+        const spark = ascii ? '*' : '✦'
         const tell =
           boost === null && current.progress >= current.hatchCost - 1 ? ' · one to go' : ''
         return {
           label: boost
-            ? `${boost.label} · ${name}${stars} · ${current.progress}/${current.hatchCost}`
-            : `${name}${stars} · ${current.progress}/${current.hatchCost}${tell}`,
+            ? `${spark} ${boost.label} · ${glyph} ${name}${stars}`
+            : `${glyph} ${name}${stars} · ${bar}${tell}`,
           title: 'Vibe Pets',
           tone: toneOf(current.familiar?.rarity),
           run: () => open('familiar'),

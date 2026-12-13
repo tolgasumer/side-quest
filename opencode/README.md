@@ -9,7 +9,8 @@ card renderer as the Claude Code plugin.
 - Fills the same egg: edit 1, delete 100+ lines 4, passing test 3, commit 5.
 - Persists one save in OpenCode's plugin storage, in the same `{ revision, save }`
   envelope the Claude adapter uses for versioned writes.
-- Shows a one-line band above the composer.
+- Shows a one-line band above the composer with the pet's glyph, element color
+  and egg bar.
 - Adds a session panel with Pet, Field guide, Log and Card tabs.
 - Shows a toast when a pet hatches.
 - Serves `/pets [pet|guide|log|card]` and `/card [--footer]`.
@@ -28,8 +29,8 @@ card renderer as the Claude Code plugin.
   is found, and points the Next line at a type that is one pet away.
 - Cracks the egg bar as the last points land.
 - Lets `/pets name Mochi` name the active pet; its element title stays earned.
-- Flashes the earned points in the composer pill and shows stars and the
-  egg hint there.
+- Flashes the earned points in the composer pill and shows the pet glyph, stars
+  and a mini egg bar there.
 - Shows the keeper's rank and level in the panel, card and footer, with a
   promotion toast at each milestone.
 - Offers three keepsake eggs at each rank-up; the chosen one guides the next

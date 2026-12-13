@@ -1,8 +1,9 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { SPECIES, speciesOf } from '../hooks/pets/catalog'
+import { AFFINITY_COLORS, SPECIES, speciesOf } from '../hooks/pets/catalog'
 import { HATCH_COST } from '../hooks/pets/constants'
+import { starterFor } from '../hooks/pets/engine'
 import { defaultSave } from '../hooks/pets/save'
 import type { Save } from '../hooks/pets/types'
 
@@ -122,6 +123,17 @@ test('a clean edit fills one point and the band draws the egg', async ($, on) =>
   expect(await ui.find({ type: 'Text', text: /\+1 edit/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /found/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
+
+  const species = starterFor('/work')
+
+  expect(await ui.find({ type: 'Text', text: species.glyph })).toBeDefined()
+
+  const nameNode = (await ui.findAll({ type: 'Text', text: species.name })).find(node => node.props.color !== undefined)
+  const starNode = (await ui.findAll({ type: 'Text', text: '★☆☆' })).find(node => node.props.color === 'warning')
+
+  expect(nameNode?.props.color).toBe(AFFINITY_COLORS[species.affinity])
+  expect(starNode).toBeDefined()
+
   await ui.unmount()
 })
 
@@ -214,6 +226,7 @@ test('a hatch holds on the band until the next action', async ($, on) => {
   const revealed = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await revealed.find({ type: 'Text', text: /hatched!|grew up|became radiant|already radiant/ })).toBeDefined()
+  expect(await revealed.find({ type: 'Text', text: /✦ ✧/ })).toBeDefined()
   await revealed.unmount()
 
   await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'a', new_string: 'b' })
@@ -221,6 +234,7 @@ test('a hatch holds on the band until the next action', async ($, on) => {
   const after = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await after.find({ type: 'Text', text: /hatched!|grew up|became radiant|already radiant/ })).toBeUndefined()
+  expect(await after.find({ type: 'Text', text: /✦ ✧/ })).toBeUndefined()
   await after.unmount()
 })
 

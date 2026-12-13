@@ -160,6 +160,7 @@ export type FamiliarView = {
   glyph: string
   rarity: Rarity
   affinity: string
+  affinityID: Affinity
   flavor: string
   stars: number
   isPrismatic: boolean

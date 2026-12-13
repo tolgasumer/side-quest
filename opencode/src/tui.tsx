@@ -21,6 +21,7 @@ type HatchView = {
   level: number
   isRankUp: boolean
   isKeepsake: boolean
+  isEvolution: boolean
 }
 
 const RARITY_INK: Record<string, string> = {
@@ -84,31 +85,96 @@ const tabOf = (input: string | undefined): PanelTab => {
 
 const separatorOf = (state: VibePetsState): string => (state.options.glyphs === 'ascii' ? ' | ' : ' · ')
 
-function bandOf(state: VibePetsState | null): string {
-  if (state === null) return 'Vibe Pets'
+const BAND_GOLD = '#ffd66b'
+const BAND_MUTED = '#5b6472'
 
-  const mark = state.options.glyphs === 'ascii' ? '*' : (state.familiar?.glyph ?? '🫧')
+type BandSpan = { text: string; fg?: string }
+
+function barSpans(bar: string, fill: string, glow: boolean): BandSpan[] {
+  const chars = [...bar]
+  const solid: number[] = []
+
+  chars.forEach((char, index) => {
+    if (char === '█' || char === '=' || char === '╲' || char === '\\') solid.push(index)
+  })
+
+  const lit = new Set(solid.slice(glow ? -2 : -1))
+  const spans: BandSpan[] = []
+
+  chars.forEach((char, index) => {
+    const crack = char === '╲' || char === '\\'
+    const filled = char === '█' || char === '='
+    const fg = crack || (filled && lit.has(index)) ? BAND_GOLD : filled ? fill : BAND_MUTED
+    const last = spans.at(-1)
+
+    if (last !== undefined && last.fg === fg) last.text += char
+    else spans.push({ text: char, fg })
+  })
+
+  return spans
+}
+
+function bandRuns(state: VibePetsState | null, glow = false): BandSpan[] {
+  if (state === null) return [{ text: 'Vibe Pets' }]
+
+  const ascii = state.options.glyphs === 'ascii'
+  const mark = state.familiar ? (ascii ? '*' : state.familiar.glyph) : ascii ? '*' : '🥚'
   const name = state.familiar?.name ?? 'No pet yet'
+  const ink = state.familiar ? TYPE_INK[state.familiar.affinityID] : undefined
   const stars = state.familiar ? ` ${starsOf(state.familiar.stars, state.options.glyphs)}` : ''
+  const separator = separatorOf(state)
   const bar = eggBarOf(state.progress, 7, state.options.glyphs)
   const tell = eggTellOf(state.progress)
-  const separator = separatorOf(state)
+  const spans: BandSpan[] = [
+    { text: `${mark} ` },
+    { text: name, fg: ink },
+    { text: stars, fg: BAND_GOLD },
+    { text: separator },
+    ...barSpans(bar, ink ?? '#8b9bb4', glow),
+    { text: ` ${state.progress}/${state.hatchCost}` },
+  ]
 
-  return `${mark} ${name}${stars}${separator}${bar} ${state.progress}/${state.hatchCost}${tell === null ? '' : `${separator}${tell}`}${separator}${state.found} found`
+  if (tell !== null) spans.push({ text: `${separator}${tell}`, fg: BAND_GOLD })
+
+  spans.push({ text: `${separator}${state.found} found` })
+
+  return spans
 }
 
 function Band(props: { state: VibePetsState | null; ceremony: HatchView | null; gain: { label: string; kind: string } | null }) {
+  const ascii = () => props.state?.options.glyphs === 'ascii'
+  const spark = () => (ascii() ? '*' : '✦')
+  const dust = () => (ascii() ? '.' : '✧')
+  const burst = (hatch: HatchView) => hatch.isNew || hatch.isEvolution
+
   return (
     <box flexDirection="column">
       <Show when={props.ceremony}>
-        {(hatch: () => HatchView) => <text fg={inkOf(hatch().rarity)}>{hatch().label}</text>}
+        {(hatch: () => HatchView) => (
+          <box flexDirection="row">
+            <Show when={burst(hatch())}>
+              <text fg={BAND_GOLD}>{`${spark()} ${dust()} `}</text>
+            </Show>
+            <text fg={inkOf(hatch().rarity)}>{hatch().label}</text>
+            <Show when={burst(hatch())}>
+              <text fg={BAND_GOLD}>{` ${dust()} ${spark()}`}</text>
+            </Show>
+          </box>
+        )}
       </Show>
       <Show when={props.gain}>
         {(gain: () => { label: string; kind: string }) => (
-          <text fg={GAIN_INK[gain().kind] ?? '#6fd3f2'}>{gain().label}</text>
+          <box flexDirection="row">
+            <text fg={BAND_GOLD}>{`${spark()} `}</text>
+            <text fg={GAIN_INK[gain().kind] ?? '#6fd3f2'}>{gain().label}</text>
+          </box>
         )}
       </Show>
-      <text>{bandOf(props.state)}</text>
+      <box flexDirection="row">
+        <For each={bandRuns(props.state, props.gain !== null)}>
+          {(span: BandSpan) => <text fg={span.fg}>{span.text}</text>}
+        </For>
+      </box>
     </box>
   )
 }
@@ -561,6 +627,7 @@ export default Plugin.define({
           level,
           isRankUp,
           isKeepsake,
+          isEvolution: data.isEvolution === true,
         })
         ceremonyTimer = setTimeout(() => {
           ceremonyTimer = undefined

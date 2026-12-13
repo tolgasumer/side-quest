@@ -227,6 +227,7 @@ export default Plugin.define({
                 glyph: species.glyph,
                 rarity: species.rarity,
                 affinity: AFFINITY_LABELS[species.affinity],
+                affinityID: species.affinity,
                 flavor: stageFlavorOf(species, stageOf(active.stars)),
                 stars: active.stars,
                 isPrismatic: active.stars >= MAX_STARS,
