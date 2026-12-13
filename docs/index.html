@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vibe Pets — living documentation</title>
-<meta name="description" content="The single, generated overview of Vibe Pets: status, economy, familiars, card maker, architecture and changelog.">
+<meta name="description" content="The single, generated overview of Vibe Pets: status, economy, pets, card maker, architecture and changelog.">
 <style>
   :root {
     --bg: #1a1117;
@@ -342,7 +342,7 @@
       <a href="#overview"><span class="key">01</span> Overview</a>
       <a href="#status"><span class="key">02</span> Status</a>
       <a href="#loop"><span class="key">03</span> The loop</a>
-      <a href="#familiars"><span class="key">04</span> Familiars</a>
+      <a href="#familiars"><span class="key">04</span> Pets</a>
       <a href="#card"><span class="key">05</span> Card maker</a>
       <a href="#architecture"><span class="key">06</span> Architecture</a>
       <a href="#install"><span class="key">07</span> Install</a>
@@ -362,7 +362,7 @@
           <p class="kicker">Claude Code + OpenCode · one bar · local only</p>
           <h1>Hatch a small creature from the work you already do.</h1>
           <p class="lead">
-            Vibe Pets is a tiny collection game for Claude Code and OpenCode. Edits, green tests and commits
+            Vibe Pets is a tiny collection game for Claude Code and OpenCode. Edits, passing tests and commits
             fill a single egg. Every ten points hatches a <b>pet</b>: an original creature that
             joins a field guide shared by your projects on this machine.
           </p>
@@ -375,7 +375,7 @@
             <span class="chip">art <b>CC0</b></span>
           </div>
           <p class="muted" style="margin-top:16px">
-            No combat. No currency. No inventory. No types. No streaks. No second bar.
+            No combat. No currency. No inventory. No type chart. No streaks. No second bar.
             No network, no model calls, no tokens spent on play.
           </p>
         </div>
@@ -386,12 +386,12 @@
         <article class="card">
           <span class="label">One counter</span>
           <h3 style="margin-top:6px">Ten points, one egg</h3>
-          <p>Edit 1 · delete 100+ lines 4 · green test 3 · commit 5. Red tests and reading pay 0. Overflow carries into the next egg.</p>
+          <p>Edit 1 · remove 100+ lines 4 · passing test 3 · commit 5. Failing tests and reading pay 0. Overflow carries into the next egg.</p>
         </article>
         <article class="card">
-          <span class="label">Twelve familiars</span>
+          <span class="label">Twelve pets</span>
           <h3 style="margin-top:6px">70 / 22 / 7 / 1</h3>
-          <p>Common, uncommon, rare, anomaly. Duplicates add mastery stars to three; three stars unlocks a prismatic palette.</p>
+          <p>Common, uncommon, rare, mythic. Duplicates add stars up to three; three stars unlocks a rainbow palette.</p>
         </article>
         <article class="card">
           <span class="label">Local and quiet</span>
@@ -436,10 +436,11 @@
           <ul class="clean">
             <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
             <li class="done"><b>OpenCode adapter.</b> A server, TUI and Desktop GUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is experimental.</li>
-            <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, zero-point shell work stays out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, red runs stay out of the deed log, and the footer repo name is plain ASCII.</li>
-            <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg hints as it nears, the guide shows a 12-segment collection meter, rarity colors the familiar tile, anomaly cards get a starred frame, and a Next line names the closest goal.</li>
-            <li class="done"><b>Band feedback.</b> Every earning action flashes <code>+1</code>, <code>+3</code>, <code>+4</code> or <code>+5</code> in the band and pill, which now also show mastery stars and the egg hint.</li>
-            <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Naturalist, Menagerie Keeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
+            <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, commands that earn nothing stay out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, failing tests stay out of the log, and the footer project name is plain ASCII.</li>
+            <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg hints as it nears, the guide shows a 12-segment collection meter, rarity colors the pet tile, mythic cards get a starred frame, and a Next line names the closest goal.</li>
+            <li class="done"><b>Band feedback.</b> Every earning action flashes <code>+1</code>, <code>+3</code>, <code>+4</code> or <code>+5</code> in the band and pill, which now also show stars and the egg hint.</li>
+            <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Collector, Zookeeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
+            <li class="done"><b>Plain names.</b> The interface now says pet, project, pets, tests, mythic and rainbow, with Collector and Zookeeper as the middle ranks and a default keeper name of You.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -452,7 +453,7 @@
         <article class="card">
           <h3>Open decisions</h3>
           <ul class="clean">
-            <li class="next"><b>One global guide.</b> The collection is shared across projects; the starter is seeded from the first repo. Per-project saves would be a larger change.</li>
+            <li class="next"><b>One global guide.</b> The collection is shared across projects; the starter is seeded from the first project. Per-project saves would be a larger change.</li>
             <li class="next"><b>Distribution.</b> Install is local via the marketplace. Publishing to the plugin directory still needs a portal submission and review.</li>
             <li class="next"><b>Sprite generator source.</b> The CC0 PNGs are not committed; <code>tools/gen_tile_data.py</code> documents the download and reproduces the data exactly.</li>
           </ul>
@@ -462,14 +463,14 @@
           <ul class="clean">
             <li><b>Shared store.</b> Two sessions on one machine share a save; cloud sessions do not.</li>
             <li><b>Card is monochrome.</b> The silhouette survives any paste; color lives in the pane.</li>
-            <li><b>Delete credit needs old text.</b> Files over 4 MiB cannot be read first, so they score as edits.</li>
+            <li><b>Removal credit needs old text.</b> Files over 4 MiB cannot be read first, so they score as edits.</li>
             <li><b>Log keeps 50 entries.</b> It records commits, test results, deletions and hatches, not every 1-point edit.</li>
           </ul>
         </article>
       </div>
 
       <div class="note" style="margin-top:16px">
-        <b>Next candidates.</b> A compact hatch animation, a few more species, a per-project “postcard”
+        <b>Next candidates.</b> A compact hatch animation, a few more pets, a per-project “postcard”
         summary, and a hook test for the <code>Write</code> read-before-classify path.
       </div>
     </section>
@@ -497,7 +498,7 @@
             </tbody>
           </table>
           <div class="odds" id="odds" style="margin-top:18px"></div>
-          <p class="faint" style="font-size:12px;margin-top:10px">Rarity is rolled per hatch. A duplicate adds a star; three stars is prismatic.</p>
+          <p class="faint" style="font-size:12px;margin-top:10px">Rarity is rolled per hatch. A duplicate adds a star; three stars unlocks the rainbow palette.</p>
         </article>
 
         <article class="card egg-shell sim">
@@ -509,10 +510,10 @@
           <p class="faint" id="sim-hint" style="font-size:12px;margin:4px 0 0">This demo uses an unseeded roll; the game seeds every hatch.</p>
           <div class="sim-actions">
             <button class="btn" data-add="edit">Edit <span class="faint">+1</span></button>
-            <button class="btn" data-add="delete">Delete 100+ <span class="faint">+4</span></button>
-            <button class="btn" data-add="green">Green test <span class="faint">+3</span></button>
+            <button class="btn" data-add="delete">Remove 100+ lines <span class="faint">+4</span></button>
+            <button class="btn" data-add="green">Passing test <span class="faint">+3</span></button>
             <button class="btn" data-add="commit">Commit <span class="faint">+5</span></button>
-            <button class="btn ghost" data-add="red">Red test <span class="faint">0</span></button>
+            <button class="btn ghost" data-add="red">Failing test <span class="faint">0</span></button>
             <button class="btn ghost" data-add="ls">ls <span class="faint">0</span></button>
             <button class="btn ghost" id="sim-reset" style="margin-left:auto">Reset</button>
           </div>
@@ -523,20 +524,20 @@
 
     <section id="familiars">
       <p class="kicker">The cast</p>
-      <h2>Familiars</h2>
+      <h2>Pets</h2>
       <p class="lead">
         Twelve original pets, drawn from CC0 tiles and given soft, sayable names. The coding
-        wink lives in the flavor text, not the name. Duplicates add mastery stars; at three the
-        palette turns prismatic.
+        wink lives in the flavor text, not the name. Duplicates add stars; at three the
+        palette turns rainbow.
       </p>
       <div class="toolbar">
         <button class="btn small" data-rarity="all" aria-pressed="true">All</button>
         <button class="btn small" data-rarity="common" aria-pressed="false">Common</button>
         <button class="btn small" data-rarity="uncommon" aria-pressed="false">Uncommon</button>
         <button class="btn small" data-rarity="rare" aria-pressed="false">Rare</button>
-        <button class="btn small" data-rarity="anomaly" aria-pressed="false">Anomaly</button>
+        <button class="btn small" data-rarity="anomaly" aria-pressed="false">Mythic</button>
         <span class="spacer"></span>
-        <label class="switch"><input type="checkbox" id="prismatic-toggle"> prismatic preview</label>
+        <label class="switch"><input type="checkbox" id="prismatic-toggle"> rainbow preview</label>
       </div>
       <div class="familiars" id="familiar-grid"></div>
     </section>
@@ -545,25 +546,25 @@
       <p class="kicker">Share the work</p>
       <h2>Card maker</h2>
       <p class="lead">
-        <code>/card</code> prints a 48-column ASCII card with your familiar's silhouette, keeper,
-        repo, stars and completion. <code>/card --footer</code> is one line for a pull request.
+        <code>/card</code> prints a 48-column ASCII card with your pet's silhouette, your name,
+        project, stars and completion. <code>/card --footer</code> is one line for a pull request.
         Edit anything below to preview the output.
       </p>
 
       <div class="maker" style="margin-top:18px">
         <form class="form-grid" id="card-form" autocomplete="off">
-          <div class="field"><label for="f-keeper">Keeper</label><input type="text" id="f-keeper" value="Keeper" maxlength="24"></div>
-          <div class="field"><label for="f-repo">Repo</label><input type="text" id="f-repo" value="vibe-pets" maxlength="28"></div>
-          <div class="field full"><label for="f-species">Familiar</label><select id="f-species"></select></div>
-          <div class="field"><label for="f-stars">Mastery stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
-          <div class="field"><label for="f-seed">Genome seed</label><input type="text" id="f-seed" value="nib:demo"></div>
+          <div class="field"><label for="f-keeper">Your name</label><input type="text" id="f-keeper" value="You" maxlength="24"></div>
+          <div class="field"><label for="f-repo">Project</label><input type="text" id="f-repo" value="vibe-pets" maxlength="28"></div>
+          <div class="field full"><label for="f-species">Pet</label><select id="f-species"></select></div>
+          <div class="field"><label for="f-stars">Stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
+          <div class="field"><label for="f-seed">Seed</label><input type="text" id="f-seed" value="nib:demo"></div>
           <div class="field full"><label for="f-progress">Egg progress <span class="value" id="f-progress-value">0 / 10</span></label><input type="range" id="f-progress" min="0" max="9" value="0"></div>
-          <div class="field"><label for="f-found">Species found</label><input type="number" id="f-found" min="1" max="12" value="1"></div>
+          <div class="field"><label for="f-found">Pets found</label><input type="number" id="f-found" min="1" max="12" value="1"></div>
           <div class="field"><label for="f-hatches">Hatches</label><input type="number" id="f-hatches" min="0" value="0"></div>
           <div class="field"><label for="f-edits">Edits</label><input type="number" id="f-edits" min="0" value="0"></div>
-          <div class="field"><label for="f-green">Green tests</label><input type="number" id="f-green" min="0" value="0"></div>
+          <div class="field"><label for="f-green">Tests passed</label><input type="number" id="f-green" min="0" value="0"></div>
           <div class="field"><label for="f-commits">Commits</label><input type="number" id="f-commits" min="0" value="0"></div>
-          <div class="field"><label for="f-glyphs">Footer glyphs</label><select id="f-glyphs"><option value="emoji">emoji</option><option value="ascii">ascii</option></select></div>
+          <div class="field"><label for="f-glyphs">Footer symbols</label><select id="f-glyphs"><option value="emoji">emoji</option><option value="ascii">ascii</option></select></div>
           <div class="field full"><button class="btn primary" type="button" id="copy-card">Copy card</button> <button class="btn" type="button" id="copy-footer">Copy footer</button> <button class="btn ghost" type="button" id="card-reset">Reset</button> <span class="copy-state" id="copy-state"></span></div>
         </form>
 
@@ -650,14 +651,14 @@
   "createdAt": 0,
   "updatedAt": 0
 }</code></pre>
-          <p class="faint" style="font-size:12px">Normalized on read: unknown species, bad numbers and duplicate entries are dropped or clamped.</p>
+          <p class="faint" style="font-size:12px">Normalized on read: unknown pets, bad numbers and duplicate entries are dropped or clamped.</p>
         </article>
         <article class="card">
           <h3>Invariants</h3>
           <ul class="clean">
             <li>No model call, no network request, no MCP tool.</li>
             <li>No text is sent to the model from a hook; only <code>/card</code> answers with text.</li>
-            <li>No file is written outside Claude Code's plugin store; the repo is never edited.</li>
+            <li>No file is written outside Claude Code's plugin store; the project is never edited.</li>
             <li>The save is written with a version; a conflicting write merges instead of clobbering.</li>
             <li>Every hook tolerates an event shape it does not know.</li>
             <li>Play spends no tokens.</li>
@@ -684,7 +685,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <h3>From the marketplace</h3>
           <pre><code>/plugin marketplace add tolgasumer/vibe-pets
 /plugin install vibe-pets@vibe-pets-market</code></pre>
-          <p>Then restart the session. A band appears above the prompt with your familiar and the egg.</p>
+          <p>Then restart the session. A band appears above the prompt with your pet and the egg.</p>
           <h3 style="margin-top:18px">From a checkout</h3>
           <pre><code>claude --plugin-dir ./plugins/vibe-pets</code></pre>
           <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card.</p>
@@ -696,7 +697,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <h3>Options</h3>
           <table>
             <tbody>
-              <tr><td><code>keeperName</code></td><td><code>Keeper</code></td><td>The name on the guide and card.</td></tr>
+              <tr><td><code>keeperName</code></td><td><code>You</code></td><td>Your name on the guide and card.</td></tr>
               <tr><td><code>panel</code></td><td><code>command</code></td><td><code>auto</code> opens at 144+ columns; <code>command</code> only on <code>/pets</code>; <code>off</code> never.</td></tr>
               <tr><td><code>glyphs</code></td><td><code>emoji</code></td><td><code>ascii</code> switches to plain text for narrow or misaligned terminals.</td></tr>
               <tr><td><code>testPattern</code></td><td>empty</td><td>Extra regex; a matching shell command counts as a test run.</td></tr>
@@ -728,7 +729,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   </main>
 </div>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-13T10:33:28.250Z","icon":"data:image/png;base64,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","species":[{"id":"nib","name":"Bloop","rarity":"common","affinity":"pulse","body":"blob","glyph":"🫧","ascii":"b","flavor":"It finishes your sentences and eats stray semicolons."},{"id":"mossbit","name":"Fern","rarity":"common","affinity":"moss","body":"blob","glyph":"🐸","ascii":"f","flavor":"It grows in the quiet gaps between commits."},{"id":"prismite","name":"Prism","rarity":"common","affinity":"prism","body":"serpent","glyph":"💠","ascii":"p","flavor":"It turns type errors into harmless little rainbows."},{"id":"static","name":"Buzz","rarity":"common","affinity":"static","body":"moth","glyph":"🐝","ascii":"z","flavor":"A fuzzy glitch that naps on flaky tests."},{"id":"lint-lark","name":"Clover","rarity":"common","affinity":"prism","body":"bird","glyph":"🐔","ascii":"c","flavor":"It clucks only when the linter is quiet."},{"id":"patch-pup","name":"Patch","rarity":"common","affinity":"moss","body":"quad","glyph":"🐶","ascii":"a","flavor":"It sleeps on clean diffs and wakes for walks."},{"id":"cache-crow","name":"Sage","rarity":"uncommon","affinity":"static","body":"bird","glyph":"🦉","ascii":"s","flavor":"It hoards stale data in a nest of old branches."},{"id":"merge-moth","name":"Luna","rarity":"uncommon","affinity":"moss","body":"moth","glyph":"🦋","ascii":"l","flavor":"It is drawn to conflict markers and leaves them calm."},{"id":"null-newt","name":"Ziggy","rarity":"uncommon","affinity":"prism","body":"serpent","glyph":"🦎","ascii":"g","flavor":"It eats null pointers for breakfast."},{"id":"stackling","name":"Cheeks","rarity":"rare","affinity":"pulse","body":"quad","glyph":"🐹","ascii":"k","flavor":"It stuffs the whole stack into its cheeks."},{"id":"kernel-kite","name":"Comet","rarity":"rare","affinity":"pulse","body":"quad","glyph":"🦄","ascii":"o","flavor":"It rides the scheduler across the sky."},{"id":"gilded-wisp","name":"Halo","rarity":"anomaly","affinity":"pulse","body":"shard","glyph":"👼","ascii":"h","flavor":"A passing build touched it. It hums in gold."}],"rarityWeights":{"common":70,"uncommon":22,"rare":7,"anomaly":1},"affinityLabels":{"pulse":"Pulse","moss":"Moss","prism":"Prism","static":"Static"},"tileSprites":{"nib":{"tile":47,"palette":["#0099db","#75e3ff","#ffffff","#52607c","#3f2631"],"rows":["................","................","......12322.3...","...1223333221...","...23144323332..","..22414144343...","..2242421144.3..","..2142111111....","..21111111111...","..121155111511..","..411155111511..","...11111111111..","...11411111141..","...11411111141..",".....1114411....",".....1114411...."]},"mossbit":{"tile":1,"palette":["#763b36","#43e1b3","#262b44","#25956a","#8b9bb4","#bd6c4a"],"rows":["................","................","................","....11111111....","....11112111....","....11212222....","....22222222....","....22332222....","....22332332....","....42224224....",".....422224.....",".....555265552..",".....555265552..",".....666666.....",".....11..11.....",".....66..66....."]},"prismite":{"tile":27,"palette":["#763b36","#75e3ff","#0099db","#43e1b3","#262b44","#e19a65","#25956a"],"rows":["................","................","......123331....",".....32323333...",".....33233333...","....1333334431..","....3335444543..","....3345666543..","....3334444463..",".....333666333..","..7...33444437..","..47..77446447..","...47.44777774..","...47744111144..","...477777447....","....47774477...."]},"static":{"tile":141,"palette":["#c0cbdc","#52607c","#8b9bb4","#763b36","#feae34"],"rows":["................","................","...111.22.......","...111122..3....","....1111223..3..",".....111123.3...","....454112555...","...54545452252..","..454545452252..","...54545455555..","....332344455...","...3.2.3232.....","...3.2..3.32....","................","................","................"]},"lint-lark":{"tile":151,"palette":["#ffffff","#3f2631","#feae34","#c0cbdc","#e84537","#bd6c4a"],"rows":["................","................","................","................","................","...1.....111....","...11...11213...","...1144411115...","...444411111....","...411111111....","....41111114....","....4411144.....",".....34444......",".....326........",".....3366.......","................"]},"patch-pup":{"tile":178,"palette":["#bd6c4a","#f7c282","#763b36","#3f2631"],"rows":["................","................","................",".......11...1...",".......121.12...",".......122312...","........12111...",".........11411..",".........11111..",".......111111...",".....11111111...","....111311111...","....111311111...","....11333111....","...211113131....","................"]},"cache-crow":{"tile":118,"palette":["#8b9bb4","#c0cbdc","#52607c","#3f2631","#feae34"],"rows":["................","................","....1.......1...","....221333112...","....332131223...","....134222431...","....134313431...","....133353331...","....311151113...","...3333333333...","...3311222133...","...3111222113...","..331132231133..","..331133331133..","..113113311311..","..11311..11311.."]},"merge-moth":{"tile":135,"palette":["#763b36","#bd6c4a","#ffffff","#3f2631","#feae34"],"rows":["................","................","..1111.....111..","..22211...1122..","..12221...1221..","...22211.1122...","...12221.1222...","....222333321...","....123343551...",".....1333355....",".....1333335....",".....113331.....","....112112......","...11151.5......","................","................"]},"null-newt":{"tile":147,"palette":["#25956a","#3f2631","#43e1b3"],"rows":["................","................","................","................",".....1111.......","....11..........","....11..........","....111.111.....",".....1111211....","....11113333....","....1.33331.....","...11.3...1.....","......3...11....",".....33.........","................","................"]},"stackling":{"tile":120,"palette":["#bd6c4a","#c0cbdc","#f7c282","#8b9bb4","#262b44","#e19a65","#25956a"],"rows":["................","................","................",".......11.......","......1111......","..22.133331.22..","..442356653244..","...4463333644...",".....466664.....","....43777734....","...2447777442...","...44.3..3.44...","................","................","................","................"]},"kernel-kite":{"tile":31,"palette":["#ffffff","#c0cbdc","#3f2631","#52607c"],"rows":["................","................","......11..1.....",".......11221....","........22322...","..22222.223222..","...1112..21111..","....1112.211....","....1112.211....",".....1122211....","..2222222211....","...12212211.....","....2212211.....","...22243224.....","...22443224.....","...221442214...."]},"gilded-wisp":{"tile":36,"palette":["#fee761","#763b36","#bd6c4a","#f7c282","#262b44","#ffffff","#e19a65","#c0cbdc","#8b9bb4"],"rows":["................","................",".......11.......",".....213312.....","....23311332....","....33333333....","....33333443....","....33544454....","..663457775466..","..863344444768..","..983377773389..","...9436666349...","....11666661....","....44886884....",".....666666.....",".....44..44....."]}},"epithets":["the Patient","the Nocturnal","the Sleepy","the Sunny","the Gentle","the Flaky","the Mercurial","the Methodical","the Curious","the Quiet","the Ambitious","the Punctual","the Stubborn","the Luminous","the Cautious","the Dreamy","the Half-Asleep","the Victorious","the Bouncy","the Cozy"],"constants":{"hatchCost":10,"maxStars":3,"logLimit":50,"saveSchema":2},"status":{"version":"1.0.0","description":"Hatch original little pets from the work you already do in Claude Code. One bar, one egg, no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"f8c51a8","date":"2026-12-13","subject":"Add keeper levels and rank milestones"},"tests":{"declared":64,"files":[{"name":"engine.test.ts","count":41},{"name":"hooks.test.ts","count":18},{"name":"sprite.test.ts","count":5}]},"checks":{"checkedAt":"2026-12-13T10:33:28.146Z","commit":"f8c51a8","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"64 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"1.0.0","note":"Hooks, band, pane, /pets and /card"},{"name":"OpenCode","version":"0.2.1","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"f8c51a8","date":"2026-12-13","subject":"Add keeper levels and rank milestones"},{"hash":"eae259d","date":"2026-12-13","subject":"Refresh the living docs for band feedback"},{"hash":"5c7cd32","date":"2026-12-13","subject":"Document the band feedback"},{"hash":"7da2014","date":"2026-12-13","subject":"Give the band action feedback, stars and hints"},{"hash":"a53b8fc","date":"2026-12-13","subject":"Refresh the living docs for the hatch wording"},{"hash":"468f19b","date":"2026-12-13","subject":"Name a duplicate hatch by what it earned"},{"hash":"d9b51af","date":"2026-12-13","subject":"Refresh the living docs for the hatch reveal"},{"hash":"6aa8333","date":"2026-12-13","subject":"Make a freshly hatched pet active in OpenCode"},{"hash":"6e2590d","date":"2026-12-13","subject":"Show the collection meter on the familiar tab"},{"hash":"52cc141","date":"2026-12-13","subject":"Refresh the living docs for the reward loop"},{"hash":"dbe5b93","date":"2026-12-13","subject":"Add the Phase 1 reward loop"},{"hash":"85fd5ef","date":"2026-12-13","subject":"Refresh the living docs for the field card"},{"hash":"afc11f8","date":"2026-12-13","subject":"Prettify the ASCII field card"},{"hash":"ba043e3","date":"2026-12-13","subject":"Refresh the living docs after the rename and retry fix"},{"hash":"9111868","date":"2026-12-13","subject":"Retry the first state fetch after a restart"},{"hash":"57b3662","date":"2026-12-13","subject":"Rename the adapter's internal client identifiers"},{"hash":"fc69ac6","date":"2026-12-13","subject":"Refresh the living docs for adapter 0.2.1"},{"hash":"b9b9bb4","date":"2026-12-13","subject":"Run both adapter suites in CI"},{"hash":"5993bd9","date":"2026-12-13","subject":"Polish the TUI's ASCII mode, repo label and adapter version"},{"hash":"78be637","date":"2026-12-13","subject":"Keep red test runs out of the deed log"},{"hash":"371a576","date":"2026-12-13","subject":"Keep an invalid test pattern from muting later commands"},{"hash":"3f66541","date":"2026-12-13","subject":"Skip zero-point shell work before it writes"},{"hash":"2a1555a","date":"2026-12-13","subject":"Refresh the living docs for the adapter hardening"},{"hash":"2f2cc7c","date":"2026-12-13","subject":"Close the TUI focus and card gaps"},{"hash":"3d6a80d","date":"2026-12-13","subject":"Honor the panel off setting on /pets"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-13T11:05:25.381Z","icon":"data:image/png;base64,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","species":[{"id":"nib","name":"Bloop","rarity":"common","affinity":"pulse","body":"blob","glyph":"🫧","ascii":"b","flavor":"It finishes your sentences and eats stray semicolons."},{"id":"mossbit","name":"Fern","rarity":"common","affinity":"moss","body":"blob","glyph":"🐸","ascii":"f","flavor":"It grows in the quiet gaps between commits."},{"id":"prismite","name":"Prism","rarity":"common","affinity":"prism","body":"serpent","glyph":"💠","ascii":"p","flavor":"It turns type errors into harmless little rainbows."},{"id":"static","name":"Buzz","rarity":"common","affinity":"static","body":"moth","glyph":"🐝","ascii":"z","flavor":"A fuzzy glitch that naps on flaky tests."},{"id":"lint-lark","name":"Clover","rarity":"common","affinity":"prism","body":"bird","glyph":"🐔","ascii":"c","flavor":"It clucks only when the linter is quiet."},{"id":"patch-pup","name":"Patch","rarity":"common","affinity":"moss","body":"quad","glyph":"🐶","ascii":"a","flavor":"It sleeps on clean diffs and wakes for walks."},{"id":"cache-crow","name":"Sage","rarity":"uncommon","affinity":"static","body":"bird","glyph":"🦉","ascii":"s","flavor":"It hoards stale data in a nest of old branches."},{"id":"merge-moth","name":"Luna","rarity":"uncommon","affinity":"moss","body":"moth","glyph":"🦋","ascii":"l","flavor":"It is drawn to conflict markers and leaves them calm."},{"id":"null-newt","name":"Ziggy","rarity":"uncommon","affinity":"prism","body":"serpent","glyph":"🦎","ascii":"g","flavor":"It eats null pointers for breakfast."},{"id":"stackling","name":"Cheeks","rarity":"rare","affinity":"pulse","body":"quad","glyph":"🐹","ascii":"k","flavor":"It stuffs the whole stack into its cheeks."},{"id":"kernel-kite","name":"Comet","rarity":"rare","affinity":"pulse","body":"quad","glyph":"🦄","ascii":"o","flavor":"It rides the scheduler across the sky."},{"id":"gilded-wisp","name":"Halo","rarity":"anomaly","affinity":"pulse","body":"shard","glyph":"👼","ascii":"h","flavor":"A passing build touched it. It hums in gold."}],"rarityWeights":{"common":70,"uncommon":22,"rare":7,"anomaly":1},"affinityLabels":{"pulse":"Pulse","moss":"Moss","prism":"Prism","static":"Static"},"tileSprites":{"nib":{"tile":47,"palette":["#0099db","#75e3ff","#ffffff","#52607c","#3f2631"],"rows":["................","................","......12322.3...","...1223333221...","...23144323332..","..22414144343...","..2242421144.3..","..2142111111....","..21111111111...","..121155111511..","..411155111511..","...11111111111..","...11411111141..","...11411111141..",".....1114411....",".....1114411...."]},"mossbit":{"tile":1,"palette":["#763b36","#43e1b3","#262b44","#25956a","#8b9bb4","#bd6c4a"],"rows":["................","................","................","....11111111....","....11112111....","....11212222....","....22222222....","....22332222....","....22332332....","....42224224....",".....422224.....",".....555265552..",".....555265552..",".....666666.....",".....11..11.....",".....66..66....."]},"prismite":{"tile":27,"palette":["#763b36","#75e3ff","#0099db","#43e1b3","#262b44","#e19a65","#25956a"],"rows":["................","................","......123331....",".....32323333...",".....33233333...","....1333334431..","....3335444543..","....3345666543..","....3334444463..",".....333666333..","..7...33444437..","..47..77446447..","...47.44777774..","...47744111144..","...477777447....","....47774477...."]},"static":{"tile":141,"palette":["#c0cbdc","#52607c","#8b9bb4","#763b36","#feae34"],"rows":["................","................","...111.22.......","...111122..3....","....1111223..3..",".....111123.3...","....454112555...","...54545452252..","..454545452252..","...54545455555..","....332344455...","...3.2.3232.....","...3.2..3.32....","................","................","................"]},"lint-lark":{"tile":151,"palette":["#ffffff","#3f2631","#feae34","#c0cbdc","#e84537","#bd6c4a"],"rows":["................","................","................","................","................","...1.....111....","...11...11213...","...1144411115...","...444411111....","...411111111....","....41111114....","....4411144.....",".....34444......",".....326........",".....3366.......","................"]},"patch-pup":{"tile":178,"palette":["#bd6c4a","#f7c282","#763b36","#3f2631"],"rows":["................","................","................",".......11...1...",".......121.12...",".......122312...","........12111...",".........11411..",".........11111..",".......111111...",".....11111111...","....111311111...","....111311111...","....11333111....","...211113131....","................"]},"cache-crow":{"tile":118,"palette":["#8b9bb4","#c0cbdc","#52607c","#3f2631","#feae34"],"rows":["................","................","....1.......1...","....221333112...","....332131223...","....134222431...","....134313431...","....133353331...","....311151113...","...3333333333...","...3311222133...","...3111222113...","..331132231133..","..331133331133..","..113113311311..","..11311..11311.."]},"merge-moth":{"tile":135,"palette":["#763b36","#bd6c4a","#ffffff","#3f2631","#feae34"],"rows":["................","................","..1111.....111..","..22211...1122..","..12221...1221..","...22211.1122...","...12221.1222...","....222333321...","....123343551...",".....1333355....",".....1333335....",".....113331.....","....112112......","...11151.5......","................","................"]},"null-newt":{"tile":147,"palette":["#25956a","#3f2631","#43e1b3"],"rows":["................","................","................","................",".....1111.......","....11..........","....11..........","....111.111.....",".....1111211....","....11113333....","....1.33331.....","...11.3...1.....","......3...11....",".....33.........","................","................"]},"stackling":{"tile":120,"palette":["#bd6c4a","#c0cbdc","#f7c282","#8b9bb4","#262b44","#e19a65","#25956a"],"rows":["................","................","................",".......11.......","......1111......","..22.133331.22..","..442356653244..","...4463333644...",".....466664.....","....43777734....","...2447777442...","...44.3..3.44...","................","................","................","................"]},"kernel-kite":{"tile":31,"palette":["#ffffff","#c0cbdc","#3f2631","#52607c"],"rows":["................","................","......11..1.....",".......11221....","........22322...","..22222.223222..","...1112..21111..","....1112.211....","....1112.211....",".....1122211....","..2222222211....","...12212211.....","....2212211.....","...22243224.....","...22443224.....","...221442214...."]},"gilded-wisp":{"tile":36,"palette":["#fee761","#763b36","#bd6c4a","#f7c282","#262b44","#ffffff","#e19a65","#c0cbdc","#8b9bb4"],"rows":["................","................",".......11.......",".....213312.....","....23311332....","....33333333....","....33333443....","....33544454....","..663457775466..","..863344444768..","..983377773389..","...9436666349...","....11666661....","....44886884....",".....666666.....",".....44..44....."]}},"epithets":["the Patient","the Nocturnal","the Sleepy","the Sunny","the Gentle","the Flaky","the Mercurial","the Methodical","the Curious","the Quiet","the Ambitious","the Punctual","the Stubborn","the Luminous","the Cautious","the Dreamy","the Half-Asleep","the Victorious","the Bouncy","the Cozy"],"constants":{"hatchCost":10,"maxStars":3,"logLimit":50,"saveSchema":2},"status":{"version":"1.0.0","description":"Hatch original little pets from the work you already do in Claude Code. One bar, one egg, no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"863c304","date":"2026-12-13","subject":"Use plain names across the game"},"tests":{"declared":64,"files":[{"name":"engine.test.ts","count":41},{"name":"hooks.test.ts","count":18},{"name":"sprite.test.ts","count":5}]},"checks":{"checkedAt":"2026-12-13T11:05:25.283Z","commit":"863c304","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"64 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"1.0.0","note":"Hooks, band, pane, /pets and /card"},{"name":"OpenCode","version":"0.2.1","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"863c304","date":"2026-12-13","subject":"Use plain names across the game"},{"hash":"2d1af9d","date":"2026-12-13","subject":"Refresh the living docs for keeper ranks"},{"hash":"f8c51a8","date":"2026-12-13","subject":"Add keeper levels and rank milestones"},{"hash":"eae259d","date":"2026-12-13","subject":"Refresh the living docs for band feedback"},{"hash":"5c7cd32","date":"2026-12-13","subject":"Document the band feedback"},{"hash":"7da2014","date":"2026-12-13","subject":"Give the band action feedback, stars and hints"},{"hash":"a53b8fc","date":"2026-12-13","subject":"Refresh the living docs for the hatch wording"},{"hash":"468f19b","date":"2026-12-13","subject":"Name a duplicate hatch by what it earned"},{"hash":"d9b51af","date":"2026-12-13","subject":"Refresh the living docs for the hatch reveal"},{"hash":"6aa8333","date":"2026-12-13","subject":"Make a freshly hatched pet active in OpenCode"},{"hash":"6e2590d","date":"2026-12-13","subject":"Show the collection meter on the familiar tab"},{"hash":"52cc141","date":"2026-12-13","subject":"Refresh the living docs for the reward loop"},{"hash":"dbe5b93","date":"2026-12-13","subject":"Add the Phase 1 reward loop"},{"hash":"85fd5ef","date":"2026-12-13","subject":"Refresh the living docs for the field card"},{"hash":"afc11f8","date":"2026-12-13","subject":"Prettify the ASCII field card"},{"hash":"ba043e3","date":"2026-12-13","subject":"Refresh the living docs after the rename and retry fix"},{"hash":"9111868","date":"2026-12-13","subject":"Retry the first state fetch after a restart"},{"hash":"57b3662","date":"2026-12-13","subject":"Rename the adapter's internal client identifiers"},{"hash":"fc69ac6","date":"2026-12-13","subject":"Refresh the living docs for adapter 0.2.1"},{"hash":"b9b9bb4","date":"2026-12-13","subject":"Run both adapter suites in CI"},{"hash":"5993bd9","date":"2026-12-13","subject":"Polish the TUI's ASCII mode, repo label and adapter version"},{"hash":"78be637","date":"2026-12-13","subject":"Keep red test runs out of the deed log"},{"hash":"371a576","date":"2026-12-13","subject":"Keep an invalid test pattern from muting later commands"},{"hash":"3f66541","date":"2026-12-13","subject":"Skip zero-point shell work before it writes"},{"hash":"2a1555a","date":"2026-12-13","subject":"Refresh the living docs for the adapter hardening"}]}</script>
 <script>
 (() => {
   "use strict";
@@ -739,6 +740,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   const epithets = data.epithets;
   const rarityOrder = ["common", "uncommon", "rare", "anomaly"];
   const rarityRank = { common: 0, uncommon: 1, rare: 2, anomaly: 3 };
+  const rarityLabels = { common: "common", uncommon: "uncommon", rare: "rare", anomaly: "mythic" };
   const INDEX_CHARS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
   const MAX_STARS = constants.maxStars;
   const HATCH_COST = constants.hatchCost;
@@ -936,9 +938,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
         '<div class="familiar-art rarity-' + sp.rarity + '">' + spriteHtml(sp, showPrismatic) + "</div>" +
         '<div class="familiar-body">' +
         "<h3>" + esc(sp.name) + ' <span class="epithet">' + esc(epithetOf(sp.id + ":demo")) + "</span></h3>" +
-        '<div class="pills"><span class="pill ' + sp.rarity + '">' + esc(sp.rarity) + "</span>" +
-        '<span class="pill">' + esc(sp.affinity) + "</span>" +
-        '<span class="pill">' + esc(sp.body) + "</span></div>" +
+        '<div class="pills"><span class="pill ' + sp.rarity + '">' + esc(rarityLabels[sp.rarity] || sp.rarity) + "</span>" +
+        '<span class="pill">' + esc(sp.affinity) + "</span></div>" +
         "<p>" + esc(sp.flavor) + "</p>" +
         '<div class="familiar-foot"><span><span class="glyph">' + esc(sp.glyph) + '</span> <span class="ascii">' + esc(sp.ascii) + "</span></span>" +
         '<button class="btn small" data-use="' + sp.id + '">Use in card</button></div>' +
@@ -1047,7 +1048,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     return full.repeat(filled) + empty.repeat(3 - filled);
   }
   function rankOf(hatches) {
-    const steps = [[100, "Vibe Legend"], [50, "Menagerie Keeper"], [25, "Naturalist"], [10, "Field Keeper"], [0, "New Keeper"]];
+    const steps = [[100, "Vibe Legend"], [50, "Zookeeper"], [25, "Collector"], [10, "Field Keeper"], [0, "New Keeper"]];
     const count = Math.max(0, Math.floor(Number(hatches) || 0));
     const level = Math.max(1, Math.min(100, count));
     const index = Math.max(0, steps.findIndex(([at]) => count >= at));
@@ -1061,7 +1062,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const edge = sp.rarity === "anomaly" ? "*" : "=";
     const rows = [frameOf(width, edge), lineOf(centeredOf("VIBE PETS - FIELD CARD", width), width), frameOf(width, edge)];
     rows.push(lineOf(labelOf("Keeper") + "  " + asciiOf(state.keeper), width));
-    if (state.repo.trim() !== "") rows.push(lineOf(labelOf("Repo") + "  " + asciiOf(state.repo.trim()), width));
+    if (state.repo.trim() !== "") rows.push(lineOf(labelOf("Project") + "  " + asciiOf(state.repo.trim()), width));
     const rank = rankOf(state.hatches);
     rows.push(lineOf(labelOf("Rank") + "  " + rank.name + " | Lv. " + rank.level, width));
     rows.push(ruleOf(width));
@@ -1071,13 +1072,12 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     for (const line of stamp) rows.push(lineOf(indent + line, width));
     rows.push(lineOf("", width));
     rows.push(lineOf(centeredOf(titledName(sp.name, state.seed || sp.id + ":demo"), width), width));
-    const prismatic = state.stars >= MAX_STARS ? " | prismatic" : "";
-    rows.push(lineOf(centeredOf(sp.rarity + " | " + data.affinityLabels[sp.affinity] + prismatic, width), width));
+    rows.push(lineOf(centeredOf((rarityLabels[sp.rarity] || sp.rarity) + " | " + data.affinityLabels[sp.affinity], width), width));
     rows.push(lineOf(centeredOf(starText(state.stars, "ascii"), width), width));
     rows.push(ruleOf(width));
     rows.push(lineOf(labelOf("Egg") + "  [" + barOf(state.progress / HATCH_COST, 10) + "] " + state.progress + "/" + HATCH_COST, width));
-    rows.push(lineOf(labelOf("Found") + "  " + commaOf(state.found) + " / " + commaOf(species.length) + " species | " + commaOf(state.hatches) + " hatches", width));
-    rows.push(lineOf(labelOf("Work") + "  " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " green | " + commaOf(state.commits) + " commits", width));
+    rows.push(lineOf(labelOf("Found") + "  " + commaOf(state.found) + " / " + commaOf(species.length) + " pets | " + commaOf(state.hatches) + " hatches", width));
+    rows.push(lineOf(labelOf("Work") + "  " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " tests | " + commaOf(state.commits) + " commits", width));
     rows.push(frameOf(width, edge));
     return rows.join("\n");
   }
@@ -1089,7 +1089,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       mark + " " + sp.name + " " + starText(state.stars, state.glyphs),
       ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),
       commaOf(state.found) + "/" + commaOf(species.length) + " found",
-      commaOf(state.edits) + " edits | " + commaOf(state.green) + " green",
+      commaOf(state.edits) + " edits | " + commaOf(state.green) + " tests",
       "Lv. " + rank.level,
     ];
     return pieces.join(" | ");
@@ -1097,7 +1097,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
 
   function stateOfForm() {
     return {
-      keeper: fields.keeper.value || "Keeper",
+      keeper: fields.keeper.value || "You",
       repo: fields.repo.value,
       speciesId: fields.species.value,
       stars: Number(fields.stars.value),
@@ -1127,7 +1127,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   renderCard();
 
   $("card-reset").addEventListener("click", () => {
-    fields.keeper.value = "Keeper";
+    fields.keeper.value = "You";
     fields.repo.value = "vibe-pets";
     fields.species.value = "nib";
     fields.stars.value = "1";
@@ -1173,7 +1173,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     fields.seed.value = id + ":demo";
     renderCard();
     location.hash = "#card";
-    $("copy-state").textContent = "Familiar loaded";
+    $("copy-state").textContent = "Pet loaded";
     setTimeout(() => { $("copy-state").textContent = ""; }, 1600);
   });
 
@@ -1206,7 +1206,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const pool = species.filter((sp) => sp.rarity === rarity);
     const sp = pool[Math.floor(Math.random() * pool.length)] || species[0];
     sim.hatches += 1;
-    logSim((rarity === "anomaly" ? "ANOMALY — " : "HATCH — ") + sp.name + " (" + sp.rarity + ")!", "hatch");
+    logSim((rarity === "anomaly" ? "MYTHIC - " : "HATCH - ") + sp.name + " (" + rarityLabels[sp.rarity] + ")!", "hatch");
     document.querySelector(".sim").classList.add("hatch-pop");
     setTimeout(() => document.querySelector(".sim").classList.remove("hatch-pop"), 750);
   }
@@ -1215,9 +1215,9 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   const VERBS = {
     edit: "Edit +1",
     delete: "Removed 100+ lines +4",
-    green: "Green tests +3",
+    green: "Tests passed +3",
     commit: "Commit +5",
-    red: "Red tests 0",
+    red: "Failing test 0",
     ls: "ls 0",
   };
 
@@ -1255,7 +1255,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   const oddsColors = { common: "#b9a8ae", uncommon: "#8ee6a8", rare: "#8cc8ff", anomaly: "#ffd66b" };
   $("odds").innerHTML = rarityOrder.map((rarity) => {
     const percent = (weights[rarity] / weightTotal) * 100;
-    return '<div class="odds-row"><span class="pill ' + rarity + '">' + rarity + '</span>' +
+    return '<div class="odds-row"><span class="pill ' + rarity + '">' + (rarityLabels[rarity] || rarity) + '</span>' +
       '<span class="odds-track"><span class="odds-fill" style="width:' + percent + '%;background:' + oddsColors[rarity] + '"></span></span>' +
       '<span class="num">' + percent.toFixed(1).replace(/\.0$/, "") + "%</span></div>";
   }).join("");
