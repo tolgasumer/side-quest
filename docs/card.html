@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vibe Guild — a field card</title>
   <meta property="og:title" content="A Vibe Guild field card">
-  <meta property="og:description" content="A class, a charm, and a record from the work that made it.">
+  <meta property="og:description" content="One pet, one boss and one charm from the work that made them.">
   <style>
     :root {
       --bg: #17131f;
@@ -53,7 +53,7 @@
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .rule { height: 1px; background: var(--line); margin: 18px 0; }
     .power { display: flex; align-items: baseline; gap: 9px; }
-    .power b { font-size: 46px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .power b { font-size: 46px; letter-spacing: -.05em; color: var(--gold); font-variant-numeric: tabular-nums; }
     .power span { color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
     .rows { display: grid; gap: 8px; margin-top: 14px; }
     .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
@@ -88,21 +88,21 @@
 
   <section class="card" id="card" hidden>
     <div class="top">
-      <div class="sigil" id="sigil">⚔</div>
+      <div class="sigil" id="sigil">🦊</div>
       <div class="title">
-        <h1 id="title">A class</h1>
+        <h1 id="title">A pet</h1>
         <div class="sub" id="sub">The work that made it.</div>
       </div>
     </div>
     <div class="rule"></div>
     <div class="power"><b id="power">0</b><span>Power</span></div>
     <div class="rows">
-      <div class="row"><span>Record</span><span id="record">0W / 0L</span></div>
+      <div class="row"><span>Boss</span><span id="boss">0</span></div>
       <div class="row"><span>Keeper</span><span id="keeper">You</span></div>
       <div class="row"><span>Project</span><span id="project">—</span></div>
     </div>
     <div class="charm" id="charm"></div>
-    <div class="footer"><span id="classline">Vibe Guild</span><span>the link carries the card; the plugin never calls the network</span></div>
+    <div class="footer"><span id="petline">Vibe Guild</span><span>the link carries the card; the plugin never calls the network</span></div>
   </section>
 
   <section class="empty" id="empty" hidden>
@@ -112,7 +112,7 @@
 
   <section class="make">
     <h2>Make your own</h2>
-    <p>Vibe Guild runs inside Claude Code and OpenCode. Every meaningful turn fights one battle; wins grow a class; elites drop real charms.</p>
+    <p>Vibe Guild runs inside Claude Code and OpenCode. Work earns pet XP, the pet hits a visible boss, and a defeated boss drops a charm.</p>
     <pre>/plugin marketplace add tolgasumer/vibe-guild
 /plugin install vibe-guild@vibe-guild-market</pre>
   </section>
@@ -124,13 +124,20 @@
 </main>
 
 <script>
-  const CLASSES = {
-    Warrior: { glyph: '🛡', color: 'var(--warrior)', move: 'Cleave', rule: 'a triple pays double' },
-    Rogue: { glyph: '🏹', color: 'var(--rogue)', move: 'Backstab', rule: 'reroll one blank · wins ties' },
-    Mage: { glyph: '📖', color: 'var(--mage)', move: 'Arcane', rule: 'the first reel is wild' },
+  const PETS = {
+    cat: { glyph: '🐈', label: 'Cat' },
+    fox: { glyph: '🦊', label: 'Fox' },
+    owl: { glyph: '🦉', label: 'Owl' },
   };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
+
+  function stageOf(level) {
+    if (level >= 15) return 'mythic';
+    if (level >= 10) return 'radiant';
+    if (level >= 5) return 'grown';
+    return 'kit';
+  }
 
   function decode(text) {
     if (text === '') return null;
@@ -146,22 +153,22 @@
 
   const card = decode(code);
 
-  if (card === null || card.v !== 1 || !(card.cls in CLASSES)) {
+  if (card === null || card.v !== 2 || !(card.sp in PETS)) {
     $('empty').hidden = false;
   } else {
-    const meta = CLASSES[card.cls];
+    const pet = PETS[card.sp];
+    const stage = stageOf(card.lvl);
+    const charmStyle = card.ch && card.ch.s ? card.ch.s : 'no';
     $('card').hidden = false;
-    document.title = `${card.cls} · Lv.${card.lvl} · Vibe Guild`;
-    $('sigil').textContent = meta.glyph;
-    $('sigil').style.color = meta.color;
-    $('title').textContent = `${card.cls} · Lv.${card.lvl}`;
-    $('sub').textContent = `${meta.move} · ${meta.rule}`;
+    document.title = `${pet.label} · Lv.${card.lvl} · Vibe Guild`;
+    $('sigil').textContent = pet.glyph;
+    $('title').textContent = `${pet.label} · Lv.${card.lvl}`;
+    $('sub').textContent = `${stage} · ${charmStyle} charm`;
     $('power').textContent = String(card.pwr ?? 0);
-    $('power').style.color = meta.color;
-    $('record').textContent = `${card.w ?? 0}W / ${card.l ?? 0}L`;
+    $('boss').textContent = String(card.boss ?? 1);
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
-    $('classline').textContent = `${card.cls} · ${meta.move}`;
+    $('petline').textContent = `${pet.label} · ${stage}`;
 
     if (card.ch && typeof card.ch.n === 'string' && card.ch.n !== '') {
       const charm = document.createElement('div');
@@ -170,7 +177,7 @@
       name.textContent = card.ch.n;
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.c || 'any class'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
+      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.s || 'heavy'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
       charm.append(name, detail);
       $('charm').append(charm);
     } else {
