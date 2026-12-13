@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 import { defaultSave } from '../hooks/guild/save'
+import { charmOf } from '../hooks/guild/loot'
 import type { GuildSave } from '../hooks/guild/types'
 
 type Held = { value: unknown; version: number }
@@ -122,6 +123,24 @@ test('a meaningful edit fights one battle and draws the guild band', async ($, o
 
   expect(save.hero.wins + save.hero.losses).toBe(1)
   expect(save.hero.xp).toBeGreaterThan(0)
+
+  await ui.unmount()
+})
+
+test('a saved pending charm survives a restart and is drawn in the band', async ($, on) => {
+  const save = defaultSave(AT)
+  const pending = charmOf('pending-hook:charm')
+  save.pendingCharm = pending
+  save.pendingLean = 'Mage'
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /Charm ready/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: new RegExp(pending.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) })).toBeDefined()
 
   await ui.unmount()
 })
