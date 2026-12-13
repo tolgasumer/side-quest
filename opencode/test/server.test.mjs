@@ -180,6 +180,34 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   await game.cleanup()
 }
 
+// Renaming the active pet changes the state, the card and the header.
+{
+  const game = await makeGame()
+
+  const before = await game.handlers.getState({})
+  const original = before.familiar.name
+
+  assert.equal(before.types.length, 4)
+  assert.ok(before.types.every(type => type.total > 0))
+
+  await game.handlers.rename({ nickname: 'Mochi' })
+
+  const named = await game.handlers.getState({})
+  const card = await game.handlers.card({})
+
+  assert.equal(named.familiar.name, 'Mochi')
+  assert.match(named.familiar.title, /^Mochi /)
+  assert.match(card.card, /Mochi/)
+
+  await game.handlers.rename({ nickname: '' })
+
+  const cleared = await game.handlers.getState({})
+
+  assert.equal(cleared.familiar.name, original)
+
+  await game.cleanup()
+}
+
 // A shell command that earns nothing neither writes nor announces.
 {
   const game = await makeGame()

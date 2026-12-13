@@ -20,6 +20,10 @@ export type Owned = {
   speciesId: string
   stars: number
   genomeSeed: string
+  /** A player-chosen name; the species name stays the fallback. */
+  nickname?: string
+  /** When the nickname was last set or cleared, so a merge can keep the newer choice. */
+  nicknameAt?: number
   firstFoundAt: number
   lastFoundAt: number
 }
@@ -63,10 +67,14 @@ export type Action = {
 
 export type Hatch = {
   species: Species
+  /** The name to show: the nickname when one is set, else the species name. */
+  name: string
   isNew: boolean
   stars: number
   isAnomaly: boolean
   isPrismatic: boolean
+  /** The type collection this hatch completed, if any. */
+  completedType: Affinity | null
   label: string
 }
 

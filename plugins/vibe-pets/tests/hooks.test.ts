@@ -266,7 +266,9 @@ test('the pane draws the familiar, the field guide and the log', async ($, on) =
   expect(await ui.find({ type: 'Text', text: /points hatches a pet/ })).toBeDefined()
 
   await ui.press({ key: 'guide' })
-  expect(await ui.find({ type: 'Text', text: /not seen/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Types/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /\?\?\?/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Pulse|Moss|Prism|Static/ })).toBeDefined()
 
   await ui.press({ key: 'log' })
   expect(await ui.find({ type: 'Text', text: /joined you from this project/ })).toBeDefined()
@@ -312,6 +314,24 @@ test('the widget shows the egg at a glance', async ($, on) => {
   await ui.unmount()
 })
 
+test('the band cracks the egg as the last point lands', async ($, on) => {
+  const save = defaultSave(1_700_000_000_000)
+
+  save.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 1, lastFoundAt: 1 })
+  save.activeSpeciesId = 'nib'
+  save.progress = 9
+
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /╲/ })).toBeDefined()
+  await ui.unmount()
+})
+
 test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   const world = newWorld()
 
@@ -339,6 +359,27 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   expect(footer.text).toContain(species?.name ?? '')
   expect(footer.text).toContain('work')
   expect(footer.text).toContain(`/${SPECIES.length} found`)
+})
+
+test('the name command names the active pet and clears it', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  await $.command.run({ command: 'pets', args: 'name Mochi', ...RUN })
+  await $.turn.complete(turnEnd('t1'))
+
+  expect(saveOf(world).roster[0]?.nickname).toBe('Mochi')
+
+  const card = await $.command.run({ command: 'card', args: '', ...RUN })
+
+  expect(card.text).toContain('Mochi')
+
+  await $.command.run({ command: 'pets', args: 'name', ...RUN })
+  await $.turn.complete(turnEnd('t2'))
+
+  expect(saveOf(world).roster[0]?.nickname).toBeUndefined()
 })
 
 test('panel off keeps the guide closed even when asked', { options: { panel: 'off' } }, async ($, on) => {

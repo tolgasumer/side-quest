@@ -2,10 +2,11 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 
 import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
-import { speciesOf } from './pets/catalog'
+import { AFFINITY_LABELS, speciesOf } from './pets/catalog'
 import { PANE_ID, SAVE_KEY } from './pets/constants'
-import { applyAction, ensureStarter, setActive } from './pets/engine'
+import { activeOwned, applyAction, ensureStarter, renameActive, setActive } from './pets/engine'
 import { feedbackOf, type Feedback } from './pets/feedback'
+import { cleanNickname } from './pets/names'
 import { rankOf } from './pets/rank'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
@@ -318,8 +319,10 @@ export function register(on: On, raw: PluginOptions) {
     if (hatch !== undefined) {
       ceremony = hatch
       const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
+      const typeNote =
+        hatch.completedType === null ? '' : ` — ${AFFINITY_LABELS[hatch.completedType]} collection complete`
 
-      engine?.toast(`Vibe Pets — ${hatch.label}${separator}/pets`, TOAST_MS)
+      engine?.toast(`Vibe Pets — ${hatch.label}${typeNote}${separator}/pets`, TOAST_MS)
     }
 
     draw()
@@ -361,7 +364,7 @@ export function register(on: On, raw: PluginOptions) {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets field guide',
-          argumentHint: '[pet|guide|log]',
+          argumentHint: '[pet|guide|log|name]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -466,6 +469,31 @@ export function register(on: On, raw: PluginOptions) {
   // --------------------------------------------------------------- commands
 
   on('command.run', { command: 'pets' }, async ($, e, next) => {
+    const words = e.args.trim().split(/\s+/).filter(word => word !== '')
+    const verb = (words[0] ?? '').toLowerCase()
+
+    if (verb === 'name' || verb === 'rename') {
+      const current = ensureSave()
+      const active = activeOwned(current)
+      const nickname = words.slice(1).join(' ')
+      const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
+
+      if (active === null) {
+        engine?.toast(`Vibe Pets — no pet yet${separator}fill the egg first`, TOAST_MS)
+
+        return {}
+      }
+
+      const cleaned = cleanNickname(nickname)
+
+      save = renameActive(current, nickname, nowMs())
+      isDirty = true
+      draw()
+      engine?.toast(`Vibe Pets — ${cleaned === '' ? 'name cleared' : `named ${cleaned}`}${separator}/pets`, TOAST_MS)
+
+      return {}
+    }
+
     if (options.panel === 'off') {
       const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
 
@@ -474,7 +502,7 @@ export function register(on: On, raw: PluginOptions) {
       return {}
     }
 
-    const choice = TAB_WORDS[e.args.trim().toLowerCase().split(/\s+/)[0] ?? '']
+    const choice = TAB_WORDS[verb]
 
     if (choice !== undefined) tab = choice
 

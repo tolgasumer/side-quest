@@ -1,5 +1,7 @@
 import { RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
+import { closestTypeOf, typeCollectionsOf } from './collections'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
+import { cleanNickname, petNameOf } from './names'
 import { rankOf } from './rank'
 import { pickOf, rollOf } from './rng'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
@@ -99,14 +101,24 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
     save.stats.duplicates += 1
     save.activeSpeciesId = species.id
 
+    const name = petNameOf(existing, species)
     const label =
       existing.stars > before
-        ? `${species.name} reached ${'*'.repeat(existing.stars)}`
-        : `${species.name} is already at three stars`
+        ? `${name} reached ${'*'.repeat(existing.stars)}`
+        : `${name} is already at three stars`
 
     note(save, notes, label, action.at)
 
-    return { species, isNew: false, stars: existing.stars, isAnomaly, isPrismatic: existing.stars >= MAX_STARS, label }
+    return {
+      species,
+      name,
+      isNew: false,
+      stars: existing.stars,
+      isAnomaly,
+      isPrismatic: existing.stars >= MAX_STARS,
+      completedType: null,
+      label,
+    }
   }
 
   save.roster.push({
@@ -119,10 +131,25 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
   save.activeSpeciesId = species.id
 
   const label = isAnomaly ? `Mythic hatch: ${species.name}!` : `${species.name} hatched!`
+  const completed = typeCollectionsOf(save).find(collection => collection.affinity === species.affinity)
+  const completedType = completed?.complete === true ? species.affinity : null
 
   note(save, notes, label, action.at)
 
-  return { species, isNew: true, stars: 1, isAnomaly, isPrismatic: false, label }
+  if (completed !== undefined && completedType !== null) {
+    note(save, notes, `${completed.label} collection complete!`, action.at)
+  }
+
+  return {
+    species,
+    name: species.name,
+    isNew: true,
+    stars: 1,
+    isAnomaly,
+    isPrismatic: false,
+    completedType,
+    label,
+  }
 }
 
 export function applyAction(save: Save, action: Action): Outcome {
@@ -203,6 +230,35 @@ export function setActive(save: Save, speciesId: string, now: number): Save {
   return next
 }
 
+/**
+ * Names the active pet. An empty or blank name clears the nickname and lets
+ * the species name show through again. The species itself never changes.
+ */
+export function renameActive(save: Save, nickname: string, now: number): Save {
+  const active = activeOwned(save)
+  const cleaned = cleanNickname(nickname)
+
+  if (active === null) return save
+  if ((active.nickname ?? '') === cleaned) return save
+
+  const next = cloneOf(save)
+  const entry = next.roster.find(candidate => candidate.speciesId === active.speciesId)
+
+  if (entry === undefined) return save
+
+  if (cleaned === '') delete entry.nickname
+  else entry.nickname = cleaned
+
+  // Two renames can land in the same millisecond; a clear still has to beat
+  // the name it is replacing when two sessions merge.
+  const at = Math.max(now, (entry.nicknameAt ?? 0) + 1)
+
+  entry.nicknameAt = at
+  next.updatedAt = Math.max(now, at)
+
+  return next
+}
+
 export function completionOf(save: Save): { found: number; total: number } {
   return { found: save.roster.length, total: SPECIES.length }
 }
@@ -214,7 +270,9 @@ export function completionOf(save: Save): { found: number; total: number } {
  */
 export function goalOf(save: Save): string | null {
   const { found, total } = completionOf(save)
+  const closestType = closestTypeOf(save)
 
+  if (closestType !== null) return `Find 1 more ${closestType.label} pet`
   if (found < total) return `Find ${total - found} more pets`
 
   const unfinished = save.roster
@@ -225,7 +283,7 @@ export function goalOf(save: Save): string | null {
   if (next !== undefined) {
     const species = speciesOf(next.speciesId)
 
-    return `Take ${species?.name ?? 'a pet'} to three stars`
+    return `Take ${species === null ? 'a pet' : petNameOf(next, species)} to three stars`
   }
 
   const rank = rankOf(save.stats.hatches)

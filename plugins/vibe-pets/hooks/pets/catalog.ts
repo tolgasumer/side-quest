@@ -163,6 +163,9 @@ export const AFFINITY_LABELS: Record<Affinity, string> = {
   static: 'Static',
 }
 
+/** The four types in the order the guide and the Next line use. */
+export const AFFINITIES: readonly Affinity[] = ['pulse', 'moss', 'prism', 'static']
+
 export const AFFINITY_COLORS: Record<Affinity, string> = {
   pulse: 'claude',
   moss: 'success',

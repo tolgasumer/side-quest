@@ -6,11 +6,20 @@ import { Plugin } from '@opencode/plugin'
 import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
+import { typeCollectionsOf } from '../../plugins/vibe-pets/hooks/pets/collections'
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
-import { activeOwned, applyAction, completionOf, ensureStarter, goalOf, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
+import {
+  activeOwned,
+  applyAction,
+  completionOf,
+  ensureStarter,
+  goalOf,
+  renameActive,
+  setActive,
+} from '../../plugins/vibe-pets/hooks/pets/engine'
 import { feedbackOf } from '../../plugins/vibe-pets/hooks/pets/feedback'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
-import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
+import { petNameOf, petTitleOf } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
 import type { Action, Outcome, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -205,8 +214,8 @@ export default Plugin.define({
           active !== null && species !== null
             ? {
                 id: species.id,
-                name: species.name,
-                title: titledName(species.name, active.genomeSeed),
+                name: petNameOf(active, species),
+                title: petTitleOf(active, species),
                 glyph: species.glyph,
                 rarity: species.rarity,
                 affinity: AFFINITY_LABELS[species.affinity],
@@ -221,16 +230,24 @@ export default Plugin.define({
         total,
         hatches: current.hatches,
         goal: goalOf(current),
+        types: typeCollectionsOf(current).map(collection => ({
+          id: collection.affinity,
+          label: collection.label,
+          found: collection.found,
+          total: collection.total,
+          complete: collection.complete,
+        })),
         guide: SPECIES.map(entry => {
           const owned = current.roster.find(candidate => candidate.speciesId === entry.id)
 
           return {
             id: entry.id,
-            name: entry.name,
+            name: owned !== undefined ? petNameOf(owned, entry) : entry.name,
             glyph: entry.glyph,
             ascii: entry.ascii,
             rarity: entry.rarity,
             affinity: AFFINITY_LABELS[entry.affinity],
+            affinityID: entry.affinity,
             flavor: entry.flavor,
             owned: owned !== undefined,
             stars: owned?.stars ?? 0,
@@ -275,12 +292,13 @@ export default Plugin.define({
           id: hatch.species.id,
           isNew: hatch.isNew,
           label: hatch.label,
-          name: hatch.species.name,
+          name: hatch.name,
           rarity: hatch.species.rarity,
           stars: hatch.stars,
           rank: rank.name,
           level: rank.level,
           isRankUp: rank.name !== before.name,
+          ...(hatch.completedType === null ? {} : { completedType: AFFINITY_LABELS[hatch.completedType] }),
         })
       }
     }
@@ -467,6 +485,22 @@ export default Plugin.define({
 
         if (save !== null && speciesID !== '') {
           const next = setActive(save, speciesID, now())
+
+          if (next !== save) {
+            save = next
+            isDirty = true
+            await persist().catch(() => undefined)
+            await emitRpc?.('changed', {})
+          }
+        }
+
+        return {}
+      },
+      rename: async input => {
+        const nickname = stringOf(recordOf(input).nickname)
+
+        if (save !== null) {
+          const next = renameActive(save, nickname, now())
 
           if (next !== save) {
             save = next

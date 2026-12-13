@@ -1,6 +1,6 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { Rarity, Tab } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { Affinity, Rarity, Tab } from '../../plugins/vibe-pets/hooks/pets/types'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
@@ -14,6 +14,15 @@ export const VibePetsRpc = Rpc.define({
         type: 'object',
         properties: { speciesID: { type: 'string' } },
         required: ['speciesID'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
+    rename: {
+      input: {
+        type: 'object',
+        properties: { nickname: { type: 'string' } },
+        required: ['nickname'],
         additionalProperties: false,
       },
       output: empty,
@@ -47,6 +56,7 @@ export const VibePetsRpc = Rpc.define({
           rank: { type: 'string' },
           level: { type: 'number' },
           isRankUp: { type: 'boolean' },
+          completedType: { type: 'string' },
         },
         required: ['id', 'isNew', 'label', 'name', 'rarity', 'stars', 'rank', 'level', 'isRankUp'],
         additionalProperties: false,
@@ -62,10 +72,19 @@ export type GuideEntry = {
   ascii: string
   rarity: Rarity
   affinity: string
+  affinityID: Affinity
   flavor: string
   owned: boolean
   stars: number
   active: boolean
+}
+
+export type TypeView = {
+  id: Affinity
+  label: string
+  found: number
+  total: number
+  complete: boolean
 }
 
 export type FamiliarView = {
@@ -88,6 +107,7 @@ export type VibePetsState = {
   total: number
   hatches: number
   goal: string | null
+  types: TypeView[]
   guide: GuideEntry[]
   log: { at: number; text: string }[]
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }

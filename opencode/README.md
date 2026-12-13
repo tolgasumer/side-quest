@@ -21,6 +21,10 @@ card renderer as the Claude Code plugin.
   egg instead of overwriting each other's progress.
 - Reveals each hatch in the panel, colors the guide by rarity and names the
   closest next goal.
+- Shows the four types in the guide, marks a type complete when every pet of it
+  is found, and points the Next line at a type that is one pet away.
+- Cracks the egg bar as the last points land.
+- Lets `/pets name Mochi` name the active pet; the seeded title stays.
 - Flashes the earned points in the composer pill and shows stars and the
   egg hint there.
 - Shows the keeper's rank and level in the panel, card and footer, with a
@@ -49,11 +53,13 @@ Then use:
 /pets
 /pets guide
 /pets focus
+/pets name Mochi
 /card
 /card --footer
 ```
 
-`/pets focus` is the terminal way to pick the active pet. `/card --footer`
+`/pets focus` is the terminal way to pick the active pet. `/pets name Mochi`
+names the active pet; `/pets name` clears the nickname. `/card --footer`
 prints the one-line footer in Claude Code, copies it in the Desktop GUI and
 shows it in a TUI toast.
 

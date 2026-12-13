@@ -64,7 +64,7 @@ For a generated, interactive overview of the project — status, economy, the wh
 
 Ten points hatch one pet. Progress carries over, so a busy commit can leave most of the next egg already full.
 
-The band hints when the egg is close — `warm`, `wobbling`, `one to go` — flashes the earned points (`+1`, `+3`, `+4`, `+5`) after each action, and keeps a hatch on its own line until your next move, so the reveal stays up long enough to read. It also carries the active pet's stars.
+The band hints when the egg is close — `warm`, `wobbling`, `one to go` — cracks the egg bar as the last points land, flashes the earned points (`+1`, `+3`, `+4`, `+5`) after each action, and keeps a hatch on its own line until your next move, so the reveal stays up long enough to read. It also carries the active pet's stars.
 
 Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A failing test costs nothing and breaks no streak. There is no streak.
 
@@ -95,6 +95,8 @@ Rarity is rolled when the egg hatches:
 
 A duplicate pet adds a star, up to three. Three stars unlocks a rainbow sprite variant. That is the only duplicate rule.
 
+Each pet also has a type: Pulse, Moss, Prism or Static. Find every pet of a type to complete it. The guide names the type of a pet you have not met, puts a check beside a completed type, and the Next line points at a type that is one pet away. A completed type adds a one-time line to the log.
+
 Your first pet is a common seeded from the project you first open, so a new guide starts with a pet that belongs to that project. Later projects join the same guide.
 
 Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star one is marked rainbow with `✦`. A pet already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
@@ -104,12 +106,13 @@ Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star 
 | Command | What it does |
 | --- | --- |
 | `/pets [pet\|guide\|log]` | Opens the field guide on that tab |
+| `/pets name <name>` | Names the active pet; no name clears it |
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
 In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card** copies it; `/card --footer` copies the footer. In the terminal TUI, `/card --footer` shows the footer in a toast, and `/pets focus` picks the active pet.
 
-`/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
+`/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. A nickname replaces the species name, and the seeded title stays, so `Mochi` becomes `Mochi the Patient`. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.
 

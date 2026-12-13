@@ -13,12 +13,13 @@ import {
   speciesOf,
 } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
+import { typeCollectionsOf } from './collections'
 import { activeOwned, completionOf, goalOf } from './engine'
 import { rankOf } from './rank'
-import { titledName } from './names'
+import { petNameOf, petTitleOf } from './names'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
-import { agoOf, barOf, clip, commaOf, eggTellOf, fit, starsOf } from './text'
+import { agoOf, barOf, clip, commaOf, eggBarOf, eggTellOf, fit, starsOf } from './text'
 import type { ActionKind, Hatch, Owned, Save, Species, Tab } from './types'
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
@@ -67,8 +68,8 @@ export function bandLine(save: Save, options: Options, columns: number): string 
   const { found } = completionOf(save)
   const separator = separatorOf(options)
   const pieces: string[] = [
-    `${mark} ${familiar?.species.name ?? 'Unhatched'}${stars}`,
-    `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`,
+    `${mark} ${familiar === null ? 'Unhatched' : petNameOf(familiar.owned, familiar.species)}${stars}`,
+    `${eggBarOf(save.progress, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`,
     `${commaOf(found)} found`,
   ]
 
@@ -87,10 +88,10 @@ export function ceremonyLine(hatch: Hatch, options: Options): string {
   const star = options.glyphs === 'ascii' ? '*' : '★'
   const separator = separatorOf(options)
 
-  if (hatch.isNew) return `${hatch.isAnomaly ? 'MYTHIC' : 'NEW'}${separator}${hatch.species.name} hatched!`
-  if (hatch.stars >= MAX_STARS) return `${hatch.species.name} is rainbow ${options.glyphs === 'ascii' ? '*' : '✦'}`
+  if (hatch.isNew) return `${hatch.isAnomaly ? 'MYTHIC' : 'NEW'}${separator}${hatch.name} hatched!`
+  if (hatch.stars >= MAX_STARS) return `${hatch.name} is rainbow ${options.glyphs === 'ascii' ? '*' : '✦'}`
 
-  return `${hatch.species.name} reached ${star.repeat(hatch.stars)}`
+  return `${hatch.name} reached ${star.repeat(hatch.stars)}`
 }
 
 /** The band's own row, placed under whatever the engine and the other mods draw there. */
@@ -127,8 +128,8 @@ export function widgetView(kit: Kit, save: Save, options: Options): RenderElemen
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`${familiar?.species.name ?? 'No pet yet'}${crown}`}</Text>
-      <Text>{`${barOf(save.progress / HATCH_COST, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
+      <Text bold>{`${familiar === null ? 'No pet yet' : petNameOf(familiar.owned, familiar.species)}${crown}`}</Text>
+      <Text>{`${eggBarOf(save.progress, 8, options.glyphs)} ${save.progress}/${HATCH_COST}`}</Text>
     </Box>
   )
 }
@@ -199,7 +200,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
         )}
         <Box flexDirection="column">
           <Text bold wrap="truncate-end">
-            {`${isPrismatic ? (options.glyphs === 'ascii' ? '+ ' : '✦ ') : ''}${titledName(species.name, owned.genomeSeed)}`}
+            {`${isPrismatic ? (options.glyphs === 'ascii' ? '+ ' : '✦ ') : ''}${petTitleOf(owned, species)}`}
           </Text>
           <Text color={RARITY_COLORS[species.rarity]}>
             {`${RARITY_LABELS[species.rarity]}${separator}${AFFINITY_LABELS[species.affinity]}`}
@@ -211,7 +212,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
         </Box>
       </Box>
       <Box marginTop={1}>
-        <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`}</Text>
+        <Text>{`Egg ${eggBarOf(save.progress, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`}</Text>
       </Box>
       <Text color="suggestion">
         {`${rank.name} · Lv. ${rank.level}${rank.nextName === null ? '' : `${separator}${rank.toNext} to ${rank.nextName}`}`}
@@ -234,6 +235,11 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
   const { Box, Text, Button } = kit
   const { found, total } = completionOf(save)
   const isNarrow = columns < 44
+  const separator = separatorOf(options)
+  const typeMark = options.glyphs === 'ascii' ? '+' : '✓'
+  const types = typeCollectionsOf(save)
+    .map(collection => `${collection.label}${collection.complete ? typeMark : ''}`)
+    .join(separator)
   const ordered = [...SPECIES].sort(
     (left, right) => RARITY_RANK[right.rarity] - RARITY_RANK[left.rarity] || left.name.localeCompare(right.name),
   )
@@ -241,6 +247,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
     <Text key="guide-head" dimColor>
       {`Found ${commaOf(found)} / ${commaOf(total)}  ${barOf(found / total, 12, options.glyphs)}`}
     </Text>,
+    <Text key="guide-types" dimColor wrap="truncate-end">{`Types  ${types}`}</Text>,
     <Text key="guide-hint" dimColor>{`duplicates add stars`}</Text>,
   ]
 
@@ -251,7 +258,8 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
     if (owned === undefined) {
       rows.push(
         <Box key={species.id}>
-          <Text dimColor>{`?  ${fit('???', isNarrow ? 8 : 16)} not seen`}</Text>
+          <Text dimColor>{`?  ${fit('???', isNarrow ? 8 : 16)} `}</Text>
+          <Text color={AFFINITY_COLORS[species.affinity]}>{AFFINITY_LABELS[species.affinity]}</Text>
         </Box>,
       )
 
@@ -264,8 +272,10 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
       rows.push(
         <Box key={species.id}>
           <Text color={RARITY_COLORS[species.rarity]}>
-            {`${icon} ${fit(species.name, 8)} ${starsOf(owned.stars, options.glyphs)} `}
+            {`${icon} ${fit(petNameOf(owned, species), 8)} `}
           </Text>
+          <Text color={AFFINITY_COLORS[species.affinity]}>{`${fit(AFFINITY_LABELS[species.affinity], 6)} `}</Text>
+          <Text color={RARITY_COLORS[species.rarity]}>{starsOf(owned.stars, options.glyphs)} </Text>
           {isActive ? (
             <Text color="success">active</Text>
           ) : (
@@ -281,8 +291,10 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
 
     rows.push(
       <Box key={species.id}>
-        <Text color={RARITY_COLORS[species.rarity]}>{`${icon} ${fit(species.name, 16)}`}</Text>
-        <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)} ${starsOf(owned.stars, options.glyphs)}  `}</Text>
+        <Text color={RARITY_COLORS[species.rarity]}>{`${icon} ${fit(petNameOf(owned, species), 16)}`}</Text>
+        <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)}`}</Text>
+        <Text color={AFFINITY_COLORS[species.affinity]}>{` ${fit(AFFINITY_LABELS[species.affinity], 7)}`}</Text>
+        <Text dimColor>{` ${starsOf(owned.stars, options.glyphs)}  `}</Text>
         <Text color="suggestion">{owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? '* ' : '✦ ') : '  '}</Text>
         {isActive ? (
           <Text color="success">active</Text>

@@ -436,9 +436,10 @@
             <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
             <li class="done"><b>OpenCode adapter.</b> A server, TUI and Desktop GUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is experimental.</li>
             <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, commands that earn nothing stay out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, failing tests stay out of the log, and the footer project name is plain ASCII.</li>
-            <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg hints as it nears, the guide shows a 12-segment collection meter, rarity colors the pet tile, mythic cards get a starred frame, and a Next line names the closest goal.</li>
+            <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg cracks and hints as it nears, the guide shows a 12-segment collection meter, rarity colors the pet tile, mythic cards get a starred frame, and a Next line names the closest goal.</li>
             <li class="done"><b>Band feedback.</b> Every earning action flashes <code>+1</code>, <code>+3</code>, <code>+4</code> or <code>+5</code> in the band and pill, which now also show stars and the egg hint.</li>
             <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Collector, Zookeeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
+            <li class="done"><b>Type stamps and nicknames.</b> The four types (Pulse, Moss, Prism, Static) are visible in the guide; finding every pet of a type completes it and the Next line points at the closest one. <code>/pets name Mochi</code> names the active pet, and the card keeps the seeded title.</li>
             <li class="done"><b>Plain names.</b> The interface now says pet, project, pets, tests, mythic and rainbow, with Collector and Zookeeper as the middle ranks and a default keeper name of You.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
@@ -526,8 +527,8 @@
       <h2>Pets</h2>
       <p class="lead">
         Twelve original pets, drawn from CC0 tiles and given soft, sayable names. The coding
-        wink lives in the flavor text, not the name. Duplicates add stars; at three the
-        palette turns rainbow.
+        wink lives in the flavor text, not the name. Each pet has a type; find every pet of a
+        type to complete it. Duplicates add stars; at three the palette turns rainbow.
       </p>
       <div class="toolbar">
         <button class="btn small" data-rarity="all" aria-pressed="true">All</button>
@@ -546,7 +547,8 @@
       <h2>Card maker</h2>
       <p class="lead">
         <code>/card</code> prints a 48-column ASCII card with your pet's silhouette, your name,
-        project, stars and completion. <code>/card --footer</code> is one line for a pull request.
+        project, stars and completion. A nickname replaces the species name and keeps the
+        seeded title. <code>/card --footer</code> is one line for a pull request.
         Edit anything below to preview the output.
       </p>
 
@@ -555,6 +557,7 @@
           <div class="field"><label for="f-keeper">Your name</label><input type="text" id="f-keeper" value="You" maxlength="24"></div>
           <div class="field"><label for="f-repo">Project</label><input type="text" id="f-repo" value="vibe-pets" maxlength="28"></div>
           <div class="field full"><label for="f-species">Pet</label><select id="f-species"></select></div>
+          <div class="field"><label for="f-nickname">Nickname</label><input type="text" id="f-nickname" value="" maxlength="16" placeholder="optional"></div>
           <div class="field"><label for="f-stars">Stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
           <div class="field"><label for="f-seed">Seed</label><input type="text" id="f-seed" value="nib:demo"></div>
           <div class="field full"><label for="f-progress">Egg progress <span class="value" id="f-progress-value">0 / 10</span></label><input type="range" id="f-progress" min="0" max="9" value="0"></div>
@@ -600,7 +603,7 @@
             │&nbsp;&nbsp; ├── .claude-plugin/icon.png <span class="c">listing icon</span><br>
             │&nbsp;&nbsp; ├── hooks/hooks.json <span class="c">module entry</span><br>
             │&nbsp;&nbsp; ├── hooks/register.ts <span class="c">hook wiring + save lifecycle</span><br>
-            │&nbsp;&nbsp; ├── hooks/pets/ <span class="c">actions · engine · save · card · sheet · sprite · catalog</span><br>
+            │&nbsp;&nbsp; ├── hooks/pets/ <span class="c">actions · engine · collections · save · card · sheet · sprite · catalog</span><br>
             │&nbsp;&nbsp; └── tests/ <span class="c">engine, hooks, sprite</span><br>
             ├── opencode/ <span class="c">OpenCode V2 server, TUI and Desktop GUI adapter</span><br>
             ├── tools/ <span class="c">sprite + icon generators, docs builder</span><br>
@@ -687,7 +690,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <p>Then restart the session. A band appears above the prompt with your pet and the egg.</p>
           <h3 style="margin-top:18px">From a checkout</h3>
           <pre><code>claude --plugin-dir ./plugins/vibe-pets</code></pre>
-          <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card.</p>
+          <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card. <code>/pets name Mochi</code> names the active pet; <code>/pets name</code> clears it.</p>
           <h3 style="margin-top:18px">OpenCode</h3>
           <pre><code>{ "plugins": ["./opencode"] }</code></pre>
           <p>Server, TUI and Desktop GUI: composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. Put the package in the global <code>opencode.json(c)</code> for the Desktop GUI; a project config still runs the server and TUI. The GUI bundle is prebuilt and experimental.</p>
@@ -966,6 +969,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     keeper: $("f-keeper"),
     repo: $("f-repo"),
     species: $("f-species"),
+    nickname: $("f-nickname"),
     stars: $("f-stars"),
     seed: $("f-seed"),
     progress: $("f-progress"),
@@ -1070,7 +1074,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     rows.push(lineOf("", width));
     for (const line of stamp) rows.push(lineOf(indent + line, width));
     rows.push(lineOf("", width));
-    rows.push(lineOf(centeredOf(titledName(sp.name, state.seed || sp.id + ":demo"), width), width));
+    rows.push(lineOf(centeredOf(asciiOf(titledName((state.nickname || "").trim() || sp.name, state.seed || sp.id + ":demo")), width), width));
     rows.push(lineOf(centeredOf((rarityLabels[sp.rarity] || sp.rarity) + " | " + data.affinityLabels[sp.affinity], width), width));
     rows.push(lineOf(centeredOf(starText(state.stars, "ascii"), width), width));
     rows.push(ruleOf(width));
@@ -1084,8 +1088,9 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const mark = state.glyphs === "ascii" ? "*" : "🧬";
     const rank = rankOf(state.hatches);
+    const petName = (state.nickname || "").trim() || sp.name;
     const pieces = [
-      mark + " " + sp.name + " " + starText(state.stars, state.glyphs),
+      mark + " " + (state.glyphs === "ascii" ? asciiOf(petName) : petName) + " " + starText(state.stars, state.glyphs),
       ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),
       commaOf(state.found) + "/" + commaOf(species.length) + " found",
       commaOf(state.edits) + " edits | " + commaOf(state.green) + " tests",
@@ -1099,6 +1104,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       keeper: fields.keeper.value || "You",
       repo: fields.repo.value,
       speciesId: fields.species.value,
+      nickname: fields.nickname.value,
       stars: Number(fields.stars.value),
       seed: fields.seed.value,
       progress: Number(fields.progress.value),
@@ -1129,6 +1135,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     fields.keeper.value = "You";
     fields.repo.value = "vibe-pets";
     fields.species.value = "nib";
+    fields.nickname.value = "";
     fields.stars.value = "1";
     fields.seed.value = "nib:demo";
     fields.progress.value = "0";

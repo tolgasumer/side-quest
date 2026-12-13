@@ -7,7 +7,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { RARITY_LABELS, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
-import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
@@ -23,6 +23,7 @@ type HatchView = {
   rank: string
   level: number
   isRankUp: boolean
+  completedType?: string
 }
 
 const RARITY_INK: Record<string, string> = {
@@ -32,12 +33,22 @@ const RARITY_INK: Record<string, string> = {
   anomaly: '#f0a6ff',
 }
 
+const TYPE_INK: Record<string, string> = {
+  pulse: '#75e3ff',
+  moss: '#43e1b3',
+  prism: '#f0a6ff',
+  static: '#ffd66b',
+}
+
+const typeInkOf = (type: string | undefined): string => TYPE_INK[type ?? 'pulse'] ?? '#75e3ff'
+
 const inkOf = (rarity: string | undefined): string => RARITY_INK[rarity ?? 'common'] ?? RARITY_INK.common ?? '#8b9bb4'
 
 type PetsClient = {
   getState: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsState>
   card: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
+  rename: (input: { nickname: string }, options?: CallOptions) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -194,6 +205,11 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
             Promoted to {props.hatch.rank} · Lv. {props.hatch.level}
           </span>
         ) : null}
+        {props.hatch.completedType ? (
+          <span style={{ color: '#8ee6a8', 'font-size': '12px' }}>
+            {props.hatch.completedType} collection complete
+          </span>
+        ) : null}
       </div>
       <button
         type="button"
@@ -326,6 +342,22 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
       <p style={{ opacity: .65, 'font-size': '12px', margin: '0 0 4px' }}>
         Found {props.state.found} / {props.state.total} — duplicates add stars
       </p>
+      <div style={{ display: 'flex', gap: '7px', 'align-items': 'baseline', 'font-size': '11px', 'flex-wrap': 'wrap' }}>
+        <span style={{ opacity: .55 }}>Types</span>
+        <For each={props.state.types}>
+          {entry => (
+            <span
+              style={{
+                color: typeInkOf(entry.id),
+                opacity: entry.complete ? 1 : .55,
+                'font-weight': entry.complete ? 600 : 400,
+              }}
+            >
+              {entry.label}{entry.complete ? ' ✓' : ''}
+            </span>
+          )}
+        </For>
+      </div>
       <CollectionMeter state={props.state} />
       <For each={props.state.guide}>
         {entry => (
@@ -336,9 +368,13 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
                 flex: 1,
                 color: entry.owned ? inkOf(entry.rarity) : undefined,
                 opacity: entry.owned ? 1 : .45,
+                'min-width': 0,
               }}
             >
               {entry.owned ? entry.name : '???'}
+            </span>
+            <span style={{ color: typeInkOf(entry.affinityID), opacity: .8, 'font-size': '11px' }}>
+              {entry.affinity}
             </span>
             <span style={{ opacity: .7, 'font-size': '11px' }}>
               {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : ''}
@@ -437,7 +473,7 @@ function VibePetsPanel(props: {
                   color: state().progress >= state().hatchCost - 1 ? '#ffd66b' : undefined,
                 }}
               >
-                Egg {barOf(state().progress / state().hatchCost, 12, state().options.glyphs)} {state().progress}/
+                Egg {eggBarOf(state().progress, 12, state().options.glyphs)} {state().progress}/
                 {state().hatchCost}
                 {eggTellOf(state().progress) === null ? '' : ` · ${eggTellOf(state().progress)}`}
               </div>
@@ -559,6 +595,35 @@ export default Plugin.define({
       if (next === 'card') void loadCard()
     }
 
+    /** Names the active pet. An empty name clears it and shows the species name again. */
+    const nameFamiliar = async (nickname: string): Promise<void> => {
+      const current = state()
+
+      if (current === null) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Vibe Pets is still loading', variant: 'default' })
+
+        return
+      }
+
+      if (current.familiar === null) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'No pet yet. Work fills the egg.', variant: 'default' })
+
+        return
+      }
+
+      try {
+        await pets.rename({ nickname }, at())
+        refresh()
+        ctx.toast.show({
+          title: 'Vibe Pets',
+          description: nickname.trim() === '' ? 'Name cleared' : `Named ${nickname.trim()}`,
+          variant: 'success',
+        })
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not name the pet', variant: 'error' })
+      }
+    }
+
     const open = (next: PanelTab): void => {
       setTab(next)
 
@@ -620,7 +685,6 @@ export default Plugin.define({
         const boost = gain()
         const tell =
           boost === null && current.progress >= current.hatchCost - 1 ? ' · one to go' : ''
-
         return {
           label: boost
             ? `${boost.label} · ${name}${stars} · ${current.progress}/${current.hatchCost}`
@@ -660,7 +724,18 @@ export default Plugin.define({
       group: 'Vibe Pets',
       suggested: true,
       slash: { name: 'pets', arguments: true },
-      run: input => open(tabOf(input)),
+      run: input => {
+        const words = (input ?? '').trim().split(/\s+/).filter(word => word !== '')
+        const word = (words[0] ?? '').toLowerCase()
+
+        if (word === 'name' || word === 'rename') {
+          void nameFamiliar(words.slice(1).join(' '))
+
+          return
+        }
+
+        open(tabOf(input))
+      },
     })
 
     ctx.add(Command, {
@@ -693,6 +768,7 @@ export default Plugin.define({
       const rank = typeof data.rank === 'string' ? data.rank : ''
       const level = typeof data.level === 'number' ? data.level : 0
       const isRankUp = data.isRankUp === true
+      const completedType = typeof data.completedType === 'string' ? data.completedType : ''
 
       if (id !== '') {
         if (hatchTimer !== undefined) clearTimeout(hatchTimer)
@@ -707,6 +783,7 @@ export default Plugin.define({
           rank,
           level,
           isRankUp,
+          ...(completedType === '' ? {} : { completedType }),
         })
         hatchTimer = setTimeout(() => {
           hatchTimer = undefined
@@ -714,7 +791,12 @@ export default Plugin.define({
         }, 8000)
       }
 
-      ctx.toast.show({ title: 'Vibe Pets', description: label, variant: 'success' })
+      ctx.toast.show({
+        title: 'Vibe Pets',
+        description:
+          completedType === '' ? label : `${label} — ${completedType} collection complete`,
+        variant: 'success',
+      })
 
       if (isRankUp) {
         ctx.toast.show({

@@ -4,7 +4,7 @@ import { For, Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { RARITY_LABELS } from '../../plugins/vibe-pets/hooks/pets/catalog'
-import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { barOf, eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
@@ -26,6 +26,15 @@ const RARITY_INK: Record<string, string> = {
   rare: '#feae34',
   anomaly: '#f0a6ff',
 }
+
+const TYPE_INK: Record<string, string> = {
+  pulse: '#75e3ff',
+  moss: '#43e1b3',
+  prism: '#f0a6ff',
+  static: '#ffd66b',
+}
+
+const typeInkOf = (type: string | undefined): string => TYPE_INK[type ?? 'pulse'] ?? '#75e3ff'
 
 const GAIN_INK: Record<string, string> = {
   edit: '#75e3ff',
@@ -51,6 +60,7 @@ type PetsClient = {
   getState: (input: Record<string, never>) => Promise<VibePetsState>
   card: (input: Record<string, never>) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }) => Promise<unknown>
+  rename: (input: { nickname: string }) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -75,7 +85,7 @@ function bandOf(state: VibePetsState | null): string {
   const mark = state.options.glyphs === 'ascii' ? '*' : (state.familiar?.glyph ?? '🫧')
   const name = state.familiar?.name ?? 'No pet yet'
   const stars = state.familiar ? ` ${starsOf(state.familiar.stars, state.options.glyphs)}` : ''
-  const bar = barOf(state.progress / state.hatchCost, 7, state.options.glyphs)
+  const bar = eggBarOf(state.progress, 7, state.options.glyphs)
   const tell = eggTellOf(state.progress)
   const separator = separatorOf(state)
 
@@ -138,7 +148,7 @@ function FamiliarTab(props: { state: VibePetsState }) {
         )}
       </Show>
       <text fg={ready() ? '#ffd66b' : undefined}>
-        Egg {barOf(props.state.progress / props.state.hatchCost, 12, props.state.options.glyphs)} {props.state.progress}/
+        Egg {eggBarOf(props.state.progress, 12, props.state.options.glyphs)} {props.state.progress}/
         {props.state.hatchCost}
         {tell() === null ? '' : `${separatorOf(props.state)}${tell()}`}
       </text>
@@ -156,6 +166,7 @@ function FamiliarTab(props: { state: VibePetsState }) {
 
 function GuideTab(props: { state: VibePetsState }) {
   const active = props.state.options.glyphs === 'ascii' ? ' <- active' : ' ← active'
+  const mark = props.state.options.glyphs === 'ascii' ? '+' : '✓'
 
   return (
     <box flexDirection="column">
@@ -163,11 +174,22 @@ function GuideTab(props: { state: VibePetsState }) {
         Found {props.state.found} / {props.state.total}{' '}
         {barOf(props.state.found / props.state.total, 12, props.state.options.glyphs)}
       </text>
+      <box flexDirection="row">
+        <text>Types  </text>
+        <For each={props.state.types}>
+          {entry => (
+            <text fg={typeInkOf(entry.id)}>
+              {entry.label}{entry.complete ? mark : ''}{'  '}
+            </text>
+          )}
+        </For>
+      </box>
       <text>duplicates add stars</text>
       <For each={props.state.guide}>
         {entry => (
           <text fg={entry.owned ? inkOf(entry.rarity) : undefined}>
-            {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : 'not seen'}
+            {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.affinity}{' '}
+            {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : ''}
             {entry.active ? active : ''}
           </text>
         )}
@@ -357,6 +379,34 @@ export default Plugin.define({
       }
     }
 
+    /** Names the active pet. An empty name clears it and shows the species name again. */
+    const nameFamiliar = async (nickname: string): Promise<void> => {
+      const current = state()
+
+      if (current === null) {
+        context.ui.toast.show({ message: 'Vibe Pets is still loading', variant: 'warning' })
+
+        return
+      }
+
+      if (current.familiar === null) {
+        context.ui.toast.show({ message: 'No pet yet. Work fills the egg.', variant: 'info' })
+
+        return
+      }
+
+      try {
+        await pets.rename({ nickname })
+        refresh()
+        context.ui.toast.show({
+          message: nickname.trim() === '' ? 'Name cleared' : `Named ${nickname.trim()}`,
+          variant: 'success',
+        })
+      } catch {
+        context.ui.toast.show({ message: 'Could not name the pet', variant: 'error' })
+      }
+    }
+
     const offChanged = pets.events.on('changed', refresh)
     const offActed = pets.events.on('acted', event => {
       const label = typeof event.data?.label === 'string' ? event.data.label : ''
@@ -379,6 +429,7 @@ export default Plugin.define({
       const rank = typeof data.rank === 'string' ? data.rank : ''
       const level = typeof data.level === 'number' ? data.level : 0
       const isRankUp = data.isRankUp === true
+      const completedType = typeof data.completedType === 'string' ? data.completedType : ''
 
       if (typeof data.id === 'string' && data.id !== '') {
         if (ceremonyTimer !== undefined) clearTimeout(ceremonyTimer)
@@ -400,10 +451,15 @@ export default Plugin.define({
         }, 6000)
       }
 
-      if (isRankUp) {
+      const notices = [
+        isRankUp ? `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}` : '',
+        completedType === '' ? '' : `${completedType} collection complete`,
+      ].filter(notice => notice !== '')
+
+      if (notices.length > 0) {
         context.ui.toast.show({
           title: 'Vibe Pets',
-          message: `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}`,
+          message: notices.join(' · '),
           variant: 'success',
         })
       }
@@ -437,7 +493,14 @@ export default Plugin.define({
           suggested: true,
           slash: { name: 'pets', arguments: true },
           run: input => {
-            const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
+            const words = (input ?? '').trim().split(/\s+/).filter(word => word !== '')
+            const word = (words[0] ?? '').toLowerCase()
+
+            if (word === 'name' || word === 'rename') {
+              void nameFamiliar(words.slice(1).join(' '))
+
+              return
+            }
 
             if (word === 'focus') return chooseFamiliar()
 

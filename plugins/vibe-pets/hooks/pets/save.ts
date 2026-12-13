@@ -1,5 +1,6 @@
 import { speciesOf } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS, SAVE_SCHEMA } from './constants'
+import { cleanNickname } from './names'
 import type { LogEntry, Owned, Save, Stats } from './types'
 
 const wholeNumber = (value: unknown, fallback: number, min: number, max: number): number => {
@@ -42,10 +43,16 @@ const rosterOf = (value: unknown, now: number): Owned[] => {
     if (speciesOf(speciesId) === null || seen.has(speciesId)) continue
 
     seen.add(speciesId)
+
+    const nickname = cleanNickname(record.nickname)
+    const nicknameAt = wholeNumber(record.nicknameAt, 0, 0, Number.MAX_SAFE_INTEGER)
+
     kept.push({
       speciesId,
       stars: wholeNumber(record.stars, 1, 1, MAX_STARS),
       genomeSeed: typeof record.genomeSeed === 'string' && record.genomeSeed !== '' ? record.genomeSeed : `save:${speciesId}`,
+      ...(nickname === '' ? {} : { nickname }),
+      ...(nicknameAt === 0 ? {} : { nicknameAt }),
       firstFoundAt: wholeNumber(record.firstFoundAt, now, 0, Number.MAX_SAFE_INTEGER),
       lastFoundAt: wholeNumber(record.lastFoundAt, now, 0, Number.MAX_SAFE_INTEGER),
     })
@@ -113,6 +120,19 @@ export function mergeSaves(local: Save, remote: Save): Save {
     }
 
     kept.stars = Math.max(kept.stars, entry.stars)
+
+    const keptAt = kept.nicknameAt ?? 0
+    const entryAt = entry.nicknameAt ?? 0
+
+    if (entryAt > keptAt) {
+      if (entry.nickname === undefined) delete kept.nickname
+      else kept.nickname = entry.nickname
+
+      kept.nicknameAt = entry.nicknameAt
+    } else if (entryAt === keptAt && entry.nickname !== undefined) {
+      kept.nickname = entry.nickname
+    }
+
     kept.firstFoundAt = Math.min(kept.firstFoundAt, entry.firstFoundAt)
     kept.lastFoundAt = Math.max(kept.lastFoundAt, entry.lastFoundAt)
   }

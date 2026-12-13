@@ -1,7 +1,7 @@
 import { AFFINITY_LABELS, RARITY_LABELS, speciesOf } from './catalog'
 import { HATCH_COST } from './constants'
 import { activeOwned, completionOf } from './engine'
-import { titledName } from './names'
+import { petNameOf, petTitleOf } from './names'
 import { rankOf } from './rank'
 import type { Options } from './settings'
 import { spriteStamp } from './sprite'
@@ -95,7 +95,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
     for (const line of spriteStamp(species)) rows.push(lineOf(`${indent}${line}`, width))
 
     rows.push(lineOf('', width))
-    rows.push(lineOf(centeredOf(titledName(species.name, active.genomeSeed), width), width))
+    rows.push(lineOf(centeredOf(asciiOf(petTitleOf(active, species)), width), width))
     rows.push(
       lineOf(
         centeredOf(`${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}`, width),
@@ -140,7 +140,7 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
   const familiar =
     active === null || species === null
       ? 'No pet yet'
-      : `${species.name} ${starsOf(active.stars, options.glyphs)}`
+      : `${options.glyphs === 'ascii' ? asciiOf(petNameOf(active, species)) : petNameOf(active, species)} ${starsOf(active.stars, options.glyphs)}`
   const repoName = asciiOf(repo?.trim() ?? '')
   const rank = rankOf(save.stats.hatches)
   const pieces = [

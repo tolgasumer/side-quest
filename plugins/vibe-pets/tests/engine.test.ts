@@ -3,6 +3,7 @@ import { expect, test } from 'claude-code/testing'
 import { actionOf, deletedLinesOf } from '../hooks/pets/actions'
 import { cardText, footerLine, repoNameOf } from '../hooks/pets/card'
 import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/pets/catalog'
+import { closestTypeOf, typeCollectionsOf } from '../hooks/pets/collections'
 import { HATCH_COST, SAVE_SCHEMA } from '../hooks/pets/constants'
 import {
   activeOwned,
@@ -12,18 +13,19 @@ import {
   goalOf,
   hatchSpeciesFor,
   pointsOf,
+  renameActive,
   setActive,
   speciesForSeed,
   starterFor,
 } from '../hooks/pets/engine'
-import { epithetOf, titledName } from '../hooks/pets/names'
+import { cleanNickname, epithetOf, titledName } from '../hooks/pets/names'
 import { feedbackOf } from '../hooks/pets/feedback'
 import { rankOf } from '../hooks/pets/rank'
 import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
 import { spriteLines } from '../hooks/pets/sprite'
-import { barOf, cellsOf, clip, eggTellOf, fit, starsOf } from '../hooks/pets/text'
+import { barOf, cellsOf, clip, eggBarOf, eggTellOf, fit, starsOf } from '../hooks/pets/text'
 import type { Action, ToolEvent } from '../hooks/pets/types'
 
 const OPTIONS = optionsOf({})
@@ -408,6 +410,81 @@ test('two saves merge their guides, counters and logs without duplicates', () =>
   expect(merged.activeSpeciesId).toBe('nib')
 })
 
+test('a nickname is trimmed, capped and kept through a merge', () => {
+  expect(cleanNickname('  Mochi  ')).toBe('Mochi')
+  expect(cleanNickname('a'.repeat(40))).toBe('a'.repeat(16))
+  expect(cleanNickname('   ')).toBe('')
+
+  const stored = normalizeSave(
+    {
+      roster: [
+        { speciesId: 'nib', stars: 1, nickname: '  Mochi  ' },
+        { speciesId: 'mossbit', stars: 1, nickname: 'a'.repeat(40) },
+        { speciesId: 'prismite', stars: 1, nickname: '   ' },
+      ],
+    },
+    AT,
+  )
+
+  expect(stored.roster[0]?.nickname).toBe('Mochi')
+  expect(stored.roster[1]?.nickname).toBe('a'.repeat(16))
+  expect(stored.roster[2]?.nickname).toBeUndefined()
+
+  const local = defaultSave(AT)
+  const remote = defaultSave(AT)
+
+  local.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', nickname: 'Mochi', firstFoundAt: 1, lastFoundAt: 1 })
+  remote.roster.push({ speciesId: 'nib', stars: 2, genomeSeed: 'a', nickname: 'Clover', firstFoundAt: 1, lastFoundAt: 2 })
+
+  expect(mergeSaves(local, remote).roster[0]?.nickname).toBe('Mochi')
+
+  const bare = defaultSave(AT)
+
+  bare.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 1, lastFoundAt: 1 })
+
+  expect(mergeSaves(bare, remote).roster[0]?.nickname).toBe('Clover')
+
+  const cleared = defaultSave(AT)
+
+  cleared.roster.push({
+    speciesId: 'nib',
+    stars: 1,
+    genomeSeed: 'a',
+    nicknameAt: 2,
+    firstFoundAt: 1,
+    lastFoundAt: 1,
+  })
+  remote.roster[0]!.nicknameAt = 1
+
+  expect(mergeSaves(cleared, remote).roster[0]?.nickname).toBeUndefined()
+})
+
+test('renaming the active pet changes the card and can be cleared', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
+  const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
+  const named = renameActive(save, '  Mochi  ', AT)
+  const card = cardText(named, OPTIONS, 'vibe-pets')
+  const footer = footerLine(named, OPTIONS, 'vibe-pets')
+
+  expect(species).toBeDefined()
+  expect(named.roster[0]?.nickname).toBe('Mochi')
+  expect(card).toContain('Mochi')
+  expect(card).not.toContain(species?.name ?? '')
+  expect(footer).toContain('Mochi')
+  expect(renameActive(named, '   ', AT).roster[0]?.nickname).toBeUndefined()
+  expect(renameActive(save, 'anything', AT)).not.toBe(save)
+})
+
+test('a stored nickname with a non-ascii glyph still gives a plain ascii card', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
+  const named = renameActive(save, 'Mochi 🐾', AT)
+  const card = cardText(named, OPTIONS, 'vibe-pets')
+
+  expect(card).toContain('Mochi ?')
+
+  for (const glyph of card) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+})
+
 test('a save from a newer build is recognized instead of downgraded', () => {
   expect(isFutureSave({ schemaVersion: SAVE_SCHEMA + 1 })).toBe(true)
   expect(isFutureSave({ schemaVersion: SAVE_SCHEMA })).toBe(false)
@@ -462,11 +539,58 @@ test('keeper ranks follow hatches and stop at Vibe Legend', () => {
   expect(rankOf(150)).toMatchObject({ name: 'Vibe Legend', level: 100 })
 })
 
+test('the next goal points at a type that is one pet away', () => {
+  const save = defaultSave(AT)
+
+  save.roster.push({ speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT })
+  save.activeSpeciesId = 'static'
+
+  const collections = typeCollectionsOf(save)
+
+  expect(collections.find(collection => collection.affinity === 'static')).toMatchObject({
+    label: 'Static',
+    found: 1,
+    total: 2,
+    complete: false,
+  })
+  expect(collections.find(collection => collection.affinity === 'pulse')).toMatchObject({ found: 0, total: 4 })
+  expect(closestTypeOf(save)).toMatchObject({ affinity: 'static', found: 1, total: 2 })
+  expect(goalOf(save)).toBe('Find 1 more Static pet')
+
+  save.roster.push({ speciesId: 'cache-crow', stars: 1, genomeSeed: 'sage', firstFoundAt: AT, lastFoundAt: AT })
+
+  expect(closestTypeOf(save)).toBeNull()
+  expect(goalOf(save)).toBe(`Find ${SPECIES.length - 2} more pets`)
+})
+
+test('a new pet that completes a type records the finish', () => {
+  let seed = ''
+
+  for (let index = 0; index < 500 && seed === ''; index += 1) {
+    const candidate = `type-${index}`
+
+    if (speciesForSeed(`${candidate}:hatch:0`).id === 'cache-crow') seed = candidate
+  }
+
+  expect(seed).not.toBe('')
+
+  if (seed === '') return
+
+  const save = defaultSave(AT)
+
+  save.roster.push({ speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT })
+  save.activeSpeciesId = 'static'
+  save.progress = HATCH_COST - 1
+
+  const outcome = applyAction(save, { ...actionOfKind('edit'), seed })
+  const hatch = outcome.hatches[0]
+
+  expect(hatch?.species.id).toBe('cache-crow')
+  expect(hatch?.completedType).toBe('static')
+  expect(outcome.save.log.some(entry => entry.text === 'Static collection complete!')).toBe(true)
+})
+
 test('the next goal finishes the guide before mastery', () => {
-  const starter = ensureStarter(defaultSave(AT), '/work/repo', AT)
-
-  expect(goalOf(starter)).toBe(`Find ${SPECIES.length - 1} more pets`)
-
   const full = defaultSave(AT)
 
   full.roster = SPECIES.map(species => ({
@@ -592,6 +716,15 @@ test('the egg hints when it is nearly ready', () => {
   expect(eggTellOf(HATCH_COST - 2)).toBe('wobbling')
   expect(eggTellOf(HATCH_COST - 1)).toBe('one to go')
   expect(eggTellOf(HATCH_COST)).toBeNull()
+})
+
+test('the egg bar cracks only near the hatch', () => {
+  expect(eggBarOf(3, 10, 'ascii')).toBe(barOf(0.3, 10, 'ascii'))
+  expect(eggBarOf(7, 10, 'ascii')).toContain('\\')
+  expect(eggBarOf(9, 10, 'ascii').match(/\\/g)?.length).toBe(2)
+  expect(cellsOf(eggBarOf(9, 10, 'emoji'))).toBe(10)
+  expect(eggBarOf(9, 10, 'emoji')).toContain('╲')
+  expect(eggBarOf(0, 10, 'emoji')).toBe(barOf(0, 10, 'emoji'))
 })
 
 test('a bar fills in proportion and never past its ends', () => {

@@ -81,6 +81,32 @@ export function barOf(fraction: number, width: number, glyphs: Options['glyphs']
   return `${'█'.repeat(filled)}${'░'.repeat(size - filled)}`
 }
 
+/**
+ * The egg's own bar. It gains a crack or two as the last points land, so the
+ * build-up is visible without adding another meter. The share card keeps the
+ * plain bar so a paste stays clean.
+ */
+export function eggBarOf(progress: number, width: number, glyphs: Options['glyphs']): string {
+  const size = Math.max(4, width)
+  const safe = Number.isFinite(progress) ? Math.min(1, Math.max(0, progress / HATCH_COST)) : 0
+  const bar = barOf(safe, size, glyphs)
+
+  if (progress < HATCH_COST - 3) return bar
+
+  const filled = Math.round(safe * size)
+  const crack = glyphs === 'ascii' ? '\\' : '╲'
+  const cracks = progress >= HATCH_COST - 1 ? 2 : 1
+  const cells = [...bar]
+
+  for (let index = 0; index < cracks; index += 1) {
+    const at = filled - 1 - index * 2
+
+    if (at >= 0 && at < cells.length) cells[at] = crack
+  }
+
+  return cells.join('')
+}
+
 /** Filled and empty stars, in whichever glyph set the terminal can draw. */
 export function starsOf(stars: number, glyphs: Options['glyphs']): string {
   const filled = Math.min(3, Math.max(0, Math.floor(stars)))
