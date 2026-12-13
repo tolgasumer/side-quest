@@ -35,12 +35,12 @@ MAPPING = {
     "stackling": 120,
     "kernel-kite": 31,
     "gilded-wisp": 36,
-    "miso": 93,
+    "miso": 46,
     "ripple": 77,
     "frost": 165,
     "ember": 157,
     "bramble": 102,
-    "rune": 111,
+    "rune": 34,
 }
 
 # The tiles are drawn on a pure-black backdrop with a 2px plum sticker outline.
