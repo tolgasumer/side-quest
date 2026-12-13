@@ -4,8 +4,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Guild — a field card</title>
-  <meta property="og:title" content="A Vibe Guild field card">
+  <title>Vibe Pets — a field card</title>
+  <meta property="og:title" content="A Vibe Pets field card">
   <meta property="og:description" content="One pet, one boss and one charm from the work that made them.">
   <style>
     :root {
@@ -83,7 +83,7 @@
 <main>
   <div class="brand">
     <img src="icon.png" alt="">
-    <div><b>Vibe Guild</b><span>a field card</span></div>
+    <div><b>Vibe Pets</b><span>a field card</span></div>
   </div>
 
   <section class="card" id="card" hidden>
@@ -102,7 +102,7 @@
       <div class="row"><span>Project</span><span id="project">—</span></div>
     </div>
     <div class="charm" id="charm"></div>
-    <div class="footer"><span id="petline">Vibe Guild</span><span>the link carries the card; the plugin never calls the network</span></div>
+    <div class="footer"><span id="petline">Vibe Pets</span><span>the link carries the card; the plugin never calls the network</span></div>
   </section>
 
   <section class="empty" id="empty" hidden>
@@ -112,14 +112,14 @@
 
   <section class="make">
     <h2>Make your own</h2>
-    <p>Vibe Guild runs inside Claude Code and OpenCode. Work earns pet XP, the pet hits a visible boss, and a defeated boss drops a charm.</p>
-    <pre>/plugin marketplace add tolgasumer/vibe-guild
-/plugin install vibe-guild@vibe-guild-market</pre>
+    <p>Vibe Pets runs inside Claude Code and OpenCode. Work earns pet XP, the pet hits a visible boss, and a defeated boss drops a charm.</p>
+    <pre>/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market</pre>
   </section>
 
   <div class="footer">
-    <a href="https://github.com/tolgasumer/vibe-guild">source on GitHub</a>
-    <a href="https://tolgasumer.github.io/vibe-guild/">living docs</a>
+    <a href="https://github.com/tolgasumer/vibe-pets">source on GitHub</a>
+    <a href="https://tolgasumer.github.io/vibe-pets/">living docs</a>
   </div>
 </main>
 
@@ -160,7 +160,7 @@
     const stage = stageOf(card.lvl);
     const charmStyle = card.ch && card.ch.s ? card.ch.s : 'no';
     $('card').hidden = false;
-    document.title = `${pet.label} · Lv.${card.lvl} · Vibe Guild`;
+    document.title = `${pet.label} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').textContent = pet.glyph;
     $('title').textContent = `${pet.label} · Lv.${card.lvl}`;
     $('sub').textContent = `${stage} · ${charmStyle} charm`;
