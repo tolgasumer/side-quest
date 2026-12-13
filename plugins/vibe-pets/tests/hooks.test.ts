@@ -1,9 +1,9 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
-import { defaultSave } from '../hooks/guild/save'
-import { charmOf } from '../hooks/guild/loot'
-import type { GuildSave } from '../hooks/guild/types'
+import { defaultSave } from '../hooks/pets/save'
+import { charmOf } from '../hooks/pets/loot'
+import type { PetSave } from '../hooks/pets/types'
 
 type Held = { value: unknown; version: number }
 type World = { saved: Map<string, Held>; logs: string[]; commands: string[]; opens: string[] }
@@ -11,7 +11,7 @@ type World = { saved: Map<string, Held>; logs: string[]; commands: string[]; ope
 const AT = 1_700_000_000_000
 
 const newWorld = (save?: unknown): World => ({
-  saved: new Map(save === undefined ? [] : [['save', { value: save, version: 1 }]]),
+  saved: new Map(save === undefined ? [] : [['save-v2', { value: save, version: 1 }]]),
   logs: [],
   commands: [],
   opens: [],
@@ -63,7 +63,7 @@ function stubsOf(on: On, world: World): void {
 }
 
 const BAND = {
-  plugin: 'vibe-guild',
+  plugin: 'vibe-pets',
   component: 'AbovePrompt',
   requestId: 'band',
   viewport: { columns: 120, rows: 40 },
@@ -79,12 +79,12 @@ const BAND = {
 } as const
 
 const PANE = {
-  plugin: 'vibe-guild',
+  plugin: 'vibe-pets',
   component: 'Pane',
-  requestId: 'vibe-guild',
+  requestId: 'vibe-pets',
   viewport: { columns: 120, rows: 40 },
   props: {
-    title: 'Vibe Guild',
+    title: 'Vibe Pets',
     isFocused: true,
     bodyColumns: 60,
     placement: 'inline',
@@ -101,7 +101,7 @@ const RUN = {
 const turnEnd = (turnId: string) =>
   ({ answer: 'done', durationMs: 1, isAborted: false, turnId, reason: 'answer' }) as const
 
-const saveOf = (world: World): GuildSave => world.saved.get('save')?.value as GuildSave
+const saveOf = (world: World): PetSave => world.saved.get('save-v2')?.value as PetSave
 
 test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
   const world = newWorld()
@@ -144,18 +144,18 @@ test('a saved pending charm survives a restart and is drawn in the band', async 
   await ui.unmount()
 })
 
-test('the guild and card commands register, and the pane draws the pet', async ($, on) => {
+test('the pets and card commands register, and the pane draws the pet', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
 
-  expect(world.commands).toContain('guild')
+  expect(world.commands).toContain('pets')
   expect(world.commands).toContain('card')
 
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await pane.find({ type: 'Text', text: /Vibe Guild/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Vibe Pets/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Fox · kit · Lv\.1/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Power 4/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
@@ -168,7 +168,7 @@ test('the pet command changes the look and is saved', async ($, on) => {
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.command.run({ command: 'guild', args: 'pet owl', ...RUN })
+  await $.command.run({ command: 'pets', args: 'pet owl', ...RUN })
   await $.turn.complete(turnEnd('flush'))
 
   const next = saveOf(world)
@@ -186,15 +186,15 @@ test('the card command prints a static share link', async ($, on) => {
 
   const out = await $.command.run({ command: 'card', args: '--link', ...RUN })
 
-  expect(out.text).toMatch(/^https:\/\/tolgasumer\.github\.io\/vibe-guild\/card\.html\?d=/)
+  expect(out.text).toMatch(/^https:\/\/tolgasumer\.github\.io\/vibe-pets\/card\.html\?d=/)
 })
 
-test('the pane opens on /guild', async ($, on) => {
+test('the pane opens on /pets', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.command.run({ command: 'guild', args: '', ...RUN })
+  await $.command.run({ command: 'pets', args: '', ...RUN })
 
-  expect(world.opens).toContain('vibe-guild')
+  expect(world.opens).toContain('vibe-pets')
 })

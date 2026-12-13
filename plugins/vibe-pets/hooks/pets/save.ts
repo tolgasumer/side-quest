@@ -10,7 +10,7 @@ import {
   THRESHOLD_STEP,
   speciesOf,
 } from './pet'
-import type { Boss, Charm, GuildSave, Pet, Rarity } from './types'
+import type { Boss, Charm, PetSave, Pet, Rarity } from './types'
 
 export const SCHEMA_VERSION = 2
 
@@ -83,7 +83,7 @@ function bossOfSave(raw: unknown): Boss {
   }
 }
 
-export function defaultSave(now: number): GuildSave {
+export function defaultSave(now: number): PetSave {
   return {
     schemaVersion: SCHEMA_VERSION,
     pet: {
@@ -102,7 +102,7 @@ export function defaultSave(now: number): GuildSave {
 }
 
 /** A damaged or foreign save falls back to the fields it can trust. */
-export function normalizeSave(raw: unknown, now: number): GuildSave {
+export function normalizeSave(raw: unknown, now: number): PetSave {
   if (typeof raw !== 'object' || raw === null) return defaultSave(now)
 
   const source = raw as Record<string, unknown>
@@ -120,7 +120,7 @@ export function normalizeSave(raw: unknown, now: number): GuildSave {
   }
 }
 
-function progressOf(save: GuildSave): number {
+function progressOf(save: PetSave): number {
   return save.pet.level * 1_000_000 + save.pet.xp
 }
 
@@ -128,7 +128,7 @@ function progressOf(save: GuildSave): number {
  * Two live sessions can add to the same pet. The further pet wins; the pending
  * charm only survives when it is newer than the winning save.
  */
-export function mergeSaves(local: GuildSave, remote: GuildSave): GuildSave {
+export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
   const winner = progressOf(remote) > progressOf(local) ? remote : local
   const other = winner === remote ? local : remote
   const newerPending = other.updatedAt > winner.updatedAt
@@ -144,7 +144,7 @@ export function mergeSaves(local: GuildSave, remote: GuildSave): GuildSave {
   }
 }
 
-export function cloneSave(save: GuildSave): GuildSave {
+export function cloneSave(save: PetSave): PetSave {
   return {
     ...save,
     pet: { ...save.pet },

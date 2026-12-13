@@ -3,7 +3,7 @@ import { powerOf } from './engine'
 import { PET_LOOK, petTitle } from './pet'
 import { CARD_WIDTH } from './constants'
 import { commaOf, fit } from './text'
-import type { Charm, GuildSave } from './types'
+import type { Charm, PetSave } from './types'
 import type { Options } from './settings'
 
 const LABEL_WIDTH = 8
@@ -74,13 +74,13 @@ function charmLines(charm: Charm | null, width: number): string[] {
   return rows
 }
 
-/** A shareable guild card, plain ASCII so it pastes anywhere. */
-export function cardText(save: GuildSave, options: Options, repo: string | null = null): string {
+/** A shareable pet card, plain ASCII so it pastes anywhere. */
+export function cardText(save: PetSave, options: Options, repo: string | null = null): string {
   const width = CARD_WIDTH
   const pet = save.pet
   const rows: string[] = [
     frameOf(width),
-    lineOf(centeredOf('VIBE GUILD', width), width),
+    lineOf(centeredOf('VIBE PETS', width), width),
     frameOf(width),
     lineOf(`${labelOf('Keeper')}  ${asciiOf(options.keeperName)}`, width),
   ]
@@ -103,7 +103,7 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
 }
 
 /** One line for a pull request or a message. */
-export function footerLine(save: GuildSave, options: Options, repo: string | null = null): string {
+export function footerLine(save: PetSave, options: Options, repo: string | null = null): string {
   const pet = save.pet
   const pieces = [
     `* ${PET_LOOK[pet.species].label} Lv.${pet.level} P${powerOf(save)}`,

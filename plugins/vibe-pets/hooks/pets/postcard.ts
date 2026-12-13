@@ -1,11 +1,11 @@
 import { powerOf } from './engine'
 import { chanceText, charmEffectText, styleOf } from './loot'
 import { speciesOf } from './pet'
-import type { CharmStyle, GuildSave, PetSpecies } from './types'
+import type { CharmStyle, PetSave, PetSpecies } from './types'
 import type { Options } from './settings'
 
-/** A compact, self-contained guild card. The share link carries it. */
-export type GuildPostcard = {
+/** A compact, self-contained pet card. The share link carries it. */
+export type PetPostcard = {
   v: 2
   sp: PetSpecies
   lvl: number
@@ -133,8 +133,8 @@ function bytesOfBase64Url(code: string): number[] | null {
   return bytes
 }
 
-export function postcardOf(save: GuildSave, options: Options, repo: string | null): GuildPostcard {
-  const card: GuildPostcard = {
+export function postcardOf(save: PetSave, options: Options, repo: string | null): PetPostcard {
+  const card: PetPostcard = {
     v: 2,
     sp: save.pet.species,
     lvl: save.pet.level,
@@ -161,11 +161,11 @@ export function postcardOf(save: GuildSave, options: Options, repo: string | nul
   return card
 }
 
-export function encodePostcard(card: GuildPostcard): string {
+export function encodePostcard(card: PetPostcard): string {
   return base64UrlOf(utf8Bytes(JSON.stringify(card)))
 }
 
-export function decodePostcard(code: string): GuildPostcard | null {
+export function decodePostcard(code: string): PetPostcard | null {
   const trimmed = code.trim()
 
   if (trimmed === '') return null
@@ -197,7 +197,7 @@ export function decodePostcard(code: string): GuildPostcard | null {
   const charmStyle = charmRaw === null ? null : styleOf(charmRaw.s)
   const charmName = charmRaw === null ? '' : cleanText(charmRaw.n, 64)
   const charmChance = charmRaw === null ? '' : cleanText(charmRaw.d, 16)
-  const charm: GuildPostcard['ch'] =
+  const charm: PetPostcard['ch'] =
     charmRaw !== null && charmStyle !== null && charmName !== ''
       ? {
           n: charmName,

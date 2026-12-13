@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Guild — living documentation</title>
-  <meta name="description" content="Vibe Guild: one work-fed pet, one visible boss and one procedural charm slot for Claude Code and OpenCode.">
+  <title>Vibe Pets — living documentation</title>
+  <meta name="description" content="Vibe Pets: one work-fed pet, one visible boss and one procedural charm slot for Claude Code and OpenCode.">
   <style>
     :root {
       --bg: #17131f;
@@ -111,7 +111,7 @@
 <header class="top">
   <div class="wrap">
     <img src="icon.png" alt="">
-    <div><b>Vibe Guild</b><div class="sub">living docs</div></div>
+    <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
     <nav>
       <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a>
       <a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
@@ -123,7 +123,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three reels.</h1>
-    <p class="lead">Vibe Guild turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one reel style. No classes, no pet collection, no retirement, no second currency — and no tokens spent on play.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one reel style. No classes, no pet collection, no retirement, no second currency — and no tokens spent on play.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
@@ -145,7 +145,7 @@
           <div class="sample-row"><span>Keeper</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
-        <div class="sample-charm"><b>Gilded Iron Blade of the Tide</b><span>mythic · heavy · +2 power, +15% reel odds · rarity 0.007%</span></div>
+        <div class="sample-charm"><b>Gilded Iron Collar of the Tide</b><span>mythic · heavy · +3 power, +15% reel odds · rarity 0.007%</span></div>
       </div>
     </div>
   </section>
@@ -162,7 +162,7 @@
 
   <section id="pets">
     <h2>One pet, no collection</h2>
-    <p class="section-lead">Choose a cat, fox or owl look with <code>/guild pet</code>. The species is cosmetic; the charm is the build. There is no retirement, lineage or second pet.</p>
+    <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code>. The species is cosmetic; the charm is the build. There is no retirement, lineage or second pet.</p>
     <div class="classes">
       <div class="class-card"><div class="name">Kit</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
       <div class="class-card"><div class="name">Grown</div><div class="stat">Lv.5–9</div><p>The first evolution.</p></div>
@@ -191,10 +191,10 @@
       <div class="card"><h3>Wild</h3><p>The first reel is wild. Start with a hit.</p></div>
     </div>
     <div class="loot-examples">
-      <div class="charm-example"><b>Rusty Iron Blade of Haste</b><span>common · heavy · +1 power · rarity 65%</span></div>
-      <div class="charm-example"><b>Stormy Copper Orb of the Tide</b><span>rare · precise · +2 power · rarity 25%</span></div>
-      <div class="charm-example"><b>Vicious Glass Fang of Grit</b><span>epic · wild · +2 power, +1 work XP · rarity 10%</span></div>
-      <div class="charm-example"><b>Gilded Iron Blade of the Tide</b><span>mythic · heavy · +3 power, +15% reel odds · rarity 0.007%</span></div>
+      <div class="charm-example"><b>Rusty Iron Collar of Haste</b><span>common · heavy · +1 power · rarity 65%</span></div>
+      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · precise · +2 power · rarity 25%</span></div>
+      <div class="charm-example"><b>Vicious Glass Toy of Grit</b><span>epic · wild · +2 power, +1 work XP · rarity 10%</span></div>
+      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · heavy · +3 power, +15% reel odds · rarity 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip or discard. A waiting charm pauses the next battle until resolved.</p></div>
@@ -205,19 +205,19 @@
   <section id="commands">
     <h2>Commands</h2>
     <div class="commands">
-      <pre>/guild
-/guild equip
-/guild discard
-/guild pet cat|fox|owl
+      <pre>/pets
+/pets equip
+/pets discard
+/pets pet cat|fox|owl
 /card
 /card --footer
 /card --link</pre>
-      <pre>/plugin marketplace add tolgasumer/vibe-guild
-/plugin install vibe-guild@vibe-guild-market
+      <pre>/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market
 
-claude --plugin-dir ./plugins/vibe-guild</pre>
+claude --plugin-dir ./plugins/vibe-pets</pre>
     </div>
-    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-guild/blob/main/opencode/README.md">OpenCode README</a>. `/card --link` points at the Pages URL, so it only resolves while the Pages site is public.</p>
+    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-pets/blob/main/opencode/README.md">OpenCode README</a>. `/card --link` points at the Pages URL, so it only resolves while the Pages site is public.</p>
   </section>
 
   <section id="status">
@@ -246,16 +246,16 @@ claude --plugin-dir ./plugins/vibe-guild</pre>
   </section>
 
   <footer>
-    <span>Vibe Guild · MIT</span>
-    <a href="https://github.com/tolgasumer/vibe-guild">source</a>
+    <span>Vibe Pets · MIT</span>
+    <a href="https://github.com/tolgasumer/vibe-pets">source</a>
     <a href="card.html" id="sample-card-link">a field card</a>
     <span>no model calls · no network · no tokens spent on play</span>
   </footer>
 </main>
 
-<script id="vibe-guild-data" type="application/json">__VIBE_GUILD_DATA__</script>
+<script id="vibe-pets-data" type="application/json">__VIBE_PETS_DATA__</script>
 <script>
-  const data = JSON.parse(document.getElementById('vibe-guild-data').textContent);
+  const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
   const tests = status.tests;
   const checks = status.checks;

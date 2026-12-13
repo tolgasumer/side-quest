@@ -1,4 +1,4 @@
-# Vibe Guild for OpenCode
+# Vibe Pets for OpenCode
 
 The OpenCode V2 adapter. It shares the same pet, boss, charm and save engine as
 the Claude Code plugin.
@@ -15,9 +15,9 @@ the Claude Code plugin.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one procedural charm with a style, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
-- Shows a one-line band and a guild panel in the TUI.
-- Ships the Desktop GUI: a composer pill, the guild panel, `/guild` and `/card`.
-- Keeps one versioned save in OpenCode's plugin storage under the `vibe-guild`
+- Shows a one-line band and a pet panel in the TUI.
+- Ships the Desktop GUI: a composer pill, the pet panel, `/pets` and `/card`.
+- Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID. Earlier saves use a different plugin ID and stay untouched.
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
@@ -41,17 +41,17 @@ target. The GUI API is experimental.
 Then use:
 
 ```text
-/guild
-/guild equip
-/guild discard
-/guild pet cat|fox|owl
+/pets
+/pets equip
+/pets discard
+/pets pet cat|fox|owl
 /card
 /card --footer
 /card --link
 ```
 
-`/guild` opens the pane. `/guild equip` and `/guild discard` resolve the waiting
-charm. `/guild pet` changes the cosmetic pet look. `/card --footer` copies the
+`/pets` opens the pane. `/pets equip` and `/pets discard` resolve the waiting
+charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 

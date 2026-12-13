@@ -1,15 +1,15 @@
 import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurface } from 'claude-code'
 
-import { actionOf } from './guild/actions'
-import { cardText, footerLine, repoNameOf } from './guild/card'
-import { PANE_ID, SAVE_KEY, SHARE_BASE } from './guild/constants'
-import { applyTurn, changeSpecies, discardCharm, equipCharm } from './guild/engine'
-import { speciesOf } from './guild/pet'
-import { encodePostcard, postcardOf, shareUrlOf } from './guild/postcard'
-import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './guild/save'
-import { optionsOf, type Options } from './guild/settings'
-import { bandView, paneView, widgetView, type GuildActions, type Kit } from './guild/sheet'
-import type { Action, GuildSave, Strike, ToolEvent } from './guild/types'
+import { actionOf } from './pets/actions'
+import { cardText, footerLine, repoNameOf } from './pets/card'
+import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
+import { applyTurn, changeSpecies, discardCharm, equipCharm } from './pets/engine'
+import { speciesOf } from './pets/pet'
+import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
+import { optionsOf, type Options } from './pets/settings'
+import { bandView, paneView, widgetView, type PetActions, type Kit } from './pets/sheet'
+import type { Action, PetSave, Strike, ToolEvent } from './pets/types'
 
 const AUTO_OPEN_COLUMNS = 144
 const TOAST_MS = 6000
@@ -81,11 +81,11 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown, priorText = ''): Too
   }
 }
 
-/** Vibe Guild: one pet, one charm, one boss, and one work-driven reel pull. */
+/** Vibe Pets: one pet, one charm, one boss, and one work-driven reel pull. */
 export function register(on: On, raw: PluginOptions): void {
   const options: Options = optionsOf(raw)
   let engine: Engine | null = null
-  let save: GuildSave | null = null
+  let save: PetSave | null = null
   let version = 0
   let isDirty = false
   let isOpen = false
@@ -107,7 +107,7 @@ export function register(on: On, raw: PluginOptions): void {
     lastStrike = null
   }
 
-  function ensureSave(): GuildSave {
+  function ensureSave(): PetSave {
     if (save === null) save = defaultSave(nowMs())
 
     return save
@@ -207,7 +207,7 @@ export function register(on: On, raw: PluginOptions): void {
       isDirty = false
 
       try {
-        bound.log('Vibe Guild - save is from a newer version; playing without saving')
+        bound.log('Vibe Pets - save is from a newer version; playing without saving')
       } catch {
         // A log line is a nicety.
       }
@@ -227,7 +227,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     await bound.openPane({
       id: PANE_ID,
-      title: 'Vibe Guild',
+      title: 'Vibe Pets',
       ...(isFocused && { focus: true as const }),
     }).catch(() => undefined)
 
@@ -244,7 +244,7 @@ export function register(on: On, raw: PluginOptions): void {
   }
 
   function toast(text: string): void {
-    engine?.toast(`Vibe Guild - ${text}`)
+    engine?.toast(`Vibe Pets - ${text}`)
   }
 
   // ------------------------------------------------------------------ start
@@ -267,8 +267,8 @@ export function register(on: On, raw: PluginOptions): void {
     await Promise.all([
       engine
         .registerCommand({
-          name: 'guild',
-          description: 'Open the Vibe Guild pane',
+          name: 'pets',
+          description: 'Open the Vibe Pets pane',
           argumentHint: '[equip|discard|pet]',
           immediate: true,
         })
@@ -276,7 +276,7 @@ export function register(on: On, raw: PluginOptions): void {
       engine
         .registerCommand({
           name: 'card',
-          description: 'Print a shareable Vibe Guild card',
+          description: 'Print a shareable Vibe Pets card',
           argumentHint: '[--footer|--link]',
           immediate: true,
         })
@@ -381,7 +381,7 @@ export function register(on: On, raw: PluginOptions): void {
 
   // --------------------------------------------------------------- commands
 
-  on('command.run', { command: 'guild' }, async ($, e, next) => {
+  on('command.run', { command: 'pets' }, async ($, e, next) => {
     const words = textOf(e.args).trim().split(/\s+/).filter((word: string) => word !== '')
     const verb = (words[0] ?? '').toLowerCase()
     const current = ensureSave()
@@ -479,7 +479,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     const table = $.ui.resolve(e)
     const columns = Math.max(24, wholeOf(e.props.bodyColumns) - 1)
-    const actions: GuildActions = {
+    const actions: PetActions = {
       equip: () => {
         const current = ensureSave()
 

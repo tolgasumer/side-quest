@@ -28,7 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: plugins/vibe-guild
+        working-directory: plugins/vibe-pets
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

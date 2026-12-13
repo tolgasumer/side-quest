@@ -3,30 +3,30 @@ import { isAbsolute, resolve } from 'node:path'
 
 import { Plugin } from '@opencode/plugin'
 
-import { actionOf } from '../../plugins/vibe-guild/hooks/guild/actions'
-import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-guild/hooks/guild/card'
+import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
+import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import {
   applyTurn,
   changeSpecies,
   discardCharm,
   equipCharm,
   powerOf,
-} from '../../plugins/vibe-guild/hooks/guild/engine'
-import { charmEffectText } from '../../plugins/vibe-guild/hooks/guild/loot'
-import { PET_LOOK, speciesOf, stageOf } from '../../plugins/vibe-guild/hooks/guild/pet'
+} from '../../plugins/vibe-pets/hooks/pets/engine'
+import { charmEffectText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
   defaultSave,
   isFutureSave,
   mergeSaves,
   normalizeSave,
-} from '../../plugins/vibe-guild/hooks/guild/save'
-import { optionsOf } from '../../plugins/vibe-guild/hooks/guild/settings'
-import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-guild/hooks/guild/postcard'
-import { SHARE_BASE } from '../../plugins/vibe-guild/hooks/guild/constants'
-import type { Action, Charm, GuildSave, Strike, ToolEvent } from '../../plugins/vibe-guild/hooks/guild/types'
-import { VibeGuildRpc, type BossView, type CharmView, type GuildCard, type GuildState, type PetView, type StrikeView } from './rpc'
+} from '../../plugins/vibe-pets/hooks/pets/save'
+import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
+import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-pets/hooks/pets/postcard'
+import { SHARE_BASE } from '../../plugins/vibe-pets/hooks/pets/constants'
+import type { Action, Charm, PetSave, Strike, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
+import { VibePetsRpc, type BossView, type CharmView, type PetCard, type PetState, type PetView, type StrikeView } from './rpc'
 
-const SAVE_KEY = 'save'
+const SAVE_KEY = 'save-v2'
 const MAX_READ = 2 * 1024 * 1024
 
 type Envelope = { revision: number; save: unknown }
@@ -96,17 +96,17 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         bossName: strike.bossName,
       }
 
-const petView = (save: GuildSave): PetView => ({
+const petView = (save: PetSave): PetView => ({
   species: save.pet.species,
   stage: stageOf(save.pet.level),
-  glyph: PET_LOOK[save.pet.species].glyph,
+  glyph: petGlyph(save.pet.species, save.pet.level),
   level: save.pet.level,
   power: powerOf(save),
   xp: save.pet.xp,
   threshold: save.pet.threshold,
 })
 
-const bossView = (save: GuildSave): BossView => ({
+const bossView = (save: PetSave): BossView => ({
   name: save.boss.name,
   depth: save.boss.depth,
   hp: save.boss.hp,
@@ -115,7 +115,7 @@ const bossView = (save: GuildSave): BossView => ({
 })
 
 export default Plugin.define({
-  id: 'vibe-guild',
+  id: 'vibe-pets',
   async setup(ctx) {
     const options = optionsOf(ctx.options)
     const projectRoot = ctx.location.project.canonical || ctx.location.directory
@@ -124,7 +124,7 @@ export default Plugin.define({
     const prior = new Map<string, string>()
     const patchRemoved = new Map<string, number>()
 
-    let save: GuildSave | null = null
+    let save: PetSave | null = null
     let revision = 0
     let isBlocked = false
     let isDirty = false
@@ -147,7 +147,7 @@ export default Plugin.define({
       }
     }
 
-    type Stored = { save: GuildSave; revision: number; exists: boolean }
+    type Stored = { save: PetSave; revision: number; exists: boolean }
 
     const readStored = async (): Promise<Stored | null> => {
       let raw: unknown
@@ -232,7 +232,7 @@ export default Plugin.define({
       revision = stored.revision
     }
 
-    const stateOf = (): GuildState => {
+    const stateOf = (): PetState => {
       const current = save ?? defaultSave(now())
 
       return {
@@ -245,7 +245,7 @@ export default Plugin.define({
       }
     }
 
-    const cardOf = (): GuildCard => {
+    const cardOf = (): PetCard => {
       const current = save ?? defaultSave(now())
       const repo = repoNameOf(projectRoot)
       const postcard = postcardOf(current, options, repo)
@@ -383,7 +383,7 @@ export default Plugin.define({
 
     await load()
 
-    const rpc = await ctx.rpc.register(VibeGuildRpc, {
+    const rpc = await ctx.rpc.register(VibePetsRpc, {
       getState: async () => {
         await sync()
 

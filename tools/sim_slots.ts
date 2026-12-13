@@ -1,6 +1,6 @@
-import { applyTurn, discardCharm, equipCharm } from '../plugins/vibe-guild/hooks/guild/engine'
-import { defaultSave } from '../plugins/vibe-guild/hooks/guild/save'
-import type { ActionKind, Charm } from '../plugins/vibe-guild/hooks/guild/types'
+import { applyTurn, discardCharm, equipCharm } from '../plugins/vibe-pets/hooks/pets/engine'
+import { defaultSave } from '../plugins/vibe-pets/hooks/pets/save'
+import type { ActionKind, Charm } from '../plugins/vibe-pets/hooks/pets/types'
 
 const KINDS: ActionKind[] = ['commit', 'test-green', 'edit']
 

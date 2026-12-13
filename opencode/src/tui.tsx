@@ -3,10 +3,10 @@ import { Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
-import { chanceText, oneInText } from '../../plugins/vibe-guild/hooks/guild/loot'
-import { reelText } from '../../plugins/vibe-guild/hooks/guild/reels'
-import { barOf } from '../../plugins/vibe-guild/hooks/guild/text'
-import { VibeGuildRpc, type GuildCard, type GuildState } from './rpc'
+import { chanceText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { reelText } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { VibePetsRpc, type PetCard, type PetState } from './rpc'
 
 type PanelInput = {
   readonly name: string
@@ -15,41 +15,41 @@ type PanelInput = {
   close?(): void
 }
 
-type GuildClient = {
-  getState(input: Record<string, never>): Promise<GuildState>
+type PetClient = {
+  getState(input: Record<string, never>): Promise<PetState>
   equip(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
-  card(input: Record<string, never>): Promise<GuildCard>
+  card(input: Record<string, never>): Promise<PetCard>
   events: { on(name: 'changed', handler: () => void): () => void }
 }
 
-function barOfState(state: GuildState): string {
+function barOfState(state: PetState): string {
   return barOf(state.pet.xp / state.pet.threshold, 8, state.options.glyphs === 'ascii')
 }
 
-function bossBarOf(state: GuildState): string {
+function bossBarOf(state: PetState): string {
   return barOf(state.boss.hp / state.boss.maxHp, 10, state.options.glyphs === 'ascii')
 }
 
-function petMark(state: GuildState): string {
+function petMark(state: PetState): string {
   return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
 }
 
-function reelStripOf(state: GuildState, strike: NonNullable<GuildState['lastStrike']>): string {
+function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
   const strip = reelText(strike.style, strike.reels, state.options.glyphs === 'ascii')
 
   return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
 }
 
-function Band(props: { state: GuildState | null }) {
+function Band(props: { state: PetState | null }) {
   return (
     <box flexDirection="column">
       <Show when={props.state}>
-        {(state: () => GuildState) => (
+        {(state: () => PetState) => (
           <>
             <Show when={state().lastStrike}>
-              {(strike: () => NonNullable<GuildState['lastStrike']>) => (
+              {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <text fg={strike().killed ? '#8ee6a8' : '#f4eef8'}>
                   {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : `${strike().bossName} ${state().boss.hp}/${state().boss.maxHp}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
                 </text>
@@ -59,12 +59,12 @@ function Band(props: { state: GuildState | null }) {
               {`Boss ${state().boss.depth}${state().boss.elite ? ' ELITE' : ''} · ${state().boss.name} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
             </text>
             <Show when={state().drop}>
-              {(drop: () => NonNullable<GuildState['drop']>) => (
+              {(drop: () => NonNullable<PetState['drop']>) => (
                 <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().style} · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
-              <text fg="#ffd66b">Charm ready · /guild equip or discard</text>
+              <text fg="#ffd66b">Charm ready · /pets equip or discard</text>
             </Show>
             <text>
               {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
@@ -76,13 +76,13 @@ function Band(props: { state: GuildState | null }) {
   )
 }
 
-function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
+function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
   return (
-    <Show when={props.panel.name === 'vibe-guild.guide'}>
+    <Show when={props.panel.name === 'vibe-pets.guide'}>
       <box flexDirection="column">
-        <text fg="#ffd66b">Vibe Guild</text>
-        <Show when={props.state} fallback={<text>Loading Vibe Guild.</text>}>
-          {(state: () => GuildState) => (
+        <text fg="#ffd66b">Vibe Pets</text>
+        <Show when={props.state} fallback={<text>Loading Vibe Pets.</text>}>
+          {(state: () => PetState) => (
             <>
               <text fg="#ffd66b">
                 {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
@@ -101,25 +101,25 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
                 <text>{`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}</text>
               </Show>
               <Show when={state().lastStrike}>
-                {(strike: () => NonNullable<GuildState['lastStrike']>) => (
+                {(strike: () => NonNullable<PetState['lastStrike']>) => (
                   <text fg={strike().killed ? '#8ee6a8' : '#a89bb8'}>
                     {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().bossName}`}
                   </text>
                 )}
               </Show>
               <Show when={state().drop}>
-                {(drop: () => NonNullable<GuildState['drop']>) => (
+                {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
                     <text fg="#ffd66b">{`New charm: ${drop().name}`}</text>
                     <text>{`${drop().rarity} · ${drop().style} · ${drop().effect}`}</text>
                     <text>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</text>
-                    <text>/guild equip or /guild discard</text>
+                    <text>/pets equip or /pets discard</text>
                   </box>
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
               <text>One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit.</text>
-              <text>/guild pet cat | fox | owl changes the look.</text>
+              <text>/pets pet cat | fox | owl changes the look.</text>
             </>
           )}
         </Show>
@@ -129,28 +129,28 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
 }
 
 export default Plugin.define({
-  id: 'vibe-guild.tui',
+  id: 'vibe-pets.tui',
   setup(context) {
-    const [state, setState] = createSignal<GuildState | null>(null)
-    const guild = context.client.rpc(VibeGuildRpc) as unknown as GuildClient
+    const [state, setState] = createSignal<PetState | null>(null)
+    const pets = context.client.rpc(VibePetsRpc) as unknown as PetClient
 
     const refresh = async (): Promise<void> => {
       try {
-        setState(await guild.getState({}))
+        setState(await pets.getState({}))
       } catch {
         // A closing session can refuse; the last state stays.
       }
     }
 
     const open = (): void => {
-      if (!context.ui.panel.open('vibe-guild.guide')) {
+      if (!context.ui.panel.open('vibe-pets.guide')) {
         context.ui.toast.show({ message: 'Open a session first.', variant: 'info' })
       }
     }
 
     const equip = async (): Promise<void> => {
       try {
-        await guild.equip({})
+        await pets.equip({})
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not equip the charm.', variant: 'error' })
@@ -159,7 +159,7 @@ export default Plugin.define({
 
     const discard = async (): Promise<void> => {
       try {
-        await guild.discard({})
+        await pets.discard({})
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not discard the charm.', variant: 'error' })
@@ -168,7 +168,7 @@ export default Plugin.define({
 
     const setPet = async (species: string): Promise<void> => {
       try {
-        await guild.pet({ species })
+        await pets.pet({ species })
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not change the pet.', variant: 'error' })
@@ -177,7 +177,7 @@ export default Plugin.define({
 
     const showCard = async (footer: boolean, link: boolean): Promise<void> => {
       try {
-        const next = await guild.card({})
+        const next = await pets.card({})
         const text = link ? (next.link ?? next.card) : footer ? next.footer : next.card
         context.ui.toast.show({ message: text, variant: 'info', duration: 15_000 })
       } catch {
@@ -185,7 +185,7 @@ export default Plugin.define({
       }
     }
 
-    const offChanged = guild.events.on('changed', () => {
+    const offChanged = pets.events.on('changed', () => {
       void refresh()
     })
 
@@ -196,18 +196,18 @@ export default Plugin.define({
 
     const disposePanel = context.ui.slot({
       append: 'session.panel',
-      render: panel => <GuildPanel panel={panel as PanelInput} state={state()} />,
+      render: panel => <PetPanel panel={panel as PanelInput} state={state()} />,
     })
 
     context.keymap.layer(() => ({
       mode: 'global',
       commands: [
         {
-          id: 'vibe-guild.open',
-          title: 'Open Vibe Guild',
-          group: 'Vibe Guild',
+          id: 'vibe-pets.open',
+          title: 'Open Vibe Pets',
+          group: 'Vibe Pets',
           suggested: true,
-          slash: { name: 'guild', arguments: true },
+          slash: { name: 'pets', arguments: true },
           run: input => {
             const words = (input ?? '').trim().split(/\s+/).filter(word => word !== '')
             const verb = (words[0] ?? '').toLowerCase()
@@ -243,9 +243,9 @@ export default Plugin.define({
           },
         },
         {
-          id: 'vibe-guild.card',
-          title: 'Show the Vibe Guild card',
-          group: 'Vibe Guild',
+          id: 'vibe-pets.card',
+          title: 'Show the Vibe Pets card',
+          group: 'Vibe Pets',
           slash: { name: 'card', arguments: true },
           run: async input => {
             const args = (input ?? '').toLowerCase()

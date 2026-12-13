@@ -1,8 +1,8 @@
-# Vibe Guild
+# Vibe Pets
 
 A tiny work-driven slot adventure for Claude Code and OpenCode.
 
-Your work earns XP. The XP grows one guild pet. The pet fights a boss with three
+Your work earns XP. The XP grows one pet. The pet fights a boss with three
 omen reels, and a defeated boss drops a procedural charm. One pet, one charm, one
 boss, three reels. No classes, no pet collection, no retirement, no second
 currency. No model calls and no network.
@@ -10,13 +10,13 @@ currency. No model calls and no network.
 ## Requirements
 
 - Claude Code 2.1.299 or later.
-- A terminal wide enough to draw the band. The guild pane opens on demand.
+- A terminal wide enough to draw the band. The pet pane opens on demand.
 
 ## Install
 
 ```text
-/plugin marketplace add tolgasumer/vibe-guild
-/plugin install vibe-guild@vibe-guild-market
+/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market
 ```
 
 Then restart the session.
@@ -24,20 +24,20 @@ Then restart the session.
 ## Try it from a checkout
 
 ```bash
-claude --plugin-dir ./plugins/vibe-guild
+claude --plugin-dir ./plugins/vibe-pets
 ```
 
 A band appears above the prompt with your pet, the boss and the last hit. Type
-`/guild` for the pane.
+`/pets` for the pane.
 
 ## Commands
 
 ```text
-/guild                         open the guild pane
-/guild equip                   equip the waiting charm
-/guild discard                 discard the waiting charm
-/guild pet cat|fox|owl         change the pet's look
-/card                          print the guild card
+/pets                         open the pet pane
+/pets equip                   equip the waiting charm
+/pets discard                 discard the waiting charm
+/pets pet cat|fox|owl         change the pet's look
+/card                          print the pet card
 /card --footer                 one line for a pull request
 /card --link                   print a static share link (public Pages build)
 ```
@@ -75,7 +75,7 @@ Bosses:
 
 ## Pets
 
-One pet for the whole run. Choose a cat, fox or owl look with `/guild pet`. The
+One pet for the whole run. Choose a cat, fox or owl look with `/pets pet`. The
 species is cosmetic; the charm is the build.
 
 The pet evolves through four stages:
@@ -108,10 +108,10 @@ drop is mythic, not the chance per battle.
 Examples:
 
 ```text
-Gleaming Ember Blade of Grit     common  heavy    +1 power          rarity 65%
-Stormy Copper Orb of the Tide    rare    precise  +2 power          rarity 25%
-Vicious Glass Fang of Haste      epic    wild     +2 power, +1 work XP  rarity 10%
-Gilded Iron Blade of the Tide    mythic  heavy    +3 power, +15% reel odds  rarity 0.007%
+Gleaming Ember Collar of Grit     common  heavy    +1 power          rarity 65%
+Stormy Copper Bell of the Tide    rare    precise  +2 power          rarity 25%
+Vicious Glass Toy of Haste      epic    wild     +2 power, +1 work XP  rarity 10%
+Gilded Iron Collar of the Tide    mythic  heavy    +3 power, +15% reel odds  rarity 0.007%
 ```
 
 The pane and `/card` print the charm's rarity chance and a one-in-N drops line.
@@ -127,7 +127,7 @@ Defeating a boss drops one charm and advances the depth.
 ## OpenCode
 
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
-the terminal TUI and the Desktop GUI: a composer pill, a guild panel, `/guild` and
+the terminal TUI and the Desktop GUI: a composer pill, a pet panel, `/pets` and
 `/card`. Add the local package to `opencode.json(c)`:
 
 ```jsonc
@@ -147,7 +147,7 @@ Rebuild it with `node tools/build_docs.mjs --check`.
 
 ## Support
 
-Vibe Guild is free and always will be. If you enjoy it, you can buy me a coffee:
+Vibe Pets is free and always will be. If you enjoy it, you can buy me a coffee:
 
 - 💖 **[Ko-fi](https://ko-fi.com/48070)** — tips via PayPal, 0% platform fee (Free plan)
 

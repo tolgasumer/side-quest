@@ -92,7 +92,7 @@ await mkdir(project, { recursive: true })
   assert.ok(Number.isFinite(state.lastStrike.damage))
   assert.ok(game.events.some(event => event.name === 'changed'))
 
-  const stored = game.storage.get('save')
+  const stored = game.storage.get('save-v2')
 
   assert.ok(stored)
   assert.equal(stored.save.schemaVersion, 2)
@@ -113,7 +113,7 @@ await mkdir(project, { recursive: true })
 
   const card = await game.handlers.card({})
 
-  assert.match(card.card, /VIBE GUILD/)
+  assert.match(card.card, /VIBE PETS/)
   assert.match(card.card, /Owl/)
   assert.match(card.footer, /Owl/)
 
@@ -125,7 +125,7 @@ await mkdir(project, { recursive: true })
   const shared = new Map()
   const charm = {
     id: 'waiting',
-    name: 'Waiting Blade',
+    name: 'Waiting Bell',
     style: 'heavy',
     rarity: 'rare',
     power: 2,
@@ -134,14 +134,14 @@ await mkdir(project, { recursive: true })
     dropChance: 0.25,
   }
 
-  shared.set('save', {
+  shared.set('save-v2', {
     revision: 1,
     save: {
       schemaVersion: 2,
       pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4 },
       charm: null,
       pendingCharm: charm,
-      boss: { name: 'The Hollow Clerk', depth: 1, hp: 24, maxHp: 24, elite: false },
+      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false },
       createdAt: 1,
       updatedAt: 1,
     },
@@ -150,14 +150,14 @@ await mkdir(project, { recursive: true })
   const game = await makeGame(shared)
   const before = await game.handlers.getState({})
 
-  assert.equal(before.drop?.name, 'Waiting Blade')
+  assert.equal(before.drop?.name, 'Waiting Bell')
 
   await game.handlers.equip({})
 
   const after = await game.handlers.getState({})
 
   assert.equal(after.drop, null)
-  assert.equal(after.charm?.name, 'Waiting Blade')
+  assert.equal(after.charm?.name, 'Waiting Bell')
 
   await game.cleanup()
 }

@@ -5,15 +5,15 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { powerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
-import { PET_LOOK, petTitle } from './pet'
+import { petGlyph, petTitle } from './pet'
 import { reelText } from './reels'
 import { barOf } from './text'
 import type { Options } from './settings'
-import type { Charm, GuildSave, Strike } from './types'
+import type { Charm, PetSave, Strike } from './types'
 
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
-export type GuildActions = {
+export type PetActions = {
   equip: () => void
   discard: () => void
 }
@@ -36,15 +36,15 @@ function markOf(options: Options): string {
   return options.glyphs === 'ascii' ? '*' : '✦'
 }
 
-function petMark(save: GuildSave, options: Options): string {
-  return options.glyphs === 'ascii' ? save.pet.species.slice(0, 1).toUpperCase() : PET_LOOK[save.pet.species].glyph
+function petMark(save: PetSave, options: Options): string {
+  return options.glyphs === 'ascii' ? save.pet.species.slice(0, 1).toUpperCase() : petGlyph(save.pet.species, save.pet.level)
 }
 
-function xpBarOf(save: GuildSave, options: Options): string {
+function xpBarOf(save: PetSave, options: Options): string {
   return barOf(save.pet.xp / save.pet.threshold, 10, options.glyphs === 'ascii')
 }
 
-function bossBarOf(save: GuildSave, options: Options): string {
+function bossBarOf(save: PetSave, options: Options): string {
   return barOf(save.boss.hp / save.boss.maxHp, 10, options.glyphs === 'ascii')
 }
 
@@ -63,7 +63,7 @@ function charmLine(charm: Charm | null): string {
 /** The band above the prompt: the pet, the boss, the last hit, and any choice waiting. */
 export function bandView(
   kit: Kit,
-  save: GuildSave,
+  save: PetSave,
   options: Options,
   theirs: RenderElement | null,
   lastStrike: Strike | null,
@@ -90,14 +90,14 @@ export function bandView(
           {`${mark} ${drop.name} · ${RARITY_LABELS[drop.rarity]} ${chanceText(drop.dropChance)} · ${drop.style} · ${charmEffectText(drop)}`}
         </Text>
       )}
-      {drop === null ? null : <Text color="warning">Charm ready · /guild equip or discard</Text>}
+      {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
       <Text wrap="truncate-end">{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
 }
 
 /** The minimized desktop pane. */
-export function widgetView(kit: Kit, save: GuildSave, options: Options): RenderElement {
+export function widgetView(kit: Kit, save: PetSave, options: Options): RenderElement {
   const { Box, Text } = kit
 
   return (
@@ -108,12 +108,12 @@ export function widgetView(kit: Kit, save: GuildSave, options: Options): RenderE
   )
 }
 
-/** The guild pane: pet, boss, charm and the one real choice. */
+/** The pets pane: pet, boss, charm and the one real choice. */
 export function paneView(
   kit: Kit,
-  save: GuildSave,
+  save: PetSave,
   options: Options,
-  actions: GuildActions,
+  actions: PetActions,
   columns: number,
   drop: Charm | null,
   lastStrike: Strike | null,
@@ -124,7 +124,7 @@ export function paneView(
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`Vibe Guild${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
+      <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
       <Text bold>{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
       <Box marginTop={1} flexDirection="column">

@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
   pet: { species: 'fox', stage: 'kit', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10 },
-  boss: { name: 'The Hollow Clerk', depth: 1, hp: 20, maxHp: 24, elite: false },
+  boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false },
   charm: null,
   drop: null,
   lastStrike: null,
@@ -23,7 +23,7 @@ const panels = []
 const calls = []
 
 const ctx = {
-  id: 'vibe-guild',
+  id: 'vibe-pets',
   add(token, contribution) {
     if (token === tokens.command) commands.push(contribution)
     if (token === tokens.pill) pills.push(contribution)
@@ -127,18 +127,18 @@ assert.equal(pills[0].show().label, '🦊 fox Lv.3 · ███░░░░░ 4
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
-assert.equal(panels[0].id, 'guild')
-assert.deepEqual(panels[0].list({ open: ['guild'] }).map(tab => tab.id), ['guild'])
+assert.equal(panels[0].id, 'pets')
+assert.deepEqual(panels[0].list({ open: ['pets'] }).map(tab => tab.id), ['pets'])
 assert.deepEqual(panels[0].list({ open: [] }), [])
 
 assert.equal(commands.length, 2)
-const guild = commands.find(entry => entry.id === 'guild')
+const pets = commands.find(entry => entry.id === 'pets')
 const card = commands.find(entry => entry.id === 'card')
 
-assert.equal(guild.slash.name, 'guild')
+assert.equal(pets.slash.name, 'pets')
 assert.equal(card.slash.name, 'card')
 
-guild.run('pet owl')
+pets.run('pet owl')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'pet' && call.input.species === 'owl'))

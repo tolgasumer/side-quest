@@ -12,7 +12,7 @@ const MATERIAL = [
 ] as const
 
 const BASE = [
-  'Blade', 'Charm', 'Orb', 'Fang', 'Bell', 'Coin', 'Feather', 'Token',
+  'Collar', 'Bell', 'Toy', 'Treat', 'Feather', 'Tag', 'Charm', 'Whisker',
 ] as const
 
 const SUFFIX = [

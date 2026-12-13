@@ -2,7 +2,7 @@
 
 - `build_docs.mjs` builds `docs/index.html` and the static field card. Run it with
   `--check` to typecheck, test and validate the plugin first.
-- `make_icon.py` regenerates the guild crest with Pillow.
+- `make_icon.py` regenerates the pet crest with Pillow.
 - `sim_slots.ts` runs the balance simulation against the real engine.
 
 ## Balance simulation

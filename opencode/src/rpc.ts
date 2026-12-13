@@ -1,12 +1,12 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { CharmStyle, PetSpecies } from '../../plugins/vibe-guild/hooks/guild/types'
+import type { CharmStyle, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
 
-export const VibeGuildRpc = Rpc.define({
-  id: 'vibe-guild',
+export const VibePetsRpc = Rpc.define({
+  id: 'vibe-pets',
   methods: {
     getState: { input: empty, output: object },
     equip: { input: empty, output: empty },
@@ -67,7 +67,7 @@ export type BossView = {
   elite: boolean
 }
 
-export type GuildState = {
+export type PetState = {
   pet: PetView
   boss: BossView
   charm: CharmView | null
@@ -76,7 +76,7 @@ export type GuildState = {
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }
 }
 
-export type GuildCard = {
+export type PetCard = {
   card: string
   footer: string
   link: string | null

@@ -55,7 +55,7 @@ export type Boss = {
 }
 
 /** The whole game. The old collection save is not read or migrated. */
-export type GuildSave = {
+export type PetSave = {
   schemaVersion: 2
   pet: Pet
   charm: Charm | null
@@ -80,7 +80,7 @@ export type Strike = {
 }
 
 export type TurnResult = {
-  save: GuildSave
+  save: PetSave
   strike: Strike
   drop: Charm | null
 }

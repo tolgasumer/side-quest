@@ -1,9 +1,9 @@
 import { expect, test } from 'claude-code/testing'
 
-import { strikeOf } from '../hooks/guild/battle'
-import { bossHpOf, bossOf } from '../hooks/guild/boss'
-import { cardText, footerLine } from '../hooks/guild/card'
-import { applyTurn, changeSpecies, discardCharm, equipCharm, powerOf } from '../hooks/guild/engine'
+import { strikeOf } from '../hooks/pets/battle'
+import { bossHpOf, bossOf } from '../hooks/pets/boss'
+import { cardText, footerLine } from '../hooks/pets/card'
+import { applyTurn, changeSpecies, discardCharm, equipCharm, powerOf } from '../hooks/pets/engine'
 import {
   activeLuck,
   activePower,
@@ -13,12 +13,12 @@ import {
   charmOf,
   oneInText,
   styleOf,
-} from '../hooks/guild/loot'
-import { PET_LOOK, petTitle, stageOf, workXpOf } from '../hooks/guild/pet'
-import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/guild/postcard'
-import { defaultSave, mergeSaves, normalizeSave } from '../hooks/guild/save'
-import { optionsOf } from '../hooks/guild/settings'
-import type { Action, ActionKind, Charm, CharmStyle } from '../hooks/guild/types'
+} from '../hooks/pets/loot'
+import { PET_LOOK, petTitle, stageOf, workXpOf } from '../hooks/pets/pet'
+import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
+import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
+import { optionsOf } from '../hooks/pets/settings'
+import type { Action, ActionKind, Charm, CharmStyle } from '../hooks/pets/types'
 
 const AT = 1_700_000_000_000
 
@@ -227,13 +227,13 @@ test('merge keeps the further pet and a newer pending charm', () => {
   expect(mergeSaves(local, pending).pendingCharm?.name).toBe('Test Charm')
 })
 
-test('a guild postcard round-trips the pet, boss and charm', () => {
+test('a pets postcard round-trips the pet, boss and charm', () => {
   const save = defaultSave(AT)
   save.pet.level = 4
   save.pet.xp = 6
   save.boss.depth = 3
   save.charm = charmWith('wild', 2, 0, 0.1)
-  save.charm.name = 'Stormy Copper Orb of the Tide'
+  save.charm.name = 'Stormy Copper Bell of the Tide'
 
   const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
   const code = encodePostcard(card)
@@ -250,7 +250,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
   save.pet.level = 4
   save.boss.depth = 6
   save.charm = charmWith('heavy', 2, 0, 0.1)
-  save.charm.name = 'Gilded Iron Orb of the Tide'
+  save.charm.name = 'Gilded Iron Collar of the Tide'
   save.charm.rarity = 'mythic'
   save.charm.dropChance = 0.00007
 

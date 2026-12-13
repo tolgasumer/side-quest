@@ -1,6 +1,6 @@
 {
-  "name": "vibe-guild",
-  "displayName": "Vibe Guild",
+  "name": "vibe-pets",
+  "displayName": "Vibe Pets",
   "version": "0.1.0",
   "description": "A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three omen reels; no model calls and no network.",
   "license": "MIT",
@@ -11,13 +11,13 @@
     "keeperName": {
       "type": "string",
       "title": "Your name",
-      "description": "The name shown on the guild card.",
+      "description": "The name shown on the pet card.",
       "default": "You"
     },
     "panel": {
       "type": "string",
-      "title": "Guild pane",
-      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /guild. off never opens it.",
+      "title": "Pet pane",
+      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /pets. off never opens it.",
       "default": "command",
       "options": [
         "auto",

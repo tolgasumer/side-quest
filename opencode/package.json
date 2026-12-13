@@ -1,8 +1,8 @@
 {
-  "name": "vibe-guild",
+  "name": "vibe-pets",
   "version": "0.1.0",
   "private": true,
-  "description": "Vibe Guild for OpenCode: one work-fed pet, one visible boss, one charm slot and three omen reels.",
+  "description": "Vibe Pets for OpenCode: one work-fed pet, one visible boss, one charm slot and three omen reels.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",

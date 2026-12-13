@@ -3,10 +3,10 @@ import { bossOf } from './boss'
 import { activeLuck, activePower, activeXp, charmOf } from './loot'
 import { LEVEL_POWER, THRESHOLD_STEP, workXpOf } from './pet'
 import { cloneSave } from './save'
-import type { Action, Charm, GuildSave, PetSpecies, TurnResult } from './types'
+import type { Action, Charm, PetSave, PetSpecies, TurnResult } from './types'
 
 /** One meaningful turn: work XP, one boss attack, one possible charm drop. */
-export function applyTurn(save: GuildSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
+export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
   if (save.pendingCharm !== null) return null
 
   const xp = workXpOf(actions)
@@ -56,7 +56,7 @@ export function applyTurn(save: GuildSave, actions: readonly Action[], seed: str
 }
 
 /** Equip one charm. The old charm is replaced; there is no inventory. */
-export function equipCharm(save: GuildSave, charm: Charm, now: number): GuildSave {
+export function equipCharm(save: PetSave, charm: Charm, now: number): PetSave {
   const next = cloneSave(save)
   next.charm = { ...charm }
   next.pendingCharm = null
@@ -66,7 +66,7 @@ export function equipCharm(save: GuildSave, charm: Charm, now: number): GuildSav
 }
 
 /** Dismiss a drop without equipping it. */
-export function discardCharm(save: GuildSave, now: number): GuildSave {
+export function discardCharm(save: PetSave, now: number): PetSave {
   const next = cloneSave(save)
   next.pendingCharm = null
   next.updatedAt = now
@@ -75,7 +75,7 @@ export function discardCharm(save: GuildSave, now: number): GuildSave {
 }
 
 /** Change only the pet's look. Species has no mechanical effect. */
-export function changeSpecies(save: GuildSave, species: PetSpecies, now: number): GuildSave {
+export function changeSpecies(save: PetSave, species: PetSpecies, now: number): PetSave {
   const next = cloneSave(save)
   next.pet.species = species
   next.updatedAt = now
@@ -83,6 +83,6 @@ export function changeSpecies(save: GuildSave, species: PetSpecies, now: number)
   return next
 }
 
-export function powerOf(save: GuildSave): number {
+export function powerOf(save: PetSave): number {
   return save.pet.power + activePower(save.charm)
 }

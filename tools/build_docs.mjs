@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build the Vibe Guild living docs and the static field card.
+ * Build the Vibe Pets living docs and the static field card.
  *
  *   node tools/build_docs.mjs            # use the last recorded checks
  *   node tools/build_docs.mjs --check    # run typecheck, tests and validate first
@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const repo = path.resolve(here, '..')
-const pluginDir = path.join(repo, 'plugins', 'vibe-guild')
+const pluginDir = path.join(repo, 'plugins', 'vibe-pets')
 const docsDir = path.join(repo, 'docs')
 const templatePath = path.join(here, 'docs', 'template.html')
 const cardTemplatePath = path.join(here, 'docs', 'card-template.html')
@@ -100,7 +100,7 @@ function testInventory() {
 
 function commitsOf() {
   // The old collection game is retained in history at the tag, but the living
-  // docs should only show the Vibe Guild changelog.
+  // docs should only show the Vibe Pets changelog.
   const raw =
     git('log -20 --date=short --pretty=format:%h%x1f%ad%x1f%s vibe-pets-final..HEAD') ||
     git('log -20 --date=short --pretty=format:%h%x1f%ad%x1f%s')
@@ -134,7 +134,7 @@ const payload = {
       lvl: 4,
       pwr: 12,
       boss: 6,
-      ch: { n: 'Gilded Iron Blade of the Tide', s: 'heavy', r: 'mythic', e: '+2 power · +15% reel odds', d: '0.007%' },
+      ch: { n: 'Gilded Iron Collar of the Tide', s: 'heavy', r: 'mythic', e: '+3 power · +15% reel odds', d: '0.007%' },
       k: 'You',
       p: 'repo',
     }),
@@ -149,7 +149,7 @@ const payload = {
     tests,
     checks,
     adapters: [
-      { name: 'Claude Code', version: manifest.version, note: 'Band, guild pane, /guild and /card' },
+      { name: 'Claude Code', version: manifest.version, note: 'Band, pet pane, /pets and /card' },
       { name: 'OpenCode', version: opencodeManifest.version, note: 'Server, TUI and Desktop GUI' },
     ],
   },
@@ -158,7 +158,7 @@ const payload = {
 
 const template = fs.readFileSync(templatePath, 'utf8')
 const json = JSON.stringify(payload).replaceAll('<', '\\u003c')
-const html = template.replace('__VIBE_GUILD_DATA__', json)
+const html = template.replace('__VIBE_PETS_DATA__', json)
 const cardTemplate = fs.readFileSync(cardTemplatePath, 'utf8')
 
 fs.mkdirSync(docsDir, { recursive: true })

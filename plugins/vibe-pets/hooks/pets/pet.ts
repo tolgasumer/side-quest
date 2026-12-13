@@ -53,3 +53,14 @@ export function speciesOf(value: unknown): PetSpecies | null {
 export function petTitle(species: PetSpecies, level: number): string {
   return `${PET_LOOK[species].label} · ${stageOf(level)}`
 }
+
+/** The species glyph with a small aura at the later evolutions. */
+export function petGlyph(species: PetSpecies, level: number): string {
+  const glyph = PET_LOOK[species].glyph
+  const stage = stageOf(level)
+
+  if (stage === 'radiant') return `${glyph}✦`
+  if (stage === 'mythic') return `${glyph}✧`
+
+  return glyph
+}
