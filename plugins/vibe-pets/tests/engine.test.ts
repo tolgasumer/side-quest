@@ -299,11 +299,15 @@ test('a red test costs nothing and breaks nothing', () => {
 
   save = applyAction(save, actionOfKind('test-green')).save
   const before = save.progress
+  const red = applyAction(save, actionOfKind('test-red'))
 
-  save = applyAction(save, actionOfKind('test-red')).save
+  save = red.save
 
   expect(save.progress).toBe(before)
   expect(save.stats.testsRed).toBe(1)
+  expect(red.notes).toHaveLength(0)
+  expect(save.log).toHaveLength(1)
+  expect(save.log[0]?.text).toBe('Green tests (+3)')
 })
 
 test('a repo-seeded starter is common, deterministic and added once', () => {

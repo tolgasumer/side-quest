@@ -140,8 +140,9 @@ export function applyAction(save: Save, action: Action): Outcome {
     next.stats.testsGreen += 1
     note(next, notes, 'Green tests (+3)', action.at)
   } else if (action.kind === 'test-red') {
+    // Remembered in the stats, not the deeds: a red run earns nothing and a
+    // long TDD session should not bury the hatches in "Red tests (0)".
     next.stats.testsRed += 1
-    note(next, notes, 'Red tests (0)', action.at)
   } else if (action.kind === 'commit') {
     next.stats.commits += 1
     note(next, notes, 'Committed (+5)', action.at)
