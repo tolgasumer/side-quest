@@ -262,11 +262,12 @@ export const AFFINITY_LABELS: Record<Affinity, string> = {
 /** The four types in the order the guide and the Next line use. */
 export const AFFINITIES: readonly Affinity[] = ['fire', 'water', 'earth', 'air']
 
+/** Four distinct theme accents, so a type reads at a glance without custom hex. */
 export const AFFINITY_COLORS: Record<Affinity, string> = {
   fire: 'warning',
-  water: 'claude',
+  water: 'suggestion',
   earth: 'success',
-  air: 'suggestion',
+  air: 'merged',
 }
 
 export function speciesOf(id: string | null | undefined): Species | null {
