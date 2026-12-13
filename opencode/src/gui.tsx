@@ -12,7 +12,7 @@ import { VibePetsRpc, type PanelTab, type VibePetsCard, type VibePetsState } fro
 
 type CallOptions = { location?: { directory: string } }
 
-type QuestClient = {
+type PetsClient = {
   getState: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsState>
   card: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
@@ -262,7 +262,7 @@ export default Plugin.define({
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
-    const quest = ctx.client.rpc(VibePetsRpc) as unknown as QuestClient
+    const pets = ctx.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     // Route calls to the plugin instance that serves the open session, so the
     // card names the session's repo instead of whichever instance answers.
@@ -276,7 +276,7 @@ export default Plugin.define({
       setLoadingCard(true)
 
       try {
-        const next = await quest.card({}, at())
+        const next = await pets.card({}, at())
         setCard(next)
 
         return next
@@ -288,7 +288,7 @@ export default Plugin.define({
     }
 
     const refresh = (): void => {
-      void quest
+      void pets
         .getState({}, at())
         .then(next => setState(next))
         .catch(() => undefined)
@@ -389,7 +389,7 @@ export default Plugin.define({
           cardLoading={isLoadingCard()}
           onTab={showTab}
           onFocus={id => {
-            void quest.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
+            void pets.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
           }}
           onCopy={copyCard}
         />
@@ -413,8 +413,8 @@ export default Plugin.define({
       run: input => showCard((input ?? '').toLowerCase().includes('--footer')),
     })
 
-    const offChanged = quest.events.on('changed', refresh)
-    const offHatched = quest.events.on('hatched', event => {
+    const offChanged = pets.events.on('changed', refresh)
+    const offHatched = pets.events.on('hatched', event => {
       ctx.toast.show({
         title: 'Vibe Pets',
         description: String(event.data?.label ?? 'A pet hatched!'),

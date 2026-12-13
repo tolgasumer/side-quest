@@ -17,7 +17,7 @@ type PanelInput = {
   readonly toggleFullscreen: () => void
 }
 
-type QuestClient = {
+type PetsClient = {
   getState: (input: Record<string, never>) => Promise<VibePetsState>
   card: (input: Record<string, never>) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }) => Promise<unknown>
@@ -197,13 +197,13 @@ export default Plugin.define({
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
-    const quest = context.client.rpc(VibePetsRpc) as unknown as QuestClient
+    const pets = context.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     const loadCard = async (): Promise<VibePetsCard | null> => {
       setLoadingCard(true)
 
       try {
-        const next = await quest.card({})
+        const next = await pets.card({})
 
         setCard(next)
 
@@ -216,7 +216,7 @@ export default Plugin.define({
     }
 
     const refresh = (): void => {
-      void quest
+      void pets
         .getState({})
         .then(next => setState(next))
         .catch(() => undefined)
@@ -271,7 +271,7 @@ export default Plugin.define({
       if (choice === undefined) return
 
       try {
-        await quest.focus({ speciesID: choice })
+        await pets.focus({ speciesID: choice })
         refresh()
         open('guide')
       } catch {
@@ -279,8 +279,8 @@ export default Plugin.define({
       }
     }
 
-    const offChanged = quest.events.on('changed', refresh)
-    const offHatched = quest.events.on('hatched', event => {
+    const offChanged = pets.events.on('changed', refresh)
+    const offHatched = pets.events.on('hatched', event => {
       context.ui.toast.show({
         title: 'Vibe Pets',
         message: String(event.data?.label ?? 'A pet hatched!'),
