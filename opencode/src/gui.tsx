@@ -245,28 +245,34 @@ function FamiliarTab(props: { state: VibePetsState }) {
   )
 }
 
+function CollectionMeter(props: { state: VibePetsState }) {
+  return (
+    <div style={{ display: 'flex', gap: '3px', margin: '0 0 6px' }} aria-hidden="true">
+      <For each={props.state.guide}>
+        {entry => (
+          <span
+            title={entry.owned ? `${entry.name} · ${entry.rarity}` : 'Not seen'}
+            style={{
+              flex: 1,
+              height: '6px',
+              'border-radius': '3px',
+              background: entry.owned ? inkOf(entry.rarity) : 'rgba(255,255,255,.08)',
+              opacity: entry.owned ? 1 : .7,
+            }}
+          />
+        )}
+      </For>
+    </div>
+  )
+}
+
 function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }) {
   return (
     <div style={{ display: 'flex', 'flex-direction': 'column', gap: '5px' }}>
       <p style={{ opacity: .65, 'font-size': '12px', margin: '0 0 4px' }}>
         Found {props.state.found} / {props.state.total} — duplicates add stars
       </p>
-      <div style={{ display: 'flex', gap: '3px', margin: '0 0 6px' }} aria-hidden="true">
-        <For each={props.state.guide}>
-          {entry => (
-            <span
-              title={entry.owned ? `${entry.name} · ${entry.rarity}` : 'Not seen'}
-              style={{
-                flex: 1,
-                height: '6px',
-                'border-radius': '3px',
-                background: entry.owned ? inkOf(entry.rarity) : 'rgba(255,255,255,.08)',
-                opacity: entry.owned ? 1 : .7,
-              }}
-            />
-          )}
-        </For>
-      </div>
+      <CollectionMeter state={props.state} />
       <For each={props.state.guide}>
         {entry => (
           <div style={{ display: 'flex', gap: '8px', 'align-items': 'baseline', 'font-size': '13px' }}>
@@ -384,6 +390,7 @@ function VibePetsPanel(props: {
               <div style={{ opacity: .65, 'font-size': '12px' }}>
                 Found {state().found} of {state().total} · {state().hatches} hatches
               </div>
+              <CollectionMeter state={state()} />
               <div style={{ color: '#6fd3f2', 'font-size': '12px' }}>
                 Next: {state().goal ?? 'Field guide complete'}
               </div>
