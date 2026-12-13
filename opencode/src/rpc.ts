@@ -54,9 +54,11 @@ export type GuideEntry = {
 export type FamiliarView = {
   id: string
   name: string
+  title: string
   glyph: string
   rarity: Rarity
   affinity: string
+  flavor: string
   stars: number
   isPrismatic: boolean
 }

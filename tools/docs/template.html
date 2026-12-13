@@ -434,7 +434,7 @@
           <h3>What changed recently</h3>
           <ul class="clean">
             <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
-            <li class="done"><b>OpenCode adapter.</b> A server + TUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the band, panel, <code>/pets</code> and <code>/card</code>.</li>
+            <li class="done"><b>OpenCode adapter.</b> A server, TUI and Desktop GUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is experimental.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -597,7 +597,7 @@
             │&nbsp;&nbsp; ├── hooks/register.ts <span class="c">hook wiring + save lifecycle</span><br>
             │&nbsp;&nbsp; ├── hooks/pets/ <span class="c">actions · engine · save · card · sheet · sprite · catalog</span><br>
             │&nbsp;&nbsp; └── tests/ <span class="c">engine, hooks, sprite</span><br>
-            ├── opencode/ <span class="c">OpenCode V2 server + TUI adapter</span><br>
+            ├── opencode/ <span class="c">OpenCode V2 server, TUI and Desktop GUI adapter</span><br>
             ├── tools/ <span class="c">sprite + icon generators, docs builder</span><br>
             ├── docs/index.html <span class="c">this page</span><br>
             ├── LICENSE<br>
@@ -685,7 +685,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card.</p>
           <h3 style="margin-top:18px">OpenCode</h3>
           <pre><code>{ "plugins": ["./opencode"] }</code></pre>
-          <p>Server + TUI today: band, session panel, <code>/pets</code> and <code>/card</code>. Desktop GUI next.</p>
+          <p>Server, TUI and Desktop GUI: composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is prebuilt and experimental.</p>
         </article>
         <article class="card">
           <h3>Options</h3>

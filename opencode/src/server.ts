@@ -8,6 +8,7 @@ import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/
 import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
 import { activeOwned, applyAction, completionOf, ensureStarter, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
+import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
 import type { Action, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -134,9 +135,11 @@ export default Plugin.define({
             ? {
                 id: species.id,
                 name: species.name,
+                title: titledName(species.name, active.genomeSeed),
                 glyph: species.glyph,
                 rarity: species.rarity,
                 affinity: AFFINITY_LABELS[species.affinity],
+                flavor: species.flavor,
                 stars: active.stars,
                 isPrismatic: active.stars >= MAX_STARS,
               }

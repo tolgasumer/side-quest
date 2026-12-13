@@ -185,7 +185,7 @@ const payload = {
     checks,
     adapters: [
       { name: 'Claude Code', version: manifest.version, note: 'Hooks, band, pane, /pets and /card' },
-      { name: 'OpenCode', version: opencodeManifest.version, note: 'Server + TUI; Desktop GUI next' },
+      { name: 'OpenCode', version: opencodeManifest.version, note: 'Server, TUI and Desktop GUI' },
     ],
   },
   commits,

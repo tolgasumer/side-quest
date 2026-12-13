@@ -13,6 +13,8 @@ card renderer as the Claude Code plugin.
 - Adds a session panel with Familiar, Field guide, Log and Card tabs.
 - Shows a toast when a pet hatches.
 - Serves `/pets [familiar|guide|log|card]` and `/card [--footer]`.
+- Ships the Desktop GUI: a composer pill, the same side panel, `/pets`,
+  `/card` and hatch toasts.
 - Uses no model calls, no network and no tokens.
 
 ## Install
@@ -27,8 +29,9 @@ From a checkout of this repository, add the local package to the project's
 }
 ```
 
-The package exports the server at `.` and the TUI at `./tui`. OpenCode V2
-2.5.1 or later is the tested target.
+The package exports the server at `.`, the TUI at `./tui` and the prebuilt
+Desktop GUI at `./gui-experimental`. OpenCode V2 2.5.1 or later is the tested
+target. The GUI API is experimental.
 
 Then use:
 
@@ -41,9 +44,10 @@ Then use:
 
 ## Scope
 
-This is the server + TUI adapter. The OpenCode Desktop GUI part is the next
-step. `patch` is currently counted as an edit for deletion credit (the prior
-files are not read for a multi-file patch).
+This is the server, TUI and Desktop GUI adapter. The GUI bundle is one
+prebuilt CommonJS file at `dist/gui-experimental.cjs`; rebuild it after GUI
+changes. `patch` is currently counted as an edit for deletion credit (the
+prior files are not read for a multi-file patch).
 
 ## Develop
 
@@ -52,7 +56,10 @@ cd opencode
 npm install
 npm run typecheck
 npm test
+npm run build:gui
 ```
 
 `npm test` bundles the server against small `@opencode/plugin` stubs and runs a
-fake-context test for writes, commits, hatches, cards, focus and red tests.
+fake-context test for writes, commits, hatches, cards, focus and red tests. It
+then builds the GUI bundle and smoke-tests its registrations against stub host
+APIs.
