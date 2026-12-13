@@ -21,6 +21,7 @@ import { petNameOf, petTitleOf } from './names'
 import type { Postcard } from './postcard'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
+import { stageFlavorOf, stageLabelOf, stageMarkOf, stageOf } from './stage'
 import { agoOf, barOf, clip, commaOf, eggBarOf, eggTellOf, fit, starsOf } from './text'
 import type { ActionKind, Hatch, Owned, Save, Species, Tab } from './types'
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
@@ -89,10 +90,16 @@ export function bandLine(save: Save, options: Options, columns: number): string 
 /** The one line a hatch leaves on the band: what it was, and what it became. */
 export function ceremonyLine(hatch: Hatch, options: Options): string {
   const star = options.glyphs === 'ascii' ? '*' : '★'
+  const radiant = options.glyphs === 'ascii' ? '*' : '✦'
   const separator = separatorOf(options)
 
   if (hatch.isNew) return `${hatch.isAnomaly ? 'MYTHIC' : 'NEW'}${separator}${hatch.name} hatched!`
-  if (hatch.stars >= MAX_STARS) return `${hatch.name} is rainbow ${options.glyphs === 'ascii' ? '*' : '✦'}`
+  if (hatch.stars >= MAX_STARS) {
+    return hatch.isEvolution
+      ? `${hatch.name} became radiant ${radiant}`
+      : `${hatch.name} is already radiant`
+  }
+  if (hatch.stars === 2) return `${hatch.name} grew up!`
 
   return `${hatch.name} reached ${star.repeat(hatch.stars)}`
 }
@@ -127,7 +134,8 @@ export function bandView(
 export function widgetView(kit: Kit, save: Save, options: Options): RenderElement {
   const { Box, Text } = kit
   const familiar = familiarOf(save)
-  const crown = familiar !== null && familiar.owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? ' *' : ' ✦') : ''
+  const mark = familiar === null ? '' : stageMarkOf(familiar.owned.stars, options.glyphs === 'ascii')
+  const crown = mark === '' ? '' : ` ${mark}`
 
   return (
     <Box flexDirection="column">
@@ -180,18 +188,22 @@ function familiarTab(
   const { owned, species } = familiar
   const isWide = columns >= 52
   const rank = rankOf(save.stats.hatches)
-  const isPrismatic = owned.stars >= MAX_STARS
+  const stage = stageOf(owned.stars)
+  const stageLabel = stageLabelOf(owned.stars)
+  const stageMark = stageMarkOf(owned.stars, options.glyphs === 'ascii')
   const tell = eggTellOf(save.progress)
   const separator = separatorOf(options)
   const keepsakeOptions = keepsakeOptionsOf(save)
   const guest = visitor === null ? null : speciesOf(visitor.s)
+  const guestStage = visitor === null ? 1 : stageOf(visitor.st)
+  const guestStageLabel = visitor === null ? '' : stageLabelOf(visitor.st)
 
   return (
     <Box flexDirection="column">
       <Box flexDirection={isWide ? 'row' : 'column'} columnGap={3}>
         {options.glyphs === 'ascii' ? (
           <Box flexDirection="column">
-            {spriteLines(species, owned.genomeSeed, owned.stars >= MAX_STARS).map((line, index) => (
+            {spriteLines(species, owned.genomeSeed, stage).map((line, index) => (
               <Text key={`sprite-${index}`} color="claude">
                 {line}
               </Text>
@@ -199,7 +211,7 @@ function familiarTab(
           </Box>
         ) : (
           <Box flexDirection="column">
-            {spriteRuns(species, owned.stars >= MAX_STARS).map((row, rowIndex) => (
+            {spriteRuns(species, stage).map((row, rowIndex) => (
               <Box key={`sprite-${rowIndex}`} flexDirection="row">
                 {row.map((run, runIndex) => (
                   <Text key={`run-${runIndex}`} color={run.color} backgroundColor={run.backgroundColor}>
@@ -212,14 +224,16 @@ function familiarTab(
         )}
         <Box flexDirection="column">
           <Text bold wrap="truncate-end">
-            {`${isPrismatic ? (options.glyphs === 'ascii' ? '+ ' : '✦ ') : ''}${petTitleOf(owned, species)}`}
+            {`${stageMark === '' ? '' : `${stageMark} `}${petTitleOf(owned, species)}`}
           </Text>
           <Text color={RARITY_COLORS[species.rarity]}>
-            {`${RARITY_LABELS[species.rarity]}${separator}${AFFINITY_LABELS[species.affinity]}`}
+            {`${RARITY_LABELS[species.rarity]}${separator}${AFFINITY_LABELS[species.affinity]}${
+              stageLabel === '' ? '' : `${separator}${stageLabel}`
+            }`}
           </Text>
           <Text color={AFFINITY_COLORS[species.affinity]}>{starsOf(owned.stars, options.glyphs)}</Text>
           <Text dimColor wrap="truncate-end">
-            {species.flavor}
+            {stageFlavorOf(species, stage)}
           </Text>
         </Box>
       </Box>
@@ -253,13 +267,15 @@ function familiarTab(
         <Box flexDirection="column" marginTop={1}>
           <Text bold>{`${guest.glyph} ${visitor.t}`}</Text>
           <Text color={RARITY_COLORS[guest.rarity]}>
-            {`${RARITY_LABELS[guest.rarity]}${separator}${AFFINITY_LABELS[guest.affinity]}${separator}${starsOf(visitor.st, options.glyphs)}`}
+            {`${RARITY_LABELS[guest.rarity]}${separator}${AFFINITY_LABELS[guest.affinity]}${
+              guestStageLabel === '' ? '' : `${separator}${guestStageLabel}`
+            }${separator}${starsOf(visitor.st, options.glyphs)}`}
           </Text>
           <Text dimColor>
             {`Visiting${visitor.p === undefined ? '' : ` from ${visitor.p}`}${visitor.h > 0 ? `${separator}${visitor.h} hatches` : ''}`}
           </Text>
           <Text dimColor wrap="truncate-end">
-            {guest.flavor}
+            {stageFlavorOf(guest, guestStage)}
           </Text>
           <Text dimColor>not part of your guide</Text>
         </Box>
@@ -314,6 +330,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
     }
 
     const isActive = save.activeSpeciesId === species.id
+    const stageMark = stageMarkOf(owned.stars, options.glyphs === 'ascii')
 
     if (isNarrow) {
       rows.push(
@@ -342,7 +359,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
         <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)}`}</Text>
         <Text color={AFFINITY_COLORS[species.affinity]}>{` ${fit(AFFINITY_LABELS[species.affinity], 7)}`}</Text>
         <Text dimColor>{` ${starsOf(owned.stars, options.glyphs)}  `}</Text>
-        <Text color="suggestion">{owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? '* ' : '✦ ') : '  '}</Text>
+        <Text color="suggestion">{stageMark === '' ? '  ' : `${stageMark} `}</Text>
         {isActive ? (
           <Text color="success">active</Text>
         ) : (

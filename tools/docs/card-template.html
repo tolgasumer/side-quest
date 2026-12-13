@@ -256,15 +256,19 @@
       const type = (data.affinityLabels && data.affinityLabels[entry.affinity]) || entry.affinity;
       const rank = rankOf(card.h);
       const title = card.t;
+      const stage = card.st >= 3 ? "radiant" : card.st === 2 ? "grown" : "";
+      const stageTitle = card.st >= 3 ? "Radiant " : card.st === 2 ? "Grown " : "";
+      const flavor =
+        card.st >= 3 ? entry.radiantFlavor || entry.flavor : card.st === 2 ? entry.grownFlavor || entry.flavor : entry.flavor;
 
-      document.title = title + " · Vibe Pets";
+      document.title = stageTitle + title + " · Vibe Pets";
       document.getElementById("card").hidden = false;
       document.getElementById("glyph").textContent = entry.glyph;
-      document.getElementById("title").textContent = title;
+      document.getElementById("title").textContent = stageTitle + title;
       document.getElementById("rarity").textContent = rarity;
-      document.getElementById("type").textContent = type;
+      document.getElementById("type").textContent = type + (stage === "" ? "" : " · " + stage);
       document.getElementById("stars").textContent = starsOf(card.st);
-      document.getElementById("flavor").textContent = entry.flavor;
+      document.getElementById("flavor").textContent = flavor;
       document.getElementById("rank").textContent = rank.name + " · Lv. " + rank.level;
       document.getElementById("hatches").textContent = commaOf(card.h);
       document.getElementById("project").textContent = card.p || "—";

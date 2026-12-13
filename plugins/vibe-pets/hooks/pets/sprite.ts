@@ -1,4 +1,4 @@
-import type { Body, Species } from './types'
+import type { Body, Species, Stage } from './types'
 import { hashOf } from './rng'
 import { TILE_SPRITES } from './tile_sprites'
 
@@ -52,13 +52,13 @@ const EYES: readonly string[] = ['o', 'O', '0', '@', '*']
 const ACCENTS: readonly string[] = ['*', '+', '#', '%', '~', '^', 'x']
 
 /**
- * A pet's five-line sprite. The seed varies the eye and the carried
- * accent; a three-star pet is prismatic.
+ * A pet's five-line sprite. The seed varies the eye and the carried accent;
+ * grown pets carry a steadier mark, and radiant pets are starred.
  */
-export function spriteLines(species: Species, genomeSeed: string, isPrismatic: boolean): readonly string[] {
+export function spriteLines(species: Species, genomeSeed: string, stage: Stage): readonly string[] {
   const hash = hashOf(`${species.id}:${genomeSeed}`)
   const eye = EYES[hash % EYES.length] ?? 'o'
-  const accent = isPrismatic ? '*' : (ACCENTS[(hash >>> 8) % ACCENTS.length] ?? '*')
+  const accent = stage === 3 ? '*' : stage === 2 ? '+' : (ACCENTS[(hash >>> 8) % ACCENTS.length] ?? '*')
   const template = TEMPLATES[species.body]
 
   return template.map(line => line.replaceAll('{eye}', eye).replaceAll('{accent}', accent))
@@ -115,16 +115,21 @@ function rotateHue(hex: string, degrees: number): string {
 /**
  * The familiar-tab sprite: the species' tile as eight rows of colored half-block runs.
  * Two pixel rows share one text cell — `▀` carries the top pixel as its color and the
- * bottom pixel as its background. A three-star pet is prismatic: every color is
- * hue-rotated, so the variant reads at a glance. The share card uses `spriteStamp`;
- * ASCII mode keeps `spriteLines`.
+ * bottom pixel as its background. A grown pet is hue-rotated a little; a radiant pet
+ * is hue-rotated further, so the stage reads at a glance. The share card uses
+ * `spriteStamp`; ASCII mode keeps `spriteLines`.
  */
-export function spriteRuns(species: Species, isPrismatic: boolean): readonly (readonly SpriteRun[])[] {
+export function spriteRuns(species: Species, stage: Stage): readonly (readonly SpriteRun[])[] {
   const sprite = TILE_SPRITES[species.id]
 
   if (sprite === undefined) return []
 
-  const palette = isPrismatic ? sprite.palette.map(color => rotateHue(color, 150)) : sprite.palette
+  const palette =
+    stage === 3
+      ? sprite.palette.map(color => rotateHue(color, 150))
+      : stage === 2
+        ? sprite.palette.map(color => rotateHue(color, 60))
+        : sprite.palette
   const colorAt = (x: number, y: number): string | null => {
     const glyph = sprite.rows[y]?.[x] ?? '.'
 

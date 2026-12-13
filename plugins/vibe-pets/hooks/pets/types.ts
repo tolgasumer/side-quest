@@ -1,6 +1,7 @@
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'anomaly'
 export type Affinity = 'pulse' | 'moss' | 'prism' | 'static'
 export type Body = 'blob' | 'quad' | 'bird' | 'serpent' | 'shard' | 'moth'
+export type Stage = 1 | 2 | 3
 export type Tab = 'familiar' | 'guide' | 'log'
 
 /** One original pet in the field guide. */
@@ -13,6 +14,10 @@ export type Species = {
   glyph: string
   ascii: string
   flavor: string
+  /** The line a two-star pet shows instead of the base flavor. */
+  grownFlavor?: string
+  /** The line a three-star pet shows instead of the base flavor. */
+  radiantFlavor?: string
 }
 
 /** A species the keeper has met. Stars count duplicate hatches, up to three. */
@@ -82,6 +87,10 @@ export type Hatch = {
   stars: number
   isAnomaly: boolean
   isPrismatic: boolean
+  /** The pet's current stage: 1 base, 2 grown, 3 radiant. */
+  stage: Stage
+  /** True when this duplicate advanced the pet to a new stage. */
+  isEvolution: boolean
   /** True when the rank-up keepsake guided this hatch. */
   isKeepsake: boolean
   /** The type collection this hatch completed, if any. */

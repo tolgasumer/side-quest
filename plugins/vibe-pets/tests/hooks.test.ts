@@ -213,14 +213,14 @@ test('a hatch holds on the band until the next action', async ($, on) => {
 
   const revealed = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await revealed.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeDefined()
+  expect(await revealed.find({ type: 'Text', text: /hatched!|grew up|became radiant|already radiant/ })).toBeDefined()
   await revealed.unmount()
 
   await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'a', new_string: 'b' })
 
   const after = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await after.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeUndefined()
+  expect(await after.find({ type: 'Text', text: /hatched!|grew up|became radiant|already radiant/ })).toBeUndefined()
   await after.unmount()
 })
 
@@ -236,7 +236,7 @@ test('a stray read does not wipe the hatch reveal', async ($, on) => {
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /hatched!|grew up|became radiant|already radiant/ })).toBeDefined()
   await ui.unmount()
 })
 

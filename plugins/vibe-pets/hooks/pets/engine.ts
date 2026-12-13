@@ -5,6 +5,7 @@ import { keepsakeChosenOf, keepsakeOptionsOf, makeKeepsake } from './keepsake'
 import { cleanNickname, petNameOf } from './names'
 import { rankOf } from './rank'
 import { pickOf, rollOf } from './rng'
+import { stageOf } from './stage'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
 
 /** The whole economy: make, check, ship. Every ten points hatches one pet. */
@@ -129,10 +130,13 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
     save.activeSpeciesId = species.id
 
     const name = petNameOf(existing, species)
-    const label =
-      existing.stars > before
-        ? `${name} reached ${'*'.repeat(existing.stars)}`
-        : `${name} is already at three stars`
+    const isEvolution = existing.stars > before
+    const stage = stageOf(existing.stars)
+    const label = isEvolution
+      ? existing.stars >= MAX_STARS
+        ? `${name} became radiant!`
+        : `${name} grew up!`
+      : `${name} is already radiant`
 
     note(save, notes, label, action.at)
 
@@ -145,6 +149,8 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
       stars: existing.stars,
       isAnomaly,
       isPrismatic: existing.stars >= MAX_STARS,
+      stage,
+      isEvolution,
       isKeepsake,
       completedType: null,
       label,
@@ -183,6 +189,8 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
     stars: 1,
     isAnomaly,
     isPrismatic: false,
+    stage: 1,
+    isEvolution: false,
     isKeepsake,
     completedType,
     label,

@@ -5,6 +5,7 @@ import { Plugin } from '@opencode/plugin/tui'
 
 import { RARITY_LABELS } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { decodePostcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
+import { stageMarkOf } from '../../plugins/vibe-pets/hooks/pets/stage'
 import { barOf, eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { VibePetsRpc, type FamiliarView, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState, type VisitorView } from './rpc'
@@ -141,12 +142,12 @@ function FamiliarTab(props: { state: VibePetsState }) {
         {(pet: () => FamiliarView) => (
           <box flexDirection="column">
             <text fg={inkOf(pet().rarity)}>
-              {pet().isPrismatic ? '* ' : ''}
+              {pet().stage === 3 ? '* ' : pet().stage === 2 ? '^ ' : ''}
               {pet().name} {starsOf(pet().stars, props.state.options.glyphs)}
             </text>
             <text>
               {RARITY_LABELS[pet().rarity]} · {pet().affinity}
-              {pet().isPrismatic ? ' · rainbow' : ''}
+              {pet().stageLabel === '' ? '' : ` · ${pet().stageLabel}`}
             </text>
           </box>
         )}
@@ -189,7 +190,8 @@ function FamiliarTab(props: { state: VibePetsState }) {
               {guest().glyph} {guest().title}
             </text>
             <text>
-              {RARITY_LABELS[guest().rarity]} · {guest().affinity}{' '}
+              {RARITY_LABELS[guest().rarity]} · {guest().affinity}
+              {guest().stageLabel === '' ? '' : ` · ${guest().stageLabel}`}{' '}
               {starsOf(guest().stars, props.state.options.glyphs)}
             </text>
             <text>
@@ -232,6 +234,7 @@ function GuideTab(props: { state: VibePetsState }) {
           <text fg={entry.owned ? inkOf(entry.rarity) : undefined}>
             {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.affinity}{' '}
             {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : ''}
+            {entry.owned ? stageMarkOf(entry.stars, props.state.options.glyphs === 'ascii') : ''}
             {entry.active ? active : ''}
           </text>
         )}

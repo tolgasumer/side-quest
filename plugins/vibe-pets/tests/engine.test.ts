@@ -27,6 +27,7 @@ import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
 import { spriteLines } from '../hooks/pets/sprite'
+import { stageFlavorOf, stageLabelOf, stageMarkOf, stageOf } from '../hooks/pets/stage'
 import { barOf, cellsOf, clip, eggBarOf, eggTellOf, fit, starsOf } from '../hooks/pets/text'
 import type { Action, ToolEvent } from '../hooks/pets/types'
 
@@ -65,6 +66,8 @@ test('the catalog is original, unique and spread over four rarities', () => {
   for (const species of SPECIES) {
     expect(species.name.length).toBeGreaterThan(2)
     expect(species.flavor.length).toBeGreaterThan(10)
+    expect(species.grownFlavor?.length ?? 0).toBeGreaterThan(10)
+    expect(species.radiantFlavor?.length ?? 0).toBeGreaterThan(10)
     expect(RARITY_LABELS[species.rarity].length).toBeGreaterThan(2)
     expect(species.ascii.length).toBe(1)
   }
@@ -233,6 +236,9 @@ test('a duplicate adds a star, and a third star makes it prismatic', () => {
 
   expect(first.hatches).toHaveLength(1)
   expect(first.hatches[0]?.isNew).toBe(false)
+  expect(first.hatches[0]?.stage).toBe(2)
+  expect(first.hatches[0]?.isEvolution).toBe(true)
+  expect(first.hatches[0]?.label).toContain('grew up')
   expect(first.save.roster[0]?.stars).toBe(2)
   expect(first.save.stats.duplicates).toBe(1)
 
@@ -245,7 +251,10 @@ test('a duplicate adds a star, and a third star makes it prismatic', () => {
   const second = applyAction(twoStar, { ...actionOfKind('edit'), seed })
 
   expect(second.save.roster[0]?.stars).toBe(3)
+  expect(second.hatches[0]?.stage).toBe(3)
+  expect(second.hatches[0]?.isEvolution).toBe(true)
   expect(second.hatches[0]?.isPrismatic).toBe(true)
+  expect(second.hatches[0]?.label).toContain('became radiant')
 })
 
 test('a creature never climbs past three stars', () => {
@@ -263,8 +272,10 @@ test('a creature never climbs past three stars', () => {
 
   expect(kept?.stars).toBe(3)
   expect(outcome.hatches[0]?.species.id).toBe(species.id)
+  expect(outcome.hatches[0]?.stage).toBe(3)
+  expect(outcome.hatches[0]?.isEvolution).toBe(false)
   expect(outcome.hatches[0]?.isPrismatic).toBe(true)
-  expect(outcome.hatches[0]?.label).toContain('already at three stars')
+  expect(outcome.hatches[0]?.label).toContain('already radiant')
 })
 
 test('a maxed creature steps aside for an unseen one of its rarity', () => {
@@ -788,6 +799,28 @@ test('a keepsake is normalized and survives a merge from the newer save', () => 
   expect(mergeSaves(newer, used).keepsake).toBeUndefined()
 })
 
+test('stages follow stars and carry their own flavor', () => {
+  expect(stageOf(1)).toBe(1)
+  expect(stageOf(2)).toBe(2)
+  expect(stageOf(3)).toBe(3)
+  expect(stageOf(4)).toBe(3)
+  expect(stageLabelOf(1)).toBe('')
+  expect(stageLabelOf(2)).toBe('grown')
+  expect(stageLabelOf(3)).toBe('radiant')
+  expect(stageMarkOf(2)).toBe('✧')
+  expect(stageMarkOf(3, true)).toBe('*')
+
+  const species = SPECIES[0]
+
+  expect(species).toBeDefined()
+
+  if (species === undefined) return
+
+  expect(stageFlavorOf(species, 1)).toBe(species.flavor)
+  expect(stageFlavorOf(species, 2)).toBe(species.grownFlavor)
+  expect(stageFlavorOf(species, 3)).toBe(species.radiantFlavor)
+})
+
 test('the card fits its frame and names the keeper, the pet and the project', () => {
   const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
@@ -804,6 +837,19 @@ test('the card fits its frame and names the keeper, the pet and the project', ()
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')
   expect(lines.length).toBeGreaterThan(12)
+})
+
+test('a grown pet and a radiant pet are named on the card', () => {
+  const save = defaultSave(AT)
+
+  save.roster = [{ speciesId: 'nib', stars: 2, genomeSeed: 'nib', firstFoundAt: AT, lastFoundAt: AT }]
+  save.activeSpeciesId = 'nib'
+
+  expect(cardText(save, OPTIONS, 'repo')).toContain('Grown Bloop')
+
+  save.roster[0]!.stars = 3
+
+  expect(cardText(save, OPTIONS, 'repo')).toContain('Radiant Bloop')
 })
 
 test('an anomaly familiar gets a starred card frame', () => {
@@ -847,8 +893,10 @@ test('the share card is plain ASCII, with or without a familiar', () => {
 
 test('ascii-mode line sprites are plain ASCII', () => {
   for (const species of SPECIES) {
-    for (const line of spriteLines(species, 'genome-seed', false)) {
-      for (const glyph of line) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+    for (const stage of [1, 2, 3] as const) {
+      for (const line of spriteLines(species, 'genome-seed', stage)) {
+        for (const glyph of line) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+      }
     }
   }
 })

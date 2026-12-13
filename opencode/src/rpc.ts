@@ -1,6 +1,6 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { Affinity, Rarity, Tab } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { Affinity, Rarity, Stage, Tab } from '../../plugins/vibe-pets/hooks/pets/types'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
@@ -76,6 +76,8 @@ export const VibePetsRpc = Rpc.define({
           isRankUp: { type: 'boolean' },
           isKeepsake: { type: 'boolean' },
           hasKeepsake: { type: 'boolean' },
+          isEvolution: { type: 'boolean' },
+          stage: { type: 'number' },
           completedType: { type: 'string' },
         },
         required: [
@@ -90,6 +92,8 @@ export const VibePetsRpc = Rpc.define({
           'isRankUp',
           'isKeepsake',
           'hasKeepsake',
+          'isEvolution',
+          'stage',
         ],
         additionalProperties: false,
       },
@@ -142,6 +146,8 @@ export type VisitorView = {
   flavor: string
   stars: number
   isPrismatic: boolean
+  stage: Stage
+  stageLabel: string
   project: string | null
   keeper: string | null
   hatches: number
@@ -157,6 +163,8 @@ export type FamiliarView = {
   flavor: string
   stars: number
   isPrismatic: boolean
+  stage: Stage
+  stageLabel: string
 }
 
 export type VibePetsState = {

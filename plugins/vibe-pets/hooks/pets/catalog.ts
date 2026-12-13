@@ -15,6 +15,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🫧',
     ascii: 'b',
     flavor: 'It finishes your sentences and eats stray semicolons.',
+    grownFlavor: 'It has learned the shape of your codebase and stopped guessing.',
+    radiantFlavor: 'It hums with every clean build you have ever shipped.',
   },
   {
     id: 'mossbit',
@@ -25,6 +27,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🐸',
     ascii: 'f',
     flavor: 'It grows in the quiet gaps between commits.',
+    grownFlavor: 'Its roots have found the quiet parts of the repository.',
+    radiantFlavor: 'It flowers whenever the tests pass twice in a row.',
   },
   {
     id: 'prismite',
@@ -35,6 +39,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '💠',
     ascii: 'p',
     flavor: 'It turns type errors into harmless little rainbows.',
+    grownFlavor: 'It has learned which errors are worth reflecting.',
+    radiantFlavor: 'It scatters a small rainbow over every merge.',
   },
   {
     id: 'static',
@@ -45,6 +51,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🐝',
     ascii: 'z',
     flavor: 'A fuzzy glitch that naps on flaky tests.',
+    grownFlavor: 'It no longer naps on flaky tests. It waits them out.',
+    radiantFlavor: 'Its wings spell out a green check.',
   },
   {
     id: 'lint-lark',
@@ -55,6 +63,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🐔',
     ascii: 'c',
     flavor: 'It clucks only when the linter is quiet.',
+    grownFlavor: 'It has stopped clucking at every warning.',
+    radiantFlavor: 'It sings the linter to sleep.',
   },
   {
     id: 'patch-pup',
@@ -65,6 +75,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🐶',
     ascii: 'a',
     flavor: 'It sleeps on clean diffs and wakes for walks.',
+    grownFlavor: 'It knows the shortest path from diff to done.',
+    radiantFlavor: 'It leaves a trail of tiny green checks.',
   },
   {
     id: 'cache-crow',
@@ -75,6 +87,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🦉',
     ascii: 's',
     flavor: 'It hoards stale data in a nest of old branches.',
+    grownFlavor: 'It has sorted its hoard by how often you use it.',
+    radiantFlavor: 'It remembers every branch you have ever rescued.',
   },
   {
     id: 'merge-moth',
@@ -85,6 +99,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🦋',
     ascii: 'l',
     flavor: 'It is drawn to conflict markers and leaves them calm.',
+    grownFlavor: 'It has made a home in the quiet parts of the merge.',
+    radiantFlavor: 'It leaves the conflict markers calm and glowing.',
   },
   {
     id: 'null-newt',
@@ -95,6 +111,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🦎',
     ascii: 'g',
     flavor: 'It eats null pointers for breakfast.',
+    grownFlavor: 'It has stopped eating null pointers for sport.',
+    radiantFlavor: 'It turns nulls into small, harmless sparks.',
   },
   {
     id: 'stackling',
@@ -105,6 +123,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🐹',
     ascii: 'k',
     flavor: 'It stuffs the whole stack into its cheeks.',
+    grownFlavor: 'It has learned to hold the stack without dropping it.',
+    radiantFlavor: 'It carries the whole build in its cheeks.',
   },
   {
     id: 'kernel-kite',
@@ -115,6 +135,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '🦄',
     ascii: 'o',
     flavor: 'It rides the scheduler across the sky.',
+    grownFlavor: 'It has found a steadier orbit around the scheduler.',
+    radiantFlavor: 'It leaves a bright line across every release.',
   },
   {
     id: 'gilded-wisp',
@@ -125,6 +147,8 @@ export const SPECIES: readonly Species[] = [
     glyph: '👼',
     ascii: 'h',
     flavor: 'A passing build touched it. It hums in gold.',
+    grownFlavor: 'It has learned to hum without waking the build.',
+    radiantFlavor: 'It glows like a release that landed on the first try.',
   },
 ]
 

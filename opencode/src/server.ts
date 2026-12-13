@@ -22,6 +22,7 @@ import { chooseKeepsake, keepsakeOptionsOf } from '../../plugins/vibe-pets/hooks
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { petNameOf, petTitleOf } from '../../plugins/vibe-pets/hooks/pets/names'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-pets/hooks/pets/postcard'
+import { stageFlavorOf, stageLabelOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/stage'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
 import type { Action, Outcome, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -226,9 +227,11 @@ export default Plugin.define({
                 glyph: species.glyph,
                 rarity: species.rarity,
                 affinity: AFFINITY_LABELS[species.affinity],
-                flavor: species.flavor,
+                flavor: stageFlavorOf(species, stageOf(active.stars)),
                 stars: active.stars,
                 isPrismatic: active.stars >= MAX_STARS,
+                stage: stageOf(active.stars),
+                stageLabel: stageLabelOf(active.stars),
               }
             : null,
         progress: current.progress,
@@ -260,9 +263,11 @@ export default Plugin.define({
                 rarity: visitorSpecies.rarity,
                 affinity: AFFINITY_LABELS[visitorSpecies.affinity],
                 affinityID: visitorSpecies.affinity,
-                flavor: visitorSpecies.flavor,
+                flavor: stageFlavorOf(visitorSpecies, stageOf(visitor.st)),
                 stars: visitor.st,
                 isPrismatic: visitor.st >= MAX_STARS,
+                stage: stageOf(visitor.st),
+                stageLabel: stageLabelOf(visitor.st),
                 project: visitor.p ?? null,
                 keeper: visitor.k ?? null,
                 hatches: visitor.h,
@@ -276,6 +281,7 @@ export default Plugin.define({
         })),
         guide: SPECIES.map(entry => {
           const owned = current.roster.find(candidate => candidate.speciesId === entry.id)
+          const stage = owned === undefined ? 1 : stageOf(owned.stars)
 
           return {
             id: entry.id,
@@ -285,7 +291,7 @@ export default Plugin.define({
             rarity: entry.rarity,
             affinity: AFFINITY_LABELS[entry.affinity],
             affinityID: entry.affinity,
-            flavor: entry.flavor,
+            flavor: owned === undefined ? entry.flavor : stageFlavorOf(entry, stage),
             owned: owned !== undefined,
             stars: owned?.stars ?? 0,
             active: current.activeSpeciesId === entry.id,
@@ -341,6 +347,8 @@ export default Plugin.define({
           isRankUp: rank.name !== before.name,
           isKeepsake: hatch.isKeepsake,
           hasKeepsake: outcome.save.keepsake !== undefined && outcome.save.keepsake !== null,
+          isEvolution: hatch.isEvolution,
+          stage: hatch.stage,
           ...(hatch.completedType === null ? {} : { completedType: AFFINITY_LABELS[hatch.completedType] }),
         })
       }

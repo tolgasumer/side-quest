@@ -26,7 +26,7 @@ test('every species has a complete 16x16 tile sprite', () => {
 
 test('tile sprites convert to eight half-block rows that fit the pane', () => {
   for (const species of SPECIES) {
-    const rows = spriteRuns(species, false)
+    const rows = spriteRuns(species, 1)
 
     expect(rows).toHaveLength(8)
 
@@ -43,20 +43,27 @@ test('tile sprites convert to eight half-block rows that fit the pane', () => {
   }
 })
 
-test('a prismatic tile sprite recolors the normal one', () => {
+test('a grown and a radiant tile sprite recolor the base one', () => {
   const nib = SPECIES.find(species => species.id === 'nib')
 
   expect(nib).toBeDefined()
 
   if (nib === undefined) return
 
-  expect(JSON.stringify(spriteRuns(nib, true))).not.toBe(JSON.stringify(spriteRuns(nib, false)))
+  const base = JSON.stringify(spriteRuns(nib, 1))
+  const grown = JSON.stringify(spriteRuns(nib, 2))
+  const radiant = JSON.stringify(spriteRuns(nib, 3))
+
+  expect(grown).not.toBe(base)
+  expect(radiant).not.toBe(base)
+  expect(grown).not.toBe(radiant)
 })
 
-test('the line sprite still draws five rows for the card and ascii mode', () => {
+test('the line sprite draws five rows at every stage', () => {
   for (const species of SPECIES) {
-    expect(spriteLines(species, 'seed', false)).toHaveLength(5)
-    expect(spriteLines(species, 'seed', true)).toHaveLength(5)
+    expect(spriteLines(species, 'seed', 1)).toHaveLength(5)
+    expect(spriteLines(species, 'seed', 2)).toHaveLength(5)
+    expect(spriteLines(species, 'seed', 3)).toHaveLength(5)
   }
 })
 

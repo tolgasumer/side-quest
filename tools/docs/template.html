@@ -390,7 +390,7 @@
         <article class="card">
           <span class="label">Twelve pets</span>
           <h3 style="margin-top:6px">70 / 22 / 7 / 1</h3>
-          <p>Common, uncommon, rare, mythic. Duplicates add stars up to three; three stars unlocks a rainbow palette.</p>
+          <p>Common, uncommon, rare, mythic. Duplicates add stars up to three; two stars grows the pet up, three makes it radiant. Each stage has its own palette and flavor line.</p>
         </article>
         <article class="card">
           <span class="label">Local and quiet</span>
@@ -441,6 +441,7 @@
             <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Collector, Zookeeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
             <li class="done"><b>Keepsake eggs.</b> Every rank-up offers three hinted eggs. Pick one in the Pet tab or with <code>/pets keep</code>; the next hatch is guaranteed to be that pet, and the choice can be changed until the egg hatches.</li>
             <li class="done"><b>Share page.</b> <code>/card --link</code> prints a static card page with the pet in the URL. A friend can paste its visit code into <code>/pets visit &lt;code&gt;</code> and see the pet as a session visitor. The plugin itself makes no network request.</li>
+            <li class="done"><b>Stage evolution.</b> A duplicate now grows the pet up at two stars and makes it radiant at three. Each stage has a palette shift, a stage label, a new flavor line and an evolution reveal; no stats or currency change.</li>
             <li class="done"><b>Type stamps and nicknames.</b> The four types (Pulse, Moss, Prism, Static) are visible in the guide; finding every pet of a type completes it and the Next line points at the closest one. <code>/pets name Mochi</code> names the active pet, and the card keeps the seeded title.</li>
             <li class="done"><b>Plain names.</b> The interface now says pet, project, pets, tests, mythic and rainbow, with Collector and Zookeeper as the middle ranks and a default keeper name of You.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
@@ -500,7 +501,7 @@
             </tbody>
           </table>
           <div class="odds" id="odds" style="margin-top:18px"></div>
-          <p class="faint" style="font-size:12px;margin-top:10px">Rarity is rolled per hatch. A duplicate adds a star; three stars unlocks the rainbow palette.</p>
+          <p class="faint" style="font-size:12px;margin-top:10px">Rarity is rolled per hatch. A duplicate adds a star; at two the pet grows up, at three it becomes radiant.</p>
         </article>
 
         <article class="card egg-shell sim">
@@ -530,7 +531,8 @@
       <p class="lead">
         Twelve original pets, drawn from CC0 tiles and given soft, sayable names. The coding
         wink lives in the flavor text, not the name. Each pet has a type; find every pet of a
-        type to complete it. Duplicates add stars; at three the palette turns rainbow.
+        type to complete it. Duplicates add stars; two stars grows the pet up, three makes it
+        radiant with a new palette and flavor line.
       </p>
       <div class="toolbar">
         <button class="btn small" data-rarity="all" aria-pressed="true">All</button>
@@ -1079,7 +1081,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     rows.push(lineOf("", width));
     for (const line of stamp) rows.push(lineOf(indent + line, width));
     rows.push(lineOf("", width));
-    rows.push(lineOf(centeredOf(asciiOf(titledName((state.nickname || "").trim() || sp.name, state.seed || sp.id + ":demo")), width), width));
+    const stageTitle = state.stars >= 3 ? "Radiant " : state.stars === 2 ? "Grown " : "";
+    rows.push(lineOf(centeredOf(asciiOf(titledName(stageTitle + ((state.nickname || "").trim() || sp.name), state.seed || sp.id + ":demo")), width), width));
     rows.push(lineOf(centeredOf((rarityLabels[sp.rarity] || sp.rarity) + " | " + data.affinityLabels[sp.affinity], width), width));
     rows.push(lineOf(centeredOf(starText(state.stars, "ascii"), width), width));
     rows.push(ruleOf(width));
@@ -1093,7 +1096,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const mark = state.glyphs === "ascii" ? "*" : "🧬";
     const rank = rankOf(state.hatches);
-    const petName = (state.nickname || "").trim() || sp.name;
+    const stageTitle = state.stars >= 3 ? "Radiant " : state.stars === 2 ? "Grown " : "";
+    const petName = stageTitle + ((state.nickname || "").trim() || sp.name);
     const pieces = [
       mark + " " + (state.glyphs === "ascii" ? asciiOf(petName) : petName) + " " + starText(state.stars, state.glyphs),
       ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),

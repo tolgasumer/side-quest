@@ -8,8 +8,9 @@ import { RARITY_LABELS, speciesOf } from '../../plugins/vibe-pets/hooks/pets/cat
 import { decodePostcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
+import { stageMarkOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/stage'
 import { eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
-import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { Species, Stage } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState, type VisitorView } from './rpc'
 
 type CallOptions = { location?: { directory: string } }
@@ -25,6 +26,8 @@ type HatchView = {
   level: number
   isRankUp: boolean
   isKeepsake: boolean
+  isEvolution: boolean
+  stage: Stage
   completedType?: string
 }
 
@@ -84,7 +87,7 @@ const toneOf = (rarity: string | undefined): 'success' | 'warning' | 'danger' | 
   return undefined
 }
 
-function Sprite(props: { speciesID: string; prismatic: boolean; size?: number }) {
+function Sprite(props: { speciesID: string; stage: Stage; size?: number }) {
   const species = () => speciesOf(props.speciesID)
 
   return (
@@ -100,7 +103,7 @@ function Sprite(props: { speciesID: string; prismatic: boolean; size?: number })
             'user-select': 'none',
           }}
         >
-          <For each={spriteRuns(pet(), props.prismatic)}>
+          <For each={spriteRuns(pet(), props.stage)}>
             {row => (
               <div style={{ display: 'flex' }}>
                 <For each={row}>
@@ -154,7 +157,8 @@ function Tabs(props: { tab: PanelTab; onPick: (next: PanelTab) => void }) {
 function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss: () => void }) {
   const entry = () => props.state.guide.find(candidate => candidate.id === props.hatch.id)
   const ink = () => inkOf(props.hatch.rarity)
-  const prismatic = () => props.hatch.stars >= 3
+  const stage = () => props.hatch.stage ?? stageOf(props.hatch.stars)
+  const stageLabel = () => (stage() === 3 ? 'radiant' : stage() === 2 ? 'grown' : '')
   const rarityText = () =>
     RARITY_LABELS[props.hatch.rarity as keyof typeof RARITY_LABELS] ?? props.hatch.rarity
   const title = () =>
@@ -166,9 +170,13 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
         ? props.hatch.rarity === 'anomaly'
           ? 'Mythic'
           : 'New'
-        : prismatic()
-          ? 'Rainbow'
-          : 'Another star'
+        : props.hatch.isEvolution
+          ? stage() === 3
+            ? 'Radiant'
+            : 'Evolved'
+          : stage() === 3
+            ? 'Maxed'
+            : 'Another star'
 
   return (
     <div
@@ -187,7 +195,7 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
     >
       <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '5px' }}>
         <div style={{ padding: '6px', 'border-radius': '12px', background: `${ink()}18` }}>
-          <Sprite speciesID={props.hatch.id} prismatic={prismatic()} size={17} />
+          <Sprite speciesID={props.hatch.id} stage={stage()} size={17} />
         </div>
         <span style={{ color: ink(), 'font-size': '10px', 'letter-spacing': '.08em', 'text-transform': 'uppercase' }}>
           {tag()}
@@ -195,11 +203,12 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
       </div>
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', flex: 1, 'min-width': 0 }}>
         <strong style={{ 'font-size': '15px' }}>
-          {prismatic() ? '✦ ' : ''}
+          {stage() === 3 ? '✦ ' : stage() === 2 ? '✧ ' : ''}
           {title()}
         </strong>
         <span style={{ color: ink(), 'font-size': '12px' }}>
           {rarityText()}
+          {stageLabel() === '' ? '' : ` · ${stageLabel()}`}
           {entry() ? ` · ${entry()!.affinity}` : ''}
         </span>
         <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
@@ -207,6 +216,11 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
         </span>
         <span style={{ opacity: .7, 'font-size': '12px', 'line-height': '1.35' }}>{entry()?.flavor ?? ''}</span>
         <span style={{ opacity: .55, 'font-size': '11px' }}>{props.hatch.label}</span>
+        {props.hatch.isEvolution ? (
+          <span style={{ color: '#8ee6a8', 'font-size': '12px' }}>
+            {stage() === 3 ? 'Radiant form' : 'Grown form'}
+          </span>
+        ) : null}
         {props.hatch.isRankUp ? (
           <span style={{ color: '#ffd66b', 'font-size': '12px' }}>
             Promoted to {props.hatch.rank} · Lv. {props.hatch.level}
@@ -255,19 +269,24 @@ function FamiliarTab(props: { state: VibePetsState }) {
               'border-radius': '14px',
               border: `1px solid ${ink()}55`,
               background: `radial-gradient(circle at 50% 38%, ${ink()}26, rgba(255,255,255,.02) 70%)`,
-              'box-shadow': pet().isPrismatic ? `0 0 18px ${ink()}55` : 'none',
+              'box-shadow':
+                pet().stage === 3
+                  ? `0 0 20px ${ink()}66`
+                  : pet().stage === 2
+                    ? `0 0 12px ${ink()}33`
+                    : 'none',
             }}
           >
-            <Sprite speciesID={pet().id} prismatic={pet().isPrismatic} size={18} />
+            <Sprite speciesID={pet().id} stage={pet().stage} size={18} />
           </div>
           <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', 'min-width': 0 }}>
             <strong style={{ 'font-size': '15px' }}>
-              {pet().isPrismatic ? '✦ ' : ''}
+              {pet().stage === 3 ? '✦ ' : pet().stage === 2 ? '✧ ' : ''}
               {pet().title}
             </strong>
             <span style={{ opacity: .75, 'font-size': '12px' }}>
               <span style={{ color: ink(), 'font-weight': 600 }}>{RARITY_LABELS[pet().rarity]}</span> · {pet().affinity}
-              {pet().isPrismatic ? ' · ✦ rainbow' : ''}
+              {pet().stageLabel === '' ? '' : ` · ${pet().stageLabel}`}
             </span>
             <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
               {starsOf(pet().stars, props.state.options.glyphs)}
@@ -346,12 +365,13 @@ function VisitorBox(props: { visitor: VisitorView; glyphs: 'emoji' | 'ascii'; on
     >
       <div style={{ display: 'flex', gap: '10px', 'align-items': 'center' }}>
         <div style={{ padding: '4px', 'border-radius': '8px', background: `${ink()}18` }}>
-          <Sprite speciesID={props.visitor.id} prismatic={props.visitor.isPrismatic} size={12} />
+          <Sprite speciesID={props.visitor.id} stage={props.visitor.stage} size={12} />
         </div>
         <div style={{ display: 'flex', 'flex-direction': 'column', gap: '2px', 'min-width': 0, flex: 1 }}>
           <strong style={{ 'font-size': '13px' }}>{props.visitor.title}</strong>
           <span style={{ color: ink(), 'font-size': '11px' }}>
-            {RARITY_LABELS[props.visitor.rarity]} · {props.visitor.affinity}{' '}
+            {RARITY_LABELS[props.visitor.rarity]} · {props.visitor.affinity}
+            {props.visitor.stageLabel === '' ? '' : ` · ${props.visitor.stageLabel}`}{' '}
             {starsOf(props.visitor.stars, props.glyphs)}
           </span>
           <span style={{ opacity: .6, 'font-size': '11px' }}>
@@ -478,6 +498,9 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
             </span>
             <span style={{ opacity: .7, 'font-size': '11px' }}>
               {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : ''}
+            </span>
+            <span style={{ color: '#ffd66b', 'font-size': '11px' }}>
+              {entry.owned ? stageMarkOf(entry.stars, props.state.options.glyphs === 'ascii') : ''}
             </span>
             {entry.active ? (
               <span style={{ color: '#8ee6a8', 'font-size': '11px' }}>active</span>
@@ -1012,6 +1035,8 @@ export default Plugin.define({
       const completedType = typeof data.completedType === 'string' ? data.completedType : ''
       const isKeepsake = data.isKeepsake === true
       const hasKeepsake = data.hasKeepsake === true
+      const isEvolution = data.isEvolution === true
+      const stage: Stage = data.stage === 3 ? 3 : data.stage === 2 ? 2 : 1
 
       if (id !== '') {
         if (hatchTimer !== undefined) clearTimeout(hatchTimer)
@@ -1027,6 +1052,8 @@ export default Plugin.define({
           level,
           isRankUp,
           isKeepsake,
+          isEvolution,
+          stage,
           ...(completedType === '' ? {} : { completedType }),
         })
         hatchTimer = setTimeout(() => {

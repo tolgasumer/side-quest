@@ -176,6 +176,8 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   assert.equal(hatched.data.rank, 'Zookeeper')
   assert.equal(hatched.data.level, 50)
   assert.equal(hatched.data.isRankUp, true)
+  assert.equal(hatched.data.stage, 1)
+  assert.equal(hatched.data.isEvolution, false)
 
   await game.cleanup()
 }
