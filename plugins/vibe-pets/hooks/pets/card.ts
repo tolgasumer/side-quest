@@ -1,5 +1,5 @@
 import { AFFINITY_LABELS, RARITY_LABELS, speciesOf } from './catalog'
-import { HATCH_COST, MAX_STARS } from './constants'
+import { HATCH_COST } from './constants'
 import { activeOwned, completionOf } from './engine'
 import { titledName } from './names'
 import { rankOf } from './rank'
@@ -81,7 +81,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const repoName = asciiOf(repo?.trim() ?? '')
   const rank = rankOf(save.stats.hatches)
 
-  if (repoName !== '') rows.push(lineOf(`${labelOf('Repo')}  ${repoName}`, width))
+  if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
   rows.push(lineOf(`${labelOf('Rank')}  ${rank.name} | Lv. ${rank.level}`, width))
 
@@ -89,7 +89,6 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
 
   if (active !== null && species !== null) {
     const indent = ' '.repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)))
-    const prismatic = active.stars >= MAX_STARS ? ' | prismatic' : ''
 
     rows.push(lineOf('', width))
 
@@ -99,16 +98,13 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
     rows.push(lineOf(centeredOf(titledName(species.name, active.genomeSeed), width), width))
     rows.push(
       lineOf(
-        centeredOf(
-          `${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}${prismatic}`,
-          width,
-        ),
+        centeredOf(`${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}`, width),
         width,
       ),
     )
     rows.push(lineOf(centeredOf(starsOf(active.stars, 'ascii'), width), width))
   } else {
-    rows.push(lineOf(`${labelOf('Familiar')}  -`, width))
+    rows.push(lineOf(`${labelOf('Pet')}  -`, width))
   }
 
   rows.push(ruleOf(width))
@@ -120,13 +116,13 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   )
   rows.push(
     lineOf(
-      `${labelOf('Found')}  ${commaOf(found)} / ${commaOf(total)} species | ${commaOf(save.stats.hatches)} hatches`,
+      `${labelOf('Found')}  ${commaOf(found)} / ${commaOf(total)} pets | ${commaOf(save.stats.hatches)} hatches`,
       width,
     ),
   )
   rows.push(
     lineOf(
-      `${labelOf('Work')}  ${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green | ${commaOf(save.stats.commits)} commits`,
+      `${labelOf('Work')}  ${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} tests | ${commaOf(save.stats.commits)} commits`,
       width,
     ),
   )
@@ -151,7 +147,7 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
     `${mark} ${familiar}`,
     ...(repoName === '' ? [] : [repoName]),
     `${commaOf(found)}/${commaOf(total)} found`,
-    `${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green`,
+    `${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} tests`,
     `Lv. ${rank.level}`,
   ]
 

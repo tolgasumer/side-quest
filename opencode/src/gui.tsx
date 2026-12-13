@@ -4,7 +4,7 @@ import { For, Show, createSignal } from 'solid-js'
 import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 
-import { speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
+import { RARITY_LABELS, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
 import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
@@ -46,6 +46,7 @@ type PetsClient = {
 const tabOf = (input: string | undefined): PanelTab => {
   const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
 
+  if (word === 'pet' || word === 'familiar') return 'familiar'
   if (word === 'guide' || word === 'field') return 'guide'
   if (word === 'log' || word === 'deeds') return 'log'
   if (word === 'card') return 'card'
@@ -102,7 +103,7 @@ function Sprite(props: { speciesID: string; prismatic: boolean; size?: number })
 
 function Tabs(props: { tab: PanelTab; onPick: (next: PanelTab) => void }) {
   const entries: readonly { id: PanelTab; label: string }[] = [
-    { id: 'familiar', label: 'Familiar' },
+    { id: 'familiar', label: 'Pet' },
     { id: 'guide', label: 'Field guide' },
     { id: 'log', label: 'Log' },
     { id: 'card', label: 'Card' },
@@ -138,15 +139,17 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
   const entry = () => props.state.guide.find(candidate => candidate.id === props.hatch.id)
   const ink = () => inkOf(props.hatch.rarity)
   const prismatic = () => props.hatch.stars >= 3
+  const rarityText = () =>
+    RARITY_LABELS[props.hatch.rarity as keyof typeof RARITY_LABELS] ?? props.hatch.rarity
   const title = () =>
     props.state.familiar?.id === props.hatch.id ? props.state.familiar.title : props.hatch.name
   const tag = () =>
     props.hatch.isNew
       ? props.hatch.rarity === 'anomaly'
-        ? 'Anomaly'
+        ? 'Mythic'
         : 'New'
       : prismatic()
-        ? 'Prismatic'
+        ? 'Rainbow'
         : 'Another star'
 
   return (
@@ -178,7 +181,7 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
           {title()}
         </strong>
         <span style={{ color: ink(), 'font-size': '12px' }}>
-          {props.hatch.rarity}
+          {rarityText()}
           {entry() ? ` · ${entry()!.affinity}` : ''}
         </span>
         <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
@@ -240,8 +243,8 @@ function FamiliarTab(props: { state: VibePetsState }) {
               {pet().title}
             </strong>
             <span style={{ opacity: .75, 'font-size': '12px' }}>
-              <span style={{ color: ink(), 'font-weight': 600 }}>{pet().rarity}</span> · {pet().affinity}
-              {pet().isPrismatic ? ' · ✦ prismatic' : ''}
+              <span style={{ color: ink(), 'font-weight': 600 }}>{RARITY_LABELS[pet().rarity]}</span> · {pet().affinity}
+              {pet().isPrismatic ? ' · ✦ rainbow' : ''}
             </span>
             <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
               {starsOf(pet().stars, props.state.options.glyphs)}
@@ -263,7 +266,7 @@ function RankRow(props: { state: VibePetsState }) {
 
     const span = next - rank().at
 
-    return span <= 0 ? 1 : Math.min(1, Math.max(0, (rank().level - rank().at) / span))
+    return span <= 0 ? 1 : Math.min(1, Math.max(0, (props.state.hatches - rank().at) / span))
   }
 
   return (
@@ -302,7 +305,7 @@ function CollectionMeter(props: { state: VibePetsState }) {
       <For each={props.state.guide}>
         {entry => (
           <span
-            title={entry.owned ? `${entry.name} · ${entry.rarity}` : 'Not seen'}
+            title={entry.owned ? `${entry.name} · ${RARITY_LABELS[entry.rarity]}` : 'Not seen'}
             style={{
               flex: 1,
               height: '6px',

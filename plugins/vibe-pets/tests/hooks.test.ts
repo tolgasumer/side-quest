@@ -212,14 +212,14 @@ test('a hatch holds on the band until the next action', async ($, on) => {
 
   const revealed = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await revealed.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeDefined()
+  expect(await revealed.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeDefined()
   await revealed.unmount()
 
   await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'a', new_string: 'b' })
 
   const after = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await after.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeUndefined()
+  expect(await after.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeUndefined()
   await after.unmount()
 })
 
@@ -235,7 +235,7 @@ test('a stray read does not wipe the hatch reveal', async ($, on) => {
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /hatched!|reached|prismatic/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /hatched!|reached|rainbow/ })).toBeDefined()
   await ui.unmount()
 })
 
@@ -269,7 +269,7 @@ test('the pane draws the familiar, the field guide and the log', async ($, on) =
   expect(await ui.find({ type: 'Text', text: /not seen/ })).toBeDefined()
 
   await ui.press({ key: 'log' })
-  expect(await ui.find({ type: 'Text', text: /joined you from this repo/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /joined you from this project/ })).toBeDefined()
 
   await ui.unmount()
 })
@@ -325,7 +325,7 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
   expect(card.text).toContain('VIBE PETS')
-  expect(card.text).toContain('REPO')
+  expect(card.text).toContain('PROJECT')
   expect(card.text).toContain('work')
 
   const save = saveOf(world)

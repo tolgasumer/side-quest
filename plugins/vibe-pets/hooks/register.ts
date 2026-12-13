@@ -88,6 +88,7 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown, priorText = ''): Too
 
 const TAB_WORDS: Record<string, Tab> = {
   familiar: 'familiar',
+  pet: 'familiar',
   sheet: 'familiar',
   home: 'familiar',
   guide: 'guide',
@@ -256,7 +257,7 @@ export function register(on: On, raw: PluginOptions) {
 
       isDirty = true
       try {
-        if (joined !== null) bound.log(`Vibe Pets — ${joined.name} joined you from this repo`)
+        if (joined !== null) bound.log(`Vibe Pets — ${joined.name} joined you from this project`)
       } catch {
         // A log line is a nicety; a first session must still start without it.
       }
@@ -360,7 +361,7 @@ export function register(on: On, raw: PluginOptions) {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets field guide',
-          argumentHint: '[familiar|guide|log]',
+          argumentHint: '[pet|guide|log]',
           immediate: true,
         })
         .catch(() => undefined),

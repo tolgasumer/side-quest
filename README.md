@@ -2,9 +2,9 @@
 
 Hatch original little pets from the work you already do in Claude Code.
 
-Vibe Pets was formerly Claude Quest. This is a breaking rename: the plugin id, marketplace, install command and field-guide command are new. The save key, schema and species IDs are unchanged, so an existing save still loads after you install Vibe Pets.
+Vibe Pets was formerly Claude Quest. This is a breaking rename: the plugin id, marketplace, install command and field-guide command are new. The save key, schema and pet IDs are unchanged, so an existing save still loads after you install Vibe Pets.
 
-Every edit, green test run and commit fills one egg. Every ten points hatches a pet: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
+Every edit, passing test and commit fills one egg. Every ten points hatches a pet: a small creature that joins your field guide, drawn in the pane as colored block sprites converted from CC0 pixel-art tiles. There is no combat, no inventory and no second currency. One bar, one egg.
 
 No model calls, no network, no tokens spent on play. The game runs inside Claude Code's plugin API and keeps one save in Claude Code's plugin store.
 
@@ -64,20 +64,20 @@ For a generated, interactive overview of the project — status, economy, the wh
 
 Ten points hatch one pet. Progress carries over, so a busy commit can leave most of the next egg already full.
 
-The band hints when the egg is close — `warm`, `wobbling`, `one to go` — flashes the earned points (`+1`, `+3`, `+4`, `+5`) after each action, and keeps a hatch on its own line until your next move, so the reveal stays up long enough to read. It also carries the active pet's mastery stars.
+The band hints when the egg is close — `warm`, `wobbling`, `one to go` — flashes the earned points (`+1`, `+3`, `+4`, `+5`) after each action, and keeps a hatch on its own line until your next move, so the reveal stays up long enough to read. It also carries the active pet's stars.
 
-Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A red test costs nothing and breaks no streak. There is no streak.
+Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A failing test costs nothing and breaks no streak. There is no streak.
 
 ## Keeper rank
 
-Your keeper has a level equal to your lifetime hatches, capped at 100, and a named rank at the milestones:
+Your keeper has a level that starts at 1 and grows with your lifetime hatches, capped at 100, and a named rank at the milestones:
 
 | Hatches | Rank |
 | ---: | --- |
 | 0 | New Keeper |
 | 10 | Field Keeper |
-| 25 | Naturalist |
-| 50 | Menagerie Keeper |
+| 25 | Collector |
+| 50 | Zookeeper |
 | 100 | Vibe Legend |
 
 The panel shows the rank and a bar to the next one, the card has a `RANK` line, and the footer ends with the level. When a hatch crosses a threshold, the promotion gets its own toast rather than crowding the band.
@@ -91,25 +91,25 @@ Rarity is rolled when the egg hatches:
 | Common | 70% |
 | Uncommon | 22% |
 | Rare | 7% |
-| Anomaly | 1% |
+| Mythic | 1% |
 
-A duplicate creature adds a mastery star, up to three. Three stars unlocks a prismatic sprite variant. That is the only duplicate rule.
+A duplicate pet adds a star, up to three. Three stars unlocks a rainbow sprite variant. That is the only duplicate rule.
 
-Your first pet is a common seeded from the repository you first open, so a new guide starts with a familiar that belongs to that project. Later projects join the same guide.
+Your first pet is a common seeded from the project you first open, so a new guide starts with a pet that belongs to that project. Later projects join the same guide.
 
-Every pet carries a seeded epithet, such as `Bloop the Patient`, and a three-star one is marked prismatic with `✦`. A creature already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
+Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star one is marked rainbow with `✦`. A pet already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
 ## Commands
 
 | Command | What it does |
 | --- | --- |
-| `/pets [familiar\|guide\|log]` | Opens the field guide on that tab |
+| `/pets [pet\|guide\|log]` | Opens the field guide on that tab |
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
 In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card** copies it; `/card --footer` copies the footer. In the terminal TUI, `/card --footer` shows the footer in a toast, and `/pets focus` picks the active pet.
 
-`/card` frames your familiar's ASCII silhouette with your keeper name, the repo, mastery stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
+`/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.
 
@@ -119,7 +119,7 @@ Set these in `/plugin configure vibe-pets` or in your settings.
 
 | Option | Default | What it does |
 | --- | --- | --- |
-| `keeperName` | `Keeper` | The name on the field guide and the card |
+| `keeperName` | `You` | Your name on the field guide and the card |
 | `panel` | `command` | `auto` opens the pane in a fullscreen terminal of 144 columns or more. `command` opens it only when you ask. `off` never opens it |
 | `glyphs` | `emoji` | `ascii` draws letters and ASCII line sprites, for terminals where emoji or block colors misalign |
 | `testPattern` | empty | A regular expression; a Bash command that matches counts as a test run |
@@ -136,7 +136,7 @@ The store is shared by every session on the machine, not by cloud sessions. A sa
 - No model call, no network request, no MCP tool.
 - No text sent to the model from any hook.
 - No file written outside Claude Code's plugin store.
-- No edit to your repository, your git history, or a pull request.
+- No edit to your project, your git history, or a pull request.
 
 ## Develop
 

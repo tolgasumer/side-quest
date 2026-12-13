@@ -3,6 +3,7 @@ import { For, Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
+import { RARITY_LABELS } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
@@ -58,6 +59,7 @@ type PetsClient = {
 const tabOf = (input: string | undefined): PanelTab => {
   const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
 
+  if (word === 'pet' || word === 'familiar') return 'familiar'
   if (word === 'guide' || word === 'field') return 'guide'
   if (word === 'log' || word === 'deeds') return 'log'
   if (word === 'card') return 'card'
@@ -98,7 +100,7 @@ function Band(props: { state: VibePetsState | null; ceremony: HatchView | null; 
 
 function Tabs(props: { tab: PanelTab }) {
   const labels: readonly { id: PanelTab; label: string }[] = [
-    { id: 'familiar', label: 'Familiar' },
+    { id: 'familiar', label: 'Pet' },
     { id: 'guide', label: 'Field guide' },
     { id: 'log', label: 'Log' },
     { id: 'card', label: 'Card' },
@@ -129,8 +131,8 @@ function FamiliarTab(props: { state: VibePetsState }) {
               {pet().name} {starsOf(pet().stars, props.state.options.glyphs)}
             </text>
             <text>
-              {pet().rarity} · {pet().affinity}
-              {pet().isPrismatic ? ' · prismatic' : ''}
+              {RARITY_LABELS[pet().rarity]} · {pet().affinity}
+              {pet().isPrismatic ? ' · rainbow' : ''}
             </text>
           </box>
         )}
@@ -308,7 +310,7 @@ export default Plugin.define({
       }
     }
 
-    /** Picks the familiar the band and the guide show, from the pets already found. */
+    /** Picks the pet the band and the guide show, from the pets already found. */
     const chooseFamiliar = async (): Promise<void> => {
       const current = state()
 
@@ -327,13 +329,13 @@ export default Plugin.define({
       }
 
       const choice = await context.ui.dialog.select({
-        title: `Vibe Pets${separatorOf(current)}choose your familiar`,
+        title: `Vibe Pets${separatorOf(current)}choose your pet`,
         placeholder: 'Search found pets',
         current: current.familiar?.id,
         options: owned.map(entry => ({
           title: entry.name,
           value: entry.id,
-          description: `${entry.rarity}${separatorOf(current)}${entry.affinity}${separatorOf(current)}${starsOf(entry.stars, current.options.glyphs)}`,
+          description: `${RARITY_LABELS[entry.rarity]}${separatorOf(current)}${entry.affinity}${separatorOf(current)}${starsOf(entry.stars, current.options.glyphs)}`,
         })),
         search: (query, options) => {
           const wanted = query.trim().toLowerCase()
@@ -351,7 +353,7 @@ export default Plugin.define({
         refresh()
         open('guide')
       } catch {
-        context.ui.toast.show({ message: 'Could not change the familiar', variant: 'error' })
+        context.ui.toast.show({ message: 'Could not change the pet', variant: 'error' })
       }
     }
 

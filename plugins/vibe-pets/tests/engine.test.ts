@@ -186,7 +186,7 @@ test('the point table is make, check, ship', () => {
 test('an earning action names itself for the band', () => {
   expect(feedbackOf('edit')).toEqual({ label: '+1 edit', kind: 'edit', points: 1 })
   expect(feedbackOf('delete')).toEqual({ label: '+4 delete', kind: 'delete', points: 4 })
-  expect(feedbackOf('test-green')).toEqual({ label: '+3 green', kind: 'test-green', points: 3 })
+  expect(feedbackOf('test-green')).toEqual({ label: '+3 test', kind: 'test-green', points: 3 })
   expect(feedbackOf('commit')).toEqual({ label: '+5 commit', kind: 'commit', points: 5 })
   expect(feedbackOf('test-red')).toBeNull()
   expect(feedbackOf('bash')).toBeNull()
@@ -319,7 +319,7 @@ test('a red test costs nothing and breaks nothing', () => {
   expect(save.stats.testsRed).toBe(1)
   expect(red.notes).toHaveLength(0)
   expect(save.log).toHaveLength(1)
-  expect(save.log[0]?.text).toBe('Green tests (+3)')
+  expect(save.log[0]?.text).toBe('Tests passed (+3)')
 })
 
 test('a repo-seeded starter is common, deterministic and added once', () => {
@@ -425,7 +425,7 @@ test('bad settings fall back to safe defaults', () => {
   } as unknown as Parameters<typeof optionsOf>[0]
   const options = optionsOf(raw)
 
-  expect(options.keeperName).toBe('Keeper')
+  expect(options.keeperName).toBe('You')
   expect(options.panel).toBe('command')
   expect(options.glyphs).toBe('emoji')
   expect(options.testPattern).toBe('')
@@ -449,13 +449,13 @@ test('keeper ranks follow hatches and stop at Vibe Legend', () => {
   expect(rankOf(10)).toMatchObject({
     name: 'Field Keeper',
     level: 10,
-    nextName: 'Naturalist',
+    nextName: 'Collector',
     toNext: 15,
   })
   expect(rankOf(43)).toMatchObject({
-    name: 'Naturalist',
+    name: 'Collector',
     level: 43,
-    nextName: 'Menagerie Keeper',
+    nextName: 'Zookeeper',
     toNext: 7,
   })
   expect(rankOf(100)).toMatchObject({ name: 'Vibe Legend', level: 100, nextName: null, toNext: null })
@@ -465,7 +465,7 @@ test('keeper ranks follow hatches and stop at Vibe Legend', () => {
 test('the next goal finishes the guide before mastery', () => {
   const starter = ensureStarter(defaultSave(AT), '/work/repo', AT)
 
-  expect(goalOf(starter)).toBe(`Find ${SPECIES.length - 1} more species`)
+  expect(goalOf(starter)).toBe(`Find ${SPECIES.length - 1} more pets`)
 
   const full = defaultSave(AT)
 
@@ -486,14 +486,14 @@ test('the next goal finishes the guide before mastery', () => {
 
   full.stats.hatches = 43
 
-  expect(goalOf(full)).toBe('Hatch 7 more for Menagerie Keeper')
+  expect(goalOf(full)).toBe('Hatch 7 more for Zookeeper')
 
   full.stats.hatches = 100
 
   expect(goalOf(full)).toBeNull()
 })
 
-test('the card fits its frame and names the keeper, the familiar and the repo', () => {
+test('the card fits its frame and names the keeper, the pet and the project', () => {
   const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
   const card = cardText(save, OPTIONS, 'vibe-pets')
@@ -503,7 +503,7 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   expect(widths.size).toBe(1)
   expect(card).toContain('VIBE PETS')
   expect(card).toContain('KEEPER')
-  expect(card).toContain('REPO')
+  expect(card).toContain('PROJECT')
   expect(card).toContain('RANK')
   expect(card).toContain('vibe-pets')
   expect(species).toBeDefined()

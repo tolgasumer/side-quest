@@ -118,7 +118,7 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
   })
   save.activeSpeciesId = species.id
 
-  const label = isAnomaly ? `Anomaly hatched: ${species.name}!` : `${species.name} hatched!`
+  const label = isAnomaly ? `Mythic hatch: ${species.name}!` : `${species.name} hatched!`
 
   note(save, notes, label, action.at)
 
@@ -139,7 +139,7 @@ export function applyAction(save: Save, action: Action): Outcome {
     if (action.kind === 'delete') note(next, notes, `Removed ${action.lines} lines (+4)`, action.at)
   } else if (action.kind === 'test-green') {
     next.stats.testsGreen += 1
-    note(next, notes, 'Green tests (+3)', action.at)
+    note(next, notes, 'Tests passed (+3)', action.at)
   } else if (action.kind === 'test-red') {
     // Remembered in the stats, not the deeds: a red run earns nothing and a
     // long TDD session should not bury the hatches in "Red tests (0)".
@@ -184,7 +184,7 @@ export function ensureStarter(save: Save, seed: string, now: number): Save {
     lastFoundAt: now,
   })
   next.activeSpeciesId = species.id
-  note(next, [], `${species.name} joined you from this repo`, now)
+  note(next, [], `${species.name} joined you from this project`, now)
   next.updatedAt = now
 
   return next
@@ -215,7 +215,7 @@ export function completionOf(save: Save): { found: number; total: number } {
 export function goalOf(save: Save): string | null {
   const { found, total } = completionOf(save)
 
-  if (found < total) return `Find ${total - found} more species`
+  if (found < total) return `Find ${total - found} more pets`
 
   const unfinished = save.roster
     .filter(entry => entry.stars < MAX_STARS)

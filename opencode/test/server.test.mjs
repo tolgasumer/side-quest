@@ -173,7 +173,7 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   const hatched = game.events.find(event => event.name === 'hatched')
 
   assert.ok(hatched)
-  assert.equal(hatched.data.rank, 'Menagerie Keeper')
+  assert.equal(hatched.data.rank, 'Zookeeper')
   assert.equal(hatched.data.level, 50)
   assert.equal(hatched.data.isRankUp, true)
 

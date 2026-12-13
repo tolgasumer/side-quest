@@ -87,8 +87,8 @@ export function ceremonyLine(hatch: Hatch, options: Options): string {
   const star = options.glyphs === 'ascii' ? '*' : '★'
   const separator = separatorOf(options)
 
-  if (hatch.isNew) return `${hatch.isAnomaly ? 'ANOMALY' : 'NEW'}${separator}${hatch.species.name} hatched!`
-  if (hatch.stars >= MAX_STARS) return `${hatch.species.name} is prismatic ${options.glyphs === 'ascii' ? '*' : '✦'}`
+  if (hatch.isNew) return `${hatch.isAnomaly ? 'MYTHIC' : 'NEW'}${separator}${hatch.species.name} hatched!`
+  if (hatch.stars >= MAX_STARS) return `${hatch.species.name} is rainbow ${options.glyphs === 'ascii' ? '*' : '✦'}`
 
   return `${hatch.species.name} reached ${star.repeat(hatch.stars)}`
 }
@@ -136,7 +136,7 @@ export function widgetView(kit: Kit, save: Save, options: Options): RenderElemen
 function tabsOf(kit: Kit, tab: Tab, actions: PaneActions): RenderElement {
   const { Box, Button } = kit
   const entries: readonly { id: Tab; label: string; hotkey: string }[] = [
-    { id: 'familiar', label: 'Familiar', hotkey: '1' },
+    { id: 'familiar', label: 'Pet', hotkey: '1' },
     { id: 'guide', label: 'Field guide', hotkey: '2' },
     { id: 'log', label: 'Log', hotkey: '3' },
   ]
@@ -219,12 +219,12 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
       <Text color="suggestion">{`Next: ${goalOf(save) ?? 'Field guide complete'}`}</Text>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
-          {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a pet.`}
+          {`Every edit, passing test and commit fills the egg. ${HATCH_COST} points hatches a pet.`}
         </Text>
       ) : null}
       <Text dimColor>{`Found ${commaOf(found)} of ${commaOf(total)}${separator}${commaOf(save.stats.hatches)} hatches`}</Text>
       <Text dimColor wrap="truncate-end">
-        {`${commaOf(save.stats.edits)} edits${separator}${commaOf(save.stats.testsGreen)} green${separator}${commaOf(save.stats.commits)} commits`}
+        {`${commaOf(save.stats.edits)} edits${separator}${commaOf(save.stats.testsGreen)} tests${separator}${commaOf(save.stats.commits)} commits`}
       </Text>
     </Box>
   )

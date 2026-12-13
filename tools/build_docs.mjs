@@ -202,7 +202,7 @@ const size = (fs.statSync(outPath).size / 1024).toFixed(1)
 const failed = checks.items.filter(item => item.status !== 'pass')
 
 console.log(`docs/index.html  ${size} kB`)
-console.log(`  species ${SPECIES.length} · tests ${tests.declared} · commits ${commits.length} · checks ${checks.items.length === 0 ? 'none recorded' : failed.length === 0 ? 'all pass' : `${failed.length} failed`}`)
+console.log(`  pets ${SPECIES.length} · tests ${tests.declared} · commits ${commits.length} · checks ${checks.items.length === 0 ? 'none recorded' : failed.length === 0 ? 'all pass' : `${failed.length} failed`}`)
 console.log(`  built from ${payload.status.lastCommit.hash}${dirty ? ' (working tree dirty)' : ''}`)
 
 if (failed.length > 0) {

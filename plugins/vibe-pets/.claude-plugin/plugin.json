@@ -10,9 +10,9 @@
   "userConfig": {
     "keeperName": {
       "type": "string",
-      "title": "Keeper name",
+      "title": "Your name",
       "description": "The name shown on the field guide and the share card.",
-      "default": "Keeper"
+      "default": "You"
     },
     "panel": {
       "type": "string",
@@ -27,8 +27,8 @@
     },
     "glyphs": {
       "type": "string",
-      "title": "Glyph set",
-      "description": "emoji draws creature glyphs as emoji. ascii draws letters, for terminals where emoji misalign.",
+      "title": "Symbols",
+      "description": "emoji draws picture symbols. ascii draws plain letters, for terminals where emoji misalign.",
       "default": "emoji",
       "options": [
         "emoji",

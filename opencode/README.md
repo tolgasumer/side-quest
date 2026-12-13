@@ -6,22 +6,22 @@ card renderer as the Claude Code plugin.
 ## What it does
 
 - Tracks OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
-- Fills the same egg: edit 1, delete 100+ lines 4, green test 3, commit 5.
+- Fills the same egg: edit 1, delete 100+ lines 4, passing test 3, commit 5.
 - Persists one save in OpenCode's plugin storage, in the same `{ revision, save }`
   envelope the Claude adapter uses for versioned writes.
 - Shows a one-line band above the composer.
-- Adds a session panel with Familiar, Field guide, Log and Card tabs.
+- Adds a session panel with Pet, Field guide, Log and Card tabs.
 - Shows a toast when a pet hatches.
-- Serves `/pets [familiar|guide|log|card]` and `/card [--footer]`.
+- Serves `/pets [pet|guide|log|card]` and `/card [--footer]`.
 - Ships the Desktop GUI: a composer pill, the same side panel, `/pets`,
   `/card` and hatch toasts.
-- Names the open session's repo on the card and redraws a shown card when the
+- Names the open session's project on the card and redraws a shown card when the
   save changes; **Copy card** copies the current card text.
 - Folds each action into the stored save, so two live sessions add to the same
   egg instead of overwriting each other's progress.
 - Reveals each hatch in the panel, colors the guide by rarity and names the
   closest next goal.
-- Flashes the earned points in the composer pill and shows mastery stars and the
+- Flashes the earned points in the composer pill and shows stars and the
   egg hint there.
 - Shows the keeper's rank and level in the panel, card and footer, with a
   promotion toast at each milestone.
@@ -29,7 +29,7 @@ card renderer as the Claude Code plugin.
 
 ## Install
 
-From a checkout of this repository, add the local package to the project's
+From a checkout of this project, add the local package to the project's
 `opencode.json(c)`:
 
 ```jsonc
@@ -79,6 +79,6 @@ npm run build:gui
 ```
 
 `npm test` bundles the server against small `@opencode/plugin` stubs and runs a
-fake-context test for writes, commits, hatches, cards, focus, red tests and a
+fake-context test for writes, commits, hatches, cards, focus, failing tests and a
 store shared by two live sessions. It then builds the GUI bundle and smoke-tests
 its registrations against stub host APIs.

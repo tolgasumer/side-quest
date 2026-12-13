@@ -139,7 +139,7 @@ export const RARITY_LABELS: Record<Rarity, string> = {
   common: 'common',
   uncommon: 'uncommon',
   rare: 'rare',
-  anomaly: 'anomaly',
+  anomaly: 'mythic',
 }
 
 export const RARITY_COLORS: Record<Rarity, string> = {

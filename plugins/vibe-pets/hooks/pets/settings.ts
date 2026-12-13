@@ -19,7 +19,7 @@ export function optionsOf(raw: unknown): Options {
   const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
 
   return {
-    keeperName: textOf(source.keeperName, 'Keeper'),
+    keeperName: textOf(source.keeperName, 'You'),
     panel: isOneOf<PanelMode>(source.panel, ['auto', 'command', 'off'], 'command'),
     glyphs: isOneOf<GlyphMode>(source.glyphs, ['emoji', 'ascii'], 'emoji'),
     testPattern: typeof source.testPattern === 'string' ? source.testPattern : '',

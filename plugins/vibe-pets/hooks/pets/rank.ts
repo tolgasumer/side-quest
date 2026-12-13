@@ -11,8 +11,8 @@ export type Rank = {
 const LADDER = [
   { at: 0, name: 'New Keeper' },
   { at: 10, name: 'Field Keeper' },
-  { at: 25, name: 'Naturalist' },
-  { at: 50, name: 'Menagerie Keeper' },
+  { at: 25, name: 'Collector' },
+  { at: 50, name: 'Zookeeper' },
   { at: 100, name: 'Vibe Legend' },
 ] as const
 
