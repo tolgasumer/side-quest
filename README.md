@@ -3,7 +3,7 @@
 A tiny work-driven slot adventure for Claude Code and OpenCode.
 
 Your work earns XP. The XP grows one pet. The pet fights a boss with three
-omen reels, and a defeated boss drops a procedural charm. One pet, one charm, one
+trick reels, and a defeated boss drops a procedural charm. One pet, one charm, one
 boss, three reels. No classes, no pet collection, no retirement, no second
 currency. No model calls and no network.
 

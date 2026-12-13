@@ -32,7 +32,7 @@ export type Charm = {
   rarity: Rarity
   power: number
   xp: number
-  /** Extra chance per omen reel, 0 to 0.25. */
+  /** Extra chance per trick reel, 0 to 0.25. */
   luck: number
   /** The table chance of this rarity at the moment it dropped, 0 to 1. */
   dropChance: number
