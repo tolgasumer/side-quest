@@ -27,6 +27,15 @@ export const VibePetsRpc = Rpc.define({
       },
       output: empty,
     },
+    keepsake: {
+      input: {
+        type: 'object',
+        properties: { speciesID: { type: 'string' } },
+        required: ['speciesID'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
     card: { input: empty, output: object },
   },
   events: {
@@ -56,9 +65,23 @@ export const VibePetsRpc = Rpc.define({
           rank: { type: 'string' },
           level: { type: 'number' },
           isRankUp: { type: 'boolean' },
+          isKeepsake: { type: 'boolean' },
+          hasKeepsake: { type: 'boolean' },
           completedType: { type: 'string' },
         },
-        required: ['id', 'isNew', 'label', 'name', 'rarity', 'stars', 'rank', 'level', 'isRankUp'],
+        required: [
+          'id',
+          'isNew',
+          'label',
+          'name',
+          'rarity',
+          'stars',
+          'rank',
+          'level',
+          'isRankUp',
+          'isKeepsake',
+          'hasKeepsake',
+        ],
         additionalProperties: false,
       },
     },
@@ -87,6 +110,19 @@ export type TypeView = {
   complete: boolean
 }
 
+export type KeepsakeOptionView = {
+  id: string
+  rarity: Rarity
+  affinity: string
+  affinityID: Affinity
+  stars: number
+}
+
+export type KeepsakeView = {
+  chosen: string | null
+  options: KeepsakeOptionView[]
+}
+
 export type FamiliarView = {
   id: string
   name: string
@@ -107,6 +143,7 @@ export type VibePetsState = {
   total: number
   hatches: number
   goal: string | null
+  keepsake: KeepsakeView | null
   types: TypeView[]
   guide: GuideEntry[]
   log: { at: number; text: string }[]

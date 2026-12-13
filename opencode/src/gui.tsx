@@ -9,7 +9,7 @@ import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
 import { eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+import { VibePetsRpc, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
 type CallOptions = { location?: { directory: string } }
 
@@ -23,6 +23,7 @@ type HatchView = {
   rank: string
   level: number
   isRankUp: boolean
+  isKeepsake: boolean
   completedType?: string
 }
 
@@ -49,6 +50,7 @@ type PetsClient = {
   card: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
   rename: (input: { nickname: string }, options?: CallOptions) => Promise<unknown>
+  keepsake: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -57,6 +59,7 @@ type PetsClient = {
 const tabOf = (input: string | undefined): PanelTab => {
   const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
 
+  if (word === 'keep' || word === 'keepsake') return 'familiar'
   if (word === 'pet' || word === 'familiar') return 'familiar'
   if (word === 'guide' || word === 'field') return 'guide'
   if (word === 'log' || word === 'deeds') return 'log'
@@ -155,13 +158,15 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
   const title = () =>
     props.state.familiar?.id === props.hatch.id ? props.state.familiar.title : props.hatch.name
   const tag = () =>
-    props.hatch.isNew
-      ? props.hatch.rarity === 'anomaly'
-        ? 'Mythic'
-        : 'New'
-      : prismatic()
-        ? 'Rainbow'
-        : 'Another star'
+    props.hatch.isKeepsake
+      ? 'Keepsake'
+      : props.hatch.isNew
+        ? props.hatch.rarity === 'anomaly'
+          ? 'Mythic'
+          : 'New'
+        : prismatic()
+          ? 'Rainbow'
+          : 'Another star'
 
   return (
     <div
@@ -270,6 +275,55 @@ function FamiliarTab(props: { state: VibePetsState }) {
         </div>
       )}
     </Show>
+  )
+}
+
+function KeepsakeBox(props: { keepsake: KeepsakeView; onPick: (id: string) => void }) {
+  return (
+    <div
+      style={{
+        border: '1px solid rgba(255,214,107,.35)',
+        background: 'rgba(255,214,107,.06)',
+        'border-radius': '10px',
+        padding: '9px 10px',
+        display: 'flex',
+        'flex-direction': 'column',
+        gap: '6px',
+      }}
+    >
+      <div style={{ display: 'flex', 'justify-content': 'space-between', 'align-items': 'baseline' }}>
+        <strong style={{ 'font-size': '13px', color: '#ffd66b' }}>Keepsake egg</strong>
+        <span style={{ opacity: .6, 'font-size': '11px' }}>
+          {props.keepsake.chosen === null ? 'pick one' : 'chosen'}
+        </span>
+      </div>
+      <span style={{ opacity: .65, 'font-size': '11px' }}>
+        {props.keepsake.chosen === null ? 'Pick one for the next hatch.' : 'Fill the egg to hatch it.'}
+      </span>
+      <div style={{ display: 'flex', gap: '6px', 'flex-wrap': 'wrap' }}>
+        <For each={props.keepsake.options}>
+          {(option, index) => (
+            <button
+              type="button"
+              onClick={() => props.onPick(option.id)}
+              style={{
+                font: 'inherit',
+                'font-size': '11px',
+                padding: '4px 8px',
+                'border-radius': '999px',
+                border: `1px solid ${props.keepsake.chosen === option.id ? '#ffd66b' : 'rgba(255,255,255,.16)'}`,
+                background: props.keepsake.chosen === option.id ? 'rgba(255,214,107,.18)' : 'transparent',
+                color: props.keepsake.chosen === option.id ? '#ffe6a3' : 'inherit',
+                cursor: 'pointer',
+              }}
+            >
+              {index() + 1}. {RARITY_LABELS[option.rarity]} · {option.affinity}
+              {option.stars > 0 ? ` ${'★'.repeat(option.stars)}` : ''}
+            </button>
+          )}
+        </For>
+      </div>
+    </div>
   )
 }
 
@@ -449,6 +503,7 @@ function VibePetsPanel(props: {
   hatch: HatchView | null
   onTab: (next: PanelTab) => void
   onFocus: (id: string) => void
+  onKeepsake: (id: string) => void
   onCopy: () => void
   onDismiss: () => void
 }) {
@@ -467,6 +522,9 @@ function VibePetsPanel(props: {
           <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
             <Show when={props.tab === 'familiar'}>
               <FamiliarTab state={state()} />
+              <Show when={state().keepsake}>
+                {(keepsake: () => KeepsakeView) => <KeepsakeBox keepsake={keepsake()} onPick={props.onKeepsake} />}
+              </Show>
               <div
                 style={{
                   'font-size': '13px',
@@ -624,6 +682,17 @@ export default Plugin.define({
       }
     }
 
+    /** Picks one of the rank-up keepsake eggs. */
+    const chooseKeepsake = async (speciesID: string): Promise<void> => {
+      try {
+        await pets.keepsake({ speciesID }, at())
+        refresh()
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Keepsake chosen', variant: 'success' })
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not choose the keepsake', variant: 'error' })
+      }
+    }
+
     const open = (next: PanelTab): void => {
       setTab(next)
 
@@ -712,6 +781,9 @@ export default Plugin.define({
           onFocus={id => {
             void pets.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
           }}
+          onKeepsake={id => {
+            void chooseKeepsake(id)
+          }}
           onCopy={copyCard}
           onDismiss={dismissHatch}
         />
@@ -769,6 +841,8 @@ export default Plugin.define({
       const level = typeof data.level === 'number' ? data.level : 0
       const isRankUp = data.isRankUp === true
       const completedType = typeof data.completedType === 'string' ? data.completedType : ''
+      const isKeepsake = data.isKeepsake === true
+      const hasKeepsake = data.hasKeepsake === true
 
       if (id !== '') {
         if (hatchTimer !== undefined) clearTimeout(hatchTimer)
@@ -783,6 +857,7 @@ export default Plugin.define({
           rank,
           level,
           isRankUp,
+          isKeepsake,
           ...(completedType === '' ? {} : { completedType }),
         })
         hatchTimer = setTimeout(() => {
@@ -801,7 +876,7 @@ export default Plugin.define({
       if (isRankUp) {
         ctx.toast.show({
           title: 'Vibe Pets',
-          description: `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}`,
+          description: `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}${hasKeepsake ? ' · Keepsake egg ready' : ''}`,
           variant: 'success',
         })
       }

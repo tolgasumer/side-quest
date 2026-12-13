@@ -439,6 +439,7 @@
             <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg cracks and hints as it nears, the guide shows a 12-segment collection meter, rarity colors the pet tile, mythic cards get a starred frame, and a Next line names the closest goal.</li>
             <li class="done"><b>Band feedback.</b> Every earning action flashes <code>+1</code>, <code>+3</code>, <code>+4</code> or <code>+5</code> in the band and pill, which now also show stars and the egg hint.</li>
             <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Collector, Zookeeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
+            <li class="done"><b>Keepsake eggs.</b> Every rank-up offers three hinted eggs. Pick one in the Pet tab or with <code>/pets keep</code>; the next hatch is guaranteed to be that pet, and the choice can be changed until the egg hatches.</li>
             <li class="done"><b>Type stamps and nicknames.</b> The four types (Pulse, Moss, Prism, Static) are visible in the guide; finding every pet of a type completes it and the Next line points at the closest one. <code>/pets name Mochi</code> names the active pet, and the card keeps the seeded title.</li>
             <li class="done"><b>Plain names.</b> The interface now says pet, project, pets, tests, mythic and rainbow, with Collector and Zookeeper as the middle ranks and a default keeper name of You.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
@@ -690,7 +691,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
           <p>Then restart the session. A band appears above the prompt with your pet and the egg.</p>
           <h3 style="margin-top:18px">From a checkout</h3>
           <pre><code>claude --plugin-dir ./plugins/vibe-pets</code></pre>
-          <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card. <code>/pets name Mochi</code> names the active pet; <code>/pets name</code> clears it.</p>
+          <p>Type <code>/pets</code> for the field guide, or <code>/card</code> for the share card. <code>/pets name Mochi</code> names the active pet; <code>/pets name</code> clears it. <code>/pets keep</code> picks a rank-up keepsake egg.</p>
           <h3 style="margin-top:18px">OpenCode</h3>
           <pre><code>{ "plugins": ["./opencode"] }</code></pre>
           <p>Server, TUI and Desktop GUI: composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. Put the package in the global <code>opencode.json(c)</code> for the Desktop GUI; a project config still runs the server and TUI. The GUI bundle is prebuilt and experimental.</p>

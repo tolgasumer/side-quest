@@ -30,6 +30,13 @@ export type Owned = {
 
 export type LogEntry = { at: number; text: string }
 
+/** A rank-up reward: three hinted eggs, one of which can guide the next hatch. */
+export type Keepsake = {
+  at: number
+  speciesIds: string[]
+  chosen: string | null
+}
+
 export type Stats = {
   edits: number
   linesDeleted: number
@@ -49,6 +56,8 @@ export type Save = {
   progress: number
   hatches: number
   roster: Owned[]
+  /** A rank-up keepsake, waiting for a choice or for its guided hatch. */
+  keepsake?: Keepsake | null
   stats: Stats
   log: LogEntry[]
   createdAt: number
@@ -73,6 +82,8 @@ export type Hatch = {
   stars: number
   isAnomaly: boolean
   isPrismatic: boolean
+  /** True when the rank-up keepsake guided this hatch. */
+  isKeepsake: boolean
   /** The type collection this hatch completed, if any. */
   completedType: Affinity | null
   label: string

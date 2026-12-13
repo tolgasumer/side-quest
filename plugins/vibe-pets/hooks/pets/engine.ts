@@ -1,6 +1,7 @@
-import { RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
+import { AFFINITY_LABELS, RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
 import { closestTypeOf, typeCollectionsOf } from './collections'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
+import { keepsakeChosenOf, keepsakeOptionsOf, makeKeepsake } from './keepsake'
 import { cleanNickname, petNameOf } from './names'
 import { rankOf } from './rank'
 import { pickOf, rollOf } from './rng'
@@ -86,12 +87,38 @@ export function activeOwned(save: Save): Owned | null {
 
 function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
   const index = save.hatches
-  const species = hatchSpeciesFor(`${action.seed}:hatch:${index}`, save.roster)
+  const chosen = keepsakeChosenOf(save)
+
+  // A choice that has become invalid (another session maxed it) is dropped
+  // instead of silently steering every later hatch.
+  if (save.keepsake !== undefined && save.keepsake !== null && save.keepsake.chosen !== null && chosen === null) {
+    delete save.keepsake
+  }
+
+  const isKeepsake = chosen !== null
+  const species = chosen ?? hatchSpeciesFor(`${action.seed}:hatch:${index}`, save.roster)
   const isAnomaly = species.rarity === 'anomaly'
   const existing = save.roster.find(entry => entry.speciesId === species.id)
 
   save.hatches += 1
   save.stats.hatches += 1
+
+  const settle = (): void => {
+    if (isKeepsake) delete save.keepsake
+
+    const before = rankOf(index)
+    const after = rankOf(save.hatches)
+
+    if (after.name === before.name) return
+    if (save.keepsake !== undefined && save.keepsake !== null) return
+
+    const keepsake = makeKeepsake(save, action.at)
+
+    if (keepsake === null) return
+
+    save.keepsake = keepsake
+    note(save, notes, 'Keepsake egg ready — pick one with /pets', action.at)
+  }
 
   if (existing !== undefined) {
     const before = existing.stars
@@ -109,6 +136,8 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
 
     note(save, notes, label, action.at)
 
+    settle()
+
     return {
       species,
       name,
@@ -116,6 +145,7 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
       stars: existing.stars,
       isAnomaly,
       isPrismatic: existing.stars >= MAX_STARS,
+      isKeepsake,
       completedType: null,
       label,
     }
@@ -130,7 +160,11 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
   })
   save.activeSpeciesId = species.id
 
-  const label = isAnomaly ? `Mythic hatch: ${species.name}!` : `${species.name} hatched!`
+  const label = isKeepsake
+    ? `Keepsake hatch: ${species.name}!`
+    : isAnomaly
+      ? `Mythic hatch: ${species.name}!`
+      : `${species.name} hatched!`
   const completed = typeCollectionsOf(save).find(collection => collection.affinity === species.affinity)
   const completedType = completed?.complete === true ? species.affinity : null
 
@@ -140,6 +174,8 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
     note(save, notes, `${completed.label} collection complete!`, action.at)
   }
 
+  settle()
+
   return {
     species,
     name: species.name,
@@ -147,6 +183,7 @@ function hatchAt(save: Save, action: Action, notes: string[]): Hatch {
     stars: 1,
     isAnomaly,
     isPrismatic: false,
+    isKeepsake,
     completedType,
     label,
   }
@@ -156,6 +193,12 @@ export function applyAction(save: Save, action: Action): Outcome {
   const next = cloneOf(save)
   const notes: string[] = []
   const hatches: Hatch[] = []
+
+  // A keepsake with no valid egg left is spent or stale; the next rank-up can
+  // offer a fresh one.
+  if (next.keepsake !== undefined && next.keepsake !== null && keepsakeOptionsOf(next).length === 0) {
+    delete next.keepsake
+  }
 
   next.stats.actions += 1
 
@@ -270,6 +313,15 @@ export function completionOf(save: Save): { found: number; total: number } {
  */
 export function goalOf(save: Save): string | null {
   const { found, total } = completionOf(save)
+
+  if (save.keepsake !== undefined && save.keepsake !== null && keepsakeOptionsOf(save).length > 0) {
+    if (save.keepsake.chosen === null) return 'Pick a keepsake egg'
+
+    const chosen = keepsakeChosenOf(save)
+
+    return chosen === null ? 'Pick a keepsake egg' : `Hatch the keepsake: ${AFFINITY_LABELS[chosen.affinity]}`
+  }
+
   const closestType = closestTypeOf(save)
 
   if (closestType !== null) return `Find 1 more ${closestType.label} pet`

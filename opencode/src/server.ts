@@ -18,6 +18,7 @@ import {
   setActive,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { feedbackOf } from '../../plugins/vibe-pets/hooks/pets/feedback'
+import { chooseKeepsake, keepsakeOptionsOf } from '../../plugins/vibe-pets/hooks/pets/keepsake'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { petNameOf, petTitleOf } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
@@ -141,6 +142,7 @@ export default Plugin.define({
         ...applied,
         activeSpeciesId: merged.activeSpeciesId,
         roster: merged.roster,
+        keepsake: merged.keepsake,
         log: merged.log,
         createdAt: merged.createdAt,
       }
@@ -208,6 +210,7 @@ export default Plugin.define({
       const active = activeOwned(current)
       const species = active === null ? null : speciesOf(active.speciesId)
       const { found, total } = completionOf(current)
+      const keepsakeOptions = keepsakeOptionsOf(current)
 
       return {
         familiar:
@@ -230,6 +233,19 @@ export default Plugin.define({
         total,
         hatches: current.hatches,
         goal: goalOf(current),
+        keepsake:
+          current.keepsake === undefined || current.keepsake === null || keepsakeOptions.length === 0
+            ? null
+            : {
+                chosen: current.keepsake.chosen,
+                options: keepsakeOptions.map(entry => ({
+                  id: entry.id,
+                  rarity: entry.rarity,
+                  affinity: AFFINITY_LABELS[entry.affinity],
+                  affinityID: entry.affinity,
+                  stars: current.roster.find(owned => owned.speciesId === entry.id)?.stars ?? 0,
+                })),
+              },
         types: typeCollectionsOf(current).map(collection => ({
           id: collection.affinity,
           label: collection.label,
@@ -298,6 +314,8 @@ export default Plugin.define({
           rank: rank.name,
           level: rank.level,
           isRankUp: rank.name !== before.name,
+          isKeepsake: hatch.isKeepsake,
+          hasKeepsake: outcome.save.keepsake !== undefined && outcome.save.keepsake !== null,
           ...(hatch.completedType === null ? {} : { completedType: AFFINITY_LABELS[hatch.completedType] }),
         })
       }
@@ -501,6 +519,22 @@ export default Plugin.define({
 
         if (save !== null) {
           const next = renameActive(save, nickname, now())
+
+          if (next !== save) {
+            save = next
+            isDirty = true
+            await persist().catch(() => undefined)
+            await emitRpc?.('changed', {})
+          }
+        }
+
+        return {}
+      },
+      keepsake: async input => {
+        const speciesID = stringOf(recordOf(input).speciesID)
+
+        if (save !== null && speciesID !== '') {
+          const next = chooseKeepsake(save, speciesID, now())
 
           if (next !== save) {
             save = next

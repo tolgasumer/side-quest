@@ -2,6 +2,7 @@ import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
 import { SPECIES, speciesOf } from '../hooks/pets/catalog'
+import { HATCH_COST } from '../hooks/pets/constants'
 import { defaultSave } from '../hooks/pets/save'
 import type { Save } from '../hooks/pets/types'
 
@@ -300,6 +301,41 @@ test('the guide can make another found creature active', async ($, on) => {
   await $.turn.complete(turnEnd('t'))
 
   expect(saveOf(world).activeSpeciesId).toBe('mossbit')
+})
+
+test('a rank-up shows the keepsake eggs and picking one sticks', async ($, on) => {
+  const save = defaultSave(1_700_000_000_000)
+
+  save.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'a', firstFoundAt: 1, lastFoundAt: 1 })
+  save.activeSpeciesId = 'nib'
+  save.hatches = 9
+  save.stats.hatches = 9
+  save.progress = HATCH_COST - 1
+
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.tool.call({ tool: 'Bash', command: 'git commit -m "rank"' })
+  await $.turn.complete(turnEnd('t1'))
+
+  const keepsake = saveOf(world).keepsake
+  const picked = keepsake?.speciesIds[0]
+
+  expect(keepsake).toBeDefined()
+  expect(picked).toBeDefined()
+
+  if (picked === undefined) return
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /Keepsake egg/ })).toBeDefined()
+
+  await ui.press({ key: `${picked}-keepsake` })
+  await ui.unmount()
+  await $.turn.complete(turnEnd('t2'))
+
+  expect(saveOf(world).keepsake?.chosen).toBe(picked)
 })
 
 test('the widget shows the egg at a glance', async ($, on) => {

@@ -6,6 +6,7 @@ import { AFFINITY_LABELS, speciesOf } from './pets/catalog'
 import { PANE_ID, SAVE_KEY } from './pets/constants'
 import { activeOwned, applyAction, ensureStarter, renameActive, setActive } from './pets/engine'
 import { feedbackOf, type Feedback } from './pets/feedback'
+import { chooseKeepsake } from './pets/keepsake'
 import { cleanNickname } from './pets/names'
 import { rankOf } from './pets/rank'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
@@ -92,6 +93,8 @@ const TAB_WORDS: Record<string, Tab> = {
   pet: 'familiar',
   sheet: 'familiar',
   home: 'familiar',
+  keep: 'familiar',
+  keepsake: 'familiar',
   guide: 'guide',
   field: 'guide',
   codex: 'guide',
@@ -311,7 +314,10 @@ export function register(on: On, raw: PluginOptions) {
     const rankAfter = rankOf(outcome.save.stats.hatches)
 
     if (rankAfter.name !== rankBefore) {
-      engine?.toast(`Vibe Pets — promoted to ${rankAfter.name} · Lv. ${rankAfter.level}`, TOAST_MS)
+      const keepsakeNote =
+        outcome.save.keepsake !== undefined && outcome.save.keepsake !== null ? ' — keepsake egg ready' : ''
+
+      engine?.toast(`Vibe Pets — promoted to ${rankAfter.name} · Lv. ${rankAfter.level}${keepsakeNote}`, TOAST_MS)
     }
 
     const hatch = outcome.hatches.at(-1)
@@ -364,7 +370,7 @@ export function register(on: On, raw: PluginOptions) {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets field guide',
-          argumentHint: '[pet|guide|log|name]',
+          argumentHint: '[pet|guide|log|name|keep]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -544,6 +550,11 @@ export function register(on: On, raw: PluginOptions) {
       },
       focus: (speciesId) => {
         save = setActive(ensureSave(), speciesId, nowMs())
+        isDirty = true
+        draw()
+      },
+      keepsake: (speciesId) => {
+        save = chooseKeepsake(ensureSave(), speciesId, nowMs())
         isDirty = true
         draw()
       },

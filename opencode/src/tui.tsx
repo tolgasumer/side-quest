@@ -6,7 +6,7 @@ import { Plugin } from '@opencode/plugin/tui'
 import { RARITY_LABELS } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { barOf, eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
-import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+import { VibePetsRpc, type FamiliarView, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
 type HatchView = {
   id: string
@@ -18,6 +18,7 @@ type HatchView = {
   rank: string
   level: number
   isRankUp: boolean
+  isKeepsake: boolean
 }
 
 const RARITY_INK: Record<string, string> = {
@@ -61,6 +62,7 @@ type PetsClient = {
   card: (input: Record<string, never>) => Promise<VibePetsCard>
   focus: (input: { speciesID: string }) => Promise<unknown>
   rename: (input: { nickname: string }) => Promise<unknown>
+  keepsake: (input: { speciesID: string }) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -159,6 +161,25 @@ function FamiliarTab(props: { state: VibePetsState }) {
         {rank().name} · Lv. {rank().level}
         {rank().nextName === null ? '' : ` · ${rank().toNext} to ${rank().nextName}`}
       </text>
+      <Show when={props.state.keepsake}>
+        {(keepsake: () => KeepsakeView) => (
+          <box flexDirection="column">
+            <text fg="#ffd66b">Keepsake egg</text>
+            <text>
+              {keepsake().chosen === null ? 'Pick one: /pets keep' : 'Chosen. Fill the egg to hatch it.'}
+            </text>
+            <For each={keepsake().options}>
+              {(option, index) => (
+                <text>
+                  {keepsake().chosen === option.id ? '[x]' : '[ ]'} {index() + 1}. {RARITY_LABELS[option.rarity]} ·{' '}
+                  {option.affinity}
+                  {option.stars > 0 ? ` ${starsOf(option.stars, props.state.options.glyphs)}` : ''}
+                </text>
+              )}
+            </For>
+          </box>
+        )}
+      </Show>
       <text>Next: {props.state.goal ?? 'Field guide complete'}</text>
     </box>
   )
@@ -407,6 +428,46 @@ export default Plugin.define({
       }
     }
 
+    /** Picks one of the rank-up keepsake eggs, or explains that none is waiting. */
+    const chooseKeepsake = async (): Promise<void> => {
+      const current = state()
+
+      if (current === null) {
+        context.ui.toast.show({ message: 'Vibe Pets is still loading', variant: 'warning' })
+
+        return
+      }
+
+      if (current.keepsake === null) {
+        context.ui.toast.show({ message: 'No keepsake egg yet. It arrives at a rank-up.', variant: 'info' })
+
+        return
+      }
+
+      const choice = await context.ui.dialog.select({
+        title: `Vibe Pets${separatorOf(current)}keepsake egg`,
+        placeholder: 'Pick one for the next hatch',
+        current: current.keepsake.chosen ?? undefined,
+        options: current.keepsake.options.map((option, index) => ({
+          title: `${index + 1}. ${RARITY_LABELS[option.rarity]}${separatorOf(current)}${option.affinity}${
+            option.stars > 0 ? ` ${starsOf(option.stars, current.options.glyphs)}` : ''
+          }`,
+          value: option.id,
+          description: option.stars > 0 ? 'another star' : 'a new pet',
+        })),
+      })
+
+      if (choice === undefined) return
+
+      try {
+        await pets.keepsake({ speciesID: choice })
+        refresh()
+        context.ui.toast.show({ message: 'Keepsake chosen', variant: 'success' })
+      } catch {
+        context.ui.toast.show({ message: 'Could not choose the keepsake', variant: 'error' })
+      }
+    }
+
     const offChanged = pets.events.on('changed', refresh)
     const offActed = pets.events.on('acted', event => {
       const label = typeof event.data?.label === 'string' ? event.data.label : ''
@@ -430,6 +491,8 @@ export default Plugin.define({
       const level = typeof data.level === 'number' ? data.level : 0
       const isRankUp = data.isRankUp === true
       const completedType = typeof data.completedType === 'string' ? data.completedType : ''
+      const isKeepsake = data.isKeepsake === true
+      const hasKeepsake = data.hasKeepsake === true
 
       if (typeof data.id === 'string' && data.id !== '') {
         if (ceremonyTimer !== undefined) clearTimeout(ceremonyTimer)
@@ -444,6 +507,7 @@ export default Plugin.define({
           rank,
           level,
           isRankUp,
+          isKeepsake,
         })
         ceremonyTimer = setTimeout(() => {
           ceremonyTimer = undefined
@@ -453,6 +517,7 @@ export default Plugin.define({
 
       const notices = [
         isRankUp ? `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}` : '',
+        isRankUp && hasKeepsake ? 'Keepsake egg ready' : '',
         completedType === '' ? '' : `${completedType} collection complete`,
       ].filter(notice => notice !== '')
 
@@ -501,6 +566,8 @@ export default Plugin.define({
 
               return
             }
+
+            if (word === 'keep' || word === 'keepsake') return chooseKeepsake()
 
             if (word === 'focus') return chooseFamiliar()
 

@@ -4,7 +4,7 @@ import { actionOf, deletedLinesOf } from '../hooks/pets/actions'
 import { cardText, footerLine, repoNameOf } from '../hooks/pets/card'
 import { RARITY_LABELS, SPECIES, speciesByRarity } from '../hooks/pets/catalog'
 import { closestTypeOf, typeCollectionsOf } from '../hooks/pets/collections'
-import { HATCH_COST, SAVE_SCHEMA } from '../hooks/pets/constants'
+import { HATCH_COST, MAX_STARS, SAVE_SCHEMA } from '../hooks/pets/constants'
 import {
   activeOwned,
   applyAction,
@@ -19,6 +19,7 @@ import {
   starterFor,
 } from '../hooks/pets/engine'
 import { cleanNickname, epithetOf, titledName } from '../hooks/pets/names'
+import { chooseKeepsake, keepsakeOptionsOf, makeKeepsake, normalizeKeepsake } from '../hooks/pets/keepsake'
 import { feedbackOf } from '../hooks/pets/feedback'
 import { rankOf } from '../hooks/pets/rank'
 import { rollOf } from '../hooks/pets/rng'
@@ -615,6 +616,127 @@ test('the next goal finishes the guide before mastery', () => {
   full.stats.hatches = 100
 
   expect(goalOf(full)).toBeNull()
+})
+
+test('a rank-up offers three keepsake eggs', () => {
+  const save = defaultSave(AT)
+
+  save.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'nib', firstFoundAt: AT, lastFoundAt: AT })
+  save.activeSpeciesId = 'nib'
+  save.hatches = 9
+  save.stats.hatches = 9
+  save.progress = HATCH_COST - 1
+
+  const outcome = applyAction(save, { ...actionOfKind('edit'), seed: 'rank-up' })
+  const next = outcome.save
+  const keepsake = next.keepsake
+
+  expect(keepsake).toBeDefined()
+
+  if (keepsake === undefined || keepsake === null) return
+
+  expect(keepsake.speciesIds.length).toBeGreaterThan(0)
+  expect(keepsake.speciesIds.length).toBeLessThanOrEqual(3)
+  expect(new Set(keepsake.speciesIds).size).toBe(keepsake.speciesIds.length)
+  expect(keepsake.chosen).toBeNull()
+  expect(next.log.some(entry => entry.text.includes('Keepsake egg ready'))).toBe(true)
+  expect(goalOf(next)).toBe('Pick a keepsake egg')
+})
+
+test('a chosen keepsake guides the next hatch', () => {
+  const save = defaultSave(AT)
+
+  save.roster.push({ speciesId: 'nib', stars: 1, genomeSeed: 'nib', firstFoundAt: AT, lastFoundAt: AT })
+  save.activeSpeciesId = 'nib'
+  save.hatches = 9
+  save.stats.hatches = 9
+  save.progress = HATCH_COST - 1
+
+  const ranked = applyAction(save, { ...actionOfKind('edit'), seed: 'rank-up' }).save
+  const keepsake = ranked.keepsake
+
+  expect(keepsake).toBeDefined()
+
+  if (keepsake === undefined || keepsake === null) return
+
+  const picked = keepsake.speciesIds[0]
+
+  expect(picked).toBeDefined()
+
+  if (picked === undefined) return
+
+  const chosen = chooseKeepsake(ranked, picked, AT + 1)
+
+  expect(chosen.keepsake?.chosen).toBe(picked)
+  expect(goalOf(chosen)).toMatch(/^Hatch the keepsake: /)
+
+  chosen.progress = HATCH_COST - 1
+
+  const outcome = applyAction(chosen, { ...actionOfKind('edit'), seed: 'guided' })
+  const hatch = outcome.hatches[0]
+
+  expect(hatch?.species.id).toBe(picked)
+  expect(hatch?.isKeepsake).toBe(true)
+  expect(hatch?.label).toContain('Keepsake hatch')
+  expect(outcome.save.keepsake).toBeUndefined()
+})
+
+test('a complete guide offers star-up keepsakes, then none', () => {
+  const full = defaultSave(AT)
+
+  full.roster = SPECIES.map(species => ({
+    speciesId: species.id,
+    stars: 1,
+    genomeSeed: species.id,
+    firstFoundAt: AT,
+    lastFoundAt: AT,
+  }))
+  full.activeSpeciesId = SPECIES[0]?.id ?? null
+
+  const keepsake = makeKeepsake(full, AT)
+
+  expect(keepsake).not.toBeNull()
+  expect(keepsake?.speciesIds.length).toBe(3)
+
+  for (const id of keepsake?.speciesIds ?? []) {
+    expect(SPECIES.some(species => species.id === id)).toBe(true)
+  }
+
+  full.keepsake = keepsake
+  full.roster[0]!.stars = MAX_STARS
+
+  expect(keepsakeOptionsOf(full).some(species => species.id === full.roster[0]?.speciesId)).toBe(false)
+
+  for (const entry of full.roster) entry.stars = MAX_STARS
+
+  expect(makeKeepsake(full, AT)).toBeNull()
+})
+
+test('a keepsake is normalized and survives a merge from the newer save', () => {
+  expect(
+    normalizeKeepsake({ speciesIds: ['nib', 'nib', 'nope', 'mossbit'], chosen: 'nope', at: 5 }),
+  ).toEqual({ at: 5, speciesIds: ['nib', 'mossbit'], chosen: null })
+  expect(normalizeKeepsake({ speciesIds: [] })).toBeNull()
+  expect(normalizeKeepsake({ speciesIds: ['nib'], chosen: 'nib' })?.chosen).toBe('nib')
+
+  const older = defaultSave(AT)
+
+  older.updatedAt = AT
+  older.keepsake = { at: 1, speciesIds: ['nib'], chosen: null }
+
+  const newer = defaultSave(AT)
+
+  newer.updatedAt = AT + 1
+  newer.keepsake = { at: 2, speciesIds: ['mossbit'], chosen: 'mossbit' }
+
+  expect(mergeSaves(older, newer).keepsake).toEqual(newer.keepsake)
+  expect(mergeSaves(newer, older).keepsake).toEqual(newer.keepsake)
+
+  const used = defaultSave(AT)
+
+  used.updatedAt = AT + 2
+
+  expect(mergeSaves(newer, used).keepsake).toBeUndefined()
 })
 
 test('the card fits its frame and names the keeper, the pet and the project', () => {

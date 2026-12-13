@@ -208,6 +208,51 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   await game.cleanup()
 }
 
+// A rank-up offers keepsake eggs, and the chosen one guides the next hatch.
+{
+  const storage = new Map()
+  const seed = {
+    schemaVersion: 2,
+    activeSpeciesId: 'nib',
+    progress: 9,
+    hatches: 9,
+    roster: [{ speciesId: 'nib', stars: 1, genomeSeed: 'seed', firstFoundAt: 1, lastFoundAt: 1 }],
+    stats: { hatches: 9 },
+    log: [],
+    createdAt: 1,
+    updatedAt: 1,
+  }
+
+  storage.set('save', { revision: 1, save: seed })
+
+  const game = await makeGame(storage)
+
+  await game.run('r1', 'bash', { command: 'git commit -m "rank"' })
+
+  const ranked = await game.handlers.getState({})
+
+  assert.ok(ranked.keepsake)
+  assert.ok(ranked.keepsake.options.length > 0)
+
+  const chosen = ranked.keepsake.options[0].id
+
+  await game.handlers.keepsake({ speciesID: chosen })
+
+  const picked = await game.handlers.getState({})
+
+  assert.equal(picked.keepsake.chosen, chosen)
+
+  await game.run('r2', 'bash', { command: 'git commit -m "fill"' })
+  await game.run('e1', 'edit', { path: 'a.txt', oldString: 'a', newString: 'b' })
+
+  const hatched = await game.handlers.getState({})
+
+  assert.equal(hatched.familiar.id, chosen)
+  assert.equal(hatched.keepsake, null)
+
+  await game.cleanup()
+}
+
 // A shell command that earns nothing neither writes nor announces.
 {
   const game = await makeGame()

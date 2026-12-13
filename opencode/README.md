@@ -29,6 +29,8 @@ card renderer as the Claude Code plugin.
   egg hint there.
 - Shows the keeper's rank and level in the panel, card and footer, with a
   promotion toast at each milestone.
+- Offers three keepsake eggs at each rank-up; the chosen one guides the next
+  hatch.
 - Uses no model calls, no network and no tokens.
 
 ## Install
@@ -54,14 +56,15 @@ Then use:
 /pets guide
 /pets focus
 /pets name Mochi
+/pets keep
 /card
 /card --footer
 ```
 
 `/pets focus` is the terminal way to pick the active pet. `/pets name Mochi`
-names the active pet; `/pets name` clears the nickname. `/card --footer`
-prints the one-line footer in Claude Code, copies it in the Desktop GUI and
-shows it in a TUI toast.
+names the active pet; `/pets name` clears the nickname. `/pets keep` picks one
+of the keepsake eggs after a rank-up. `/card --footer` prints the one-line
+footer in Claude Code, copies it in the Desktop GUI and shows it in a TUI toast.
 
 ## Scope
 

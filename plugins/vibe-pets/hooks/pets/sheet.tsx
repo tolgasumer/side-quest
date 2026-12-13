@@ -15,6 +15,7 @@ import {
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { typeCollectionsOf } from './collections'
 import { activeOwned, completionOf, goalOf } from './engine'
+import { keepsakeOptionsOf } from './keepsake'
 import { rankOf } from './rank'
 import { petNameOf, petTitleOf } from './names'
 import type { Options } from './settings'
@@ -27,6 +28,7 @@ export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 export type PaneActions = {
   tab: (next: Tab) => void
   focus: (speciesId: string) => void
+  keepsake: (speciesId: string) => void
 }
 
 function separatorOf(options: Options): string {
@@ -153,8 +155,8 @@ function tabsOf(kit: Kit, tab: Tab, actions: PaneActions): RenderElement {
   )
 }
 
-function familiarTab(kit: Kit, save: Save, options: Options, columns: number): RenderElement {
-  const { Box, Text } = kit
+function familiarTab(kit: Kit, save: Save, options: Options, actions: PaneActions, columns: number): RenderElement {
+  const { Box, Text, Button } = kit
   const familiar = familiarOf(save)
   const { found, total } = completionOf(save)
 
@@ -173,6 +175,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
   const isPrismatic = owned.stars >= MAX_STARS
   const tell = eggTellOf(save.progress)
   const separator = separatorOf(options)
+  const keepsakeOptions = keepsakeOptionsOf(save)
 
   return (
     <Box flexDirection="column">
@@ -217,6 +220,26 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
       <Text color="suggestion">
         {`${rank.name} · Lv. ${rank.level}${rank.nextName === null ? '' : `${separator}${rank.toNext} to ${rank.nextName}`}`}
       </Text>
+      {save.keepsake !== undefined && save.keepsake !== null && keepsakeOptions.length > 0 ? (
+        <Box flexDirection="column" marginTop={1}>
+          <Text bold>Keepsake egg</Text>
+          <Text dimColor>
+            {save.keepsake.chosen === null ? 'Pick one for the next hatch.' : 'Chosen. Fill the egg to hatch it.'}
+          </Text>
+          {keepsakeOptions.map((option, index) => {
+            const ours = save.roster.find(entry => entry.speciesId === option.id)
+            const label = `${RARITY_LABELS[option.rarity]}${separator}${AFFINITY_LABELS[option.affinity]}${
+              ours === undefined ? '' : ` ${starsOf(ours.stars, options.glyphs)}`
+            }`
+
+            return (
+              <Button key={`${option.id}-keepsake`} plain onPress={() => actions.keepsake(option.id)}>
+                {`${save.keepsake?.chosen === option.id ? '[x]' : '[ ]'} ${index + 1}. ${label}`}
+              </Button>
+            )
+          })}
+        </Box>
+      ) : null}
       <Text color="suggestion">{`Next: ${goalOf(save) ?? 'Field guide complete'}`}</Text>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
@@ -350,7 +373,7 @@ export function paneView(
       ? guideTab(kit, save, options, actions, columns)
       : tab === 'log'
         ? logTab(kit, save, now)
-        : familiarTab(kit, save, options, columns)
+        : familiarTab(kit, save, options, actions, columns)
 
   return (
     <Box flexDirection="column">

@@ -1,5 +1,6 @@
 import { speciesOf } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS, SAVE_SCHEMA } from './constants'
+import { normalizeKeepsake } from './keepsake'
 import { cleanNickname } from './names'
 import type { LogEntry, Owned, Save, Stats } from './types'
 
@@ -157,6 +158,18 @@ export function mergeSaves(local: Save, remote: Save): Save {
     .slice(0, LOG_LIMIT)
   const hatches = Math.max(local.hatches, remote.hatches, stats.hatches)
   const progress = Math.min(HATCH_COST - 1, Math.max(local.progress, remote.progress))
+  const updatedAt = Math.max(local.updatedAt, remote.updatedAt)
+  // Timestamps can collide inside one millisecond. More hatches means the
+  // action that consumed a keepsake wins over the snapshot from before it.
+  const newer =
+    local.updatedAt > remote.updatedAt
+      ? local
+      : remote.updatedAt > local.updatedAt
+        ? remote
+        : local.hatches >= remote.hatches
+          ? local
+          : remote
+  const keepsake = newer.keepsake ?? null
 
   stats.hatches = Math.max(stats.hatches, hatches)
   // Keep the normal invariant points = hatches * HATCH_COST + progress.
@@ -174,10 +187,11 @@ export function mergeSaves(local: Save, remote: Save): Save {
     progress,
     hatches,
     roster,
+    ...(keepsake === null ? {} : { keepsake }),
     stats,
     log,
     createdAt: Math.min(local.createdAt, remote.createdAt),
-    updatedAt: Math.max(local.updatedAt, remote.updatedAt),
+    updatedAt,
   }
 }
 
@@ -206,6 +220,7 @@ export function normalizeSave(raw: unknown, now: number): Save {
   const wanted = typeof record.activeSpeciesId === 'string' ? record.activeSpeciesId : null
   const activeSpeciesId =
     wanted !== null && roster.some(entry => entry.speciesId === wanted) ? wanted : (roster[0]?.speciesId ?? null)
+  const keepsake = normalizeKeepsake(record.keepsake)
 
   return {
     schemaVersion: SAVE_SCHEMA,
@@ -213,6 +228,7 @@ export function normalizeSave(raw: unknown, now: number): Save {
     progress: wholeNumber(record.progress, 0, 0, HATCH_COST - 1),
     hatches: wholeNumber(record.hatches, 0, 0, Number.MAX_SAFE_INTEGER),
     roster,
+    ...(keepsake === null ? {} : { keepsake }),
     stats: statsOf(record.stats),
     log: logOf(record.log),
     createdAt: wholeNumber(record.createdAt, now, 0, Number.MAX_SAFE_INTEGER),

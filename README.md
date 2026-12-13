@@ -80,7 +80,7 @@ Your keeper has a level that starts at 1 and grows with your lifetime hatches, c
 | 50 | Zookeeper |
 | 100 | Vibe Legend |
 
-The panel shows the rank and a bar to the next one, the card has a `RANK` line, and the footer ends with the level. When a hatch crosses a threshold, the promotion gets its own toast rather than crowding the band.
+The panel shows the rank and a bar to the next one, the card has a `RANK` line, and the footer ends with the level. When a hatch crosses a threshold, the promotion gets its own toast rather than crowding the band. That rank-up also leaves a **keepsake egg**: three hinted eggs, each a different pet. Pick one in the Pet tab, and the next hatch is guaranteed to be that pet. The choice can be changed until the egg hatches.
 
 ## The hatch
 
@@ -107,6 +107,7 @@ Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star 
 | --- | --- |
 | `/pets [pet\|guide\|log]` | Opens the field guide on that tab |
 | `/pets name <name>` | Names the active pet; no name clears it |
+| `/pets keep` | Picks one of the keepsake eggs after a rank-up |
 | `/card` | Prints a shareable card |
 | `/card --footer` | Prints one line to paste under a pull request |
 
