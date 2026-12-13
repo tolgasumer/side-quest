@@ -857,7 +857,7 @@ test('the repo line reads the last path segment from either separator', () => {
   expect(repoNameOf('D:\\work\\vibe-pets')).toBe('vibe-pets')
   expect(repoNameOf('/home/me/game/')).toBe('game')
   expect(repoNameOf('D:\\work\\vibe-pets\\')).toBe('vibe-pets')
-  expect(repoNameOf('C:\\Users\\tolga')).toBeNull()
+  expect(repoNameOf('C:\\Users\\me')).toBeNull()
   expect(repoNameOf('/home/me')).toBeNull()
   expect(repoNameOf('/Users/me')).toBeNull()
   expect(repoNameOf('C:\\')).toBeNull()
