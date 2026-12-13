@@ -130,7 +130,7 @@ export const SPECIES: readonly Species[] = [
     id: 'kernel-kite',
     name: 'Comet',
     rarity: 'rare',
-    affinity: 'fire',
+    affinity: 'air',
     body: 'quad',
     glyph: '🦄',
     ascii: 'o',

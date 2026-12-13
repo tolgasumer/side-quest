@@ -620,7 +620,7 @@ test('the next goal points at a type that is one pet away', () => {
   })
   expect(collections.find(collection => collection.affinity === 'fire')).toMatchObject({
     found: 0,
-    total: 5,
+    total: 4,
   })
   expect(closestTypeOf(save)).toMatchObject({ affinity: 'water', found: 3, total: 4 })
   expect(goalOf(save)).toBe('Find 1 more Water pet')
