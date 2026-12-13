@@ -88,6 +88,8 @@ await mkdir(project, { recursive: true })
   assert.equal(state.hero.wins + state.hero.losses, 1)
   assert.ok(state.hero.xp > 0)
   assert.ok(state.lastBattle !== null)
+  assert.equal(state.lastBattle.reels.length, 3)
+  assert.ok(Number.isFinite(state.lastBattle.hitChance))
   assert.ok(game.events.some(event => event.name === 'changed'))
 
   const stored = game.storage.get('save')

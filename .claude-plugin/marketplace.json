@@ -10,7 +10,7 @@
     {
       "name": "vibe-guild",
       "source": "./plugins/vibe-guild",
-      "description": "One class, one charm, one autonomous battle per meaningful turn. Procedural loot, elite rivals and a guild card. Play stays local; no tokens spent on play."
+      "description": "One class, one charm, three omen reels, one autonomous battle per meaningful turn. Procedural loot, elite rivals and a guild card. Play stays local; no tokens spent on play."
     }
   ]
 }

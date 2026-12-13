@@ -1,6 +1,6 @@
 import { battleOf } from './battle'
 import { leanOf } from './classes'
-import { charmOf } from './loot'
+import { activeLuck, charmOf } from './loot'
 import { rollOf } from './rng'
 import { cloneSave, isLevelReady } from './save'
 import type { Action, Charm, ClassName, GuildSave, TurnResult } from './types'
@@ -35,7 +35,7 @@ export function applyTurn(save: GuildSave, actions: readonly Action[], seed: str
   let drop: Charm | null = null
 
   if (dropped) {
-    drop = charmOf(`${seed}:charm`, battle.rival.elite)
+    drop = charmOf(`${seed}:charm`, battle.rival.elite, activeLuck(save.hero.charm, save.hero.className))
     next.pity = 0
   } else {
     next.pity = pity

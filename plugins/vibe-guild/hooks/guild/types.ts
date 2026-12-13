@@ -1,5 +1,5 @@
 export type ClassName = 'Warrior' | 'Rogue' | 'Mage'
-export type Rarity = 'common' | 'rare' | 'epic'
+export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
 
 /** One work deed read from a tool call. */
@@ -32,6 +32,10 @@ export type Charm = {
   power: number
   xp: number
   tie: boolean
+  /** Extra chance per omen reel, 0 to 0.25. Only applies on a class match. */
+  luck: number
+  /** The table chance of this rarity at the moment it dropped, 0 to 1. */
+  dropChance: number
 }
 
 export type Hero = {
@@ -63,11 +67,16 @@ export type Rival = {
 
 export type Battle = {
   won: boolean
+  heroClass: ClassName
   rival: Rival
   heroPower: number
   rivalPower: number
   xp: number
   line: string
+  /** Three omen reels. A hit adds +1 power; three hits add +2 more. */
+  reels: [boolean, boolean, boolean]
+  reelBonus: number
+  hitChance: number
 }
 
 export type TurnResult = {

@@ -1,5 +1,7 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
+import type { ClassName } from '../../plugins/vibe-guild/hooks/guild/types'
+
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
 
@@ -32,16 +34,22 @@ export type CharmView = {
   power: number
   xp: number
   tie: boolean
+  luck: number
+  dropChance: number
   effect: string
 }
 
 export type BattleView = {
   won: boolean
+  heroClass: ClassName
   line: string
   xp: number
   rivalClass: string
   rivalPower: number
   elite: boolean
+  reels: boolean[]
+  reelBonus: number
+  hitChance: number
 }
 
 export type HeroView = {

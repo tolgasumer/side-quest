@@ -1,5 +1,5 @@
 import type { Charm, GuildSave } from './types'
-import { charmEffectText } from './loot'
+import { chanceText, charmEffectText, oneInText } from './loot'
 import type { Options } from './settings'
 import { CARD_WIDTH } from './constants'
 import { commaOf, fit } from './text'
@@ -33,6 +33,7 @@ function asciiOf(text: string): string {
   return text
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/·/g, '-')
     .replace(/[^\x20-\x7e]/gu, '?')
 }
 
@@ -54,12 +55,21 @@ export function repoNameOf(cwd: string): string | null {
 function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
-  const effect = `${charm.rarity} · ${charm.className} · ${charmEffectText(charm)}`
-
-  return [
+  const effect = `${charm.rarity} · ${charm.className} · ${charmEffectText(charm, false)}`
+  const rows = [
     lineOf(`${labelOf('Charm')}  ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
   ]
+
+  if ((charm.luck ?? 0) > 0) {
+    rows.push(lineOf(`         +${Math.round(charm.luck * 100)}% reel odds`, width))
+  }
+
+  if (charm.dropChance > 0) {
+    rows.push(lineOf(asciiOf(`         drop ${chanceText(charm.dropChance)} · ${oneInText(charm.dropChance)}`), width))
+  }
+
+  return rows
 }
 
 /** A shareable guild card, plain ASCII so it pastes anywhere. */

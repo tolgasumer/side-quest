@@ -1,0 +1,18 @@
+# Tools
+
+- `build_docs.mjs` builds `docs/index.html` and the static field card. Run it with
+  `--check` to typecheck, test and validate the plugin first.
+- `make_icon.py` regenerates the guild crest with Pillow.
+- `sim_slots.ts` runs the balance simulation against the real engine.
+
+## Balance simulation
+
+The OpenCode dev dependencies include esbuild. From the repository root:
+
+```powershell
+.\opencode\node_modules\.bin\esbuild.cmd tools/sim_slots.ts --bundle --platform=node --format=esm --outfile=tools/.sim_slots.mjs
+node tools/.sim_slots.mjs 2000 120
+```
+
+The output reports the win rate, average level, average drops and mythic count
+over 2,000 sessions of 120 meaningful turns. The target band is roughly 60–70%.

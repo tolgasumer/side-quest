@@ -1,5 +1,5 @@
 import { CLASS_ORDER } from './classes'
-import { charmEffectText } from './loot'
+import { chanceText, charmEffectText } from './loot'
 import type { ClassName, GuildSave } from './types'
 import type { Options } from './settings'
 
@@ -11,7 +11,7 @@ export type GuildPostcard = {
   pwr: number
   w: number
   l: number
-  ch?: { n: string; c: ClassName; r: string; e: string }
+  ch?: { n: string; c: ClassName; r: string; e: string; d?: string }
   k?: string
   p?: string
 }
@@ -156,6 +156,7 @@ export function postcardOf(save: GuildSave, options: Options, repo: string | nul
       c: hero.charm.className,
       r: hero.charm.rarity,
       e: charmEffectText(hero.charm),
+      d: chanceText(hero.charm.dropChance),
     }
   }
 
@@ -203,6 +204,7 @@ export function decodePostcard(code: string): GuildPostcard | null {
   const charmRaw = typeof record.ch === 'object' && record.ch !== null ? (record.ch as Record<string, unknown>) : null
   const charmClass = charmRaw === null ? null : classNameOf(charmRaw.c)
   const charmName = charmRaw === null ? '' : cleanText(charmRaw.n, 64)
+  const charmChance = charmRaw === null ? '' : cleanText(charmRaw.d, 16)
   const charm: GuildPostcard['ch'] =
     charmRaw !== null && charmClass !== null && charmName !== ''
       ? {
@@ -210,6 +212,7 @@ export function decodePostcard(code: string): GuildPostcard | null {
           c: charmClass,
           r: typeof charmRaw.r === 'string' ? charmRaw.r.slice(0, 12) : 'common',
           e: cleanText(charmRaw.e, 64),
+          ...(charmChance === '' ? {} : { d: charmChance }),
         }
       : undefined
 

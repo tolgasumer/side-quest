@@ -113,6 +113,7 @@ test('a meaningful edit fights one battle and draws the guild band', async ($, o
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await ui.find({ type: 'Text', text: /WIN|LOSS/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /🎰/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Warrior Lv\.0/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /\/6 XP/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()

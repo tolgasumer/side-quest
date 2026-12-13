@@ -3,11 +3,13 @@
 A tiny class-and-loot game for the work you already do in Claude Code.
 
 Every meaningful turn sends your class into one automatic battle. Wins and losses
-grant XP. A full bar becomes a class choice. Battles can drop a procedurally named
-charm, and every fifth level is an elite with a guaranteed rare or epic drop.
+grant XP. A full bar becomes a class choice. Each fight spins three omen reels:
+every class sigil adds +1 power, and three add +2 more. Battles can drop a
+procedurally named charm, and every fifth level is an elite with a guaranteed rare
+or better drop.
 
-One class, one charm, one bar. No pets, no collection, no retirement, no second
-currency. No model calls, no network, no tokens spent on play.
+One class, one charm, one bar, three reels. No pets, no collection, no retirement,
+no second currency. No model calls, no network, no tokens spent on play.
 
 ## Requirements
 
@@ -54,7 +56,9 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 - A question-only or read-only turn rests.
 - Win: 2 XP plus any charm bonus. Loss: 1 XP. Losing never blocks progress.
 - A full bar pauses the battle until you choose a class.
-- Every fifth level is an elite: more power, guaranteed rare or epic loot.
+- Every fifth level is an elite: more power, guaranteed rare or better loot.
+- **Omen reels:** each class sigil adds +1 power; three sigils add +2 more.
+- A matching charm with **luck** raises the hit chance. The rival keeps a fixed guard.
 
 ## Classes
 
@@ -73,13 +77,22 @@ One charm slot. Charms are generated from a seed: a name, a rarity, a class and 
 one-line effect. A charm only works while your class matches its class. A better
 charm can tempt a class switch at the next level.
 
-Examples:
+Rarities are **common, rare, epic and mythic**. Mythic sits at a **0.007%** table
+chance (higher from an elite). Every charm remembers the chance it dropped at, so
+the pane and the guild card can show the flex line:
 
 ```text
-Gleaming Ember Blade of Grit    common  Warrior  +1 power
-Stormy Copper Staff of the Tide rare    Mage     +2 power
-Vicious Glass Dagger of Haste   epic    Rogue    wins ties
+Gleaming Ember Blade of Grit     common  Warrior  +1 power          drop 50%
+Stormy Copper Staff of the Tide  rare    Mage     +2 power          drop 25%
+Vicious Glass Dagger of Haste    epic    Rogue    wins ties         drop 10%
+Gilded Iron Gauntlet of the Tide mythic  Warrior  +2 power, +2 XP   drop 0.007%
 ```
+
+A luck charm adds reel odds while your class matches: `+5%` common, `+10%` rare,
+`+15%` epic and `+20%` mythic. The odds cap at 75% per reel.
+
+The guild pane and `/card` print the charm's table chance and a one-in-N line, so
+a mythic has something to flex.
 
 ## OpenCode
 

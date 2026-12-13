@@ -5,12 +5,20 @@ export const SCHEMA_VERSION = 1
 export const START_POWER = 4
 export const START_THRESHOLD = 6
 
-const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic']
+const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
 
 function whole(value: unknown, fallback: number, min = 0, max = Number.MAX_SAFE_INTEGER): number {
   const number = typeof value === 'number' && Number.isFinite(value) ? Math.floor(value) : fallback
 
   return Math.min(max, Math.max(min, number))
+}
+
+function fraction(value: unknown, fallback: number, min = 0, max = 1, digits = 2): number {
+  const number = typeof value === 'number' && Number.isFinite(value) ? value : fallback
+  const safe = Math.min(max, Math.max(min, number))
+  const factor = 10 ** digits
+
+  return Math.round(safe * factor) / factor
 }
 
 function classOf(value: unknown, fallback: ClassName = 'Warrior'): ClassName {
@@ -37,6 +45,8 @@ function charmOf(value: unknown): Charm | null {
     power: whole(source.power, 0, 0, 5),
     xp: whole(source.xp, 0, 0, 5),
     tie: source.tie === true,
+    luck: fraction(source.luck, 0, 0, 0.25),
+    dropChance: fraction(source.dropChance, 0, 0, 1, 6),
   }
 }
 

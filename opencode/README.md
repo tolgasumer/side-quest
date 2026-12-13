@@ -8,10 +8,13 @@ the Claude Code plugin.
 - Tracks OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
 - Fights one automatic battle per meaningful turn: edits train Mage, passing tests
   Rogue, commits and big deletions Warrior.
+- Spins three omen reels per battle: +1 power per class sigil, +2 more on a triple.
 - Grants XP on the turn boundary (`session.idle`): win 2 plus charm bonus, loss 1.
 - Pauses battles on a full bar until you choose Warrior, Rogue or Mage.
 - Drops one procedurally named, class-specific charm; equip or discard it.
-- Makes every fifth level an elite with a guaranteed rare or epic drop.
+- Makes every fifth level an elite with a guaranteed rare or better drop.
+- Gives charms a luck affix that raises reel odds, and shows each charm's drop
+  chance and one-in-N line.
 - Shows a one-line band and a guild panel in the TUI.
 - Ships the Desktop GUI: a composer pill, the guild panel, `/guild` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-guild`

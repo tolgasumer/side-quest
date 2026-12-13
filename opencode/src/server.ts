@@ -85,6 +85,8 @@ const charmView = (charm: Charm | null): CharmView | null =>
         power: charm.power,
         xp: charm.xp,
         tie: charm.tie,
+        luck: charm.luck ?? 0,
+        dropChance: charm.dropChance ?? 0,
         effect: charmEffectText(charm),
       }
 
@@ -93,11 +95,15 @@ const battleView = (battle: Battle | null): BattleView | null =>
     ? null
     : {
         won: battle.won,
+        heroClass: battle.heroClass,
         line: battle.line,
         xp: battle.xp,
         rivalClass: battle.rival.className,
         rivalPower: battle.rivalPower,
         elite: battle.rival.elite,
+        reels: [...battle.reels],
+        reelBonus: battle.reelBonus,
+        hitChance: battle.hitChance,
       }
 
 export default Plugin.define({

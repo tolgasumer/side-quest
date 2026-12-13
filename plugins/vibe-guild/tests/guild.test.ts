@@ -1,10 +1,12 @@
 import { expect, test } from 'claude-code/testing'
 
 import { battleOf, rivalOf } from '../hooks/guild/battle'
-import { beats, classOfAction, leanOf } from '../hooks/guild/classes'
+import { cardText } from '../hooks/guild/card'
+import { beats, classOfAction, leanOf, CLASS_ORDER } from '../hooks/guild/classes'
 import { applyTurn, chooseClass, discardCharm, equipCharm, heroPowerOf } from '../hooks/guild/engine'
-import { activePower, activeTie, activeXp, charmEffectText, charmOf } from '../hooks/guild/loot'
+import { activeLuck, activePower, activeTie, activeXp, chanceText, charmEffectText, charmOf, oneInText } from '../hooks/guild/loot'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/guild/postcard'
+import { reelText } from '../hooks/guild/reels'
 import { defaultSave, mergeSaves, normalizeSave, isLevelReady } from '../hooks/guild/save'
 import { optionsOf } from '../hooks/guild/settings'
 import type { Action, ActionKind } from '../hooks/guild/types'
@@ -50,7 +52,8 @@ test('charms are procedural, deterministic and class-specific', () => {
   expect(first).toEqual(second)
   expect(first.name.length).toBeGreaterThan(8)
   expect(['Warrior', 'Rogue', 'Mage']).toContain(first.className)
-  expect(['common', 'rare', 'epic']).toContain(first.rarity)
+  expect(['common', 'rare', 'epic', 'mythic']).toContain(first.rarity)
+  expect(first.dropChance).toBeGreaterThan(0)
   expect(charmEffectText(first).length).toBeGreaterThan(0)
   expect(activePower(first, first.className)).toBe(first.power)
   expect(activePower(first, first.className === 'Warrior' ? 'Mage' : 'Warrior')).toBe(0)
@@ -65,11 +68,106 @@ test('an elite drop is never common', () => {
   }
 })
 
+test('a mythic carries its real table chance for the flex line', () => {
+  const charm = charmOf('mythic-6950:charm')
+
+  expect(charm.rarity).toBe('mythic')
+  expect(charm.dropChance).toBe(0.00007)
+  expect(chanceText(charm.dropChance)).toBe('0.007%')
+  expect(oneInText(charm.dropChance)).toBe('1 in 14,286')
+  expect(charmEffectText(charm).length).toBeGreaterThan(0)
+})
+
+test('the omen reels are deterministic and add the bounded bonus', () => {
+  const hero = defaultSave(AT).hero
+  hero.className = 'Mage'
+  hero.power = 10
+
+  const first = battleOf(hero, null, 'reel-seed')
+  const second = battleOf(hero, null, 'reel-seed')
+  const hits = first.reels.filter(hit => hit).length
+
+  expect(first.reels).toEqual(second.reels)
+  expect(first.reels).toHaveLength(3)
+  expect(first.reelBonus).toBe(hits === 3 ? 5 : hits)
+  expect(first.hitChance).toBe(0.5)
+  expect(reelText('Mage', first.reels)).toHaveLength(3)
+})
+
+test('a matching luck charm raises the reel odds; a mismatch does not', () => {
+  const hero = defaultSave(AT).hero
+  hero.className = 'Rogue'
+  hero.charm = { id: 'lucky', name: 'Lucky Dagger', className: 'Rogue', rarity: 'rare', power: 1, xp: 0, tie: false, luck: 0.15, dropChance: 0.35 }
+
+  expect(activeLuck(hero.charm, 'Rogue')).toBe(0.15)
+  expect(battleOf(hero, null, 'luck-seed').hitChance).toBe(0.65)
+
+  hero.className = 'Mage'
+  expect(activeLuck(hero.charm, 'Mage')).toBe(0)
+  expect(battleOf(hero, null, 'luck-seed').hitChance).toBe(0.5)
+})
+
+test('luck appears on some charms and is clamped by the save', () => {
+  let lucky = null
+
+  for (let index = 0; index < 400 && lucky === null; index += 1) {
+    const charm = charmOf(`luck-${index}:charm`)
+
+    if (charm.luck > 0) lucky = charm
+  }
+
+  expect(lucky).not.toBeNull()
+  expect(charmEffectText(lucky!)).toContain('% reel odds')
+
+  const raw = normalizeSave(
+    {
+      schemaVersion: 1,
+      hero: {
+        className: 'Mage',
+        charm: { name: 'Clamped Orb', className: 'Mage', rarity: 'epic', luck: 9, dropChance: 0.00007 },
+      },
+    },
+    AT,
+  )
+
+  expect(raw.hero.charm?.luck).toBe(0.25)
+  expect(raw.hero.charm?.dropChance).toBe(0.00007)
+})
+
+test('the rival has a fixed guard instead of a hidden power roll', () => {
+  expect(rivalOf('guard-seed', 0).power).toBe(8)
+  expect(rivalOf('guard-seed', 5).power).toBe(22)
+  expect(rivalOf('guard-seed', 5).elite).toBe(true)
+})
+
+test('the tuned reels stay in the target win band', () => {
+  let wins = 0
+  let battles = 0
+
+  for (let level = 0; level < 16; level += 1) {
+    for (let index = 0; index < 200; index += 1) {
+      const save = defaultSave(AT)
+      save.hero.level = level
+      save.hero.power = 4 + level * 3
+      save.hero.className = CLASS_ORDER[index % CLASS_ORDER.length] ?? 'Warrior'
+
+      const battle = battleOf(save.hero, save.hero.className, `balance:${level}:${index}`)
+      wins += battle.won ? 1 : 0
+      battles += 1
+    }
+  }
+
+  const rate = wins / battles
+
+  expect(rate).toBeGreaterThan(0.6)
+  expect(rate).toBeLessThan(0.75)
+})
+
 test('a class edge, the lean and a matching charm all add to the hero', () => {
   const save = defaultSave(AT)
   save.hero.className = 'Warrior'
   save.hero.power = 10
-  save.hero.charm = { id: 'c', name: 'Test Blade', className: 'Warrior', rarity: 'rare', power: 2, xp: 0, tie: false }
+  save.hero.charm = { id: 'c', name: 'Test Blade', className: 'Warrior', rarity: 'rare', power: 2, xp: 0, tie: false, luck: 0, dropChance: 0.35 }
 
   const battle = battleOf(save.hero, 'Warrior', 'seed')
   expect(battle.heroPower).toBeGreaterThanOrEqual(13)
@@ -78,11 +176,12 @@ test('a class edge, the lean and a matching charm all add to the hero', () => {
 
 test('a Rogue wins an exact tie; another class does not', () => {
   const rival = rivalOf('tie-seed', 0)
+  const reelBonus = battleOf(defaultSave(AT).hero, null, 'tie-seed').reelBonus
 
   function tiedHero(className: 'Warrior' | 'Rogue' | 'Mage') {
     const hero = defaultSave(AT).hero
     hero.className = className
-    hero.power = rival.power + (beats(rival.className, className) ? 3 : 0) - (beats(className, rival.className) ? 3 : 0)
+    hero.power = rival.power + (beats(rival.className, className) ? 3 : 0) - (beats(className, rival.className) ? 3 : 0) - reelBonus
 
     return hero
   }
@@ -114,7 +213,7 @@ test('a full bar turns into a class choice with the lean bonus', () => {
   const save = defaultSave(AT)
   save.hero.xp = save.hero.threshold
   save.hero.power = 10
-  save.hero.charm = { id: 'c', name: 'Test Blade', className: 'Mage', rarity: 'common', power: 1, xp: 0, tie: false }
+  save.hero.charm = { id: 'c', name: 'Test Blade', className: 'Mage', rarity: 'common', power: 1, xp: 0, tie: false, luck: 0, dropChance: 0.5 }
 
   const next = chooseClass(save, 'Mage', 'Mage', AT + 1)
 
@@ -186,14 +285,37 @@ test('a guild postcard round-trips the class, charm and record', () => {
     power: 2,
     xp: 0,
     tie: false,
+    luck: 0,
+    dropChance: 0.0005,
   }
 
   const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
   const code = encodePostcard(card)
 
+  expect(card.ch?.d).toBe('0.05%')
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
   expect(decodePostcard('nope')).toBeNull()
+})
+
+test('the ASCII guild card prints the charm drop chance', () => {
+  const save = defaultSave(AT)
+  save.hero.charm = {
+    id: 'mythic',
+    name: 'Gilded Iron Gauntlet of the Tide',
+    className: 'Warrior',
+    rarity: 'mythic',
+    power: 2,
+    xp: 2,
+    tie: false,
+    luck: 0.2,
+    dropChance: 0.00007,
+  }
+
+  const text = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+
+  expect(text).toContain('drop 0.007%')
+  expect(text).toContain('1 in 14,286')
 })
 
 test('the further save wins a merge, and the record keeps the largest counts', () => {

@@ -5,6 +5,8 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 
 import { barOf } from '../../plugins/vibe-guild/hooks/guild/text'
+import { chanceText, oneInText } from '../../plugins/vibe-guild/hooks/guild/loot'
+import { reelText } from '../../plugins/vibe-guild/hooks/guild/reels'
 import { VibeGuildRpc, type GuildCard, type GuildState } from './rpc'
 
 type GuildClient = {
@@ -30,6 +32,12 @@ const guildTab: HostPanelTab = {
 
 function barOfState(state: GuildState): string {
   return barOf(state.hero.xp / state.hero.threshold, 8, state.options.glyphs === 'ascii')
+}
+
+function reelStripOf(state: GuildState, battle: NonNullable<GuildState['lastBattle']>): string {
+  const strip = reelText(battle.heroClass, battle.reels, state.options.glyphs === 'ascii')
+
+  return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -68,10 +76,15 @@ function GuildPanel(props: {
                 ? 'No charm equipped'
                 : `${state().charm?.name} · ${state().charm?.className} · ${state().charm?.effect}`}
             </div>
+            <Show when={(state().charm?.dropChance ?? 0) > 0}>
+              <div style={{ opacity: .55, 'font-size': '11px' }}>
+                {`${state().charm?.rarity} · drop ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)}`}
+              </div>
+            </Show>
             <Show when={state().lastBattle}>
               {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                 <div style={{ color: battle().won ? '#8ee6a8' : '#ff8b9a', 'font-size': '12px' }}>
-                  {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${battle().line} · +${battle().xp} XP`}
+                  {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())} · ${battle().line} · +${battle().xp} XP`}
                 </div>
               )}
             </Show>
@@ -79,7 +92,8 @@ function GuildPanel(props: {
               {(drop: () => NonNullable<GuildState['drop']>) => (
                 <div style={{ border: '1px solid rgba(255,214,107,.35)', 'border-radius': '10px', padding: '9px 10px', background: 'rgba(255,214,107,.06)' }}>
                   <div style={{ 'font-weight': 700 }}>{`New charm · ${drop().name}`}</div>
-                  <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().className} · ${drop().effect}`}</div>
+                  <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().rarity} · ${drop().className} · ${drop().effect}`}</div>
+                  <div style={{ opacity: .55, 'font-size': '11px' }}>{`Drop ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)}`}</div>
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '7px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
                     <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
@@ -99,7 +113,7 @@ function GuildPanel(props: {
               </div>
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              Commits train Warrior. Tests train Rogue. Edits train Mage. Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels.
+              Commits train Warrior. Tests train Rogue. Edits train Mage. Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels. Omen reels add +1 power per hit; three add +2 more.
             </div>
           </>
         )}

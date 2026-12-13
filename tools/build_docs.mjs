@@ -131,7 +131,7 @@ const payload = {
       pwr: 14,
       w: 18,
       l: 4,
-      ch: { n: 'Gleaming Ember Blade of Grit', c: 'Warrior', r: 'rare', e: '+2 power' },
+      ch: { n: 'Gilded Iron Gauntlet of the Tide', c: 'Warrior', r: 'mythic', e: '+2 power · +2 XP on wins', d: '0.007%' },
       k: 'You',
       p: 'repo',
     }),

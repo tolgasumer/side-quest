@@ -5,7 +5,8 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { CLASS_MOVES, CLASS_ORDER, CLASS_STATS } from './classes'
 import { heroPowerOf } from './engine'
-import { charmEffectText } from './loot'
+import { chanceText, charmEffectText, oneInText } from './loot'
+import { reelText } from './reels'
 import { isLevelReady } from './save'
 import type { Options } from './settings'
 import { barOf } from './text'
@@ -29,16 +30,24 @@ const RARITY_COLORS: Record<Charm['rarity'], string> = {
   common: 'inactive',
   rare: 'suggestion',
   epic: 'merged',
+  mythic: 'warning',
 }
 
 const RARITY_LABELS: Record<Charm['rarity'], string> = {
   common: 'common',
   rare: 'rare',
   epic: 'epic',
+  mythic: 'mythic',
 }
 
 function markOf(options: Options): string {
   return options.glyphs === 'ascii' ? '*' : '✦'
+}
+
+function reelStripOf(battle: Battle, options: Options): string {
+  const strip = reelText(battle.heroClass, battle.reels, options.glyphs === 'ascii')
+
+  return options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
 }
 
 function xpBarOf(hero: GuildSave['hero'], options: Options): string {
@@ -72,16 +81,23 @@ export function bandView(
       {theirs}
       {lastBattle === null ? null : (
         <Text color={lastBattle.won ? 'success' : 'error'} wrap="truncate-end">
-          {`${lastBattle.won ? 'WIN' : 'LOSS'} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+          {`${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)} · ${lastBattle.line} · +${lastBattle.xp} XP`}
         </Text>
       )}
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${drop.name} · ${drop.className} · ${charmEffectText(drop)}`}
+          {`${mark} ${drop.name} · ${RARITY_LABELS[drop.rarity]} ${chanceText(drop.dropChance)} · ${drop.className} · ${charmEffectText(drop)}`}
         </Text>
       )}
-      {ready ? <Text color="warning">Level ready · /guild choose</Text> : null}
-      {drop === null ? null : <Text color="warning">Charm ready · /guild equip or discard</Text>}
+      {ready || drop !== null ? (
+        <Text color="warning">
+          {ready && drop !== null
+            ? 'Level and charm ready · /guild'
+            : ready
+              ? 'Level ready · /guild choose'
+              : 'Charm ready · /guild equip or discard'}
+        </Text>
+      ) : null}
       <Text wrap="truncate-end">{`${hero.className} Lv.${hero.level} · power ${power} · ${xpBarOf(hero, options)} ${hero.xp}/${hero.threshold} XP`}</Text>
     </Box>
   )
@@ -127,6 +143,9 @@ export function paneView(
         <Text color={hero.charm === null ? undefined : RARITY_COLORS[hero.charm.rarity]}>
           {`${mark} ${charmLine(hero.charm)}`}
         </Text>
+        {hero.charm !== null && hero.charm.dropChance > 0 ? (
+          <Text dimColor>{`${RARITY_LABELS[hero.charm.rarity]} · drop ${chanceText(hero.charm.dropChance)} · ${oneInText(hero.charm.dropChance)}`}</Text>
+        ) : null}
         {hero.charm !== null && hero.charm.className !== hero.className ? (
           <Text dimColor>{`Switch to ${hero.charm.className} to use it.`}</Text>
         ) : null}
@@ -134,7 +153,7 @@ export function paneView(
 
       {lastBattle === null ? null : (
         <Text color={lastBattle.won ? 'success' : 'error'}>
-          {`Last: ${lastBattle.won ? 'WIN' : 'LOSS'} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+          {`Last: ${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)} · ${lastBattle.line} · +${lastBattle.xp} XP`}
         </Text>
       )}
 
@@ -157,6 +176,7 @@ export function paneView(
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Commits train Warrior. Tests train Rogue. Edits train Mage.</Text>
         <Text dimColor>Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels.</Text>
+        <Text dimColor>Omen reels add +1 power per hit; three add +2 more.</Text>
       </Box>
     </Box>
   )
@@ -178,6 +198,7 @@ function dropBox(
       <Text bold color={RARITY_COLORS[drop.rarity]}>{`New charm · ${RARITY_LABELS[drop.rarity]}`}</Text>
       <Text>{`${markOf(options)} ${drop.name}`}</Text>
       <Text dimColor>{`${drop.className} · ${charmEffectText(drop)}`}</Text>
+      <Text dimColor>{`Drop ${chanceText(drop.dropChance)} · ${oneInText(drop.dropChance)}`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>

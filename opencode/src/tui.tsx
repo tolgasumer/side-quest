@@ -4,6 +4,8 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { barOf } from '../../plugins/vibe-guild/hooks/guild/text'
+import { chanceText, oneInText } from '../../plugins/vibe-guild/hooks/guild/loot'
+import { reelText } from '../../plugins/vibe-guild/hooks/guild/reels'
 import { VibeGuildRpc, type GuildCard, type GuildState } from './rpc'
 
 type PanelInput = {
@@ -32,6 +34,12 @@ function barOfState(state: GuildState): string {
   return barOf(state.hero.xp / state.hero.threshold, 8, state.options.glyphs === 'ascii')
 }
 
+function reelStripOf(state: GuildState, battle: NonNullable<GuildState['lastBattle']>): string {
+  const strip = reelText(battle.heroClass, battle.reels, state.options.glyphs === 'ascii')
+
+  return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
+}
+
 function Band(props: { state: GuildState | null }) {
   return (
     <box flexDirection="column">
@@ -41,13 +49,13 @@ function Band(props: { state: GuildState | null }) {
             <Show when={state().lastBattle}>
               {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                 <text fg={battle().won ? '#8ee6a8' : '#ff8b9a'}>
-                  {`${battle().won ? 'WIN' : 'LOSS'} ${battle().line} · +${battle().xp} XP`}
+                  {`${battle().won ? 'WIN' : 'LOSS'} ${reelStripOf(state(), battle())} ${battle().line} · +${battle().xp} XP`}
                 </text>
               )}
             </Show>
             <Show when={state().drop}>
               {(drop: () => NonNullable<GuildState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().className}`}</text>
+                <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().levelReady}>
@@ -81,10 +89,13 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
                   ? 'No charm equipped'
                   : `${state().charm?.name} · ${state().charm?.className} · ${state().charm?.effect}`}
               </text>
+              <Show when={(state().charm?.dropChance ?? 0) > 0}>
+                <text>{`${state().charm?.rarity} · drop ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)}`}</text>
+              </Show>
               <Show when={state().lastBattle}>
                 {(battle: () => NonNullable<GuildState['lastBattle']>) => (
                   <text fg={battle().won ? '#8ee6a8' : '#ff8b9a'}>
-                    {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${battle().line}`}
+                    {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())} · ${battle().line}`}
                   </text>
                 )}
               </Show>
@@ -92,7 +103,8 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
                 {(drop: () => NonNullable<GuildState['drop']>) => (
                   <box flexDirection="column">
                     <text fg="#ffd66b">{`New charm: ${drop().name}`}</text>
-                    <text>{`${drop().className} · ${drop().effect}`}</text>
+                    <text>{`${drop().rarity} · ${drop().className} · ${drop().effect}`}</text>
+                    <text>{`Drop ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)}`}</text>
                     <text>/guild equip or /guild discard</text>
                   </box>
                 )}
@@ -105,6 +117,7 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
               </Show>
               <text>Commits train Warrior. Tests train Rogue. Edits train Mage.</text>
               <text>Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels.</text>
+              <text>Omen reels add +1 power per hit; three add +2 more.</text>
             </>
           )}
         </Show>
