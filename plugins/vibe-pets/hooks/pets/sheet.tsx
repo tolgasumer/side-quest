@@ -179,8 +179,8 @@ function familiarTab(
   if (familiar === null) {
     return (
       <Box flexDirection="column">
-        <Text bold>Your guide is empty.</Text>
-        <Text dimColor>A starter appears when the save store is available.</Text>
+        <Text bold>No pets yet.</Text>
+        <Text dimColor>A starter arrives with your first project.</Text>
       </Box>
     )
   }
@@ -311,7 +311,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
       {`Found ${commaOf(found)} / ${commaOf(total)}  ${barOf(found / total, 12, options.glyphs)}`}
     </Text>,
     <Text key="guide-types" dimColor wrap="truncate-end">{`Types  ${types}`}</Text>,
-    <Text key="guide-hint" dimColor>{`duplicates add stars`}</Text>,
+    <Text key="guide-hint" dimColor>{`duplicates grow them up`}</Text>,
   ]
 
   for (const species of ordered) {
@@ -338,7 +338,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
           <Text color={RARITY_COLORS[species.rarity]}>
             {`${icon} ${fit(petNameOf(owned, species), 8)} `}
           </Text>
-          <Text color={AFFINITY_COLORS[species.affinity]}>{`${fit(AFFINITY_LABELS[species.affinity], 6)} `}</Text>
+          <Text dimColor>{`${fit(AFFINITY_LABELS[species.affinity], 6)} `}</Text>
           <Text color={RARITY_COLORS[species.rarity]}>{starsOf(owned.stars, options.glyphs)} </Text>
           {isActive ? (
             <Text color="success">active</Text>
@@ -357,7 +357,7 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
       <Box key={species.id}>
         <Text color={RARITY_COLORS[species.rarity]}>{`${icon} ${fit(petNameOf(owned, species), 16)}`}</Text>
         <Text dimColor>{` ${fit(RARITY_LABELS[species.rarity], 9)}`}</Text>
-        <Text color={AFFINITY_COLORS[species.affinity]}>{` ${fit(AFFINITY_LABELS[species.affinity], 7)}`}</Text>
+        <Text dimColor>{` ${fit(AFFINITY_LABELS[species.affinity], 7)}`}</Text>
         <Text dimColor>{` ${starsOf(owned.stars, options.glyphs)}  `}</Text>
         <Text color="suggestion">{stageMark === '' ? '  ' : `${stageMark} `}</Text>
         {isActive ? (

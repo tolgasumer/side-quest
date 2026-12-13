@@ -228,7 +228,7 @@ function GuideTab(props: { state: VibePetsState }) {
           )}
         </For>
       </box>
-      <text>duplicates add stars</text>
+      <text>duplicates grow them up</text>
       <For each={props.state.guide}>
         {entry => (
           <text fg={entry.owned ? inkOf(entry.rarity) : undefined}>
@@ -379,7 +379,7 @@ export default Plugin.define({
       if (next === 'card' && isFresh) void loadCard()
 
       if (!context.ui.panel.open('vibe-pets.guide')) {
-        context.ui.toast.show({ message: 'Open a session to view Vibe Pets', variant: 'info' })
+        context.ui.toast.show({ message: 'Open a session first.', variant: 'info' })
       }
     }
 

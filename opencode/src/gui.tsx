@@ -180,6 +180,7 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
 
   return (
     <div
+      class="vp-rise"
       style={{
         position: 'relative',
         display: 'flex',
@@ -260,7 +261,7 @@ function FamiliarTab(props: { state: VibePetsState }) {
   const ink = () => inkOf(familiar()?.rarity)
 
   return (
-    <Show when={familiar()} fallback={<p style={{ opacity: .65 }}>No pet yet. Work fills the egg.</p>}>
+    <Show when={familiar()} fallback={<p style={{ opacity: .65 }}>No pets yet. Work fills the egg.</p>}>
       {(pet: () => NonNullable<VibePetsState['familiar']>) => (
         <div style={{ display: 'flex', gap: '16px', 'align-items': 'center' }}>
           <div
@@ -302,6 +303,7 @@ function FamiliarTab(props: { state: VibePetsState }) {
 function KeepsakeBox(props: { keepsake: KeepsakeView; onPick: (id: string) => void }) {
   return (
     <div
+      class="vp-fade"
       style={{
         border: '1px solid rgba(255,214,107,.35)',
         background: 'rgba(255,214,107,.06)',
@@ -353,6 +355,7 @@ function VisitorBox(props: { visitor: VisitorView; glyphs: 'emoji' | 'ascii'; on
 
   return (
     <div
+      class="vp-fade"
       style={{
         border: '1px solid rgba(255,255,255,.14)',
         background: 'rgba(255,255,255,.03)',
@@ -460,7 +463,7 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
   return (
     <div style={{ display: 'flex', 'flex-direction': 'column', gap: '5px' }}>
       <p style={{ opacity: .65, 'font-size': '12px', margin: '0 0 4px' }}>
-        Found {props.state.found} / {props.state.total} — duplicates add stars
+        Found {props.state.found} / {props.state.total} — duplicates grow them up
       </p>
       <div style={{ display: 'flex', gap: '7px', 'align-items': 'baseline', 'font-size': '11px', 'flex-wrap': 'wrap' }}>
         <span style={{ opacity: .55 }}>Types</span>
@@ -493,7 +496,7 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
             >
               {entry.owned ? entry.name : '???'}
             </span>
-            <span style={{ color: typeInkOf(entry.affinityID), opacity: .8, 'font-size': '11px' }}>
+            <span style={{ color: 'inherit', opacity: .55, 'font-size': '11px' }}>
               {entry.affinity}
             </span>
             <span style={{ opacity: .7, 'font-size': '11px' }}>
@@ -603,6 +606,21 @@ function VibePetsPanel(props: {
 }) {
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', 'min-width': 0 }}>
+      <style>{`
+        @keyframes vp-rise {
+          from { opacity: 0; transform: translateY(5px) scale(.99); }
+          to { opacity: 1; transform: none; }
+        }
+        @keyframes vp-fade {
+          from { opacity: 0; transform: translateY(3px); }
+          to { opacity: 1; transform: none; }
+        }
+        .vp-rise { animation: vp-rise .32s ease-out both; }
+        .vp-fade { animation: vp-fade .26s ease-out both; }
+        @media (prefers-reduced-motion: reduce) {
+          .vp-rise, .vp-fade { animation: none !important; }
+        }
+      `}</style>
       <Tabs tab={props.tab} onPick={props.onTab} />
       <Show when={props.hatch && props.state}>
         <HatchReveal
