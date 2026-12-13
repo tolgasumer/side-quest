@@ -4,24 +4,18 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 
-import { barOf } from '../../plugins/vibe-guild/hooks/guild/text'
 import { chanceText, oneInText } from '../../plugins/vibe-guild/hooks/guild/loot'
 import { reelText } from '../../plugins/vibe-guild/hooks/guild/reels'
+import { barOf } from '../../plugins/vibe-guild/hooks/guild/text'
 import { VibeGuildRpc, type GuildCard, type GuildState } from './rpc'
 
 type GuildClient = {
   getState(input: Record<string, never>): Promise<GuildState>
-  choose(input: { className: string }): Promise<unknown>
   equip(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
+  pet(input: { species: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<GuildCard>
   events: { on(name: 'changed', handler: () => void): () => void }
-}
-
-const CLASS_INK: Record<string, string> = {
-  Warrior: '#ffb072',
-  Rogue: '#8ee6a8',
-  Mage: '#8fc7ff',
 }
 
 const guildTab: HostPanelTab = {
@@ -31,11 +25,19 @@ const guildTab: HostPanelTab = {
 }
 
 function barOfState(state: GuildState): string {
-  return barOf(state.hero.xp / state.hero.threshold, 8, state.options.glyphs === 'ascii')
+  return barOf(state.pet.xp / state.pet.threshold, 8, state.options.glyphs === 'ascii')
 }
 
-function reelStripOf(state: GuildState, battle: NonNullable<GuildState['lastBattle']>): string {
-  const strip = reelText(battle.heroClass, battle.reels, state.options.glyphs === 'ascii')
+function bossBarOf(state: GuildState): string {
+  return barOf(state.boss.hp / state.boss.maxHp, 10, state.options.glyphs === 'ascii')
+}
+
+function petMark(state: GuildState): string {
+  return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
+}
+
+function reelStripOf(state: GuildState, strike: NonNullable<GuildState['lastStrike']>): string {
+  const strip = reelText(strike.style, strike.reels, state.options.glyphs === 'ascii')
 
   return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
 }
@@ -55,7 +57,6 @@ function buttonStyle(): Record<string, string> {
 
 function GuildPanel(props: {
   state: GuildState | null
-  onChoose: (className: string) => void
   onEquip: () => void
   onDiscard: () => void
 }) {
@@ -65,27 +66,32 @@ function GuildPanel(props: {
       <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Vibe Guild.</span>}>
         {(state: () => GuildState) => (
           <>
-            <div style={{ color: CLASS_INK[state().hero.className], 'font-weight': 700 }}>
-              {`${state().hero.className} · Lv.${state().hero.level} · power ${state().hero.power}`}
+            <div style={{ color: '#ffd66b', 'font-weight': 700 }}>
+              {`${petMark(state())} ${state().pet.species} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
             </div>
-            <div style={{ opacity: .65, 'font-size': '12px' }}>{state().hero.reelRule}</div>
             <div style={{ opacity: .65, 'font-size': '12px' }}>
-              {`${barOfState(state())} ${state().hero.xp}/${state().hero.threshold} XP · ${state().hero.wins}W / ${state().hero.losses}L`}
+              {`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}
+            </div>
+            <div style={{ color: state().boss.elite ? '#ffd66b' : undefined, 'font-weight': 700, 'font-size': '13px' }}>
+              {`Boss ${state().boss.depth}${state().boss.elite ? ' · ELITE' : ''} · ${state().boss.name}`}
+            </div>
+            <div style={{ opacity: .65, 'font-size': '12px' }}>
+              {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
             </div>
             <div style={{ 'font-size': '12px' }}>
               {state().charm === null
                 ? 'No charm equipped'
-                : `${state().charm?.name} · ${state().charm?.className} · ${state().charm?.effect}`}
+                : `${state().charm?.name} · ${state().charm?.style} · ${state().charm?.effect}`}
             </div>
             <Show when={(state().charm?.dropChance ?? 0) > 0}>
               <div style={{ opacity: .55, 'font-size': '11px' }}>
                 {`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}
               </div>
             </Show>
-            <Show when={state().lastBattle}>
-              {(battle: () => NonNullable<GuildState['lastBattle']>) => (
-                <div style={{ color: battle().won ? '#8ee6a8' : '#ff8b9a', 'font-size': '12px' }}>
-                  {`Last: ${battle().won ? 'WIN' : 'LOSS'} · ${reelStripOf(state(), battle())}${battle().note === null ? '' : ` ${battle().note}`} · ${battle().line} · +${battle().xp} XP`}
+            <Show when={state().lastStrike}>
+              {(strike: () => NonNullable<GuildState['lastStrike']>) => (
+                <div style={{ color: strike().killed ? '#8ee6a8' : '#a89bb8', 'font-size': '12px' }}>
+                  {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().bossName} · +${strike().xp} XP`}
                 </div>
               )}
             </Show>
@@ -93,7 +99,7 @@ function GuildPanel(props: {
               {(drop: () => NonNullable<GuildState['drop']>) => (
                 <div style={{ border: '1px solid rgba(255,214,107,.35)', 'border-radius': '10px', padding: '9px 10px', background: 'rgba(255,214,107,.06)' }}>
                   <div style={{ 'font-weight': 700 }}>{`New charm · ${drop().name}`}</div>
-                  <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().rarity} · ${drop().className} · ${drop().effect}`}</div>
+                  <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().rarity} · ${drop().style} · ${drop().effect}`}</div>
                   <div style={{ opacity: .55, 'font-size': '11px' }}>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</div>
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '7px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
@@ -102,19 +108,8 @@ function GuildPanel(props: {
                 </div>
               )}
             </Show>
-            <Show when={state().levelReady}>
-              <div style={{ border: '1px solid rgba(255,214,107,.35)', 'border-radius': '10px', padding: '9px 10px', background: 'rgba(255,214,107,.06)' }}>
-                <div style={{ 'font-weight': 700 }}>Level up</div>
-                <div style={{ opacity: .7, 'font-size': '12px' }}>{`The work lean adds +1 power if you match it.`}</div>
-                <div style={{ display: 'flex', gap: '7px', 'margin-top': '7px', 'flex-wrap': 'wrap' }}>
-                  <button type="button" style={buttonStyle()} onClick={() => props.onChoose('Warrior')}>Warrior</button>
-                  <button type="button" style={buttonStyle()} onClick={() => props.onChoose('Rogue')}>Rogue</button>
-                  <button type="button" style={buttonStyle()} onClick={() => props.onChoose('Mage')}>Mage</button>
-                </div>
-              </div>
-            </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              Commits train Warrior. Tests train Rogue. Edits train Mage. Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels. Omen reels add +1 power per hit; three add +2 more.
+              Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit. /guild pet cat | fox | owl changes the look.
             </div>
           </>
         )}
@@ -148,15 +143,6 @@ export default Plugin.define({
       ctx.layout.open(`${ctx.id}:guild`, session)
     }
 
-    const choose = async (className: string): Promise<void> => {
-      try {
-        await guild.choose({ className })
-        await refresh()
-      } catch {
-        ctx.toast.show({ title: 'Vibe Guild', description: 'Could not choose a class', variant: 'error' })
-      }
-    }
-
     const equip = async (): Promise<void> => {
       try {
         await guild.equip({})
@@ -172,6 +158,15 @@ export default Plugin.define({
         await refresh()
       } catch {
         ctx.toast.show({ title: 'Vibe Guild', description: 'Could not discard the charm', variant: 'error' })
+      }
+    }
+
+    const setPet = async (species: string): Promise<void> => {
+      try {
+        await guild.pet({ species })
+        await refresh()
+      } catch {
+        ctx.toast.show({ title: 'Vibe Guild', description: 'Could not change the pet', variant: 'error' })
       }
     }
 
@@ -198,13 +193,10 @@ export default Plugin.define({
 
         if (current === null) return undefined
 
-        const prompt = current.levelReady || current.drop !== null ? '✦ ' : ''
-        const tone: 'warning' | undefined = current.levelReady ? 'warning' : undefined
-
         return {
-          label: `${prompt}${current.hero.className} Lv.${current.hero.level} · ${barOfState(current)} ${current.hero.xp}/${current.hero.threshold} XP`,
+          label: `${petMark(current)} ${current.pet.species} Lv.${current.pet.level} · ${barOfState(current)} ${current.pet.xp}/${current.pet.threshold} XP`,
           title: 'Vibe Guild',
-          tone,
+          tone: current.drop !== null ? ('warning' as const) : undefined,
           run: open,
         }
       },
@@ -218,9 +210,6 @@ export default Plugin.define({
       render: () => (
         <GuildPanel
           state={state()}
-          onChoose={className => {
-            void choose(className)
-          }}
           onEquip={() => {
             void equip()
           }}
@@ -242,19 +231,6 @@ export default Plugin.define({
         const verb = (words[0] ?? '').toLowerCase()
         const word = (words[1] ?? '').toLowerCase()
 
-        if (verb === 'choose') {
-          const className = words[1] ?? ''
-
-          if (!['Warrior', 'Rogue', 'Mage'].some(name => name.toLowerCase() === word)) {
-            ctx.toast.show({ title: 'Vibe Guild', description: 'Pick Warrior, Rogue or Mage', variant: 'default' })
-
-            return
-          }
-
-          void choose(className)
-          return
-        }
-
         if (verb === 'equip') {
           void equip()
           return
@@ -262,6 +238,19 @@ export default Plugin.define({
 
         if (verb === 'discard') {
           void discard()
+          return
+        }
+
+        if (verb === 'pet') {
+          const species = ['cat', 'fox', 'owl'].find(name => name === word)
+
+          if (species === undefined) {
+            ctx.toast.show({ title: 'Vibe Guild', description: 'Pick cat, fox or owl', variant: 'default' })
+
+            return
+          }
+
+          void setPet(species)
           return
         }
 

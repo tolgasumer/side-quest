@@ -76,7 +76,7 @@ async function makeGame(shared = new Map()) {
 await rm(tmp, { recursive: true, force: true })
 await mkdir(project, { recursive: true })
 
-// An edit becomes one autonomous battle and one changed event.
+// An edit earns work XP, strikes the boss and persists the new schema.
 {
   const game = await makeGame()
 
@@ -85,54 +85,37 @@ await mkdir(project, { recursive: true })
 
   const state = await game.handlers.getState({})
 
-  assert.equal(state.hero.wins + state.hero.losses, 1)
-  assert.ok(state.hero.xp > 0)
-  assert.ok(state.lastBattle !== null)
-  assert.equal(state.lastBattle.reels.length, 3)
-  assert.ok(Number.isFinite(state.lastBattle.hitChance))
+  assert.ok(state.pet.xp > 0)
+  assert.ok(state.boss.hp < state.boss.maxHp)
+  assert.ok(state.lastStrike !== null)
+  assert.equal(state.lastStrike.reels.length, 3)
+  assert.ok(Number.isFinite(state.lastStrike.damage))
   assert.ok(game.events.some(event => event.name === 'changed'))
 
   const stored = game.storage.get('save')
 
   assert.ok(stored)
-  assert.equal(stored.save.schemaVersion, 1)
+  assert.equal(stored.save.schemaVersion, 2)
   assert.ok(stored.revision >= 1)
 
   await game.cleanup()
 }
 
-// A full bar can be spent on a class, and the card carries the guild name.
+// The pet can change look, and the card carries the pet.
 {
-  const shared = new Map()
-  shared.set('save', {
-    revision: 1,
-    save: {
-      schemaVersion: 1,
-      hero: { className: 'Warrior', power: 4, level: 0, xp: 6, threshold: 6, wins: 0, losses: 0, charm: null },
-      pity: 0,
-      createdAt: 1,
-      updatedAt: 1,
-    },
-  })
+  const game = await makeGame()
 
-  const game = await makeGame(shared)
-  const before = await game.handlers.getState({})
+  await game.handlers.pet({ species: 'owl' })
 
-  assert.equal(before.levelReady, true)
+  const state = await game.handlers.getState({})
 
-  await game.handlers.choose({ className: 'Mage' })
-
-  const after = await game.handlers.getState({})
-
-  assert.equal(after.hero.className, 'Mage')
-  assert.equal(after.hero.level, 1)
-  assert.equal(after.hero.power, 6)
-  assert.equal(after.hero.xp, 0)
+  assert.equal(state.pet.species, 'owl')
 
   const card = await game.handlers.card({})
 
   assert.match(card.card, /VIBE GUILD/)
-  assert.match(card.footer, /Mage/)
+  assert.match(card.card, /Owl/)
+  assert.match(card.footer, /Owl/)
 
   await game.cleanup()
 }
@@ -143,11 +126,10 @@ await mkdir(project, { recursive: true })
   const charm = {
     id: 'waiting',
     name: 'Waiting Blade',
-    className: 'Warrior',
+    style: 'heavy',
     rarity: 'rare',
     power: 2,
     xp: 0,
-    tie: false,
     luck: 0.1,
     dropChance: 0.25,
   }
@@ -155,11 +137,11 @@ await mkdir(project, { recursive: true })
   shared.set('save', {
     revision: 1,
     save: {
-      schemaVersion: 1,
-      hero: { className: 'Warrior', power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0, charm: null },
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4 },
+      charm: null,
       pendingCharm: charm,
-      pendingLean: 'Mage',
-      pity: 0,
+      boss: { name: 'The Hollow Clerk', depth: 1, hp: 24, maxHp: 24, elite: false },
       createdAt: 1,
       updatedAt: 1,
     },
@@ -180,7 +162,7 @@ await mkdir(project, { recursive: true })
   await game.cleanup()
 }
 
-// A turn with no earning action does not fight.
+// A turn with no earning action does not attack.
 {
   const game = await makeGame()
 
@@ -188,8 +170,8 @@ await mkdir(project, { recursive: true })
 
   const state = await game.handlers.getState({})
 
-  assert.equal(state.hero.wins + state.hero.losses, 0)
-  assert.equal(state.lastBattle, null)
+  assert.equal(state.pet.xp, 0)
+  assert.equal(state.lastStrike, null)
 
   await game.cleanup()
 }

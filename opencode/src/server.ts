@@ -5,27 +5,26 @@ import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-guild/hooks/guild/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-guild/hooks/guild/card'
-import { CLASS_ORDER, CLASS_REEL_RULES } from '../../plugins/vibe-guild/hooks/guild/classes'
 import {
   applyTurn,
-  chooseClass,
+  changeSpecies,
   discardCharm,
   equipCharm,
-  heroPowerOf,
+  powerOf,
 } from '../../plugins/vibe-guild/hooks/guild/engine'
 import { charmEffectText } from '../../plugins/vibe-guild/hooks/guild/loot'
+import { PET_LOOK, speciesOf, stageOf } from '../../plugins/vibe-guild/hooks/guild/pet'
 import {
   defaultSave,
   isFutureSave,
-  isLevelReady,
   mergeSaves,
   normalizeSave,
 } from '../../plugins/vibe-guild/hooks/guild/save'
 import { optionsOf } from '../../plugins/vibe-guild/hooks/guild/settings'
 import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-guild/hooks/guild/postcard'
 import { SHARE_BASE } from '../../plugins/vibe-guild/hooks/guild/constants'
-import type { Action, Battle, Charm, ClassName, GuildSave, ToolEvent } from '../../plugins/vibe-guild/hooks/guild/types'
-import { VibeGuildRpc, type BattleView, type CharmView, type GuildCard, type GuildState } from './rpc'
+import type { Action, Charm, GuildSave, Strike, ToolEvent } from '../../plugins/vibe-guild/hooks/guild/types'
+import { VibeGuildRpc, type BossView, type CharmView, type GuildCard, type GuildState, type PetView, type StrikeView } from './rpc'
 
 const SAVE_KEY = 'save'
 const MAX_READ = 2 * 1024 * 1024
@@ -69,43 +68,51 @@ const MULTI_EDIT_TOOLS = new Set(['multiedit', 'multi_edit'])
 const patchTextOf = (input: Record<string, unknown>): string =>
   stringOf(input.patchText) || stringOf(input.patch) || stringOf(input.diff)
 
-const classNameOf = (value: unknown): ClassName | null => {
-  const name = stringOf(value).toLowerCase()
-
-  return CLASS_ORDER.find(className => className.toLowerCase() === name) ?? null
-}
-
 const charmView = (charm: Charm | null): CharmView | null =>
   charm === null
     ? null
     : {
         name: charm.name,
-        className: charm.className,
+        style: charm.style,
         rarity: charm.rarity,
         power: charm.power,
         xp: charm.xp,
-        tie: charm.tie,
         luck: charm.luck ?? 0,
         dropChance: charm.dropChance ?? 0,
         effect: charmEffectText(charm),
       }
 
-const battleView = (battle: Battle | null): BattleView | null =>
-  battle === null
+const strikeView = (strike: Strike | null): StrikeView | null =>
+  strike === null
     ? null
     : {
-        won: battle.won,
-        heroClass: battle.heroClass,
-        line: battle.line,
-        xp: battle.xp,
-        rivalClass: battle.rival.className,
-        rivalPower: battle.rivalPower,
-        elite: battle.rival.elite,
-        reels: [...battle.reels],
-        reelBonus: battle.reelBonus,
-        hitChance: battle.hitChance,
-        note: battle.note,
+        damage: strike.damage,
+        reels: [...strike.reels],
+        style: strike.style,
+        note: strike.note,
+        xp: strike.xp,
+        leveled: strike.leveled,
+        killed: strike.killed,
+        bossName: strike.bossName,
       }
+
+const petView = (save: GuildSave): PetView => ({
+  species: save.pet.species,
+  stage: stageOf(save.pet.level),
+  glyph: PET_LOOK[save.pet.species].glyph,
+  level: save.pet.level,
+  power: powerOf(save),
+  xp: save.pet.xp,
+  threshold: save.pet.threshold,
+})
+
+const bossView = (save: GuildSave): BossView => ({
+  name: save.boss.name,
+  depth: save.boss.depth,
+  hp: save.boss.hp,
+  maxHp: save.boss.maxHp,
+  elite: save.boss.elite,
+})
 
 export default Plugin.define({
   id: 'vibe-guild',
@@ -122,7 +129,7 @@ export default Plugin.define({
     let isBlocked = false
     let isDirty = false
     let turnActions: Action[] = []
-    let lastBattle: Battle | null = null
+    let lastStrike: Strike | null = null
     let emitRpc: ((name: 'changed', data: Record<string, unknown>) => Promise<void>) | null = null
     let queue: Promise<void> = Promise.resolve()
 
@@ -227,23 +234,13 @@ export default Plugin.define({
 
     const stateOf = (): GuildState => {
       const current = save ?? defaultSave(now())
-      const hero = current.hero
 
       return {
-        hero: {
-          className: hero.className,
-          power: heroPowerOf(current),
-          level: hero.level,
-          xp: hero.xp,
-          threshold: hero.threshold,
-          wins: hero.wins,
-          losses: hero.losses,
-          reelRule: CLASS_REEL_RULES[hero.className],
-        },
-        charm: charmView(hero.charm),
+        pet: petView(current),
+        boss: bossView(current),
+        charm: charmView(current.charm),
         drop: charmView(current.pendingCharm),
-        lastBattle: battleView(lastBattle),
-        levelReady: isLevelReady(current),
+        lastStrike: strikeView(lastStrike),
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
       }
     }
@@ -363,7 +360,7 @@ export default Plugin.define({
 
       const current = save
 
-      if (current.pendingCharm === null && !isLevelReady(current) && turnActions.length > 0) {
+      if (current.pendingCharm === null && turnActions.length > 0) {
         const actions = turnActions
         turnActions = []
         const seed = actions.at(-1)?.seed ?? `idle:${now()}`
@@ -371,7 +368,7 @@ export default Plugin.define({
 
         if (outcome !== null) {
           save = outcome.save
-          lastBattle = outcome.battle
+          lastStrike = outcome.strike
           isDirty = true
         }
       } else {
@@ -392,12 +389,12 @@ export default Plugin.define({
 
         return stateOf()
       },
-      choose: async input => {
-        const className = classNameOf(recordOf(input).className)
+      pet: async input => {
+        const species = speciesOf(recordOf(input).species)
         const current = save ?? defaultSave(now())
 
-        if (className !== null && isLevelReady(current)) {
-          save = chooseClass(current, className, current.pendingLean, now())
+        if (species !== null) {
+          save = changeSpecies(current, species, now())
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})

@@ -1,6 +1,5 @@
-import { CLASS_ORDER } from './classes'
 import { hashOf, rollOf } from './rng'
-import type { Charm, ClassName, Rarity } from './types'
+import type { Charm, CharmStyle, Rarity } from './types'
 
 const PREFIX = [
   'Rusty', 'Gleaming', 'Cracked', 'Ancient', 'Lucky', 'Vicious', 'Quiet', 'Radiant',
@@ -12,18 +11,33 @@ const MATERIAL = [
   'Bone', 'Salt', 'Amber', 'Verdigris',
 ] as const
 
-const BASES: Record<ClassName, readonly string[]> = {
-  Warrior: ['Blade', 'Axe', 'Charm', 'Gauntlet'],
-  Rogue: ['Dagger', 'Boots', 'Cloak', 'Needle'],
-  Mage: ['Staff', 'Orb', 'Ring', 'Tome'],
-}
+const BASE = [
+  'Blade', 'Charm', 'Orb', 'Fang', 'Bell', 'Coin', 'Feather', 'Token',
+] as const
 
 const SUFFIX = [
   'of Haste', 'of Grit', 'of the Fox', 'of Nine Lives', 'of the Ember', 'of the Tide',
   'of Quiet Steps', 'of the Long Night', 'of Small Mercies', 'of the Open Road',
 ] as const
 
+const STYLES: readonly CharmStyle[] = ['heavy', 'precise', 'wild']
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
+
+export function styleOf(value: unknown): CharmStyle | null {
+  return typeof value === 'string' && (STYLES as readonly string[]).includes(value) ? (value as CharmStyle) : null
+}
+
+export const STYLE_LABELS: Record<CharmStyle, string> = {
+  heavy: 'heavy',
+  precise: 'precise',
+  wild: 'wild',
+}
+
+export const STYLE_RULES: Record<CharmStyle, string> = {
+  heavy: 'a triple pays double',
+  precise: 'reroll one blank',
+  wild: 'the first reel is wild',
+}
 
 export const MYTHIC_CHANCE = 0.00007
 export const ELITE_MYTHIC_CHANCE = 0.0005
@@ -66,77 +80,54 @@ function rarityOf(seed: string, guaranteed: boolean, luck = 0): RarityRoll {
  * replayed and the share card can carry the exact drop.
  */
 export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
-  const className = pick(CLASS_ORDER, `${seed}:class`)
+  const style = pick(STYLES, `${seed}:style`)
   const rolled = rarityOf(seed, guaranteed, luck)
   const rarity = rolled.rarity
-  const base = pick(BASES[className], `${seed}:base`)
+  const base = pick(BASE, `${seed}:base`)
   const name = `${pick(PREFIX, `${seed}:prefix`)} ${pick(MATERIAL, `${seed}:material`)} ${base} ${pick(SUFFIX, `${seed}:suffix`)}`
-  const effect = Math.floor(rollOf(`${seed}:effect`) * 4)
+  const effect = Math.floor(rollOf(`${seed}:effect`) * 3)
   let power = 0
   let xp = 0
-  let tie = false
   let reelLuck = 0
 
   if (rarity === 'common') {
     if (effect === 0) power = 1
     else if (effect === 1) xp = 1
-    else if (effect === 2) tie = true
     else reelLuck = 0.05
   } else if (rarity === 'rare') {
     if (effect === 0) power = 2
     else if (effect === 1) xp = 2
-    else if (effect === 2) {
-      power = 1
-      tie = true
-    } else {
-      power = 1
-      reelLuck = 0.1
-    }
+    else reelLuck = 0.1
   } else if (rarity === 'epic') {
     if (effect === 0) {
       power = 2
       xp = 1
     } else if (effect === 1) {
       power = 2
-      tie = true
-    } else if (effect === 2) {
-      xp = 2
-      tie = true
+      reelLuck = 0.1
     } else {
-      power = 2
-      reelLuck = 0.15
+      xp = 2
+      reelLuck = 0.1
     }
   } else if (effect === 0) {
     power = 3
     reelLuck = 0.15
   } else if (effect === 1) {
     power = 3
-    tie = true
-  } else if (effect === 2) {
-    power = 2
     xp = 2
-    tie = true
   } else {
     power = 2
     xp = 2
-    reelLuck = 0.2
-  }
-
-  // A Rogue already wins exact ties, so a tie affix would be dead. Turn it
-  // into reel luck instead of handing out a blank effect.
-  if (className === 'Rogue' && tie) {
-    tie = false
-    reelLuck = rarity === 'common' ? 0.05 : 0.1
+    reelLuck = 0.15
   }
 
   return {
     id: hashOf(seed).toString(36),
     name,
-    className,
+    style,
     rarity,
     power,
     xp,
-    tie,
     luck: reelLuck,
     dropChance: rolled.chance,
   }
@@ -147,27 +138,22 @@ export function charmEffectText(charm: Charm, withLuck = true): string {
   const luck = charm.luck ?? 0
 
   if (charm.power > 0) parts.push(`+${charm.power} power`)
-  if (charm.xp > 0) parts.push(`+${charm.xp} XP on wins`)
+  if (charm.xp > 0) parts.push(`+${charm.xp} work XP`)
   if (withLuck && luck > 0) parts.push(`+${Math.round(luck * 100)}% reel odds`)
-  if (charm.tie) parts.push('wins ties')
 
   return parts.join(' · ')
 }
 
-export function activePower(charm: Charm | null, className: ClassName): number {
-  return charm !== null && charm.className === className ? charm.power : 0
+export function activePower(charm: Charm | null): number {
+  return charm?.power ?? 0
 }
 
-export function activeXp(charm: Charm | null, className: ClassName): number {
-  return charm !== null && charm.className === className ? charm.xp : 0
+export function activeXp(charm: Charm | null): number {
+  return charm?.xp ?? 0
 }
 
-export function activeLuck(charm: Charm | null, className: ClassName): number {
-  return charm !== null && charm.className === className ? (charm.luck ?? 0) : 0
-}
-
-export function activeTie(charm: Charm | null, className: ClassName): boolean {
-  return charm !== null && charm.className === className && charm.tie
+export function activeLuck(charm: Charm | null): number {
+  return charm?.luck ?? 0
 }
 
 /** A readable label for the rarity. */

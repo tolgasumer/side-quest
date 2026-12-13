@@ -1,16 +1,11 @@
 # Vibe Guild
 
-A tiny class-and-loot game for the work you already do in Claude Code.
+A tiny work-driven slot adventure for Claude Code and OpenCode.
 
-Every earning turn sends your class into one automatic battle, unless a class
-choice or a waiting charm is due. Wins and losses grant XP. A full bar becomes a
-class choice. Each fight spins three omen reels: every class sigil adds +1 power,
-and the class rule decides how the reels resolve. Battles can drop a procedurally
-named charm, and every fifth level is an elite with a guaranteed rare or better
-drop.
-
-One class, one charm, one bar, three reels. No pets, no collection, no retirement,
-no second currency. No model calls, no network, no tokens spent on play.
+Your work earns XP. The XP grows one guild pet. The pet fights a boss with three
+omen reels, and a defeated boss drops a procedural charm. One pet, one charm, one
+boss, three reels. No classes, no pet collection, no retirement, no second
+currency. No model calls and no network.
 
 ## Requirements
 
@@ -32,17 +27,16 @@ Then restart the session.
 claude --plugin-dir ./plugins/vibe-guild
 ```
 
-A band appears above the prompt with your class and XP. Type `/guild` for the pane.
+A band appears above the prompt with your pet, the boss and the last hit. Type
+`/guild` for the pane.
 
 ## Commands
 
 ```text
 /guild                         open the guild pane
-/guild choose Warrior          spend a full XP bar on a class
-/guild choose Rogue
-/guild choose Mage
 /guild equip                   equip the waiting charm
 /guild discard                 discard the waiting charm
+/guild pet cat|fox|owl         change the pet's look
 /card                          print the guild card
 /card --footer                 one line for a pull request
 /card --link                   print a static share link (public Pages build)
@@ -50,54 +44,85 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 
 ## The loop
 
-- **Commits** train the Warrior.
-- **Passing tests** train the Rogue.
-- **Edits** train the Mage.
-- A turn with at least one earning action fights one rival.
-- A question-only or read-only turn rests.
-- Win: 2 XP plus any charm bonus. Loss: 1 XP. Losing never blocks progress.
-- A full bar pauses the battle until you choose a class.
-- A waiting charm pauses the battle until you equip or discard it.
-- Every fifth level is an elite: more power, guaranteed rare or better loot.
-- **Omen reels:** each class sigil adds +1 power. Each class resolves the reels differently.
-- A matching charm with **luck** raises the hit chance. The rival keeps a fixed guard.
+One meaningful work turn earns XP and attacks the current boss.
 
-## Classes
+| Work in the turn | XP |
+|---|---:|
+| Edit | 1 |
+| Failed test | 1 |
+| Passing test | 2 |
+| Commit | 3 |
+| 100+ line delete | 3 |
 
-| Class | Stat | Move | Trains from | Reel rule |
-| --- | --- | --- | --- | --- |
-| Warrior | STR | Cleave | commits, big deletions | a triple pays double |
-| Rogue | AGI | Backstab | passing tests | reroll one blank · wins ties |
-| Mage | INT | Arcane | edits | the first reel is wild |
+A turn earns each distinct kind once. The turn is capped at **6 XP**. Multiple
+edits still count as one edit, so the loop rewards meaningful work, not edit spam.
 
-The work lean adds +1 power when your class matches what the turn trained. The
-class choice decides which charm works, whether the lean pays and which reel rule
-you play. The charm is the variable reward.
+The pet levels automatically:
+
+- **+2 power** per level
+- XP threshold starts at 10 and rises by 5 each level
+- evolves at levels 5, 10 and 15
+
+No level-up menu. No class choice.
+
+Bosses:
+
+- Every work turn deals one hit from the pet.
+- A boss has a visible HP bar.
+- Defeat it to earn a charm and move to the next boss.
+- Every fifth boss is an **elite** with more HP and a guaranteed rare or better.
+- There is no fail state. The boss is progress, not a punishment.
+
+## Pets
+
+One pet for the whole run. Choose a cat, fox or owl look with `/guild pet`. The
+species is cosmetic; the charm is the build.
+
+The pet evolves through four stages:
+
+```text
+Lv.1  kit
+Lv.5  grown
+Lv.10 radiant
+Lv.15 mythic
+```
+
+There is no collection, retirement, lineage or second pet to raise.
 
 ## Charms
 
-One charm slot. Charms are generated from a seed: a name, a rarity, a class and a
-one-line effect. A charm only works while your class matches its class. A better
-charm can tempt a class switch at the next level.
+One charm slot. Charms are generic: no class lock, no dead off-class loot.
 
-Rarities are **common, rare, epic and mythic**. Mythic sits at a **0.007%** rarity
-chance (higher from an elite). That number is conditional on a charm dropping — it
-is not the chance per battle. Every charm remembers the rarity chance it dropped
-at, so the pane and the guild card can show the flex line:
+Each charm has a **style**, a rarity, a stat line and a stored rarity chance.
+
+| Style | Reel rule |
+|---|---|
+| **Heavy** | A triple pays double |
+| **Precise** | Reroll one blank |
+| **Wild** | The first reel is wild |
+
+Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
+rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
+drop is mythic, not the chance per battle.
+
+Examples:
 
 ```text
-Gleaming Ember Blade of Grit     common  Warrior  +1 power          rarity 65%
-Stormy Copper Staff of the Tide  rare    Mage     +2 power          rarity 25%
-Vicious Glass Dagger of Haste    epic    Rogue    wins ties         rarity 10%
-Gilded Iron Gauntlet of the Tide mythic  Warrior  +2 power, +2 XP   rarity 0.007%
+Gleaming Ember Blade of Grit     common  heavy    +1 power          rarity 65%
+Stormy Copper Orb of the Tide    rare    precise  +2 power          rarity 25%
+Vicious Glass Fang of Haste      epic    wild     +2 power, +1 work XP  rarity 10%
+Gilded Iron Blade of the Tide    mythic  heavy    +3 power, +15% reel odds  rarity 0.007%
 ```
 
-A luck charm adds reel odds while your class matches: `+5%` common, `+10%` rare,
-`+15%` epic and `+20%` mythic. The odds cap at 75% per reel. Rogue charms never
-roll `wins ties`; a Rogue already wins ties, so that affix becomes reel luck.
+The pane and `/card` print the charm's rarity chance and a one-in-N drops line.
+Replacing a charm is the main build choice; a waiting charm pauses the next
+battle until you equip or discard it.
 
-The guild pane and `/card` print the charm's rarity chance and a one-in-N drops
-line, so a mythic has something to flex.
+## Bosses
+
+Boss HP scales with depth. Elite bosses appear every fifth depth and guarantee a
+rare or better drop. The boss name and HP are always visible in the band and pane.
+Defeating a boss drops one charm and advances the depth.
 
 ## OpenCode
 
@@ -116,8 +141,8 @@ The Desktop GUI part is experimental and loads from the prebuilt
 `opencode/dist/gui-experimental.cjs`. See [`opencode/README.md`](opencode/README.md)
 for the current scope and development checks.
 
-For a generated, interactive overview of the project — the loop, the classes, the
-loot, the card and the changelog — open [`docs/index.html`](docs/index.html).
+For a generated, interactive overview of the project — the loop, the pet, the
+boss, the charms and the changelog — open [`docs/index.html`](docs/index.html).
 Rebuild it with `node tools/build_docs.mjs --check`.
 
 ## Support

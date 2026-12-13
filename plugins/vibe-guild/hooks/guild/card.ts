@@ -1,10 +1,10 @@
-import type { Charm, GuildSave } from './types'
-import { CLASS_REEL_RULES } from './classes'
-import { heroPowerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
-import type { Options } from './settings'
+import { powerOf } from './engine'
+import { PET_LOOK, petTitle } from './pet'
 import { CARD_WIDTH } from './constants'
 import { commaOf, fit } from './text'
+import type { Charm, GuildSave } from './types'
+import type { Options } from './settings'
 
 const LABEL_WIDTH = 8
 
@@ -57,13 +57,13 @@ export function repoNameOf(cwd: string): string | null {
 function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
-  const effect = `${charm.rarity} · ${charm.className} · ${charmEffectText(charm, false)}`
+  const effect = `${charm.rarity} · ${charm.style} · ${charmEffectText(charm, false)}`
   const rows = [
     lineOf(`${labelOf('Charm')}  ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
   ]
 
-  if ((charm.luck ?? 0) > 0) {
+  if (charm.luck > 0) {
     rows.push(lineOf(`         +${Math.round(charm.luck * 100)}% reel odds`, width))
   }
 
@@ -77,7 +77,7 @@ function charmLines(charm: Charm | null, width: number): string[] {
 /** A shareable guild card, plain ASCII so it pastes anywhere. */
 export function cardText(save: GuildSave, options: Options, repo: string | null = null): string {
   const width = CARD_WIDTH
-  const hero = save.hero
+  const pet = save.pet
   const rows: string[] = [
     frameOf(width),
     lineOf(centeredOf('VIBE GUILD', width), width),
@@ -89,14 +89,14 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
-  rows.push(lineOf(`${labelOf('Class')}  ${hero.className}`, width))
-  rows.push(lineOf(`${labelOf('Rule')}  ${CLASS_REEL_RULES[hero.className]}`, width))
-  rows.push(lineOf(`${labelOf('Level')}  ${commaOf(hero.level)}`, width))
-  rows.push(lineOf(`${labelOf('Power')}  ${commaOf(heroPowerOf(save))}`, width))
-  rows.push(...charmLines(hero.charm, width))
-  rows.push(lineOf(`${labelOf('Record')}  ${commaOf(hero.wins)}W / ${commaOf(hero.losses)}L`, width))
-  rows.push(lineOf(`${labelOf('XP')}  ${commaOf(hero.xp)} / ${commaOf(hero.threshold)}`, width))
+  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitle(pet.species, pet.level))}`, width))
+  rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))
+  rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
+  rows.push(lineOf(`${labelOf('Boss')}  ${commaOf(save.boss.depth)}${save.boss.elite ? ' · elite' : ''}`, width))
+  rows.push(...charmLines(save.charm, width))
+  rows.push(lineOf(`${labelOf('XP')}  ${commaOf(pet.xp)} / ${commaOf(pet.threshold)}`, width))
   rows.push(ruleOf(width))
+  rows.push(lineOf('  one pet · one charm · three reels', width))
   rows.push(frameOf(width))
 
   return rows.join('\n')
@@ -104,12 +104,12 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
 
 /** One line for a pull request or a message. */
 export function footerLine(save: GuildSave, options: Options, repo: string | null = null): string {
-  const hero = save.hero
+  const pet = save.pet
   const pieces = [
-    `* ${hero.className} Lv.${hero.level} P${heroPowerOf(save)}`,
+    `* ${PET_LOOK[pet.species].label} Lv.${pet.level} P${powerOf(save)}`,
     ...(repo === null || repo.trim() === '' ? [] : [asciiOf(repo.trim())]),
-    `${hero.wins}W/${hero.losses}L`,
-    `${hero.xp}/${hero.threshold} XP`,
+    `Boss ${save.boss.depth}`,
+    `${pet.xp}/${pet.threshold} XP`,
   ]
 
   return pieces.join(' | ')

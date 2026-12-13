@@ -1,21 +1,20 @@
 # Vibe Guild for OpenCode
 
-The OpenCode V2 adapter. It shares the same class, loot, battle and save engine as
+The OpenCode V2 adapter. It shares the same pet, boss, charm and save engine as
 the Claude Code plugin.
 
 ## What it does
 
-- Tracks OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
-- Fights one automatic battle per ready turn: edits train Mage, passing tests
-  Rogue, commits and big deletions Warrior.
-- Spins three omen reels per battle. Every sigil adds +1 power: Warrior doubles a
-  triple, Rogue rerolls a blank, Mage starts with a wild first reel.
-- Grants XP on the turn boundary (`session.idle`): win 2 plus charm bonus, loss 1.
-- Pauses battles on a full bar or a waiting charm until you choose, equip or discard.
-- Drops one procedurally named, class-specific charm; equip or discard it.
-- Makes every fifth level an elite with a guaranteed rare or better drop.
-- Gives charms a luck affix that raises reel odds, and shows each charm's drop
-  chance and one-in-N line.
+- Watches OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
+- Turns meaningful work into XP and one boss hit per turn.
+- Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
+  big deletes 3. Each distinct kind counts once; the turn caps at 6.
+- Levels the pet automatically at +2 power per level, with evolutions at 5, 10
+  and 15.
+- Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
+- Makes every fifth boss an elite with a guaranteed rare or better drop.
+- Drops one procedural charm with a style, rarity, stats and stored chance.
+- Keeps one charm slot. Equip or discard the waiting charm.
 - Shows a one-line band and a guild panel in the TUI.
 - Ships the Desktop GUI: a composer pill, the guild panel, `/guild` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-guild`
@@ -43,20 +42,29 @@ Then use:
 
 ```text
 /guild
-/guild choose Warrior
-/guild choose Rogue
-/guild choose Mage
 /guild equip
 /guild discard
+/guild pet cat|fox|owl
 /card
 /card --footer
 /card --link
 ```
 
-`/guild` opens the pane. `/guild choose` spends a full XP bar; `/guild equip` and
-`/guild discard` resolve the waiting charm. `/card --footer` copies the one-line
-footer in the Desktop GUI and shows it in a TUI toast. `/card --link` copies the
-static share card URL when the Pages site is public.
+`/guild` opens the pane. `/guild equip` and `/guild discard` resolve the waiting
+charm. `/guild pet` changes the cosmetic pet look. `/card --footer` copies the
+one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
+copies the static share card URL when the Pages site is public.
+
+## Charm styles
+
+| Style | Reel rule |
+|---|---|
+| Heavy | A triple pays double |
+| Precise | Reroll one blank |
+| Wild | The first reel is wild |
+
+A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
+an elite. The card shows the rarity chance and a one-in-N drops line.
 
 ## Scope
 
@@ -80,6 +88,6 @@ npm run build:gui
 ```
 
 `npm test` bundles the server against small `@opencode/plugin` stubs and runs a
-fake-context test for edits, the idle battle, XP, class choice and the card. It
-then builds the GUI bundle and smoke-tests its registrations against stub host
-APIs.
+fake-context test for edits, idle XP, boss damage, charm pending/equip and the
+card. It then builds the GUI bundle and smoke-tests its registrations against stub
+host APIs.

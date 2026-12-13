@@ -1,72 +1,64 @@
-import { battleOf } from './battle'
-import { leanOf } from './classes'
-import { activeLuck, charmOf } from './loot'
-import { rollOf } from './rng'
-import { cloneSave, isLevelReady } from './save'
-import type { Action, Charm, ClassName, GuildSave, TurnResult } from './types'
+import { strikeOf } from './battle'
+import { bossOf } from './boss'
+import { activeLuck, activePower, activeXp, charmOf } from './loot'
+import { LEVEL_POWER, THRESHOLD_STEP, workXpOf } from './pet'
+import { cloneSave } from './save'
+import type { Action, Charm, GuildSave, PetSpecies, TurnResult } from './types'
 
-export const DROP_WIN = 0.2
-export const DROP_LOSS = 0.05
-export const PITY = 8
-export const LEVEL_POWER = 2
-export const LEAN_POWER = 1
-
-/**
- * One meaningful turn. The caller passes the earning actions seen during the
- * turn; an empty or non-earning list means the guild rests and nothing happens.
- */
+/** One meaningful turn: work XP, one boss attack, one possible charm drop. */
 export function applyTurn(save: GuildSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
-  if (isLevelReady(save) || save.pendingCharm !== null) return null
+  if (save.pendingCharm !== null) return null
 
-  const lean = leanOf(actions)
+  const xp = workXpOf(actions)
 
-  if (lean === null) return null
+  if (xp === 0) return null
 
-  const battle = battleOf(save.hero, lean, seed)
   const next = cloneSave(save)
-  next.hero.xp += battle.xp
-  next.hero.wins += battle.won ? 1 : 0
-  next.hero.losses += battle.won ? 0 : 1
-  next.pendingLean = lean
-  next.updatedAt = now
+  next.pet.xp += xp + activeXp(next.charm)
 
-  const pity = battle.won ? save.pity + 1 : save.pity
-  const roll = rollOf(`${seed}:drop`)
-  const dropped = battle.rival.elite || (battle.won ? roll < DROP_WIN || pity >= PITY : roll < DROP_LOSS)
-  let drop: Charm | null = null
+  let leveled = false
 
-  if (dropped) {
-    drop = charmOf(`${seed}:charm`, battle.rival.elite, activeLuck(save.hero.charm, save.hero.className))
-    next.pity = 0
-  } else {
-    next.pity = pity
+  while (next.pet.xp >= next.pet.threshold) {
+    next.pet.level += 1
+    next.pet.power += LEVEL_POWER
+    next.pet.xp -= next.pet.threshold
+    next.pet.threshold += THRESHOLD_STEP
+    leveled = true
   }
 
-  next.pendingCharm = drop
+  const attack = strikeOf(next.pet, next.charm, seed)
+  const boss = next.boss
+  const hp = Math.max(0, boss.hp - attack.damage)
+  const killed = hp === 0
+  let drop: Charm | null = null
 
-  return { save: next, battle, drop }
-}
+  next.boss = killed ? bossOf(boss.depth + 1) : { ...boss, hp }
 
-/** Spend a full XP bar on a class. The chosen class carries the power forward. */
-export function chooseClass(save: GuildSave, className: ClassName, lean: ClassName | null, now: number): GuildSave {
-  if (!isLevelReady(save)) return save
+  if (killed) {
+    drop = charmOf(`${seed}:charm`, boss.elite, activeLuck(next.charm))
+    next.pendingCharm = drop
+  }
 
-  const next = cloneSave(save)
-  next.hero.power += LEVEL_POWER + (lean === className ? LEAN_POWER : 0)
-  next.hero.className = className
-  next.hero.level += 1
-  next.hero.xp -= next.hero.threshold
-  next.hero.threshold += 2
-  next.pendingLean = null
   next.updatedAt = now
 
-  return next
+  return {
+    save: next,
+    strike: {
+      ...attack,
+      xp,
+      leveled,
+      killed,
+      drop,
+      bossName: boss.name,
+    },
+    drop,
+  }
 }
 
 /** Equip one charm. The old charm is replaced; there is no inventory. */
 export function equipCharm(save: GuildSave, charm: Charm, now: number): GuildSave {
   const next = cloneSave(save)
-  next.hero.charm = { ...charm }
+  next.charm = { ...charm }
   next.pendingCharm = null
   next.updatedAt = now
 
@@ -82,10 +74,15 @@ export function discardCharm(save: GuildSave, now: number): GuildSave {
   return next
 }
 
-export function heroPowerOf(save: GuildSave): number {
-  const charmPower = save.hero.charm !== null && save.hero.charm.className === save.hero.className
-    ? save.hero.charm.power
-    : 0
+/** Change only the pet's look. Species has no mechanical effect. */
+export function changeSpecies(save: GuildSave, species: PetSpecies, now: number): GuildSave {
+  const next = cloneSave(save)
+  next.pet.species = species
+  next.updatedAt = now
 
-  return save.hero.power + charmPower
+  return next
+}
+
+export function powerOf(save: GuildSave): number {
+  return save.pet.power + activePower(save.charm)
 }

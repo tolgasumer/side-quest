@@ -103,7 +103,7 @@ const turnEnd = (turnId: string) =>
 
 const saveOf = (world: World): GuildSave => world.saved.get('save')?.value as GuildSave
 
-test('a meaningful edit fights one battle and draws the guild band', async ($, on) => {
+test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -113,16 +113,16 @@ test('a meaningful edit fights one battle and draws the guild band', async ($, o
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /WIN|LOSS/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /HIT/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /🎰/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Warrior Lv\.0/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /\/6 XP/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Fox · kit/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
 
   const save = saveOf(world)
 
-  expect(save.hero.wins + save.hero.losses).toBe(1)
-  expect(save.hero.xp).toBeGreaterThan(0)
+  expect(save.pet.xp).toBe(1)
+  expect(save.boss.hp).toBeLessThan(save.boss.maxHp)
 
   await ui.unmount()
 })
@@ -131,7 +131,6 @@ test('a saved pending charm survives a restart and is drawn in the band', async 
   const save = defaultSave(AT)
   const pending = charmOf('pending-hook:charm')
   save.pendingCharm = pending
-  save.pendingLean = 'Mage'
   const world = newWorld(save)
 
   stubsOf(on, world)
@@ -145,7 +144,7 @@ test('a saved pending charm survives a restart and is drawn in the band', async 
   await ui.unmount()
 })
 
-test('the guild and card commands register, and the pane draws the hero', async ($, on) => {
+test('the guild and card commands register, and the pane draws the pet', async ($, on) => {
   const world = newWorld()
 
   stubsOf(on, world)
@@ -157,28 +156,26 @@ test('the guild and card commands register, and the pane draws the hero', async 
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
   expect(await pane.find({ type: 'Text', text: /Vibe Guild/ })).toBeDefined()
-  expect(await pane.find({ type: 'Text', text: /Warrior · Lv\.0/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Fox · kit · Lv\.1/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Power 4/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
 
   await pane.unmount()
 })
 
-test('a full bar can be spent on a class and is saved', async ($, on) => {
-  const save = defaultSave(AT)
-  save.hero.xp = save.hero.threshold
-  const world = newWorld(save)
+test('the pet command changes the look and is saved', async ($, on) => {
+  const world = newWorld()
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
-  await $.command.run({ command: 'guild', args: 'choose Mage', ...RUN })
+  await $.command.run({ command: 'guild', args: 'pet owl', ...RUN })
   await $.turn.complete(turnEnd('flush'))
 
   const next = saveOf(world)
 
-  expect(next.hero.className).toBe('Mage')
-  expect(next.hero.level).toBe(1)
-  expect(next.hero.power).toBe(6)
-  expect(next.hero.xp).toBe(0)
+  expect(next.pet.species).toBe('owl')
+  expect(next.pet.level).toBe(1)
+  expect(next.pet.power).toBe(4)
 })
 
 test('the card command prints a static share link', async ($, on) => {

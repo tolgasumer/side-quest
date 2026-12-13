@@ -5,11 +5,11 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  hero: { className: 'Warrior', power: 12, level: 3, xp: 4, threshold: 8, wins: 2, losses: 1, reelRule: 'a triple pays double' },
+  pet: { species: 'fox', stage: 'kit', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10 },
+  boss: { name: 'The Hollow Clerk', depth: 1, hp: 20, maxHp: 24, elite: false },
   charm: null,
   drop: null,
-  lastBattle: null,
-  levelReady: false,
+  lastStrike: null,
   options: { keeperName: 'You', glyphs: 'emoji' },
 }
 
@@ -36,8 +36,8 @@ const ctx = {
 
         return state
       },
-      choose: async input => {
-        calls.push({ method: 'choose', input })
+      pet: async input => {
+        calls.push({ method: 'pet', input })
 
         return undefined
       },
@@ -123,7 +123,7 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.equal(pills.length, 1)
 assert.equal(pills[0].id, 'band')
-assert.equal(pills[0].show().label, 'Warrior Lv.3 · ████░░░░ 4/8 XP')
+assert.equal(pills[0].show().label, '🦊 fox Lv.3 · ███░░░░░ 4/10 XP')
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
@@ -138,10 +138,10 @@ const card = commands.find(entry => entry.id === 'card')
 assert.equal(guild.slash.name, 'guild')
 assert.equal(card.slash.name, 'card')
 
-guild.run('choose Mage')
+guild.run('pet owl')
 await new Promise(resolve => setImmediate(resolve))
 
-assert.ok(calls.some(call => call.method === 'choose' && call.input.className === 'Mage'))
+assert.ok(calls.some(call => call.method === 'pet' && call.input.species === 'owl'))
 
 card.run('')
 await new Promise(resolve => setImmediate(resolve))

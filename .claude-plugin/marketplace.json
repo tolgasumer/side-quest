@@ -4,13 +4,13 @@
     "name": "Tolga Sümer"
   },
   "metadata": {
-    "description": "Vibe Guild: a tiny class-and-loot game for the work you already do"
+    "description": "Vibe Guild: a tiny work-driven pet-and-boss game"
   },
   "plugins": [
     {
       "name": "vibe-guild",
       "source": "./plugins/vibe-guild",
-      "description": "One class, one charm, three omen reels, one battle per ready turn. Procedural loot, elite rivals and a guild card. Play stays local; no tokens spent on play."
+      "description": "One pet, one boss, one charm slot and three omen reels. Work earns pet XP, bosses drop procedural charms, and elite bosses appear every fifth depth. Play stays local; no tokens spent on play."
     }
   ]
 }

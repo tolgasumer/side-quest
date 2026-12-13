@@ -3,27 +3,19 @@
 /* @jsxFrag Fragment */
 import type { Elements, RenderElement } from 'claude-code'
 
-import { CLASS_MOVES, CLASS_ORDER, CLASS_REEL_RULES, CLASS_STATS } from './classes'
-import { heroPowerOf } from './engine'
+import { powerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
+import { PET_LOOK, petTitle } from './pet'
 import { reelText } from './reels'
-import { isLevelReady } from './save'
-import type { Options } from './settings'
 import { barOf } from './text'
-import type { Battle, Charm, ClassName, GuildSave } from './types'
+import type { Options } from './settings'
+import type { Charm, GuildSave, Strike } from './types'
 
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
 export type GuildActions = {
-  choose: (className: ClassName) => void
   equip: () => void
   discard: () => void
-}
-
-const CLASS_COLORS: Record<ClassName, string> = {
-  Warrior: 'warning',
-  Rogue: 'success',
-  Mage: 'suggestion',
 }
 
 const RARITY_COLORS: Record<Charm['rarity'], string> = {
@@ -44,61 +36,62 @@ function markOf(options: Options): string {
   return options.glyphs === 'ascii' ? '*' : '✦'
 }
 
-function reelStripOf(battle: Battle, options: Options): string {
-  const strip = reelText(battle.heroClass, battle.reels, options.glyphs === 'ascii')
-
-  return options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
+function petMark(save: GuildSave, options: Options): string {
+  return options.glyphs === 'ascii' ? save.pet.species.slice(0, 1).toUpperCase() : PET_LOOK[save.pet.species].glyph
 }
 
-function xpBarOf(hero: GuildSave['hero'], options: Options): string {
-  return barOf(hero.xp / hero.threshold, 10, options.glyphs === 'ascii')
+function xpBarOf(save: GuildSave, options: Options): string {
+  return barOf(save.pet.xp / save.pet.threshold, 10, options.glyphs === 'ascii')
+}
+
+function bossBarOf(save: GuildSave, options: Options): string {
+  return barOf(save.boss.hp / save.boss.maxHp, 10, options.glyphs === 'ascii')
+}
+
+function reelStripOf(strike: Strike, options: Options): string {
+  const strip = reelText(strike.style, strike.reels, options.glyphs === 'ascii')
+
+  return options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
 }
 
 function charmLine(charm: Charm | null): string {
   if (charm === null) return 'No charm equipped'
 
-  return `${charm.name} · ${charm.className} · ${charmEffectText(charm)}`
+  return `${charm.name} · ${charm.style} · ${charmEffectText(charm)}`
 }
 
-/** The band above the prompt: the hero, the last battle, and any choice waiting. */
+/** The band above the prompt: the pet, the boss, the last hit, and any choice waiting. */
 export function bandView(
   kit: Kit,
   save: GuildSave,
   options: Options,
   theirs: RenderElement | null,
-  lastBattle: Battle | null,
+  lastStrike: Strike | null,
   drop: Charm | null,
   _columns: number,
 ): RenderElement {
   const { Box, Text } = kit
-  const hero = save.hero
-  const ready = isLevelReady(save)
-  const power = heroPowerOf(save)
+  const power = powerOf(save)
   const mark = markOf(options)
 
   return (
     <Box flexDirection="column">
       {theirs}
-      {lastBattle === null ? null : (
-        <Text color={lastBattle.won ? 'success' : 'error'} wrap="truncate-end">
-          {`${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)}${lastBattle.note === null ? '' : ` ${lastBattle.note}`} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+      {lastStrike === null ? null : (
+        <Text color={lastStrike.killed ? 'success' : undefined} wrap="truncate-end">
+          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
+      <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
+        {`Boss ${save.boss.depth}${save.boss.elite ? ' ELITE' : ''} · ${save.boss.name} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp}`}
+      </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${drop.name} · ${RARITY_LABELS[drop.rarity]} ${chanceText(drop.dropChance)} · ${drop.className} · ${charmEffectText(drop)}`}
+          {`${mark} ${drop.name} · ${RARITY_LABELS[drop.rarity]} ${chanceText(drop.dropChance)} · ${drop.style} · ${charmEffectText(drop)}`}
         </Text>
       )}
-      {ready || drop !== null ? (
-        <Text color="warning">
-          {ready && drop !== null
-            ? 'Level and charm ready · /guild'
-            : ready
-              ? 'Level ready · /guild choose'
-              : 'Charm ready · /guild equip or discard'}
-        </Text>
-      ) : null}
-      <Text wrap="truncate-end">{`${hero.className} Lv.${hero.level} · power ${power} · ${xpBarOf(hero, options)} ${hero.xp}/${hero.threshold} XP`}</Text>
+      {drop === null ? null : <Text color="warning">Charm ready · /guild equip or discard</Text>}
+      <Text wrap="truncate-end">{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
 }
@@ -106,17 +99,16 @@ export function bandView(
 /** The minimized desktop pane. */
 export function widgetView(kit: Kit, save: GuildSave, options: Options): RenderElement {
   const { Box, Text } = kit
-  const hero = save.hero
 
   return (
     <Box flexDirection="column">
-      <Text bold color={CLASS_COLORS[hero.className]}>{`${hero.className} Lv.${hero.level}`}</Text>
-      <Text>{`${xpBarOf(hero, options)} ${hero.xp}/${hero.threshold}`}</Text>
+      <Text bold>{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)}`}</Text>
+      <Text>{`${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold}`}</Text>
     </Box>
   )
 }
 
-/** The guild pane: the hero, the charm, and the two real choices. */
+/** The guild pane: pet, boss, charm and the one real choice. */
 export function paneView(
   kit: Kit,
   save: GuildSave,
@@ -124,60 +116,44 @@ export function paneView(
   actions: GuildActions,
   columns: number,
   drop: Charm | null,
-  lastBattle: Battle | null,
+  lastStrike: Strike | null,
 ): RenderElement {
-  const { Box, Text, Button } = kit
-  const hero = save.hero
-  const power = heroPowerOf(save)
-  const ready = isLevelReady(save)
-  const wide = columns >= 48
+  const { Box, Text } = kit
+  const power = powerOf(save)
   const mark = markOf(options)
 
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Guild${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
-      <Text bold color={CLASS_COLORS[hero.className]}>{`${hero.className} · Lv.${hero.level}`}</Text>
-      <Text>{`Power ${power} · ${xpBarOf(hero, options)} ${hero.xp}/${hero.threshold} XP`}</Text>
-      <Text dimColor>{`Record ${hero.wins}W / ${hero.losses}L · ${CLASS_STATS[hero.className]} · ${CLASS_MOVES[hero.className]}`}</Text>
-      <Text dimColor>{CLASS_REEL_RULES[hero.className]}</Text>
+      <Text bold>{`${petMark(save, options)} ${petTitle(save.pet.species, save.pet.level)} · Lv.${save.pet.level}`}</Text>
+      <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
       <Box marginTop={1} flexDirection="column">
-        <Text color={hero.charm === null ? undefined : RARITY_COLORS[hero.charm.rarity]}>
-          {`${mark} ${charmLine(hero.charm)}`}
+        <Text bold color={save.boss.elite ? 'warning' : undefined}>
+          {`Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}`}
         </Text>
-        {hero.charm !== null && hero.charm.dropChance > 0 ? (
-          <Text dimColor>{`${RARITY_LABELS[hero.charm.rarity]} · rarity ${chanceText(hero.charm.dropChance)} · ${oneInText(hero.charm.dropChance)} drops`}</Text>
-        ) : null}
-        {hero.charm !== null && hero.charm.className !== hero.className ? (
-          <Text dimColor>{`Switch to ${hero.charm.className} to use it.`}</Text>
+        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp}`}</Text>
+      </Box>
+
+      <Box marginTop={1} flexDirection="column">
+        <Text color={save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]}>
+          {`${mark} ${charmLine(save.charm)}`}
+        </Text>
+        {save.charm !== null && save.charm.dropChance > 0 ? (
+          <Text dimColor>{`${RARITY_LABELS[save.charm.rarity]} · rarity ${chanceText(save.charm.dropChance)} · ${oneInText(save.charm.dropChance)} drops`}</Text>
         ) : null}
       </Box>
 
-      {lastBattle === null ? null : (
-        <Text color={lastBattle.won ? 'success' : 'error'}>
-          {`Last: ${lastBattle.won ? 'WIN' : 'LOSS'} · ${reelStripOf(lastBattle, options)}${lastBattle.note === null ? '' : ` ${lastBattle.note}`} · ${lastBattle.line} · +${lastBattle.xp} XP`}
+      {lastStrike === null ? null : (
+        <Text color={lastStrike.killed ? 'success' : undefined}>
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP`}
         </Text>
       )}
 
       {dropBox(kit, options, drop, actions.equip, actions.discard)}
 
-      {ready ? (
-        <Box flexDirection="column" marginTop={1}>
-          <Text bold color="warning">Level up</Text>
-          <Text dimColor>Choose a class. The work lean adds +1 power if you match it.</Text>
-          <Box flexDirection={wide ? 'row' : 'column'}>
-            {CLASS_ORDER.map((className, index) => (
-              <Button key={className} plain hotkey={String(index + 1)} onPress={() => actions.choose(className)}>
-                {` ${className} `}
-              </Button>
-            ))}
-          </Box>
-        </Box>
-      ) : null}
-
       <Box marginTop={1} flexDirection="column">
-        <Text dimColor>Commits train Warrior. Tests train Rogue. Edits train Mage.</Text>
-        <Text dimColor>Elite every 5 levels. Rogue wins exact ties.</Text>
-        <Text dimColor>Omen reels add +1 power per hit. Each class resolves them differently.</Text>
+        <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
+        <Text dimColor>One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit.</Text>
       </Box>
     </Box>
   )
@@ -196,9 +172,9 @@ function dropBox(
 
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text bold color={RARITY_COLORS[drop.rarity]}>{`New charm · ${RARITY_LABELS[drop.rarity]}`}</Text>
+      <Text bold color={RARITY_COLORS[drop.rarity]}>{`New charm · ${RARITY_LABELS[drop.rarity]} · ${drop.style}`}</Text>
       <Text>{`${markOf(options)} ${drop.name}`}</Text>
-      <Text dimColor>{`${drop.className} · ${charmEffectText(drop)}`}</Text>
+      <Text dimColor>{charmEffectText(drop)}</Text>
       <Text dimColor>{`Rarity ${chanceText(drop.dropChance)} · ${oneInText(drop.dropChance)} drops`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>

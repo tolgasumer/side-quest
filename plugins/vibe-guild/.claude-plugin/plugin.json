@@ -2,7 +2,7 @@
   "name": "vibe-guild",
   "displayName": "Vibe Guild",
   "version": "0.1.0",
-  "description": "A tiny class-and-loot game for the work you already do in Claude Code. One class, one charm, three omen reels; no model calls and no network.",
+  "description": "A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three omen reels; no model calls and no network.",
   "license": "MIT",
   "author": {
     "name": "Tolga Sümer"

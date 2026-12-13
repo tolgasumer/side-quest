@@ -1,18 +1,17 @@
-import { CLASS_ORDER } from './classes'
-import { heroPowerOf } from './engine'
-import { chanceText, charmEffectText } from './loot'
-import type { ClassName, GuildSave } from './types'
+import { powerOf } from './engine'
+import { chanceText, charmEffectText, styleOf } from './loot'
+import { speciesOf } from './pet'
+import type { CharmStyle, GuildSave, PetSpecies } from './types'
 import type { Options } from './settings'
 
 /** A compact, self-contained guild card. The share link carries it. */
 export type GuildPostcard = {
-  v: 1
-  cls: ClassName
+  v: 2
+  sp: PetSpecies
   lvl: number
   pwr: number
-  w: number
-  l: number
-  ch?: { n: string; c: ClassName; r: string; e: string; d?: string }
+  boss: number
+  ch?: { n: string; s: CharmStyle; r: string; e: string; d?: string }
   k?: string
   p?: string
 }
@@ -29,12 +28,6 @@ function whole(value: unknown, fallback: number, max = Number.MAX_SAFE_INTEGER):
   if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
 
   return Math.min(max, Math.max(0, Math.floor(value)))
-}
-
-function classNameOf(value: unknown): ClassName | null {
-  return typeof value === 'string'
-    ? (CLASS_ORDER.find(className => className.toLowerCase() === value.toLowerCase()) ?? null)
-    : null
 }
 
 function utf8Bytes(text: string): number[] {
@@ -141,23 +134,21 @@ function bytesOfBase64Url(code: string): number[] | null {
 }
 
 export function postcardOf(save: GuildSave, options: Options, repo: string | null): GuildPostcard {
-  const hero = save.hero
   const card: GuildPostcard = {
-    v: 1,
-    cls: hero.className,
-    lvl: hero.level,
-    pwr: heroPowerOf(save),
-    w: hero.wins,
-    l: hero.losses,
+    v: 2,
+    sp: save.pet.species,
+    lvl: save.pet.level,
+    pwr: powerOf(save),
+    boss: save.boss.depth,
   }
 
-  if (hero.charm !== null) {
+  if (save.charm !== null) {
     card.ch = {
-      n: cleanText(hero.charm.name, 64),
-      c: hero.charm.className,
-      r: hero.charm.rarity,
-      e: charmEffectText(hero.charm),
-      d: chanceText(hero.charm.dropChance),
+      n: cleanText(save.charm.name, 64),
+      s: save.charm.style,
+      r: save.charm.rarity,
+      e: charmEffectText(save.charm),
+      d: chanceText(save.charm.dropChance),
     }
   }
 
@@ -198,19 +189,19 @@ export function decodePostcard(code: string): GuildPostcard | null {
   if (typeof raw !== 'object' || raw === null) return null
 
   const record = raw as Record<string, unknown>
-  const className = classNameOf(record.cls)
+  const species = speciesOf(record.sp)
 
-  if (record.v !== 1 || className === null) return null
+  if (record.v !== 2 || species === null) return null
 
   const charmRaw = typeof record.ch === 'object' && record.ch !== null ? (record.ch as Record<string, unknown>) : null
-  const charmClass = charmRaw === null ? null : classNameOf(charmRaw.c)
+  const charmStyle = charmRaw === null ? null : styleOf(charmRaw.s)
   const charmName = charmRaw === null ? '' : cleanText(charmRaw.n, 64)
   const charmChance = charmRaw === null ? '' : cleanText(charmRaw.d, 16)
   const charm: GuildPostcard['ch'] =
-    charmRaw !== null && charmClass !== null && charmName !== ''
+    charmRaw !== null && charmStyle !== null && charmName !== ''
       ? {
           n: charmName,
-          c: charmClass,
+          s: charmStyle,
           r: typeof charmRaw.r === 'string' ? charmRaw.r.slice(0, 12) : 'common',
           e: cleanText(charmRaw.e, 64),
           ...(charmChance === '' ? {} : { d: charmChance }),
@@ -218,12 +209,11 @@ export function decodePostcard(code: string): GuildPostcard | null {
       : undefined
 
   return {
-    v: 1,
-    cls: className,
-    lvl: whole(record.lvl, 0),
+    v: 2,
+    sp: species,
+    lvl: whole(record.lvl, 1),
     pwr: whole(record.pwr, 0),
-    w: whole(record.w, 0),
-    l: whole(record.l, 0),
+    boss: whole(record.boss, 1),
     ...(charm === undefined ? {} : { ch: charm }),
     ...(cleanText(record.k, 32) === '' ? {} : { k: cleanText(record.k, 32) }),
     ...(cleanText(record.p, 48) === '' ? {} : { p: cleanText(record.p, 48) }),

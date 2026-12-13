@@ -1,6 +1,6 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { ClassName } from '../../plugins/vibe-guild/hooks/guild/types'
+import type { CharmStyle, PetSpecies } from '../../plugins/vibe-guild/hooks/guild/types'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
@@ -9,17 +9,17 @@ export const VibeGuildRpc = Rpc.define({
   id: 'vibe-guild',
   methods: {
     getState: { input: empty, output: object },
-    choose: {
+    equip: { input: empty, output: empty },
+    discard: { input: empty, output: empty },
+    pet: {
       input: {
         type: 'object',
-        properties: { className: { type: 'string' } },
-        required: ['className'],
+        properties: { species: { type: 'string' } },
+        required: ['species'],
         additionalProperties: false,
       },
       output: empty,
     },
-    equip: { input: empty, output: empty },
-    discard: { input: empty, output: empty },
     card: { input: empty, output: object },
   },
   events: {
@@ -29,47 +29,50 @@ export const VibeGuildRpc = Rpc.define({
 
 export type CharmView = {
   name: string
-  className: string
+  style: CharmStyle
   rarity: string
   power: number
   xp: number
-  tie: boolean
   luck: number
   dropChance: number
   effect: string
 }
 
-export type BattleView = {
-  won: boolean
-  heroClass: ClassName
-  line: string
-  xp: number
-  rivalClass: string
-  rivalPower: number
-  elite: boolean
+export type StrikeView = {
+  damage: number
   reels: boolean[]
-  reelBonus: number
-  hitChance: number
+  style: CharmStyle | null
   note: string | null
+  xp: number
+  leveled: boolean
+  killed: boolean
+  bossName: string
 }
 
-export type HeroView = {
-  className: string
-  power: number
+export type PetView = {
+  species: PetSpecies
+  stage: string
+  glyph: string
   level: number
+  power: number
   xp: number
   threshold: number
-  wins: number
-  losses: number
-  reelRule: string
+}
+
+export type BossView = {
+  name: string
+  depth: number
+  hp: number
+  maxHp: number
+  elite: boolean
 }
 
 export type GuildState = {
-  hero: HeroView
+  pet: PetView
+  boss: BossView
   charm: CharmView | null
   drop: CharmView | null
-  lastBattle: BattleView | null
-  levelReady: boolean
+  lastStrike: StrikeView | null
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }
 }
 

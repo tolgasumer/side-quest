@@ -1,16 +1,17 @@
-import type { ClassName } from './types'
+import type { CharmStyle } from './types'
 
-const REEL_MARKS: Record<ClassName, { emoji: string; ascii: string }> = {
-  Warrior: { emoji: '⚔', ascii: 'W' },
-  Rogue: { emoji: '🗡', ascii: 'R' },
-  Mage: { emoji: '✦', ascii: 'M' },
+const MARKS: Record<CharmStyle, { emoji: string; ascii: string }> = {
+  heavy: { emoji: '⚔', ascii: 'H' },
+  precise: { emoji: '🗡', ascii: 'P' },
+  wild: { emoji: '✦', ascii: 'W' },
 }
 
+const PLAIN = { emoji: '✦', ascii: '*' } as const
 const BLANK = { emoji: '·', ascii: '.' } as const
 
-/** A compact three-reel strip: class marks for hits, dots for misses. */
-export function reelText(className: ClassName, reels: readonly boolean[], ascii = false): string {
-  const mark = REEL_MARKS[className][ascii ? 'ascii' : 'emoji']
+/** A compact three-reel strip: style marks for hits, dots for misses. */
+export function reelText(style: CharmStyle | null, reels: readonly boolean[], ascii = false): string {
+  const mark = style === null ? PLAIN[ascii ? 'ascii' : 'emoji'] : MARKS[style][ascii ? 'ascii' : 'emoji']
   const blank = BLANK[ascii ? 'ascii' : 'emoji']
 
   return reels.map(hit => (hit ? mark : blank)).join('')

@@ -14,5 +14,6 @@ The OpenCode dev dependencies include esbuild. From the repository root:
 node tools/.sim_slots.mjs 2000 120
 ```
 
-The output reports the win rate, average level, average drops and mythic count
-over 2,000 sessions of 120 meaningful turns. The target band is roughly 60–70%.
+The output reports the average pet level, boss depth, drops and mythic count
+over 2,000 sessions of 120 meaningful turns. It is a progression check, not a
+win-rate check.

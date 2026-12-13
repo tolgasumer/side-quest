@@ -2,20 +2,14 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 
 import { actionOf } from './guild/actions'
 import { cardText, footerLine, repoNameOf } from './guild/card'
-import { CLASS_ORDER } from './guild/classes'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './guild/constants'
-import { applyTurn, chooseClass, discardCharm, equipCharm } from './guild/engine'
-import {
-  defaultSave,
-  isFutureSave,
-  isLevelReady,
-  mergeSaves,
-  normalizeSave,
-} from './guild/save'
-import { optionsOf, type Options } from './guild/settings'
+import { applyTurn, changeSpecies, discardCharm, equipCharm } from './guild/engine'
+import { speciesOf } from './guild/pet'
 import { encodePostcard, postcardOf, shareUrlOf } from './guild/postcard'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './guild/save'
+import { optionsOf, type Options } from './guild/settings'
 import { bandView, paneView, widgetView, type GuildActions, type Kit } from './guild/sheet'
-import type { Action, Battle, ClassName, GuildSave, ToolEvent } from './guild/types'
+import type { Action, GuildSave, Strike, ToolEvent } from './guild/types'
 
 const AUTO_OPEN_COLUMNS = 144
 const TOAST_MS = 6000
@@ -87,7 +81,7 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown, priorText = ''): Too
   }
 }
 
-/** Vibe Guild: one class, one charm, one autonomous battle per meaningful turn. */
+/** Vibe Guild: one pet, one charm, one boss, and one work-driven reel pull. */
 export function register(on: On, raw: PluginOptions): void {
   const options: Options = optionsOf(raw)
   let engine: Engine | null = null
@@ -99,7 +93,7 @@ export function register(on: On, raw: PluginOptions): void {
   let sessionCwd = 'session'
   let sessionRoot = ''
   let turnActions: Action[] = []
-  let lastBattle: Battle | null = null
+  let lastStrike: Strike | null = null
   let flushQueue: Promise<void> = Promise.resolve()
   let isStoreUnreadable = false
   let isFutureBlocked = false
@@ -110,7 +104,7 @@ export function register(on: On, raw: PluginOptions): void {
 
   function resetTransient(): void {
     turnActions = []
-    lastBattle = null
+    lastStrike = null
   }
 
   function ensureSave(): GuildSave {
@@ -249,20 +243,6 @@ export function register(on: On, raw: PluginOptions): void {
     void openPane(false)
   }
 
-  function classChoiceOf(word: string): ClassName | null {
-    if (word === '') return null
-
-    const byName = CLASS_ORDER.find(className => className.toLowerCase() === word.toLowerCase())
-
-    if (byName !== undefined) return byName
-
-    const index = Number(word)
-
-    if (!Number.isInteger(index) || index < 1 || index > CLASS_ORDER.length) return null
-
-    return CLASS_ORDER[index - 1] ?? null
-  }
-
   function toast(text: string): void {
     engine?.toast(`Vibe Guild - ${text}`)
   }
@@ -289,7 +269,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'guild',
           description: 'Open the Vibe Guild pane',
-          argumentHint: '[choose|equip|discard]',
+          argumentHint: '[equip|discard|pet]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -376,12 +356,12 @@ export function register(on: On, raw: PluginOptions): void {
     const current = ensureSave()
     const seed = textOf(rawOf(e).turnId) || turnActions.at(-1)?.seed || 'turn'
 
-    if (current.pendingCharm === null && !isLevelReady(current) && turnActions.length > 0) {
+    if (current.pendingCharm === null && turnActions.length > 0) {
       const outcome = applyTurn(current, turnActions, seed, nowMs())
 
       if (outcome !== null) {
         save = outcome.save
-        lastBattle = outcome.battle
+        lastStrike = outcome.strike
         isDirty = true
         draw()
       }
@@ -406,23 +386,6 @@ export function register(on: On, raw: PluginOptions): void {
     const verb = (words[0] ?? '').toLowerCase()
     const current = ensureSave()
 
-    if (verb === 'choose') {
-      const className = classChoiceOf(words[1] ?? '')
-
-      if (className === null) {
-        toast(`pick Warrior, Rogue or Mage`)
-      } else if (!isLevelReady(current)) {
-        toast(`no level to spend yet`)
-      } else {
-        save = chooseClass(current, className, current.pendingLean, nowMs())
-        isDirty = true
-        draw()
-        toast(`${className} chosen`)
-      }
-
-      return {}
-    }
-
     if (verb === 'equip') {
       if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
@@ -444,6 +407,21 @@ export function register(on: On, raw: PluginOptions): void {
         isDirty = true
         draw()
         toast(`charm discarded`)
+      }
+
+      return {}
+    }
+
+    if (verb === 'pet') {
+      const species = speciesOf((words[1] ?? '').toLowerCase())
+
+      if (species === null) {
+        toast(`pick Cat, Fox or Owl`)
+      } else {
+        save = changeSpecies(current, species, nowMs())
+        isDirty = true
+        draw()
+        toast(`${species} chosen`)
       }
 
       return {}
@@ -490,7 +468,7 @@ export function register(on: On, raw: PluginOptions): void {
       save,
       options,
       theirs,
-      lastBattle,
+      lastStrike,
       save.pendingCharm,
       Math.max(8, wholeOf(e.props.bodyColumns)),
     )
@@ -502,12 +480,6 @@ export function register(on: On, raw: PluginOptions): void {
     const table = $.ui.resolve(e)
     const columns = Math.max(24, wholeOf(e.props.bodyColumns) - 1)
     const actions: GuildActions = {
-      choose: className => {
-        const current = ensureSave()
-        save = chooseClass(current, className, current.pendingLean, nowMs())
-        isDirty = true
-        draw()
-      },
       equip: () => {
         const current = ensureSave()
 
@@ -530,7 +502,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)
 
-    return paneView(kitOf(table), save, options, actions, columns, save.pendingCharm, lastBattle)
+    return paneView(kitOf(table), save, options, actions, columns, save.pendingCharm, lastStrike)
   })
 
   on('ui.close', async ($, e, next) => {

@@ -129,13 +129,12 @@ const payload = {
   generatedAt: new Date().toISOString(),
   sampleCode: Buffer.from(
     JSON.stringify({
-      v: 1,
-      cls: 'Warrior',
+      v: 2,
+      sp: 'fox',
       lvl: 4,
-      pwr: 16,
-      w: 18,
-      l: 4,
-      ch: { n: 'Gilded Iron Gauntlet of the Tide', c: 'Warrior', r: 'mythic', e: '+2 power · +2 XP on wins', d: '0.007%' },
+      pwr: 12,
+      boss: 6,
+      ch: { n: 'Gilded Iron Blade of the Tide', s: 'heavy', r: 'mythic', e: '+2 power · +15% reel odds', d: '0.007%' },
       k: 'You',
       p: 'repo',
     }),
