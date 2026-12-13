@@ -1,8 +1,9 @@
+import { bossGlyph } from './boss'
 import { chanceText, charmEffectText, oneInText } from './loot'
 import { powerOf } from './engine'
-import { petNameOf, petTitleOf } from './pet'
+import { PET_STAGE, petNameOf, petTitleOf, stageOf } from './pet'
 import { CARD_WIDTH } from './constants'
-import { commaOf, fit } from './text'
+import { barOf, commaOf, fit } from './text'
 import type { Charm, PetSave } from './types'
 import type { Options } from './settings'
 
@@ -57,9 +58,10 @@ export function repoNameOf(cwd: string): string | null {
 function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
-  const effect = `${charm.rarity} · ${charm.style} · ${charmEffectText(charm, false)}`
+  const badge = `[${charm.rarity.toUpperCase()}]`
+  const effect = `${charm.style} · ${charmEffectText(charm, false)}`
   const rows = [
-    lineOf(`${labelOf('Charm')}  ${asciiOf(charm.name)}`, width),
+    lineOf(`${labelOf('Charm')}  ${badge} ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
   ]
 
@@ -89,12 +91,15 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
-  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}`, width))
+  const aura = PET_STAGE[stageOf(pet.level)].aura
+  const bossLine = `${commaOf(save.boss.depth)}${save.boss.elite ? ' elite' : ''} · ${bossGlyph(save.boss.name, true)} ${asciiOf(save.boss.name)}`
+
+  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${aura === '' ? '' : ` ${aura}`}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
-  rows.push(lineOf(`${labelOf('Boss')}  ${commaOf(save.boss.depth)}${save.boss.elite ? ' · elite' : ''}`, width))
+  rows.push(lineOf(`${labelOf('Boss')}  ${bossLine}`, width))
   rows.push(...charmLines(save.charm, width))
-  rows.push(lineOf(`${labelOf('XP')}  ${commaOf(pet.xp)} / ${commaOf(pet.threshold)}`, width))
+  rows.push(lineOf(`${labelOf('XP')}  ${barOf(pet.xp / pet.threshold, 10, true)} ${commaOf(pet.xp)} / ${commaOf(pet.threshold)}`, width))
   rows.push(ruleOf(width))
   rows.push(lineOf('  one pet · one charm · three reels', width))
   rows.push(frameOf(width))

@@ -26,6 +26,36 @@ const NAMES = [
   'The Last Treat',
 ] as const
 
+/** A face for each nemesis, with a small ASCII mark for glyph-limited terminals. */
+const LOOKS: Record<string, { emoji: string; ascii: string }> = {
+  'The Dust Bunny': { emoji: '🐇', ascii: '(\\/)' },
+  'The Sock Goblin': { emoji: '🧦', ascii: '[>]' },
+  'The Vacuum Beast': { emoji: '🌀', ascii: '[O]' },
+  'The Red Dot': { emoji: '🔴', ascii: '(o)' },
+  'The Paper Bag': { emoji: '🛍️', ascii: '[#]' },
+  'The Thunder Cat': { emoji: '⚡', ascii: '/\\' },
+  'The Squeaky Toy': { emoji: '🧸', ascii: '<8>' },
+  'The Shiny Coin': { emoji: '🪙', ascii: '($)' },
+  'The Bath Monster': { emoji: '🛁', ascii: '~o~' },
+  'The Nail Clipper': { emoji: '✂️', ascii: '>-<' },
+  'The Empty Bowl': { emoji: '🥣', ascii: '\\_/' },
+  'The Cardboard Box': { emoji: '📦', ascii: '[ ]' },
+  'The Hairball': { emoji: '🧶', ascii: '@~@' },
+  'The Doorbell': { emoji: '🔔', ascii: '[!]' },
+  'The Cucumber': { emoji: '🥒', ascii: '===' },
+  'The Laser Pointer': { emoji: '🔺', ascii: '--o' },
+  'The Rain Cloud': { emoji: '🌧️', ascii: '~~~' },
+  'The Suitcase': { emoji: '🧳', ascii: '[=]' },
+  'The Feather Duster': { emoji: '🪶', ascii: '///' },
+  'The Last Treat': { emoji: '🍖', ascii: '(o)' },
+}
+
+export function bossGlyph(name: string, ascii = false): string {
+  const look = LOOKS[name]
+
+  return ascii ? look?.ascii ?? '[?]' : look?.emoji ?? '❓'
+}
+
 export function bossHpOf(depth: number, elite: boolean): number {
   const base = 18 + depth * 6
 

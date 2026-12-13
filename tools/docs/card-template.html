@@ -50,6 +50,10 @@
     .title { min-width: 0; }
     .title h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .stage-badge { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
+    .sigil.grown { border-color: rgba(142,230,168,.45); box-shadow: 0 0 0 1px rgba(142,230,168,.08), 0 0 26px rgba(142,230,168,.12); }
+    .sigil.radiant { border-color: rgba(143,199,255,.5); box-shadow: 0 0 0 1px rgba(143,199,255,.08), 0 0 26px rgba(143,199,255,.16); }
+    .sigil.mythic { border-color: rgba(255,214,107,.55); box-shadow: 0 0 0 1px rgba(255,214,107,.1), 0 0 30px rgba(255,214,107,.2); }
     .rule { height: 1px; background: var(--line); margin: 18px 0; }
     .power { display: flex; align-items: baseline; gap: 9px; }
     .power b { font-size: 46px; letter-spacing: -.05em; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -59,8 +63,16 @@
     .row span:first-child { color: var(--faint); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
     .row span:last-child { text-align: right; }
     .charm { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .charm .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
     .charm .name { font-weight: 700; }
+    .charm .badge { color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
     .charm .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .charm.r-rare { border-color: rgba(143,199,255,.45); background: rgba(143,199,255,.06); }
+    .charm.r-epic { border-color: rgba(198,168,255,.5); background: rgba(198,168,255,.07); }
+    .charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
+    .charm.r-rare .badge { color: #8fc7ff; }
+    .charm.r-epic .badge { color: #c6a8ff; }
+    .charm.r-mythic .badge { color: var(--gold); }
     .footer { color: var(--faint); font-size: 12px; margin-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .empty { text-align: center; padding: 30px 10px; }
     .empty h1 { font-size: 26px; margin: 0 0 6px; }
@@ -90,7 +102,7 @@
       <div class="sigil" id="sigil">🦊</div>
       <div class="title">
         <h1 id="title">A pet</h1>
-        <div class="sub" id="sub">The work that made it.</div>
+        <div class="sub"><span class="stage-badge" id="stage">kit</span><span id="subtext">The work that made it.</span></div>
       </div>
     </div>
     <div class="rule"></div>
@@ -157,29 +169,39 @@
   } else {
     const pet = PETS[card.sp];
     const stage = stageOf(card.lvl);
+    const aura = stage === 'grown' ? ' ✦' : stage === 'radiant' ? ' ✦✦' : stage === 'mythic' ? ' ✧' : '';
     const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
     const charmStyle = card.ch && card.ch.s ? card.ch.s : 'no';
     $('card').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
-    $('sigil').textContent = pet.glyph + (stage === 'radiant' ? '✦' : stage === 'mythic' ? '✧' : '');
+    $('sigil').textContent = pet.glyph;
+    $('sigil').className = `sigil ${stage}`;
     $('title').textContent = `${title} · Lv.${card.lvl}`;
-    $('sub').textContent = `${pet.label} · ${stage} · ${charmStyle} charm`;
+    $('stage').textContent = stage + aura;
+    $('subtext').textContent = `${pet.label} · ${charmStyle} charm`;
     $('power').textContent = String(card.pwr ?? 0);
-    $('boss').textContent = String(card.boss ?? 1);
+    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · depth ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
     $('petline').textContent = `${name} · ${stage}`;
 
     if (card.ch && typeof card.ch.n === 'string' && card.ch.n !== '') {
       const charm = document.createElement('div');
+      charm.className = `charm r-${card.ch.r || 'common'}`;
+      const head = document.createElement('div');
+      head.className = 'head';
       const name = document.createElement('div');
       name.className = 'name';
       name.textContent = card.ch.n;
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = card.ch.r || 'common';
+      head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.s || 'heavy'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
-      charm.append(name, detail);
+      detail.textContent = `${card.ch.s || 'heavy'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
+      charm.append(head, detail);
       $('charm').append(charm);
     } else {
       $('charm').textContent = 'No charm equipped.';

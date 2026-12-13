@@ -83,13 +83,14 @@ the first work turn; after that the look is the pet's identity. Name it with
 `/pets name Mochi` to make the card and band read **Mochi the Fox**; a rename is
 always allowed. The species is cosmetic; the charm is the build.
 
-The pet evolves through four stages:
+The pet evolves through four stages, each with its own aura in the band, pane
+and card:
 
 ```text
 Lv.1  kit
-Lv.5  grown
-Lv.10 radiant
-Lv.15 mythic
+Lv.5  grown     ✦
+Lv.10 radiant   ✦✦
+Lv.15 mythic    ✧
 ```
 
 There is no collection, retirement, lineage or second pet to raise.
@@ -119,15 +120,16 @@ Vicious Glass Toy of Haste      epic    wild     +2 power, +1 work XP  rarity 10
 Gilded Iron Collar of the Tide    mythic  heavy    +3 power, +15% reel odds  rarity 0.007%
 ```
 
-The pane and `/card` print the charm's rarity chance and a one-in-N drops line.
-Replacing a charm is the main build choice; a waiting charm pauses the next
-battle until you equip or discard it.
+The pane frames the equipped charm in its rarity color and prints the chance and
+a one-in-N drops line. Replacing a charm is the main build choice; a waiting
+charm pauses the next battle until you equip or discard it.
 
 ## Bosses
 
-Boss HP scales with depth. Elite bosses appear every fifth depth and guarantee a
-rare or better drop. The boss name and HP are always visible in the band and pane.
-Defeating a boss drops one charm and advances the depth.
+Boss HP scales with depth. Every boss has a face, an HP bar and an escape
+counter. Elite bosses appear every fifth depth and guarantee a rare or better
+drop. The boss name and HP are always visible in the band and pane. Defeating a
+boss drops one charm and advances the depth.
 
 ## OpenCode
 

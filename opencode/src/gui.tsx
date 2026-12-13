@@ -4,8 +4,10 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 
+import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { reelText } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { VibePetsRpc, type PetCard, type PetState } from './rpc'
 
@@ -34,7 +36,11 @@ function bossBarOf(state: PetState): string {
 }
 
 function petMark(state: PetState): string {
-  return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
+  if (state.options.glyphs === 'ascii') {
+    return `${state.pet.species.slice(0, 1).toUpperCase()}${PET_STAGE_ASCII[state.pet.stage] ?? ''}`
+  }
+
+  return state.pet.glyph
 }
 
 function petTitleOf(state: PetState): string {
@@ -44,9 +50,44 @@ function petTitleOf(state: PetState): string {
 }
 
 function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  const strip = reelText(strike.style, strike.reels, state.options.glyphs === 'ascii')
+  const frame = reelFrame(strike.style, strike.reels, state.options.glyphs === 'ascii')
 
-  return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
+  return state.options.glyphs === 'ascii' ? frame : `🎰${frame}`
+}
+
+const STAGE_FG: Record<string, string> = {
+  kit: '#f4eef8',
+  grown: '#8ee6a8',
+  radiant: '#8fc7ff',
+  mythic: '#ffd66b',
+}
+
+const RARITY_TONE: Record<string, { border: string; background: string; color: string }> = {
+  common: { border: 'rgba(255,255,255,.14)', background: 'rgba(255,255,255,.03)', color: '#a89bb8' },
+  rare: { border: 'rgba(143,199,255,.5)', background: 'rgba(143,199,255,.07)', color: '#8fc7ff' },
+  epic: { border: 'rgba(198,168,255,.5)', background: 'rgba(198,168,255,.08)', color: '#c6a8ff' },
+  mythic: { border: 'rgba(255,214,107,.6)', background: 'rgba(255,214,107,.09)', color: '#ffd66b' },
+}
+
+function stageFg(stage: string): string {
+  return STAGE_FG[stage] ?? '#f4eef8'
+}
+
+function rarityTone(rarity: string | undefined): { border: string; background: string; color: string } {
+  return RARITY_TONE[rarity ?? ''] ?? RARITY_TONE.common!
+}
+
+function bossLineOf(state: PetState): string {
+  const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
+
+  return `${sigil} ${state.boss.name}`
+}
+
+function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
+  if (strike.killed) return 'BOSS DOWN'
+  if (strike.escaped) return 'BOSS ESCAPED'
+
+  return `${strike.bossName} ${state.boss.hp}/${state.boss.maxHp}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -62,6 +103,38 @@ function buttonStyle(): Record<string, string> {
   }
 }
 
+function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
+  return (
+    <Show
+      when={props.charm}
+      fallback={(
+        <div style={{ border: '1px dashed rgba(255,255,255,.16)', 'border-radius': '12px', padding: '10px 11px', color: '#756a84', 'font-size': '12px' }}>
+          {props.empty ?? 'Empty charm slot · defeat a boss to find one.'}
+        </div>
+      )}
+    >
+      {(charm: () => NonNullable<PetState['charm']>) => {
+        const tone = rarityTone(charm().rarity)
+
+        return (
+          <div style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px' }}>
+            <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
+              <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
+              <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
+            </div>
+            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '3px' }}>
+              {`${charm().style} · ${charm().effect}`}
+            </div>
+            <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
+              {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops`}
+            </div>
+          </div>
+        )
+      }}
+    </Show>
+  )
+}
+
 function PetPanel(props: {
   state: PetState | null
   onEquip: () => void
@@ -73,42 +146,53 @@ function PetPanel(props: {
       <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Vibe Pets.</span>}>
         {(state: () => PetState) => (
           <>
-            <div style={{ color: '#ffd66b', 'font-weight': 700 }}>
-              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '7px', 'min-width': 0 }}>
+              <strong style={{ color: stageFg(state().pet.stage), 'font-size': '14px', overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
+                {`${petMark(state())} ${petTitleOf(state())}`}
+              </strong>
+              <span style={{ color: stageFg(state().pet.stage), border: `1px solid ${stageFg(state().pet.stage)}`, 'border-radius': '999px', padding: '1px 6px', 'font-size': '9px', 'letter-spacing': '.1em', 'text-transform': 'uppercase' }}>
+                {state().pet.stage}
+              </span>
             </div>
-            <div style={{ opacity: .65, 'font-size': '12px' }}>
-              {`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}
+            <div style={{ opacity: .72, 'font-size': '12px' }}>
+              {`Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}
             </div>
-            <div style={{ color: state().boss.elite ? '#ffd66b' : undefined, 'font-weight': 700, 'font-size': '13px' }}>
-              {`Boss ${state().boss.depth}${state().boss.elite ? ' · ELITE' : ''} · ${state().boss.name}`}
+            <div style={{ color: '#756a84', 'font-size': '11px' }}>
+              {nextStageAt(state().pet.level) === null ? 'Final form' : `Next evolution at Lv.${nextStageAt(state().pet.level)}`}
             </div>
-            <div style={{ opacity: .65, 'font-size': '12px' }}>
-              {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
-            </div>
-            <div style={{ 'font-size': '12px' }}>
-              {state().charm === null
-                ? 'No charm equipped'
-                : `${state().charm?.name} · ${state().charm?.style} · ${state().charm?.effect}`}
-            </div>
-            <Show when={(state().charm?.dropChance ?? 0) > 0}>
-              <div style={{ opacity: .55, 'font-size': '11px' }}>
-                {`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}
+            <div style={{ border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
+              <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
+                <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
+                  {bossLineOf(state())}
+                </strong>
+                <span style={{ color: '#756a84', 'font-size': '10px' }}>
+                  {`depth ${state().boss.depth}${state().boss.elite ? ' · elite' : ''}`}
+                </span>
               </div>
-            </Show>
+              <div style={{ opacity: .8, 'font-size': '12px', 'margin-top': '3px' }}>
+                {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
+              </div>
+              <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
+                {`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
+              </div>
+            </div>
+            <div style={{ color: '#756a84', 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
+            <CharmCard charm={state().charm} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                <div style={{ color: strike().killed ? '#8ee6a8' : '#a89bb8', 'font-size': '12px' }}>
-                  {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : strike().bossName} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
+                <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
+                  <span>{`Last: HIT ${strike().damage} `}</span>
+                  <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                  <span>{`${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
                 </div>
               )}
             </Show>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <div style={{ border: '1px solid rgba(255,214,107,.35)', 'border-radius': '10px', padding: '9px 10px', background: 'rgba(255,214,107,.06)' }}>
-                  <div style={{ 'font-weight': 700 }}>{`New charm · ${drop().name}`}</div>
-                  <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().rarity} · ${drop().style} · ${drop().effect}`}</div>
-                  <div style={{ opacity: .55, 'font-size': '11px' }}>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</div>
-                  <div style={{ display: 'flex', gap: '7px', 'margin-top': '7px' }}>
+                <div style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
+                  <div style={{ color: rarityTone(drop().rarity).color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>New charm</div>
+                  <CharmCard charm={drop()} />
+                  <div style={{ display: 'flex', gap: '7px', 'margin-top': '2px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
                     <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
                   </div>

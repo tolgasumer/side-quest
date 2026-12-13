@@ -4,11 +4,12 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import { powerOf } from './engine'
-import { BOSS_LIMIT } from './boss'
-import { chanceText, charmEffectText, oneInText } from './loot'
-import { petGlyph, petTitleOf } from './pet'
-import { reelText } from './reels'
+import { BOSS_LIMIT, bossGlyph } from './boss'
+import { chanceText, charmEffectText } from './loot'
+import { PET_STAGE_ASCII, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
+import { reelFrame } from './reels'
 import { barOf } from './text'
+import { charmTrophyText } from './trophy'
 import type { Options } from './settings'
 import type { Charm, PetSave, Strike } from './types'
 
@@ -33,12 +34,29 @@ const RARITY_LABELS: Record<Charm['rarity'], string> = {
   mythic: 'mythic',
 }
 
+const STAGE_COLORS: Record<PetStage, string | undefined> = {
+  kit: undefined,
+  grown: 'success',
+  radiant: 'suggestion',
+  mythic: 'warning',
+}
+
+function stageColorOf(save: PetSave): string | undefined {
+  return STAGE_COLORS[stageOf(save.pet.level)]
+}
+
 function markOf(options: Options): string {
   return options.glyphs === 'ascii' ? '*' : '✦'
 }
 
 function petMark(save: PetSave, options: Options): string {
-  return options.glyphs === 'ascii' ? save.pet.species.slice(0, 1).toUpperCase() : petGlyph(save.pet.species, save.pet.level)
+  if (options.glyphs === 'ascii') {
+    const initial = save.pet.species.slice(0, 1).toUpperCase()
+
+    return `${initial}${PET_STAGE_ASCII[stageOf(save.pet.level)]}`
+  }
+
+  return petGlyph(save.pet.species, save.pet.level)
 }
 
 function xpBarOf(save: PetSave, options: Options): string {
@@ -50,15 +68,22 @@ function bossBarOf(save: PetSave, options: Options): string {
 }
 
 function reelStripOf(strike: Strike, options: Options): string {
-  const strip = reelText(strike.style, strike.reels, options.glyphs === 'ascii')
+  const frame = reelFrame(strike.style, strike.reels, options.glyphs === 'ascii')
 
-  return options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
+  return options.glyphs === 'ascii' ? frame : `🎰${frame}`
 }
 
-function charmLine(charm: Charm | null): string {
-  if (charm === null) return 'No charm equipped'
+function bossLineOf(save: PetSave, options: Options): string {
+  const sigil = bossGlyph(save.boss.name, options.glyphs === 'ascii')
 
-  return `${charm.name} · ${charm.style} · ${charmEffectText(charm)}`
+  return `${sigil} Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}`
+}
+
+function hitStatusOf(strike: Strike, save: PetSave): string {
+  if (strike.killed) return 'BOSS DOWN'
+  if (strike.escaped) return 'BOSS ESCAPED'
+
+  return `${strike.bossName} ${save.boss.hp}/${save.boss.maxHp}`
 }
 
 /** The band above the prompt: the pet, the boss, the last hit, and any choice waiting. */
@@ -79,20 +104,20 @@ export function bandView(
     <Box flexDirection="column">
       {theirs}
       {lastStrike === null ? null : (
-        <Text color={lastStrike.killed ? 'success' : undefined} wrap="truncate-end">
-          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+        <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
+          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
-        {`Boss ${save.boss.depth}${save.boss.elite ? ' ELITE' : ''} · ${save.boss.name} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}
+        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${drop.name} · ${RARITY_LABELS[drop.rarity]} ${chanceText(drop.dropChance)} · ${drop.style} · ${charmEffectText(drop)}`}
+          {`${mark} ${RARITY_LABELS[drop.rarity].toUpperCase()} · ${drop.name} · ${drop.style} · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
-      <Text wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
+      <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
 }
@@ -103,7 +128,7 @@ export function widgetView(kit: Kit, save: PetSave, options: Options): RenderEle
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`${petMark(save, options)} ${petTitleOf(save.pet)}`}</Text>
+      <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)}`}</Text>
       <Text>{`${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold}`}</Text>
     </Box>
   )
@@ -121,36 +146,33 @@ export function paneView(
 ): RenderElement {
   const { Box, Text } = kit
   const power = powerOf(save)
-  const mark = markOf(options)
+  const ascii = options.glyphs === 'ascii'
+  const nextStage = nextStageAt(save.pet.level)
+  const charmColor = save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]
 
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
-      <Text bold>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
+      <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
+      <Text dimColor>{nextStage === null ? 'Final form' : `Next evolution at Lv.${nextStage}`}</Text>
       <Box marginTop={1} flexDirection="column">
-        <Text bold color={save.boss.elite ? 'warning' : undefined}>
-          {`Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}`}
-        </Text>
+        <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
         <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">
-        <Text color={save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]}>
-          {`${mark} ${charmLine(save.charm)}`}
-        </Text>
-        {save.charm !== null && save.charm.dropChance > 0 ? (
-          <Text dimColor>{`${RARITY_LABELS[save.charm.rarity]} · rarity ${chanceText(save.charm.dropChance)} · ${oneInText(save.charm.dropChance)} drops`}</Text>
-        ) : null}
+        <Text bold color={charmColor}>Equipped</Text>
+        <Text color={charmColor}>{charmTrophyText(save.charm, columns, ascii)}</Text>
       </Box>
 
       {lastStrike === null ? null : (
-        <Text color={lastStrike.killed ? 'success' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${lastStrike.killed ? 'BOSS DOWN' : lastStrike.escaped ? 'BOSS ESCAPED' : `${lastStrike.bossName} ${save.boss.hp}/${save.boss.maxHp}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+        <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
 
-      {dropBox(kit, options, drop, actions.equip, actions.discard)}
+      {dropBox(kit, options, drop, actions.equip, actions.discard, columns)}
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
@@ -166,6 +188,7 @@ function dropBox(
   drop: Charm | null,
   equip: () => void,
   discard: () => void,
+  columns: number,
 ): RenderElement | null {
   const { Box, Text, Button } = kit
 
@@ -173,10 +196,8 @@ function dropBox(
 
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text bold color={RARITY_COLORS[drop.rarity]}>{`New charm · ${RARITY_LABELS[drop.rarity]} · ${drop.style}`}</Text>
-      <Text>{`${markOf(options)} ${drop.name}`}</Text>
-      <Text dimColor>{charmEffectText(drop)}</Text>
-      <Text dimColor>{`Rarity ${chanceText(drop.dropChance)} · ${oneInText(drop.dropChance)} drops`}</Text>
+      <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip or discard</Text>
+      <Text color={RARITY_COLORS[drop.rarity]}>{charmTrophyText(drop, columns, options.glyphs === 'ascii')}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>

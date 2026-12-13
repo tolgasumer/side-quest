@@ -1,6 +1,7 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
 import type { CharmStyle, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { PetStage } from '../../plugins/vibe-pets/hooks/pets/pet'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
@@ -63,7 +64,7 @@ export type StrikeView = {
 export type PetView = {
   species: PetSpecies
   name: string
-  stage: string
+  stage: PetStage
   glyph: string
   level: number
   power: number

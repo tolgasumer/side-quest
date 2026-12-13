@@ -1,6 +1,7 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
+import { bossOf } from '../hooks/pets/boss'
 import { defaultSave } from '../hooks/pets/save'
 import { charmOf } from '../hooks/pets/loot'
 import type { PetSave } from '../hooks/pets/types'
@@ -187,6 +188,33 @@ test('the name command names the pet and is saved', async ($, on) => {
   await $.turn.complete(turnEnd('flush'))
 
   expect(saveOf(world).pet.name).toBe('Mochi')
+})
+
+test('the band and pane carry the boss face, stage aura and charm trophy', async ($, on) => {
+  const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
+  save.pet.level = 10
+  save.pet.power = 22
+  save.boss = bossOf(3)
+  save.charm = charmOf('visual-charm')
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await band.find({ type: 'Text', text: /Mochi the Fox · radiant/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /🌀 Boss 3 · The Vacuum Beast/ })).toBeDefined()
+
+  await band.unmount()
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await pane.find({ type: 'Text', text: /Next evolution at Lv\.15/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: new RegExp(save.charm.name) })).toBeDefined()
+
+  await pane.unmount()
 })
 
 test('the card command prints a static share link', async ($, on) => {

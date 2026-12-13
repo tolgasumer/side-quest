@@ -48,6 +48,26 @@ export function stageOf(level: number): PetStage {
   return 'kit'
 }
 
+/** The visible stage language: auras, badges and the next threshold. */
+export const PET_STAGE: Record<PetStage, { label: string; aura: string; next: number | null }> = {
+  kit: { label: 'kit', aura: '', next: 5 },
+  grown: { label: 'grown', aura: '✦', next: 10 },
+  radiant: { label: 'radiant', aura: '✦✦', next: 15 },
+  mythic: { label: 'mythic', aura: '✧', next: null },
+}
+
+/** The same stage aura in plain ASCII for glyph-limited terminals. */
+export const PET_STAGE_ASCII: Record<PetStage, string> = {
+  kit: '',
+  grown: '+',
+  radiant: '++',
+  mythic: '#',
+}
+
+export function nextStageAt(level: number): number | null {
+  return PET_STAGE[stageOf(level)].next
+}
+
 export function speciesOf(value: unknown): PetSpecies | null {
   return typeof value === 'string' && (PET_SPECIES as readonly string[]).includes(value) ? (value as PetSpecies) : null
 }
@@ -91,13 +111,12 @@ export function canChangeSpecies(save: PetSave): boolean {
     && save.boss.hp === save.boss.maxHp
 }
 
-/** The species glyph with a small aura at the later evolutions. */
+/** The species glyph with a distinct aura at every evolution. */
 export function petGlyph(species: PetSpecies, level: number): string {
   const glyph = PET_LOOK[species].glyph
   const stage = stageOf(level)
 
-  if (stage === 'radiant') return `${glyph}✦`
-  if (stage === 'mythic') return `${glyph}✧`
+  if (stage === 'mythic') return `✧${glyph}✧`
 
-  return glyph
+  return `${glyph}${PET_STAGE[stage].aura}`
 }

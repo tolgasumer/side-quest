@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { strikeOf } from '../hooks/pets/battle'
-import { bossHpOf, bossOf } from '../hooks/pets/boss'
+import { bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet, powerOf } from '../hooks/pets/engine'
 import {
@@ -14,9 +14,11 @@ import {
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
-import { PET_LOOK, cleanPetName, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
+import { PET_LOOK, cleanPetName, nextStageAt, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
+import { reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
+import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
 import type { Action, ActionKind, Charm, CharmStyle } from '../hooks/pets/types'
 
@@ -203,11 +205,38 @@ test('pet stages and species titles are stable', () => {
   expect(stageOf(10)).toBe('radiant')
   expect(stageOf(15)).toBe('mythic')
   expect(petTitle('fox', 5)).toBe('Fox · grown')
-  expect(petGlyph('fox', 10)).toBe('🦊✦')
+  expect(petGlyph('fox', 1)).toBe('🦊')
+  expect(petGlyph('fox', 5)).toBe('🦊✦')
+  expect(petGlyph('fox', 10)).toBe('🦊✦✦')
+  expect(petGlyph('fox', 15)).toBe('✧🦊✧')
+  expect(nextStageAt(1)).toBe(5)
+  expect(nextStageAt(10)).toBe(15)
+  expect(nextStageAt(15)).toBeNull()
 
   const save = changeSpecies(defaultSave(AT), 'owl', AT + 1)
   expect(save.pet.species).toBe('owl')
   expect(PET_LOOK.owl.glyph).toBe('🦉')
+})
+
+test('every boss has a face in emoji and ascii', () => {
+  expect(bossGlyph('The Dust Bunny')).toBe('🐇')
+  expect(bossGlyph('The Dust Bunny', true)).toBe('(\\/)')
+  expect(bossGlyph('The Unknown Boss')).toBe('❓')
+  expect(bossGlyph('The Unknown Boss', true)).toBe('[?]')
+})
+
+test('the reels draw as one slot window', () => {
+  expect(reelFrame('heavy', [true, false, true])).toBe('[⚔│·│⚔]')
+  expect(reelFrame(null, [true, false, false], true)).toBe('[*|.|.]')
+})
+
+test('the charm trophy frames a drop and an empty slot', () => {
+  const trophy = charmTrophyText(charmWith('heavy', 2, 0, 0.1), 40, true)
+
+  expect(trophy).toContain('RARE')
+  expect(trophy).toContain('Test Charm')
+  expect(trophy.split('\n').every(line => line.length === 40)).toBe(true)
+  expect(charmTrophyText(null, 40, true)).toContain('EMPTY CHARM SLOT')
 })
 
 test('a pet name is cleaned, kept and shown on the card', () => {
@@ -299,6 +328,8 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
 
   expect(card.v).toBe(2)
   expect(card.nm).toBe('Mochi')
+  expect(card.bn).toBe('The Dust Bunny')
+  expect(card.bg).toBe('🐇')
   expect(card.pwr).toBe(6)
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
@@ -319,6 +350,8 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
 
   expect(card).toMatch(/PET\s+Fox/)
   expect(card).toMatch(/BOSS\s+6/)
+  expect(card).toContain('The Dust Bunny')
+  expect(card).toContain('[MYTHIC]')
   expect(card).toContain('heavy')
   expect(card).toContain('rarity 0.007%')
   expect(footer).toContain('Fox Lv.4')

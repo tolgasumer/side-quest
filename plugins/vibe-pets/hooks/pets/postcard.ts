@@ -1,3 +1,4 @@
+import { bossGlyph } from './boss'
 import { powerOf } from './engine'
 import { chanceText, charmEffectText, styleOf } from './loot'
 import { speciesOf } from './pet'
@@ -12,6 +13,9 @@ export type PetPostcard = {
   lvl: number
   pwr: number
   boss: number
+  bn?: string
+  bg?: string
+  be?: boolean
   ch?: { n: string; s: CharmStyle; r: string; e: string; d?: string }
   k?: string
   p?: string
@@ -141,6 +145,9 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
     lvl: save.pet.level,
     pwr: powerOf(save),
     boss: save.boss.depth,
+    bn: save.boss.name,
+    bg: bossGlyph(save.boss.name),
+    ...(save.boss.elite ? { be: true } : {}),
   }
 
   if (save.charm !== null) {
@@ -218,6 +225,9 @@ export function decodePostcard(code: string): PetPostcard | null {
     lvl: whole(record.lvl, 1),
     pwr: whole(record.pwr, 0),
     boss: whole(record.boss, 1),
+    ...(cleanText(record.bn, 40) === '' ? {} : { bn: cleanText(record.bn, 40) }),
+    ...(cleanText(record.bg, 8) === '' ? {} : { bg: cleanText(record.bg, 8) }),
+    ...(record.be === true ? { be: true } : {}),
     ...(charm === undefined ? {} : { ch: charm }),
     ...(cleanText(record.k, 32) === '' ? {} : { k: cleanText(record.k, 32) }),
     ...(cleanText(record.p, 48) === '' ? {} : { p: cleanText(record.p, 48) }),

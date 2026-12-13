@@ -3,9 +3,12 @@ import { Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
-import { chanceText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { reelText } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { chanceText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import { VibePetsRpc, type PetCard, type PetState } from './rpc'
 
 type PanelInput = {
@@ -34,7 +37,11 @@ function bossBarOf(state: PetState): string {
 }
 
 function petMark(state: PetState): string {
-  return state.options.glyphs === 'ascii' ? state.pet.species.slice(0, 1).toUpperCase() : state.pet.glyph
+  if (state.options.glyphs === 'ascii') {
+    return `${state.pet.species.slice(0, 1).toUpperCase()}${PET_STAGE_ASCII[state.pet.stage] ?? ''}`
+  }
+
+  return state.pet.glyph
 }
 
 function petTitleOf(state: PetState): string {
@@ -44,9 +51,44 @@ function petTitleOf(state: PetState): string {
 }
 
 function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  const strip = reelText(strike.style, strike.reels, state.options.glyphs === 'ascii')
+  const frame = reelFrame(strike.style, strike.reels, state.options.glyphs === 'ascii')
 
-  return state.options.glyphs === 'ascii' ? `[${strip}]` : `🎰${strip}`
+  return state.options.glyphs === 'ascii' ? frame : `🎰${frame}`
+}
+
+const STAGE_FG: Record<string, string> = {
+  kit: '#f4eef8',
+  grown: '#8ee6a8',
+  radiant: '#8fc7ff',
+  mythic: '#ffd66b',
+}
+
+const RARITY_FG: Record<string, string> = {
+  common: '#a89bb8',
+  rare: '#8fc7ff',
+  epic: '#c6a8ff',
+  mythic: '#ffd66b',
+}
+
+function stageFg(stage: string): string {
+  return STAGE_FG[stage] ?? '#f4eef8'
+}
+
+function rarityFg(rarity: string | undefined): string {
+  return RARITY_FG[rarity ?? ''] ?? '#a89bb8'
+}
+
+function bossLineOf(state: PetState): string {
+  const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
+
+  return `${sigil} Boss ${state.boss.depth}${state.boss.elite ? ' · ELITE' : ''} · ${state.boss.name}`
+}
+
+function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
+  if (strike.killed) return 'BOSS DOWN'
+  if (strike.escaped) return 'BOSS ESCAPED'
+
+  return `${strike.bossName} ${state.boss.hp}/${state.boss.maxHp}`
 }
 
 function Band(props: { state: PetState | null }) {
@@ -57,13 +99,13 @@ function Band(props: { state: PetState | null }) {
           <>
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                <text fg={strike().killed ? '#8ee6a8' : '#f4eef8'}>
-                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : `${strike().bossName} ${state().boss.hp}/${state().boss.maxHp}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
+                <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
+                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
                 </text>
               )}
             </Show>
             <text fg={state().boss.elite ? '#ffd66b' : '#a89bb8'}>
-              {`Boss ${state().boss.depth}${state().boss.elite ? ' ELITE' : ''} · ${state().boss.name} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
+              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
@@ -73,7 +115,7 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().drop}>
               <text fg="#ffd66b">Charm ready · /pets equip or discard</text>
             </Show>
-            <text>
+            <text fg={stageFg(state().pet.stage)}>
               {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
             </text>
           </>
@@ -84,6 +126,8 @@ function Band(props: { state: PetState | null }) {
 }
 
 function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
+  const trophyWidth = (): number => Math.min(48, Math.max(24, props.panel.width - 2))
+
   return (
     <Show when={props.panel.name === 'vibe-pets.guide'}>
       <box flexDirection="column">
@@ -91,35 +135,34 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
         <Show when={props.state} fallback={<text>Loading Vibe Pets.</text>}>
           {(state: () => PetState) => (
             <>
-              <text fg="#ffd66b">
+              <text fg={stageFg(state().pet.stage)}>
                 {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
               </text>
               <text>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</text>
-              <text fg={state().boss.elite ? '#ffd66b' : undefined}>
-                {`Boss ${state().boss.depth}${state().boss.elite ? ' · ELITE' : ''} · ${state().boss.name}`}
+              <text fg="#a89bb8">
+                {nextStageAt(state().pet.level) === null
+                  ? 'Final form'
+                  : `Next evolution at Lv.${nextStageAt(state().pet.level)}`}
               </text>
+              <text fg={state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
               <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</text>
-              <text>
-                {state().charm === null
-                  ? 'No charm equipped'
-                  : `${state().charm?.name} · ${state().charm?.style} · ${state().charm?.effect}`}
+              <text fg={rarityFg(state().charm?.rarity)}>
+                {charmTrophyText(state().charm, trophyWidth(), state().options.glyphs === 'ascii')}
               </text>
-              <Show when={(state().charm?.dropChance ?? 0) > 0}>
-                <text>{`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}</text>
-              </Show>
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                  <text fg={strike().killed ? '#8ee6a8' : '#a89bb8'}>
-                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${strike().killed ? 'BOSS DOWN' : strike().escaped ? 'BOSS ESCAPED' : strike().bossName}`}
+                  <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
+                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
                   </text>
                 )}
               </Show>
               <Show when={state().drop}>
                 {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
-                    <text fg="#ffd66b">{`New charm: ${drop().name}`}</text>
-                    <text>{`${drop().rarity} · ${drop().style} · ${drop().effect}`}</text>
-                    <text>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</text>
+                    <text fg={rarityFg(drop().rarity)}>New charm</text>
+                    <text fg={rarityFg(drop().rarity)}>
+                      {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
+                    </text>
                     <text>/pets equip or /pets discard</text>
                   </box>
                 )}

@@ -133,7 +133,7 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
   }
 }
 
-export function charmEffectText(charm: Charm, withLuck = true): string {
+export function charmEffectText(charm: Pick<Charm, 'power' | 'xp' | 'luck'>, withLuck = true): string {
   const parts: string[] = []
   const luck = charm.luck ?? 0
 
