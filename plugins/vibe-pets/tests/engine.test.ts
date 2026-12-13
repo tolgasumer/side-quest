@@ -604,28 +604,28 @@ test('the next goal points at a type that is one pet away', () => {
   const save = defaultSave(AT)
 
   save.roster.push(
-    { speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT },
-    { speciesId: 'miso', stars: 1, genomeSeed: 'miso', firstFoundAt: AT, lastFoundAt: AT },
-    { speciesId: 'frost', stars: 1, genomeSeed: 'frost', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'nib', stars: 1, genomeSeed: 'bloop', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'prismite', stars: 1, genomeSeed: 'prism', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'ripple', stars: 1, genomeSeed: 'ripple', firstFoundAt: AT, lastFoundAt: AT },
   )
-  save.activeSpeciesId = 'static'
+  save.activeSpeciesId = 'nib'
 
   const collections = typeCollectionsOf(save)
 
-  expect(collections.find(collection => collection.affinity === 'static')).toMatchObject({
-    label: 'Static',
+  expect(collections.find(collection => collection.affinity === 'water')).toMatchObject({
+    label: 'Water',
     found: 3,
     total: 4,
     complete: false,
   })
-  expect(collections.find(collection => collection.affinity === 'pulse')).toMatchObject({
+  expect(collections.find(collection => collection.affinity === 'fire')).toMatchObject({
     found: 0,
     total: 5,
   })
-  expect(closestTypeOf(save)).toMatchObject({ affinity: 'static', found: 3, total: 4 })
-  expect(goalOf(save)).toBe('Find 1 more Static pet')
+  expect(closestTypeOf(save)).toMatchObject({ affinity: 'water', found: 3, total: 4 })
+  expect(goalOf(save)).toBe('Find 1 more Water pet')
 
-  save.roster.push({ speciesId: 'cache-crow', stars: 1, genomeSeed: 'sage', firstFoundAt: AT, lastFoundAt: AT })
+  save.roster.push({ speciesId: 'frost', stars: 1, genomeSeed: 'frost', firstFoundAt: AT, lastFoundAt: AT })
 
   expect(closestTypeOf(save)).toBeNull()
   expect(goalOf(save)).toBe(`Find ${SPECIES.length - 4} more pets`)
@@ -637,7 +637,7 @@ test('a new pet that completes a type records the finish', () => {
   for (let index = 0; index < 500 && seed === ''; index += 1) {
     const candidate = `type-${index}`
 
-    if (speciesForSeed(`${candidate}:hatch:0`).id === 'cache-crow') seed = candidate
+    if (speciesForSeed(`${candidate}:hatch:0`).id === 'frost') seed = candidate
   }
 
   expect(seed).not.toBe('')
@@ -647,19 +647,19 @@ test('a new pet that completes a type records the finish', () => {
   const save = defaultSave(AT)
 
   save.roster.push(
-    { speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT },
-    { speciesId: 'miso', stars: 1, genomeSeed: 'miso', firstFoundAt: AT, lastFoundAt: AT },
-    { speciesId: 'frost', stars: 1, genomeSeed: 'frost', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'nib', stars: 1, genomeSeed: 'bloop', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'prismite', stars: 1, genomeSeed: 'prism', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'ripple', stars: 1, genomeSeed: 'ripple', firstFoundAt: AT, lastFoundAt: AT },
   )
-  save.activeSpeciesId = 'static'
+  save.activeSpeciesId = 'nib'
   save.progress = HATCH_COST - 1
 
   const outcome = applyAction(save, { ...actionOfKind('edit'), seed })
   const hatch = outcome.hatches[0]
 
-  expect(hatch?.species.id).toBe('cache-crow')
-  expect(hatch?.completedType).toBe('static')
-  expect(outcome.save.log.some(entry => entry.text === 'Static collection complete!')).toBe(true)
+  expect(hatch?.species.id).toBe('frost')
+  expect(hatch?.completedType).toBe('water')
+  expect(outcome.save.log.some(entry => entry.text === 'Water collection complete!')).toBe(true)
 })
 
 test('the next goal finishes the guide before mastery', () => {

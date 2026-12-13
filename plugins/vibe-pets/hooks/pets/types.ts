@@ -1,5 +1,5 @@
 export type Rarity = 'common' | 'uncommon' | 'rare' | 'anomaly'
-export type Affinity = 'pulse' | 'moss' | 'prism' | 'static'
+export type Affinity = 'fire' | 'water' | 'earth' | 'air'
 export type Body = 'blob' | 'quad' | 'bird' | 'serpent' | 'shard' | 'moth'
 export type Stage = 1 | 2 | 3
 export type Tab = 'familiar' | 'guide' | 'log'

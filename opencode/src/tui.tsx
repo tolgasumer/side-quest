@@ -31,13 +31,13 @@ const RARITY_INK: Record<string, string> = {
 }
 
 const TYPE_INK: Record<string, string> = {
-  pulse: '#75e3ff',
-  moss: '#43e1b3',
-  prism: '#f0a6ff',
-  static: '#ffd66b',
+  fire: '#ffb86b',
+  water: '#75e3ff',
+  earth: '#43e1b3',
+  air: '#c7a6ff',
 }
 
-const typeInkOf = (type: string | undefined): string => TYPE_INK[type ?? 'pulse'] ?? '#75e3ff'
+const typeInkOf = (type: string | undefined): string => TYPE_INK[type ?? 'fire'] ?? '#ffb86b'
 
 const GAIN_INK: Record<string, string> = {
   edit: '#75e3ff',

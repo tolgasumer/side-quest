@@ -269,7 +269,7 @@ test('the pane draws the familiar, the field guide and the log', async ($, on) =
   await ui.press({ key: 'guide' })
   expect(await ui.find({ type: 'Text', text: /Types/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /\?\?\?/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Pulse|Moss|Prism|Static/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Fire|Water|Earth|Air/ })).toBeDefined()
 
   await ui.press({ key: 'log' })
   expect(await ui.find({ type: 'Text', text: /joined you from this project/ })).toBeDefined()

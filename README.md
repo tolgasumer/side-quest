@@ -97,7 +97,7 @@ The guide holds eighteen pets across four types, each with a grown and radiant s
 
 A duplicate pet adds a star, up to three. Two stars grows the pet up; three stars makes it radiant. Each stage has its own palette and flavor line, and the stage is part of the card title. This is cosmetic: no stat changes and no extra currency.
 
-Each pet also has a type: Pulse, Moss, Prism or Static. Find every pet of a type to complete it. The guide names the type of a pet you have not met, puts a check beside a completed type, and the Next line points at a type that is one pet away. A completed type adds a one-time line to the log.
+Each pet also has a type: Fire, Water, Earth or Air. Find every pet of a type to complete it. The guide names the type of a pet you have not met, puts a check beside a completed type, and the Next line points at a type that is one pet away. A completed type adds a one-time line to the log.
 
 Your first pet is a common seeded from the project you first open, so a new guide starts with a pet that belongs to that project. Later projects join the same guide.
 
