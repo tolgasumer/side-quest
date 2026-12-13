@@ -15,6 +15,8 @@ card renderer as the Claude Code plugin.
 - Serves `/pets [familiar|guide|log|card]` and `/card [--footer]`.
 - Ships the Desktop GUI: a composer pill, the same side panel, `/pets`,
   `/card` and hatch toasts.
+- Names the open session's repo on the card and redraws a shown card when the
+  save changes; **Copy card** copies the current card text.
 - Uses no model calls, no network and no tokens.
 
 ## Install
