@@ -137,6 +137,49 @@ await mkdir(project, { recursive: true })
   await game.cleanup()
 }
 
+// A pending charm survives a reload and can be equipped.
+{
+  const shared = new Map()
+  const charm = {
+    id: 'waiting',
+    name: 'Waiting Blade',
+    className: 'Warrior',
+    rarity: 'rare',
+    power: 2,
+    xp: 0,
+    tie: false,
+    luck: 0.1,
+    dropChance: 0.25,
+  }
+
+  shared.set('save', {
+    revision: 1,
+    save: {
+      schemaVersion: 1,
+      hero: { className: 'Warrior', power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0, charm: null },
+      pendingCharm: charm,
+      pendingLean: 'Mage',
+      pity: 0,
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  })
+
+  const game = await makeGame(shared)
+  const before = await game.handlers.getState({})
+
+  assert.equal(before.drop?.name, 'Waiting Blade')
+
+  await game.handlers.equip({})
+
+  const after = await game.handlers.getState({})
+
+  assert.equal(after.drop, null)
+  assert.equal(after.charm?.name, 'Waiting Blade')
+
+  await game.cleanup()
+}
+
 // A turn with no earning action does not fight.
 {
   const game = await makeGame()

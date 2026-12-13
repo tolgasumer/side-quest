@@ -2,7 +2,7 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 
 import { actionOf } from './guild/actions'
 import { cardText, footerLine, repoNameOf } from './guild/card'
-import { CLASS_ORDER, leanOf } from './guild/classes'
+import { CLASS_ORDER } from './guild/classes'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './guild/constants'
 import { applyTurn, chooseClass, discardCharm, equipCharm } from './guild/engine'
 import {
@@ -15,7 +15,7 @@ import {
 import { optionsOf, type Options } from './guild/settings'
 import { encodePostcard, postcardOf, shareUrlOf } from './guild/postcard'
 import { bandView, paneView, widgetView, type GuildActions, type Kit } from './guild/sheet'
-import type { Action, Battle, Charm, ClassName, GuildSave, ToolEvent } from './guild/types'
+import type { Action, Battle, ClassName, GuildSave, ToolEvent } from './guild/types'
 
 const AUTO_OPEN_COLUMNS = 144
 const TOAST_MS = 6000
@@ -100,8 +100,6 @@ export function register(on: On, raw: PluginOptions): void {
   let sessionRoot = ''
   let turnActions: Action[] = []
   let lastBattle: Battle | null = null
-  let pendingDrop: Charm | null = null
-  let pendingLean: ClassName | null = null
   let flushQueue: Promise<void> = Promise.resolve()
   let isStoreUnreadable = false
   let isFutureBlocked = false
@@ -113,8 +111,6 @@ export function register(on: On, raw: PluginOptions): void {
   function resetTransient(): void {
     turnActions = []
     lastBattle = null
-    pendingDrop = null
-    pendingLean = null
   }
 
   function ensureSave(): GuildSave {
@@ -301,7 +297,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'card',
           description: 'Print a shareable Vibe Guild card',
-          argumentHint: '[--footer]',
+          argumentHint: '[--footer|--link]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -380,15 +376,12 @@ export function register(on: On, raw: PluginOptions): void {
     const current = ensureSave()
     const seed = textOf(rawOf(e).turnId) || turnActions.at(-1)?.seed || 'turn'
 
-    if (pendingDrop === null && !isLevelReady(current) && turnActions.length > 0) {
-      const lean = leanOf(turnActions)
+    if (current.pendingCharm === null && !isLevelReady(current) && turnActions.length > 0) {
       const outcome = applyTurn(current, turnActions, seed, nowMs())
 
       if (outcome !== null) {
         save = outcome.save
         lastBattle = outcome.battle
-        pendingDrop = outcome.drop
-        pendingLean = lean
         isDirty = true
         draw()
       }
@@ -409,7 +402,7 @@ export function register(on: On, raw: PluginOptions): void {
   // --------------------------------------------------------------- commands
 
   on('command.run', { command: 'guild' }, async ($, e, next) => {
-    const words = e.args.trim().split(/\s+/).filter((word: string) => word !== '')
+    const words = textOf(e.args).trim().split(/\s+/).filter((word: string) => word !== '')
     const verb = (words[0] ?? '').toLowerCase()
     const current = ensureSave()
 
@@ -421,8 +414,7 @@ export function register(on: On, raw: PluginOptions): void {
       } else if (!isLevelReady(current)) {
         toast(`no level to spend yet`)
       } else {
-        save = chooseClass(current, className, pendingLean, nowMs())
-        pendingLean = null
+        save = chooseClass(current, className, current.pendingLean, nowMs())
         isDirty = true
         draw()
         toast(`${className} chosen`)
@@ -432,11 +424,10 @@ export function register(on: On, raw: PluginOptions): void {
     }
 
     if (verb === 'equip') {
-      if (pendingDrop === null) {
+      if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
       } else {
-        save = equipCharm(current, pendingDrop, nowMs())
-        pendingDrop = null
+        save = equipCharm(current, current.pendingCharm, nowMs())
         isDirty = true
         draw()
         toast(`charm equipped`)
@@ -446,11 +437,10 @@ export function register(on: On, raw: PluginOptions): void {
     }
 
     if (verb === 'discard') {
-      if (pendingDrop === null) {
+      if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
       } else {
         save = discardCharm(current, nowMs())
-        pendingDrop = null
         isDirty = true
         draw()
         toast(`charm discarded`)
@@ -472,7 +462,7 @@ export function register(on: On, raw: PluginOptions): void {
 
   on('command.run', { command: 'card' }, async ($, e, next) => {
     const current = ensureSave()
-    const words = e.args.trim().toLowerCase().split(/\s+/)
+    const words = textOf(e.args).trim().toLowerCase().split(/\s+/)
     const wantsFooter = words.includes('--footer')
     const wantsLink = words.includes('--link')
     const repo = repoNameOf(sessionRoot !== '' ? sessionRoot : sessionCwd)
@@ -501,7 +491,7 @@ export function register(on: On, raw: PluginOptions): void {
       options,
       theirs,
       lastBattle,
-      pendingDrop,
+      save.pendingCharm,
       Math.max(8, wholeOf(e.props.bodyColumns)),
     )
   })
@@ -513,24 +503,26 @@ export function register(on: On, raw: PluginOptions): void {
     const columns = Math.max(24, wholeOf(e.props.bodyColumns) - 1)
     const actions: GuildActions = {
       choose: className => {
-        save = chooseClass(ensureSave(), className, pendingLean, nowMs())
-        pendingLean = null
+        const current = ensureSave()
+        save = chooseClass(current, className, current.pendingLean, nowMs())
         isDirty = true
         draw()
       },
       equip: () => {
-        if (pendingDrop === null) return
+        const current = ensureSave()
 
-        save = equipCharm(ensureSave(), pendingDrop, nowMs())
-        pendingDrop = null
+        if (current.pendingCharm === null) return
+
+        save = equipCharm(current, current.pendingCharm, nowMs())
         isDirty = true
         draw()
       },
       discard: () => {
-        if (pendingDrop === null) return
+        const current = ensureSave()
 
-        save = discardCharm(ensureSave(), nowMs())
-        pendingDrop = null
+        if (current.pendingCharm === null) return
+
+        save = discardCharm(current, nowMs())
         isDirty = true
         draw()
       },
@@ -538,7 +530,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)
 
-    return paneView(kitOf(table), save, options, actions, columns, pendingDrop, lastBattle)
+    return paneView(kitOf(table), save, options, actions, columns, save.pendingCharm, lastBattle)
   })
 
   on('ui.close', async ($, e, next) => {

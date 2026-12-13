@@ -55,7 +55,7 @@ Then use:
 `/guild` opens the pane. `/guild choose` spends a full XP bar; `/guild equip` and
 `/guild discard` resolve the waiting charm. `/card --footer` copies the one-line
 footer in the Desktop GUI and shows it in a TUI toast. `/card --link` copies the
-static share card URL.
+static share card URL when the Pages site is public.
 
 ## Scope
 

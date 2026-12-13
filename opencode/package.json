@@ -2,7 +2,7 @@
   "name": "vibe-guild",
   "version": "0.1.0",
   "private": true,
-  "description": "Vibe Guild for OpenCode: a class, a charm, and one autonomous battle per meaningful turn.",
+  "description": "Vibe Guild for OpenCode: a class, a charm, three omen reels, and one autonomous battle per meaningful turn.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",

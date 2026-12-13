@@ -34,9 +34,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      # The engine writes .claude-plugin/types/claude-code/index.d.ts when it
-      # loads the plugin, so a fresh clone has no types for `tsc`. The test
-      # harness loads the plugin the same way the engine does, which exercises
-      # the code without that generated file.
+      - run: npx -y -p typescript@5.9.3 tsc -p tsconfig.json --noEmit
       - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
       - run: npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .

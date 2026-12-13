@@ -260,6 +260,30 @@ test('a full bar always produces a drop when the pity is due', () => {
   expect(result?.save.pity).toBe(0)
 })
 
+test('a pending drop and lean survive a reload and block another turn', () => {
+  const save = defaultSave(AT)
+  save.hero.power = 100
+  save.pity = 8
+  const result = applyTurn(save, [deed('commit')], 'pending-turn', AT + 1)
+
+  expect(result).not.toBeNull()
+
+  const next = result!.save
+  expect(next.pendingCharm).toEqual(result!.drop)
+  expect(next.pendingLean).toBe('Warrior')
+
+  const restored = normalizeSave(JSON.parse(JSON.stringify(next)) as unknown, AT + 2)
+
+  expect(restored.pendingCharm).toEqual(result!.drop)
+  expect(restored.pendingLean).toBe('Warrior')
+  expect(applyTurn(restored, [deed('commit')], 'blocked-turn', AT + 3)).toBeNull()
+
+  const equipped = equipCharm(restored, restored.pendingCharm!, AT + 4)
+
+  expect(equipped.pendingCharm).toBeNull()
+  expect(discardCharm(restored, AT + 5).pendingCharm).toBeNull()
+})
+
 test('a save is normalized and a foreign schema starts fresh', () => {
   expect(normalizeSave(null, AT)).toEqual(defaultSave(AT))
   expect(normalizeSave({ schemaVersion: 99 }, AT)).toEqual(defaultSave(AT))
@@ -333,4 +357,22 @@ test('the further save wins a merge, and the record keeps the largest counts', (
   expect(merged.hero.level).toBe(3)
   expect(merged.hero.wins).toBe(5)
   expect(merged.updatedAt).toBe(AT + 6)
+})
+
+test('a merge does not resurrect an older pending charm', () => {
+  const local = defaultSave(AT)
+  local.hero.level = 2
+  local.updatedAt = AT + 10
+
+  const remote = defaultSave(AT)
+  remote.pendingCharm = charmOf('merge:charm')
+  remote.updatedAt = AT + 5
+
+  expect(mergeSaves(local, remote).pendingCharm).toBeNull()
+
+  const newer = defaultSave(AT)
+  newer.pendingCharm = charmOf('merge:charm')
+  newer.updatedAt = AT + 20
+
+  expect(mergeSaves(local, newer).pendingCharm?.name).toBe(newer.pendingCharm?.name)
 })

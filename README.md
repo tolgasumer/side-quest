@@ -44,7 +44,7 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 /guild discard                 discard the waiting charm
 /card                          print the guild card
 /card --footer                 one line for a pull request
-/card --link                   print a static share link
+/card --link                   print a static share link (public Pages build)
 ```
 
 ## The loop

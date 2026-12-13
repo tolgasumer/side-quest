@@ -25,6 +25,10 @@ function classOf(value: unknown, fallback: ClassName = 'Warrior'): ClassName {
   return typeof value === 'string' && (CLASS_ORDER as readonly string[]).includes(value) ? (value as ClassName) : fallback
 }
 
+function classOrNull(value: unknown): ClassName | null {
+  return typeof value === 'string' && (CLASS_ORDER as readonly string[]).includes(value) ? (value as ClassName) : null
+}
+
 function charmOf(value: unknown): Charm | null {
   if (typeof value !== 'object' || value === null) return null
 
@@ -80,6 +84,8 @@ export function defaultSave(now: number): GuildSave {
       losses: 0,
       charm: null,
     },
+    pendingCharm: null,
+    pendingLean: null,
     pity: 0,
     createdAt: now,
     updatedAt: now,
@@ -97,6 +103,8 @@ export function normalizeSave(raw: unknown, now: number): GuildSave {
   return {
     schemaVersion: SCHEMA_VERSION,
     hero: heroOf(source.hero),
+    pendingCharm: charmOf(source.pendingCharm),
+    pendingLean: classOrNull(source.pendingLean),
     pity: whole(source.pity, 0, 0, 100),
     createdAt: whole(source.createdAt, now),
     updatedAt: whole(source.updatedAt, now),
@@ -114,6 +122,7 @@ function progressOf(save: GuildSave): number {
 export function mergeSaves(local: GuildSave, remote: GuildSave): GuildSave {
   const winner = progressOf(remote) > progressOf(local) ? remote : local
   const other = winner === remote ? local : remote
+  const newerPending = other.updatedAt > winner.updatedAt
 
   return {
     ...winner,
@@ -122,6 +131,8 @@ export function mergeSaves(local: GuildSave, remote: GuildSave): GuildSave {
       wins: Math.max(winner.hero.wins, other.hero.wins),
       losses: Math.max(winner.hero.losses, other.hero.losses),
     },
+    pendingCharm: winner.pendingCharm ?? (newerPending ? other.pendingCharm : null),
+    pendingLean: winner.pendingLean ?? (newerPending ? other.pendingLean : null),
     pity: Math.max(winner.pity, other.pity),
     createdAt: Math.min(winner.createdAt, other.createdAt),
     updatedAt: Math.max(winner.updatedAt, other.updatedAt),
@@ -135,6 +146,7 @@ export function cloneSave(save: GuildSave): GuildSave {
       ...save.hero,
       charm: save.hero.charm === null ? null : { ...save.hero.charm },
     },
+    pendingCharm: save.pendingCharm === null ? null : { ...save.pendingCharm },
   }
 }
 

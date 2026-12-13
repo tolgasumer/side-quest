@@ -16,7 +16,7 @@ export const LEAN_POWER = 1
  * turn; an empty or non-earning list means the pet rests and nothing happens.
  */
 export function applyTurn(save: GuildSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
-  if (isLevelReady(save)) return null
+  if (isLevelReady(save) || save.pendingCharm !== null) return null
 
   const lean = leanOf(actions)
 
@@ -27,6 +27,7 @@ export function applyTurn(save: GuildSave, actions: readonly Action[], seed: str
   next.hero.xp += battle.xp
   next.hero.wins += battle.won ? 1 : 0
   next.hero.losses += battle.won ? 0 : 1
+  next.pendingLean = lean
   next.updatedAt = now
 
   const pity = battle.won ? save.pity + 1 : save.pity
@@ -41,6 +42,8 @@ export function applyTurn(save: GuildSave, actions: readonly Action[], seed: str
     next.pity = pity
   }
 
+  next.pendingCharm = drop
+
   return { save: next, battle, drop }
 }
 
@@ -54,6 +57,7 @@ export function chooseClass(save: GuildSave, className: ClassName, lean: ClassNa
   next.hero.level += 1
   next.hero.xp -= next.hero.threshold
   next.hero.threshold += 2
+  next.pendingLean = null
   next.updatedAt = now
 
   return next
@@ -63,6 +67,7 @@ export function chooseClass(save: GuildSave, className: ClassName, lean: ClassNa
 export function equipCharm(save: GuildSave, charm: Charm, now: number): GuildSave {
   const next = cloneSave(save)
   next.hero.charm = { ...charm }
+  next.pendingCharm = null
   next.updatedAt = now
 
   return next
@@ -71,6 +76,7 @@ export function equipCharm(save: GuildSave, charm: Charm, now: number): GuildSav
 /** Dismiss a drop without equipping it. */
 export function discardCharm(save: GuildSave, now: number): GuildSave {
   const next = cloneSave(save)
+  next.pendingCharm = null
   next.updatedAt = now
 
   return next

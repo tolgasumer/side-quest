@@ -5,7 +5,7 @@ import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-guild/hooks/guild/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-guild/hooks/guild/card'
-import { CLASS_ORDER, leanOf } from '../../plugins/vibe-guild/hooks/guild/classes'
+import { CLASS_ORDER } from '../../plugins/vibe-guild/hooks/guild/classes'
 import {
   applyTurn,
   chooseClass,
@@ -122,8 +122,6 @@ export default Plugin.define({
     let isDirty = false
     let turnActions: Action[] = []
     let lastBattle: Battle | null = null
-    let pendingDrop: Charm | null = null
-    let pendingLean: ClassName | null = null
     let emitRpc: ((name: 'changed', data: Record<string, unknown>) => Promise<void>) | null = null
     let queue: Promise<void> = Promise.resolve()
 
@@ -241,7 +239,7 @@ export default Plugin.define({
           losses: hero.losses,
         },
         charm: charmView(hero.charm),
-        drop: charmView(pendingDrop),
+        drop: charmView(current.pendingCharm),
         lastBattle: battleView(lastBattle),
         levelReady: isLevelReady(current),
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
@@ -363,18 +361,15 @@ export default Plugin.define({
 
       const current = save
 
-      if (pendingDrop === null && !isLevelReady(current) && turnActions.length > 0) {
+      if (current.pendingCharm === null && !isLevelReady(current) && turnActions.length > 0) {
         const actions = turnActions
         turnActions = []
-        const lean = leanOf(actions)
         const seed = actions.at(-1)?.seed ?? `idle:${now()}`
         const outcome = applyTurn(current, actions, seed, now())
 
         if (outcome !== null) {
           save = outcome.save
           lastBattle = outcome.battle
-          pendingDrop = outcome.drop
-          pendingLean = lean
           isDirty = true
         }
       } else {
@@ -400,8 +395,7 @@ export default Plugin.define({
         const current = save ?? defaultSave(now())
 
         if (className !== null && isLevelReady(current)) {
-          save = chooseClass(current, className, pendingLean, now())
-          pendingLean = null
+          save = chooseClass(current, className, current.pendingLean, now())
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})
@@ -412,9 +406,8 @@ export default Plugin.define({
       equip: async () => {
         const current = save ?? defaultSave(now())
 
-        if (pendingDrop !== null) {
-          save = equipCharm(current, pendingDrop, now())
-          pendingDrop = null
+        if (current.pendingCharm !== null) {
+          save = equipCharm(current, current.pendingCharm, now())
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})
@@ -425,9 +418,8 @@ export default Plugin.define({
       discard: async () => {
         const current = save ?? defaultSave(now())
 
-        if (pendingDrop !== null) {
+        if (current.pendingCharm !== null) {
           save = discardCharm(current, now())
-          pendingDrop = null
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})

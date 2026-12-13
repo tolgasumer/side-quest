@@ -53,6 +53,10 @@ export type Hero = {
 export type GuildSave = {
   schemaVersion: 1
   hero: Hero
+  /** A charm waiting for equip/discard, persisted so a restart cannot lose it. */
+  pendingCharm: Charm | null
+  /** The work lean from the turn that filled the bar, for the class choice. */
+  pendingLean: ClassName | null
   /** Battles since the last charm, for the gentle pity roll. */
   pity: number
   createdAt: number
