@@ -59,7 +59,7 @@ function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
   const badge = `[${charm.rarity.toUpperCase()}]`
-  const effect = `${charm.style} · ${charmEffectText(charm, false)}`
+  const effect = `${charm.style} reel · ${charmEffectText(charm, false)}`
   const rows = [
     lineOf(`${labelOf('Charm')}  ${badge} ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),

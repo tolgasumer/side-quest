@@ -99,19 +99,22 @@ There is no collection, retirement, lineage or second pet to raise.
 
 One charm slot. Charms are generic: no class lock, no dead off-class loot.
 
-Each charm has a **style**, a rarity, a stat line and a stored rarity chance.
+Each charm has a **reel skin**, a rarity, a stat line and a stored rarity chance.
 
-| Style | Reel rule |
+| Reel skin | Hit mark |
 |---|---|
-| **Heavy** | A triple pays double |
-| **Precise** | Reroll one blank |
-| **Wild** | The first reel is wild |
+| **Heavy** | ⚔ |
+| **Precise** | 🗡 |
+| **Wild** | ✦ |
+
+The skin is cosmetic: it changes the mark on a hit, not the odds. Every reel hit
+adds **+1 damage**. The stats — power, work XP and reel odds — are the build.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
 drop is mythic, not the chance per battle.
 
-Examples:
+Examples (the third column is the cosmetic reel skin):
 
 ```text
 Gleaming Ember Collar of Grit     common  heavy    +1 power          rarity 65%

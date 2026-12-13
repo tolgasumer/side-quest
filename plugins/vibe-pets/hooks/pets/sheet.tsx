@@ -105,7 +105,7 @@ export function bandView(
       {theirs}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
-          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
@@ -113,7 +113,7 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${RARITY_LABELS[drop.rarity].toUpperCase()} · ${drop.name} · ${drop.style} · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
+          {`${mark} ${RARITY_LABELS[drop.rarity].toUpperCase()} · ${drop.name} · ${drop.style} reel · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
@@ -168,7 +168,7 @@ export function paneView(
 
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
         </Text>
       )}
 
@@ -176,7 +176,7 @@ export function paneView(
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
-        <Text dimColor>One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit.</Text>
+        <Text dimColor>Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build.</Text>
       </Box>
     </Box>
   )

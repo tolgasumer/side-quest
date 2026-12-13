@@ -123,7 +123,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
             </div>
             <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '3px' }}>
-              {`${charm().style} · ${charm().effect}`}
+              {`${charm().style} reel · ${charm().effect}`}
             </div>
             <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
               {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops`}
@@ -183,7 +183,7 @@ function PetPanel(props: {
                 <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
                   <span>{`Last: HIT ${strike().damage} `}</span>
                   <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
-                  <span>{`${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
+                  <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
                 </div>
               )}
             </Show>
@@ -200,7 +200,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}

@@ -14,7 +14,7 @@ the Claude Code plugin.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
 - A boss escapes after 12 hits. No charm, same depth retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one procedural charm with a style, rarity, stats and stored chance.
+- Drops one procedural charm with a cosmetic reel skin, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
@@ -61,13 +61,16 @@ charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 
-## Charm styles
+## Reel skins
 
-| Style | Reel rule |
+| Skin | Hit mark |
 |---|---|
-| Heavy | A triple pays double |
-| Precise | Reroll one blank |
-| Wild | The first reel is wild |
+| Heavy | ⚔ |
+| Precise | 🗡 |
+| Wild | ✦ |
+
+The skin only changes the mark on a hit. Every reel hit adds **+1 damage**; the
+charm's power, work XP and reel odds are the real stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.

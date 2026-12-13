@@ -173,14 +173,14 @@
     const aura = stage === 'grown' ? ' ✦' : stage === 'radiant' ? ' ✦✦' : stage === 'mythic' ? ' ✧' : '';
     const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
-    const charmStyle = card.ch && card.ch.s ? card.ch.s : 'no';
+    const reelSkin = card.ch && card.ch.s ? `${card.ch.s} reels` : 'no charm';
     $('card').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').textContent = pet.glyph;
     $('sigil').className = `sigil ${stage}`;
     $('title').textContent = `${title} · Lv.${card.lvl}`;
     $('stage').textContent = stage + aura;
-    $('subtext').textContent = `${pet.label} · ${charmStyle} charm`;
+    $('subtext').textContent = `${pet.label} · ${reelSkin}`;
     $('power').textContent = String(card.pwr ?? 0);
     $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · depth ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
     $('keeper').textContent = card.k || 'You';
@@ -201,7 +201,7 @@
       head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${card.ch.s || 'heavy'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
+      detail.textContent = `${card.ch.s || 'heavy'} reel · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
       charm.append(head, detail);
       $('charm').append(charm);
     } else {

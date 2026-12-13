@@ -34,7 +34,7 @@ export function charmTrophyText(charm: CharmLike | null, width: number, ascii = 
     return [top, line('EMPTY CHARM SLOT'), line('Defeat a boss to find one.'), bottom].join('\n')
   }
 
-  const label = `${bullet} ${charm.rarity.toUpperCase()} · ${charm.style.toUpperCase()}`
+  const label = `${bullet} ${charm.rarity.toUpperCase()} · ${charm.style.toUpperCase()} REEL`
   const effect = charmEffectText(charm)
   const odds = charm.dropChance > 0
     ? `${chanceText(charm.dropChance)} · ${oneInText(charm.dropChance)} drops`

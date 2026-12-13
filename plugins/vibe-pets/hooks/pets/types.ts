@@ -1,4 +1,5 @@
 export type PetSpecies = 'cat' | 'fox' | 'owl'
+/** The cosmetic reel skin. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
 export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
@@ -24,7 +25,7 @@ export type ToolEvent = {
   at: number
 }
 
-/** One dropped charm. The style defines the reel rule; the rest are stats. */
+/** One dropped charm. The style is a cosmetic reel skin; the rest are stats. */
 export type Charm = {
   id: string
   name: string
@@ -75,7 +76,6 @@ export type Strike = {
   damage: number
   reels: [boolean, boolean, boolean]
   style: CharmStyle | null
-  note: string | null
   xp: number
   leveled: boolean
   evolved: boolean

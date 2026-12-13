@@ -10,7 +10,7 @@
     {
       "name": "vibe-pets",
       "source": "./plugins/vibe-pets",
-      "description": "One pet, one boss, one charm slot and three omen reels. Work earns pet XP, bosses drop procedural charms, and elite bosses appear every fifth depth. Play stays local; no tokens spent on play."
+      "description": "One pet, one boss, one charm slot and three trick reels. Work earns pet XP, bosses drop procedural charms, and elite bosses appear every fifth depth. Play stays local; no tokens spent on play."
     }
   ]
 }

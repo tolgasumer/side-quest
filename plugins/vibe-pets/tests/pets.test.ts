@@ -127,49 +127,41 @@ test('charm XP adds to the work XP', () => {
   expect(result?.save.pet.xp).toBe(3)
 })
 
-test('heavy doubles a triple and only a triple', () => {
-  let triple = null
+test('the reel skin is cosmetic and every hit adds one damage', () => {
+  const pet = defaultSave(AT).pet
+  const seed = 'skin-seed'
+  const plain = strikeOf(pet, null, seed)
 
-  for (let index = 0; index < 300 && triple === null; index += 1) {
-    const attack = strikeOf(defaultSave(AT).pet, charmWith('heavy', 2), `heavy:${index}`)
+  for (const style of ['heavy', 'precise', 'wild'] as const) {
+    const attack = strikeOf(pet, charmWith(style, 0), seed)
 
-    if (attack.note === 'TRIPLE x2') triple = attack
+    expect(attack.style).toBe(style)
+    expect(attack.reels).toEqual(plain.reels)
+    expect(attack.damage).toBe(plain.damage)
+    expect(attack.damage).toBe(pet.power + attack.reels.filter(Boolean).length)
   }
-
-  expect(triple).not.toBeNull()
-  expect(triple!.damage).toBe(4 + 2 + 6)
-  expect(triple!.note).toBe('TRIPLE x2')
 })
 
-test('precise rerolls one blank', () => {
-  let reroll = null
+test('a reel skin never rerolls or forces a reel', () => {
+  const pet = defaultSave(AT).pet
 
-  for (let index = 0; index < 100 && reroll === null; index += 1) {
-    const attack = strikeOf(defaultSave(AT).pet, charmWith('precise'), `precise:${index}`)
+  for (let index = 0; index < 40; index += 1) {
+    const seed = `no-rule:${index}`
+    const base = strikeOf(pet, null, seed)
 
-    if (attack.note === 'REROLL') reroll = attack
+    for (const style of ['heavy', 'precise', 'wild'] as const) {
+      expect(strikeOf(pet, charmWith(style, 0), seed).reels).toEqual(base.reels)
+    }
   }
-
-  expect(reroll).not.toBeNull()
-  expect(reroll!.damage).toBe(4 + reroll!.reels.filter(Boolean).length)
-})
-
-test('wild starts with a hit', () => {
-  const attack = strikeOf(defaultSave(AT).pet, charmWith('wild'), 'wild-seed')
-
-  expect(attack.reels[0]).toBe(true)
-  expect(attack.note).toBe('WILD')
-  expect(attack.style).toBe('wild')
 })
 
 test('no charm uses the plain reel', () => {
   const attack = strikeOf(defaultSave(AT).pet, null, 'plain-seed')
 
   expect(attack.style).toBeNull()
-  expect(attack.note).toBeNull()
 })
 
-test('charms are procedural, deterministic and style-aware', () => {
+test('charms are procedural and deterministic', () => {
   const first = charmOf('charm-seed')
   const second = charmOf('charm-seed')
 

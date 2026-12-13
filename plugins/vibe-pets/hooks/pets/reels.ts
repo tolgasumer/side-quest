@@ -13,7 +13,7 @@ function markOf(style: CharmStyle | null, ascii: boolean): string {
   return style === null ? PLAIN[ascii ? 'ascii' : 'emoji'] : MARKS[style][ascii ? 'ascii' : 'emoji']
 }
 
-/** A compact three-reel strip: style marks for hits, dots for misses. */
+/** A compact three-reel strip: the skin's mark for hits, dots for misses. */
 export function reelText(style: CharmStyle | null, reels: readonly boolean[], ascii = false): string {
   const mark = markOf(style, ascii)
   const blank = BLANK[ascii ? 'ascii' : 'emoji']
@@ -21,7 +21,7 @@ export function reelText(style: CharmStyle | null, reels: readonly boolean[], as
   return reels.map(hit => (hit ? mark : blank)).join('')
 }
 
-/** The same reels in one window, so a hit reads as a slot result, not a letter. */
+/** The same reels in one window; the skin only changes the hit mark. */
 export function reelFrame(style: CharmStyle | null, reels: readonly boolean[], ascii = false): string {
   const mark = markOf(style, ascii)
   const blank = BLANK[ascii ? 'ascii' : 'emoji']

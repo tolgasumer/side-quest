@@ -91,7 +91,6 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         damage: strike.damage,
         reels: [...strike.reels],
         style: strike.style,
-        note: strike.note,
         xp: strike.xp,
         leveled: strike.leveled,
         evolved: strike.evolved,

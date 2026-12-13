@@ -27,18 +27,6 @@ export function styleOf(value: unknown): CharmStyle | null {
   return typeof value === 'string' && (STYLES as readonly string[]).includes(value) ? (value as CharmStyle) : null
 }
 
-export const STYLE_LABELS: Record<CharmStyle, string> = {
-  heavy: 'heavy',
-  precise: 'precise',
-  wild: 'wild',
-}
-
-export const STYLE_RULES: Record<CharmStyle, string> = {
-  heavy: 'a triple pays double',
-  precise: 'reroll one blank',
-  wild: 'the first reel is wild',
-}
-
 export const MYTHIC_CHANCE = 0.00007
 export const ELITE_MYTHIC_CHANCE = 0.0005
 

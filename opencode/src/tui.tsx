@@ -100,7 +100,7 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
+                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
                 </text>
               )}
             </Show>
@@ -109,7 +109,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().style} · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().style} reel · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
@@ -152,7 +152,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
+                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
                   </text>
                 )}
               </Show>
@@ -168,7 +168,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>One charm slot. Styles: heavy doubles a triple, precise rerolls a blank, wild starts with a hit.</text>
+              <text>Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}

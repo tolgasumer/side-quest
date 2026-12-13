@@ -52,7 +52,6 @@ export type StrikeView = {
   damage: number
   reels: boolean[]
   style: CharmStyle | null
-  note: string | null
   xp: number
   leveled: boolean
   evolved: boolean
