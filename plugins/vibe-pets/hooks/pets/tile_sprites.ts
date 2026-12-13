@@ -271,7 +271,7 @@ export const TILE_SPRITES: Record<string, TileSprite> = {
       '.....44..44.....',
     ],
   },
-  'miso': {
+  'cinder': {
     tile: 46,
     palette: ['#feae34', '#e84537', '#fee761', '#3f2631'],
     rows: [

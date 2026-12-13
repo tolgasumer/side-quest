@@ -151,7 +151,7 @@ export const SPECIES: readonly Species[] = [
     radiantFlavor: 'It glows like a release that landed on the first try.',
   },
   {
-    id: 'miso',
+    id: 'cinder',
     name: 'Cinder',
     rarity: 'common',
     affinity: 'fire',

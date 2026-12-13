@@ -402,6 +402,20 @@ test('a save that is not an object becomes a fresh one', () => {
   }
 })
 
+test('an old miso save loads as cinder', () => {
+  const save = normalizeSave(
+    {
+      activeSpeciesId: 'miso',
+      roster: [{ speciesId: 'miso', stars: 2, genomeSeed: 'old', firstFoundAt: 1, lastFoundAt: 1 }],
+    },
+    AT,
+  )
+
+  expect(save.roster[0]?.speciesId).toBe('cinder')
+  expect(save.roster[0]?.stars).toBe(2)
+  expect(save.activeSpeciesId).toBe('cinder')
+})
+
 test('two saves merge their guides, counters and logs without duplicates', () => {
   const left = defaultSave(AT)
   const right = defaultSave(AT)

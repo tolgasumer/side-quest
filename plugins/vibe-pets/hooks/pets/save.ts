@@ -12,6 +12,15 @@ const wholeNumber = (value: unknown, fallback: number, min: number, max: number)
 
 const logTextAt = (value: unknown): string => (typeof value === 'string' ? value : '')
 
+/** Species that changed ids before release; old saves keep their pet. */
+const OLD_SPECIES: Record<string, string> = { miso: 'cinder' }
+
+const speciesIdOf = (value: unknown): string => {
+  const id = typeof value === 'string' ? value : ''
+
+  return OLD_SPECIES[id] ?? id
+}
+
 const statsOf = (value: unknown): Stats => {
   const source = (typeof value === 'object' && value !== null ? value : {}) as Record<string, unknown>
   const count = (key: keyof Stats): number => wholeNumber(source[key], 0, 0, Number.MAX_SAFE_INTEGER)
@@ -39,7 +48,7 @@ const rosterOf = (value: unknown, now: number): Owned[] => {
     if (typeof entry !== 'object' || entry === null) continue
 
     const record = entry as Record<string, unknown>
-    const speciesId = typeof record.speciesId === 'string' ? record.speciesId : ''
+    const speciesId = speciesIdOf(record.speciesId)
 
     if (speciesOf(speciesId) === null || seen.has(speciesId)) continue
 
@@ -217,7 +226,7 @@ export function normalizeSave(raw: unknown, now: number): Save {
 
   const record = raw as Record<string, unknown>
   const roster = rosterOf(record.roster, now)
-  const wanted = typeof record.activeSpeciesId === 'string' ? record.activeSpeciesId : null
+  const wanted = speciesIdOf(record.activeSpeciesId)
   const activeSpeciesId =
     wanted !== null && roster.some(entry => entry.speciesId === wanted) ? wanted : (roster[0]?.speciesId ?? null)
   const keepsake = normalizeKeepsake(record.keepsake)

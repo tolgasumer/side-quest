@@ -14,7 +14,7 @@ https://creativecommons.org/publicdomain/zero/1.0/
 Converted tiles used: #47 (nib), #1 (mossbit), #27 (prismite), #141 (static),
 #151 (lint-lark), #178 (patch-pup), #118 (cache-crow), #135 (merge-moth),
 #147 (null-newt), #120 (stackling), #31 (kernel-kite), #36 (gilded-wisp),
-#46 (miso), #77 (ripple), #165 (frost), #157 (ember), #102 (bramble), #34 (rune).
+#46 (cinder), #77 (ripple), #165 (frost), #157 (ember), #102 (bramble), #34 (rune).
 
 The original PNG tiles are not redistributed in this plugin. Each tile was
 converted to a 16x16 palette-index grid and is drawn as colored half-block

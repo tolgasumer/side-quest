@@ -35,7 +35,7 @@ MAPPING = {
     "stackling": 120,
     "kernel-kite": 31,
     "gilded-wisp": 36,
-    "miso": 46,
+    "cinder": 46,
     "ripple": 77,
     "frost": 165,
     "ember": 157,
