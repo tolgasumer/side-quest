@@ -9,4 +9,5 @@ one class, one power, one charm, procedural drops, no pets and no retirement.
 
 Older notes trace the path from the collection game through the stance duel,
 auto-battle loop, bounty board and boss screen. They are kept so the decisions
-stay readable.
+stay readable. Some files keep their original "Vibe Pets" working title; they
+are historical prototypes, not shipped code or current branding.
