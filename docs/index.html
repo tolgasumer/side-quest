@@ -89,7 +89,7 @@
     .rogue .name { color: var(--rogue); }
     .mage .name { color: var(--mage); }
     .tri { margin-top: 14px; border-radius: 12px; border: 1px solid var(--line); background: #120f18; padding: 12px 14px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-    .loot-examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+    .loot-examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
     .charm-example { border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 12px; }
     .charm-example b { display: block; font-size: 13px; }
     .charm-example span { color: var(--muted); font-size: 11px; }
@@ -127,14 +127,14 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one class · local only</div>
     <h1>A class, a charm, and the work you already do.</h1>
-    <p class="lead">Vibe Guild turns your commits, tests and edits into one automatic battle per meaningful turn. The work trains a class; the battles grow it; elite rivals drop procedural charms. No pets, no collection, no retirement, no second currency — and no tokens spent on play.</p>
+    <p class="lead">Vibe Guild turns your commits, tests and edits into one automatic battle per meaningful turn. The work trains a class; the battles grow it; three omen reels decide the swing; elite rivals drop procedural charms. No pets, no collection, no retirement, no second currency — and no tokens spent on play.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
       <div class="card">
         <div class="tag">The promise</div>
-        <h3 style="font-size:22px;margin:6px 0 8px">One bar. One charm. No network.</h3>
-        <p>Every meaningful turn is one battle. A full XP bar is one class choice. A charm is one slot. The plugin observes and draws; it never calls a model and never opens a socket. `/card` is a static share card.</p>
+        <h3 style="font-size:22px;margin:6px 0 8px">One bar. One charm. Three reels.</h3>
+        <p>Every meaningful turn is one battle. A full XP bar is one class choice. A charm is one slot. Three omen reels add the swing. The plugin observes and draws; it never calls a model and never opens a socket. `/card` is a static share card.</p>
         <div class="tri" style="margin-top:16px">Commits → Warrior · Tests → Rogue · Edits → Mage</div>
       </div>
 
@@ -149,24 +149,24 @@
           <div class="sample-row"><span>Keeper</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
-        <div class="sample-charm"><b>Gleaming Ember Blade of Grit</b><span>rare · Warrior · +2 power</span></div>
+        <div class="sample-charm"><b>Gilded Iron Gauntlet of the Tide</b><span>mythic · Warrior · +2 power, +2 XP · drop 0.007%</span></div>
       </div>
     </div>
   </section>
 
   <section id="loop">
     <h2>One meaningful turn, one fight</h2>
-    <p class="section-lead">The turn is the unit. A question-only or read-only turn is a rest; the pet does not fight for trivia.</p>
+    <p class="section-lead">The turn is the unit. A question-only or read-only turn is a rest; the guild does not fight for trivia.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Read the work</div><h3>Lean into a class</h3><p>The turn's edits, tests and commits train Mage, Rogue and Warrior. The lean adds +1 power when the class matches.</p></div>
-      <div class="card"><div class="tag">Fight</div><h3>One automatic battle</h3><p>Class triangle, power and charm. Win: 2 XP plus charm bonus. Loss: 1 XP, never a block. Every fifth level is an elite.</p></div>
+      <div class="card"><div class="tag">Fight</div><h3>One automatic battle</h3><p>Class triangle, power, charm and three omen reels. A sigil adds +1 power; three add +2 more. Win: 2 XP plus charm bonus. Loss: 1 XP, never a block.</p></div>
       <div class="card"><div class="tag">Choose</div><h3>Spend the bar on a class</h3><p>A full bar pauses the next battle until you pick Warrior, Rogue or Mage. The charm can tempt a switch.</p></div>
     </div>
   </section>
 
   <section id="classes">
     <h2>Three familiar classes</h2>
-    <p class="section-lead">The triangle is the whole combat rule. The work lean and the charm are the build.</p>
+    <p class="section-lead">The triangle is the stable combat rule. The work lean, the charm and the reels are the build.</p>
     <div class="classes">
       <div class="class-card warrior"><div class="name">Warrior</div><div class="stat">STR · Cleave</div><p>Commits and big deletions. Beats Rogue.</p></div>
       <div class="class-card rogue"><div class="name">Rogue</div><div class="stat">AGI · Backstab</div><p>Passing tests. Beats Mage. Wins exact ties.</p></div>
@@ -177,15 +177,18 @@
 
   <section id="loot">
     <h2>Procedural charms</h2>
-    <p class="section-lead">A drop is a seed, not a preset. The name, class, rarity and one-line effect are generated together, so the next charm can be strange and new.</p>
+    <p class="section-lead">A drop is a seed, not a preset. The name, class, rarity and one-line effect are generated together, so the next charm can be strange and new. Every charm also remembers the table chance it dropped at.</p>
     <div class="loot-examples">
-      <div class="charm-example"><b>Rusty Iron Blade of Haste</b><span>common · Warrior · +1 power</span></div>
-      <div class="charm-example"><b>Stormy Copper Staff of the Tide</b><span>rare · Mage · +2 power</span></div>
-      <div class="charm-example"><b>Vicious Glass Dagger of Grit</b><span>epic · Rogue · wins ties</span></div>
+      <div class="charm-example"><b>Rusty Iron Blade of Haste</b><span>common · Warrior · +1 power · drop 50%</span></div>
+      <div class="charm-example"><b>Stormy Copper Staff of the Tide</b><span>rare · Mage · +2 power · drop 25%</span></div>
+      <div class="charm-example"><b>Vicious Glass Dagger of Grit</b><span>epic · Rogue · wins ties · drop 10%</span></div>
+      <div class="charm-example"><b>Gilded Iron Gauntlet of the Tide</b><span>mythic · Warrior · +2 power, +2 XP · drop 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip or discard the new charm. The old charm is replaced. There is no backpack and no currency.</p></div>
       <div class="card"><h3>Class matters</h3><p>A charm only works while your class matches. A great Mage staff can tempt a class switch at the next level.</p></div>
+      <div class="card"><h3>Luck is loaded dice</h3><p>A matching luck charm adds +5% to +20% reel odds. It caps at 75% per reel, so the slot stays a risk.</p></div>
+      <div class="card"><h3>Flex the roll</h3><p>The pane and the field card show the drop chance and a one-in-N line. A mythic is 0.007%, or 1 in 14,286.</p></div>
     </div>
   </section>
 
@@ -240,7 +243,7 @@ claude --plugin-dir ./plugins/vibe-guild</pre>
   </footer>
 </main>
 
-<script id="vibe-guild-data" type="application/json">{"generatedAt":"2026-12-13T17:06:14.697Z","sampleCode":"eyJ2IjoxLCJjbHMiOiJXYXJyaW9yIiwibHZsIjo0LCJwd3IiOjE0LCJ3IjoxOCwibCI6NCwiY2giOnsibiI6IkdsZWFtaW5nIEVtYmVyIEJsYWRlIG9mIEdyaXQiLCJjIjoiV2FycmlvciIsInIiOiJyYXJlIiwiZSI6IisyIHBvd2VyIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","status":{"version":"0.1.0","description":"A tiny class-and-loot game for the work you already do in Claude Code. One class, one charm, one bar; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"9dcf190","date":"2026-12-13","subject":"Make the Claude plugin typecheck from a clean checkout"},"tests":{"declared":20,"files":[{"name":"guild.test.ts","count":15},{"name":"hooks.test.ts","count":5}]},"checks":{"checkedAt":"2026-12-13T17:06:14.552Z","commit":"9dcf190","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"20 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, guild pane, /guild and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"9dcf190","date":"2026-12-13","subject":"Make the Claude plugin typecheck from a clean checkout"},{"hash":"ccf2dfe","date":"2026-12-13","subject":"Label the pre-pivot prototypes as design history"},{"hash":"3628bee","date":"2026-12-13","subject":"Cover the static card link in the hook test"},{"hash":"d9f45fe","date":"2026-12-13","subject":"Record the 19-test docs build"},{"hash":"a812c1f","date":"2026-12-13","subject":"Cover the guild postcard round trip"},{"hash":"52a5134","date":"2026-12-13","subject":"Build the Vibe Guild living docs and field card"},{"hash":"1543e25","date":"2026-12-13","subject":"Rewrite the repo as Vibe Guild"},{"hash":"c3ee31b","date":"2026-12-13","subject":"Refresh the living docs for the element accents"},{"hash":"bc2ddfa","date":"2026-12-13","subject":"Give each element a distinct theme accent"},{"hash":"1c19722","date":"2026-12-13","subject":"Refresh the living docs for the band paint"},{"hash":"069ca19","date":"2026-12-13","subject":"Paint the band and give the egg a pulse"},{"hash":"1e2f628","date":"2026-12-13","subject":"Refresh the living docs for earned titles"},{"hash":"ec0bfff","date":"2026-12-13","subject":"Let pets earn their titles as they grow"},{"hash":"7e8fc88","date":"2026-12-13","subject":"Refresh the living docs for the polish pass"},{"hash":"d9c95d9","date":"2026-12-13","subject":"Polish the panel copy, hierarchy and motion"},{"hash":"db78fa4","date":"2026-12-13","subject":"Refresh the living docs for the visual taste pass"},{"hash":"98ad314","date":"2026-12-13","subject":"Curate element stage palettes and show them on the web"},{"hash":"6fc6dcf","date":"2026-12-13","subject":"Refresh the living docs for the Water ladder"},{"hash":"38508b3","date":"2026-12-13","subject":"Make Prism the rare Water capstone"},{"hash":"e53e2f1","date":"2026-12-13","subject":"Refresh the living docs for Cinder"}]}</script>
+<script id="vibe-guild-data" type="application/json">{"generatedAt":"2026-12-13T18:30:44.396Z","sampleCode":"eyJ2IjoxLCJjbHMiOiJXYXJyaW9yIiwibHZsIjo0LCJwd3IiOjE0LCJ3IjoxOCwibCI6NCwiY2giOnsibiI6IkdpbGRlZCBJcm9uIEdhdW50bGV0IG9mIHRoZSBUaWRlIiwiYyI6IldhcnJpb3IiLCJyIjoibXl0aGljIiwiZSI6IisyIHBvd2VyIMK3ICsyIFhQIG9uIHdpbnMiLCJkIjoiMC4wMDclIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","status":{"version":"0.1.0","description":"A tiny class-and-loot game for the work you already do in Claude Code. One class, one charm, three omen reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"80795e5","date":"2026-12-13","subject":"Add omen reels, luck charms and mythic drop chances"},"tests":{"declared":27,"files":[{"name":"guild.test.ts","count":22},{"name":"hooks.test.ts","count":5}]},"checks":{"checkedAt":"2026-12-13T18:30:44.245Z","commit":"80795e5","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"27 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, guild pane, /guild and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"80795e5","date":"2026-12-13","subject":"Add omen reels, luck charms and mythic drop chances"},{"hash":"7251dd8","date":"2026-12-13","subject":"Record the clean 20-test docs build"},{"hash":"9dcf190","date":"2026-12-13","subject":"Make the Claude plugin typecheck from a clean checkout"},{"hash":"ccf2dfe","date":"2026-12-13","subject":"Label the pre-pivot prototypes as design history"},{"hash":"3628bee","date":"2026-12-13","subject":"Cover the static card link in the hook test"},{"hash":"d9f45fe","date":"2026-12-13","subject":"Record the 19-test docs build"},{"hash":"a812c1f","date":"2026-12-13","subject":"Cover the guild postcard round trip"},{"hash":"52a5134","date":"2026-12-13","subject":"Build the Vibe Guild living docs and field card"},{"hash":"1543e25","date":"2026-12-13","subject":"Rewrite the repo as Vibe Guild"},{"hash":"c3ee31b","date":"2026-12-13","subject":"Refresh the living docs for the element accents"},{"hash":"bc2ddfa","date":"2026-12-13","subject":"Give each element a distinct theme accent"},{"hash":"1c19722","date":"2026-12-13","subject":"Refresh the living docs for the band paint"},{"hash":"069ca19","date":"2026-12-13","subject":"Paint the band and give the egg a pulse"},{"hash":"1e2f628","date":"2026-12-13","subject":"Refresh the living docs for earned titles"},{"hash":"ec0bfff","date":"2026-12-13","subject":"Let pets earn their titles as they grow"},{"hash":"7e8fc88","date":"2026-12-13","subject":"Refresh the living docs for the polish pass"},{"hash":"d9c95d9","date":"2026-12-13","subject":"Polish the panel copy, hierarchy and motion"},{"hash":"db78fa4","date":"2026-12-13","subject":"Refresh the living docs for the visual taste pass"},{"hash":"98ad314","date":"2026-12-13","subject":"Curate element stage palettes and show them on the web"},{"hash":"6fc6dcf","date":"2026-12-13","subject":"Refresh the living docs for the Water ladder"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-guild-data').textContent);
   const status = data.status;

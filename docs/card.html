@@ -170,7 +170,7 @@
       name.textContent = card.ch.n;
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.c || 'any class'} · ${card.ch.e || 'a small edge'}`;
+      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.c || 'any class'} · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · drop ${card.ch.d}` : ''}`;
       charm.append(name, detail);
       $('charm').append(charm);
     } else {
