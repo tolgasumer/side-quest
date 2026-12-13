@@ -4,12 +4,14 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { chanceText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { chanceText, charmVerdictOf, charmVerdictText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { isTriple, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
-import { VibePetsRpc, type PetCard, type PetState } from './rpc'
+import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
+import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
 
 type PanelInput = {
   readonly name: string
@@ -78,10 +80,30 @@ function rarityFg(rarity: string | undefined): string {
   return RARITY_FG[rarity ?? ''] ?? '#a89bb8'
 }
 
+function momentFg(moment: Moment): string {
+  const tone = momentToneOf(moment)
+
+  if (tone === 'success') return '#8ee6a8'
+  if (tone === 'warning') return '#ffd66b'
+  if (tone === 'suggestion') return '#8fc7ff'
+
+  return '#f4eef8'
+}
+
+function verdictFg(drop: CharmView, equipped: CharmView | null): string {
+  const verdict = charmVerdictOf(drop, equipped)
+
+  if (verdict === 'upgrade') return '#8ee6a8'
+  if (verdict === 'first') return '#ffd66b'
+  if (verdict === 'sidegrade') return '#8fc7ff'
+
+  return '#a89bb8'
+}
+
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
 
-  return `${sigil} Boss ${state.boss.depth}${state.boss.elite ? ' · ELITE' : ''} · ${state.boss.name}`
+  return `${sigil} Boss ${state.boss.depth}${state.boss.elite ? ' · ELITE' : ''} · ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -97,14 +119,19 @@ function Band(props: { state: PetState | null }) {
       <Show when={props.state}>
         {(state: () => PetState) => (
           <>
+            <Show when={state().greeting}>
+              {(greeting: () => string) => <text fg="#8fc7ff">{greeting()}</text>}
+            </Show>
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
-                  <Show when={isTriple(strike().reels)}>
-                    <text fg="#ffd66b">✦✦✦ TRIPLE! ✦✦✦</text>
+                  <Show when={strike().moment}>
+                    {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
+                      <text fg={momentFg(moment())}>{momentTextOf(moment())}</text>
+                    )}
                   </Show>
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                    {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
+                    {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
                   </text>
                 </>
               )}
@@ -114,7 +141,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${drop().name} · ${drop().style} reel · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${drop().style} reel · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
@@ -140,6 +167,9 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
         <Show when={props.state} fallback={<text>Loading Vibe Pets.</text>}>
           {(state: () => PetState) => (
             <>
+              <Show when={state().greeting}>
+                {(greeting: () => string) => <text fg="#8fc7ff">{greeting()}</text>}
+              </Show>
               <text fg={stageFg(state().pet.stage)}>
                 {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
               </text>
@@ -157,11 +187,13 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
                   <>
-                    <Show when={isTriple(strike().reels)}>
-                      <text fg="#ffd66b">✦✦✦ TRIPLE! ✦✦✦</text>
+                    <Show when={strike().moment}>
+                      {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
+                        <text fg={momentFg(moment())}>{momentTextOf(moment())}</text>
+                      )}
                     </Show>
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                      {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
+                      {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
                     </text>
                   </>
                 )}
@@ -170,6 +202,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
                     <text fg={rarityFg(drop().rarity)}>New charm</text>
+                    <text fg={verdictFg(drop(), state().charm)}>{charmVerdictText(drop(), state().charm)}</text>
                     <text fg={rarityFg(drop().rarity)}>
                       {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
                     </text>

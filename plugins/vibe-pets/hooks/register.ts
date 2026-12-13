@@ -5,6 +5,7 @@ import { cardText, footerLine, repoNameOf } from './pets/card'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
 import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet } from './pets/engine'
 import { canChangeSpecies, cleanPetName, speciesOf } from './pets/pet'
+import { greetingOf } from './pets/moments'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
@@ -86,6 +87,7 @@ export function register(on: On, raw: PluginOptions): void {
   const options: Options = optionsOf(raw)
   let engine: Engine | null = null
   let save: PetSave | null = null
+  let greeting: string | null = null
   let version = 0
   let isDirty = false
   let isOpen = false
@@ -193,6 +195,7 @@ export function register(on: On, raw: PluginOptions): void {
     } catch {
       isStoreUnreadable = true
       save = defaultSave(nowMs())
+      greeting = null
       isDirty = false
 
       return
@@ -204,6 +207,7 @@ export function register(on: On, raw: PluginOptions): void {
     if (isFutureSave(read.value)) {
       isFutureBlocked = true
       save = defaultSave(nowMs())
+      greeting = null
       isDirty = false
 
       try {
@@ -217,6 +221,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     isFutureBlocked = false
     save = normalizeSave(read.value, nowMs())
+    greeting = greetingOf(save, nowMs())
     isDirty = false
   }
 
@@ -362,6 +367,7 @@ export function register(on: On, raw: PluginOptions): void {
       if (outcome !== null) {
         save = outcome.save
         lastStrike = outcome.strike
+        greeting = null
         isDirty = true
         draw()
       }
@@ -485,6 +491,7 @@ export function register(on: On, raw: PluginOptions): void {
       save,
       options,
       theirs,
+      greeting,
       lastStrike,
       save.pendingCharm,
       Math.max(8, wholeOf(e.props.bodyColumns)),
@@ -519,7 +526,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)
 
-    return paneView(kitOf(table), save, options, actions, columns, save.pendingCharm, lastStrike)
+    return paneView(kitOf(table), save, options, actions, columns, greeting, save.pendingCharm, lastStrike)
   })
 
   on('ui.close', async ($, e, next) => {

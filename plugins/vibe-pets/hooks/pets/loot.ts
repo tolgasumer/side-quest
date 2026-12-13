@@ -121,7 +121,48 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
   }
 }
 
-export function charmEffectText(charm: Pick<Charm, 'power' | 'xp' | 'luck'>, withLuck = true): string {
+export type CharmStats = Pick<Charm, 'power' | 'xp' | 'luck'>
+export type CharmVerdict = 'first' | 'upgrade' | 'sidegrade' | 'downgrade' | 'same'
+
+/** Strictly better, strictly worse, or a real comparison to make. */
+export function charmVerdictOf(drop: CharmStats, equipped: CharmStats | null): CharmVerdict {
+  if (equipped === null) return 'first'
+
+  const power = drop.power - equipped.power
+  const xp = drop.xp - equipped.xp
+  const luck = Math.round((drop.luck - equipped.luck) * 100)
+
+  if (power === 0 && xp === 0 && luck === 0) return 'same'
+  if (power >= 0 && xp >= 0 && luck >= 0) return 'upgrade'
+  if (power <= 0 && xp <= 0 && luck <= 0) return 'downgrade'
+
+  return 'sidegrade'
+}
+
+function signed(value: number): string {
+  return value > 0 ? `+${value}` : `${value}`
+}
+
+/** A compact verdict with only the stat changes that matter. */
+export function charmVerdictText(drop: CharmStats, equipped: CharmStats | null): string {
+  const verdict = charmVerdictOf(drop, equipped)
+
+  if (verdict === 'first') return 'FIRST CHARM'
+  if (verdict === 'same') return 'SAME STATS'
+
+  const deltas: string[] = []
+  const power = drop.power - (equipped?.power ?? 0)
+  const xp = drop.xp - (equipped?.xp ?? 0)
+  const luck = Math.round((drop.luck - (equipped?.luck ?? 0)) * 100)
+
+  if (power !== 0) deltas.push(`${signed(power)} power`)
+  if (xp !== 0) deltas.push(`${signed(xp)} XP`)
+  if (luck !== 0) deltas.push(`${signed(luck)}% odds`)
+
+  return `${verdict.toUpperCase()}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+}
+
+export function charmEffectText(charm: CharmStats, withLuck = true): string {
   const parts: string[] = []
   const luck = charm.luck ?? 0
 

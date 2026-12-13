@@ -90,6 +90,8 @@ await mkdir(project, { recursive: true })
   assert.ok(state.lastStrike !== null)
   assert.equal(state.lastStrike.reels.length, 3)
   assert.ok(Number.isFinite(state.lastStrike.damage))
+  assert.equal(state.greeting, null)
+  assert.ok(state.lastStrike.moment === null || typeof state.lastStrike.moment.kind === 'string')
   assert.ok(game.events.some(event => event.name === 'changed'))
 
   const stored = game.storage.get('save-v2')
@@ -118,6 +120,31 @@ await mkdir(project, { recursive: true })
   assert.match(card.card, /VIBE PETS/)
   assert.match(card.card, /Mochi the Owl/)
   assert.match(card.footer, /Mochi/)
+
+  await game.cleanup()
+}
+
+// A save from a long break opens with a greeting.
+{
+  const shared = new Map()
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', name: 'Mochi', level: 4, xp: 0, threshold: 25, power: 10 },
+      charm: null,
+      pendingCharm: null,
+      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  })
+
+  const game = await makeGame(shared)
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.greeting, 'Mochi missed you.')
 
   await game.cleanup()
 }

@@ -11,9 +11,12 @@ import {
   chanceText,
   charmEffectText,
   charmOf,
+  charmVerdictOf,
+  charmVerdictText,
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
+import { RETURN_AFTER_MS, greetingOf, momentTextOf, momentToneOf } from '../hooks/pets/moments'
 import { PET_LOOK, cleanPetName, nextStageAt, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { isTriple, reelFrame } from '../hooks/pets/reels'
@@ -71,10 +74,12 @@ test('a boss kill drops a charm, advances the depth and blocks the next turn', (
   const result = applyTurn(save, [deed('edit')], 'kill', AT + 1)
 
   expect(result?.strike.killed).toBe(true)
+  expect(result?.strike.moment?.kind).toBe('boss-down')
   expect(result?.drop).not.toBeNull()
   expect(result?.save.pendingCharm).toEqual(result?.drop)
   expect(result?.save.boss.depth).toBe(2)
   expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
+  expect(result?.save.boss.retry).toBe(false)
   expect(applyTurn(result!.save, [deed('edit')], 'blocked', AT + 2)).toBeNull()
 })
 
@@ -85,11 +90,13 @@ test('a boss escapes after twelve hits without a drop', () => {
 
   expect(result?.strike.killed).toBe(false)
   expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.moment?.kind).toBe('escape')
   expect(result?.drop).toBeNull()
   expect(result?.save.pendingCharm).toBeNull()
   expect(result?.save.boss.depth).toBe(1)
   expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
   expect(result?.save.boss.hits).toBe(0)
+  expect(result?.save.boss.retry).toBe(true)
 })
 
 test('an evolution adds a bonus power step', () => {
@@ -103,6 +110,120 @@ test('an evolution adds a bonus power step', () => {
   expect(result?.save.pet.level).toBe(5)
   expect(result?.save.pet.power).toBe(13)
   expect(result?.strike.evolved).toBe(true)
+  expect(result?.strike.moment?.kind).toBe('evolve')
+})
+
+test('the first turn against an escaped boss is a rematch', () => {
+  const save = defaultSave(AT)
+  save.boss = { ...bossOf(3), retry: true }
+  let seed = ''
+
+  for (let index = 0; index < 200 && seed === ''; index += 1) {
+    if (!isTriple(strikeOf(save.pet, null, `rematch-${index}`).reels)) seed = `rematch-${index}`
+  }
+
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.moment?.kind).toBe('rematch')
+  expect(result?.save.boss.retry).toBe(false)
+})
+
+test('an alive boss in range of the next hit gets the finish moment', () => {
+  const save = defaultSave(AT)
+  save.boss.maxHp = save.pet.power + 1
+  save.boss.hp = save.boss.maxHp
+  let seed = ''
+
+  for (let index = 0; index < 200 && seed === ''; index += 1) {
+    if (strikeOf(save.pet, null, `finish-${index}`).reels.every(hit => !hit)) seed = `finish-${index}`
+  }
+
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.moment?.kind).toBe('finish')
+  expect(result?.save.boss.hp).toBe(1)
+})
+
+test('a six-XP turn gets the full-turn moment', () => {
+  const save = defaultSave(AT)
+  save.boss.maxHp = 1_000
+  save.boss.hp = 1_000
+  let seed = ''
+
+  for (let index = 0; index < 200 && seed === ''; index += 1) {
+    if (!isTriple(strikeOf(save.pet, null, `full-${index}`).reels)) seed = `full-${index}`
+  }
+
+  const result = applyTurn(save, [deed('edit'), deed('test-green'), deed('commit')], seed, AT + 1)
+
+  expect(result?.strike.xp).toBe(6)
+  expect(result?.strike.moment?.kind).toBe('full-turn')
+})
+
+test('a triple gets the triple moment', () => {
+  const save = defaultSave(AT)
+  save.boss.maxHp = 1_000
+  save.boss.hp = 1_000
+  let seed = ''
+
+  for (let index = 0; index < 500 && seed === ''; index += 1) {
+    if (isTriple(strikeOf(save.pet, null, `triple-moment-${index}`).reels)) seed = `triple-moment-${index}`
+  }
+
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.moment?.kind).toBe('triple')
+})
+
+test('moments use one line of copy', () => {
+  expect(momentTextOf({
+    kind: 'boss-down',
+    boss: 'The Dust Bunny',
+    nextBoss: 'The Sock Goblin',
+    elite: false,
+    depth: 2,
+    mythic: null,
+  })).toBe('BOSS DOWN · The Dust Bunny · next: The Sock Goblin')
+  expect(momentTextOf({
+    kind: 'boss-down',
+    boss: 'The Paper Bag',
+    nextBoss: 'The Thunder Cat',
+    elite: true,
+    depth: 6,
+    mythic: 'Gilded Iron Collar of the Tide',
+  })).toContain('MYTHIC!')
+  expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
+  expect(momentTextOf({ kind: 'evolve', stage: 'radiant' })).toBe('EVOLVED · RADIANT')
+  expect(momentTextOf({ kind: 'triple' })).toBe('✦✦✦ TRIPLE! ✦✦✦')
+  expect(momentTextOf({ kind: 'finish', hp: 2 })).toBe('FINISH IT · 2 HP left')
+  expect(momentTextOf({ kind: 'rematch', boss: 'The Dust Bunny' })).toBe('REMATCH · The Dust Bunny')
+  expect(momentTextOf({ kind: 'full-turn', xp: 6 })).toBe('FULL TURN · +6 XP')
+  expect(momentToneOf({ kind: 'triple' })).toBe('warning')
+  expect(momentToneOf({ kind: 'full-turn', xp: 6 })).toBe('success')
+})
+
+test('the charm verdict is strict about upgrades and sidegrades', () => {
+  const base = charmWith('heavy', 2, 1, 0.05)
+
+  expect(charmVerdictOf(base, null)).toBe('first')
+  expect(charmVerdictOf(charmWith('heavy', 3, 1, 0.05), base)).toBe('upgrade')
+  expect(charmVerdictOf(charmWith('heavy', 1, 1, 0.05), base)).toBe('downgrade')
+  expect(charmVerdictOf(charmWith('heavy', 3, 0, 0.05), base)).toBe('sidegrade')
+  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05), base)).toBe('same')
+  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% odds')
+})
+
+test('a returning keeper gets a greeting, a fresh pet does not', () => {
+  const save = defaultSave(AT)
+
+  expect(greetingOf(save, AT + RETURN_AFTER_MS + 1)).toBeNull()
+
+  save.pet.level = 4
+  expect(greetingOf(save, AT + RETURN_AFTER_MS - 1)).toBeNull()
+  expect(greetingOf(save, AT + RETURN_AFTER_MS + 1)).toBe('Fox missed you.')
+
+  save.pet.name = 'Mochi'
+  expect(greetingOf(save, AT + RETURN_AFTER_MS + 1)).toBe('Mochi missed you.')
 })
 
 test('equipping or discarding clears the pending charm', () => {

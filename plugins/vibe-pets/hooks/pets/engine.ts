@@ -1,9 +1,18 @@
 import { strikeOf } from './battle'
 import { BOSS_LIMIT, bossOf } from './boss'
 import { activeLuck, activePower, activeXp, charmOf } from './loot'
-import { LEVEL_POWER, THRESHOLD_STEP, canChangeSpecies, cleanPetName, stageOf, workXpOf } from './pet'
+import {
+  LEVEL_POWER,
+  MAX_TURN_XP,
+  THRESHOLD_STEP,
+  canChangeSpecies,
+  cleanPetName,
+  stageOf,
+  workXpOf,
+} from './pet'
+import { isTriple } from './reels'
 import { cloneSave } from './save'
-import type { Action, Charm, PetSave, PetSpecies, TurnResult } from './types'
+import type { Action, Charm, Moment, PetSave, PetSpecies, TurnResult } from './types'
 
 /** One meaningful turn: work XP, one boss attack, one possible charm drop. */
 export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
@@ -35,10 +44,12 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   const attack = strikeOf(next.pet, next.charm, seed)
   const boss = next.boss
+  const retry = boss.retry
   const hp = Math.max(0, boss.hp - attack.damage)
   const hits = boss.hits + 1
   const killed = hp === 0
   const escaped = !killed && hits >= BOSS_LIMIT
+  const finish = !killed && !escaped && hp <= next.pet.power + activePower(next.charm)
   let drop: Charm | null = null
 
   if (killed) {
@@ -46,9 +57,34 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
     drop = charmOf(`${seed}:charm`, boss.elite, activeLuck(next.charm))
     next.pendingCharm = drop
   } else if (escaped) {
-    next.boss = bossOf(boss.depth)
+    next.boss = { ...bossOf(boss.depth), retry: true }
   } else {
-    next.boss = { ...boss, hp, hits }
+    next.boss = { ...boss, hp, hits, retry: false }
+  }
+
+  let moment: Moment | null = null
+
+  if (killed) {
+    moment = {
+      kind: 'boss-down',
+      boss: boss.name,
+      nextBoss: next.boss.name,
+      elite: boss.elite,
+      depth: next.boss.depth,
+      mythic: drop?.rarity === 'mythic' ? drop.name : null,
+    }
+  } else if (escaped) {
+    moment = { kind: 'escape', boss: boss.name }
+  } else if (evolved) {
+    moment = { kind: 'evolve', stage: stageOf(next.pet.level) }
+  } else if (isTriple(attack.reels)) {
+    moment = { kind: 'triple' }
+  } else if (finish) {
+    moment = { kind: 'finish', hp }
+  } else if (retry) {
+    moment = { kind: 'rematch', boss: boss.name }
+  } else if (xp === MAX_TURN_XP) {
+    moment = { kind: 'full-turn', xp }
   }
 
   next.updatedAt = now
@@ -64,6 +100,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       escaped,
       drop,
       bossName: boss.name,
+      moment,
     },
     drop,
   }

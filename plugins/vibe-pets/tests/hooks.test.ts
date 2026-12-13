@@ -243,6 +243,21 @@ test('a triple draws the celebration line', async ($, on) => {
   await band.unmount()
 })
 
+test('a returning save draws the greeting', async ($, on) => {
+  const save = defaultSave(AT)
+  save.pet.level = 4
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await band.find({ type: 'Text', text: /Fox missed you/ })).toBeDefined()
+
+  await band.unmount()
+})
+
 test('the card command prints a static share link', async ($, on) => {
   const world = newWorld()
 

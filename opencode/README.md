@@ -16,6 +16,11 @@ the Claude Code plugin.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one procedural charm with a cosmetic reel skin, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
+- Shows one priority moment per turn: boss down, elite down, mythic, escape,
+  evolve, triple, finish it, rematch or full turn.
+- Compares a drop to the equipped charm with an upgrade, sidegrade or downgrade
+  verdict.
+- Greets a returning keeper after a long break.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.

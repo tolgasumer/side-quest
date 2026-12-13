@@ -5,11 +5,13 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { chanceText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { chanceText, charmVerdictOf, charmVerdictText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { isTriple, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
-import { VibePetsRpc, type PetCard, type PetState } from './rpc'
+import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
+import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
 
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
@@ -77,10 +79,30 @@ function rarityTone(rarity: string | undefined): { border: string; background: s
   return RARITY_TONE[rarity ?? ''] ?? RARITY_TONE.common!
 }
 
+function momentFg(moment: Moment): string {
+  const tone = momentToneOf(moment)
+
+  if (tone === 'success') return '#8ee6a8'
+  if (tone === 'warning') return '#ffd66b'
+  if (tone === 'suggestion') return '#8fc7ff'
+
+  return '#f4eef8'
+}
+
+function verdictFg(drop: CharmView, equipped: CharmView | null): string {
+  const verdict = charmVerdictOf(drop, equipped)
+
+  if (verdict === 'upgrade') return '#8ee6a8'
+  if (verdict === 'first') return '#ffd66b'
+  if (verdict === 'sidegrade') return '#8fc7ff'
+
+  return '#a89bb8'
+}
+
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
 
-  return `${sigil} ${state.boss.name}`
+  return `${sigil} ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -146,6 +168,9 @@ function PetPanel(props: {
       <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Vibe Pets.</span>}>
         {(state: () => PetState) => (
           <>
+            <Show when={state().greeting}>
+              {(greeting: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px' }}>{greeting()}</div>}
+            </Show>
             <div style={{ display: 'flex', 'align-items': 'center', gap: '7px', 'min-width': 0 }}>
               <strong style={{ color: stageFg(state().pet.stage), 'font-size': '14px', overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
                 {`${petMark(state())} ${petTitleOf(state())}`}
@@ -181,13 +206,15 @@ function PetPanel(props: {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
-                  <Show when={isTriple(strike().reels)}>
-                    <div style={{ color: '#ffd66b', 'font-weight': 700, 'letter-spacing': '.08em', 'font-size': '12px' }}>✦✦✦ TRIPLE! ✦✦✦</div>
+                  <Show when={strike().moment}>
+                    {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
+                      <div style={{ color: momentFg(moment()), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>{momentTextOf(moment())}</div>
+                    )}
                   </Show>
                   <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
                     <span>{`Last: HIT ${strike().damage} `}</span>
                     <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
-                    <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
+                    <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}</span>
                   </div>
                 </>
               )}
@@ -196,6 +223,7 @@ function PetPanel(props: {
               {(drop: () => NonNullable<PetState['drop']>) => (
                 <div style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
                   <div style={{ color: rarityTone(drop().rarity).color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>New charm</div>
+                  <div style={{ color: verdictFg(drop(), state().charm), 'font-size': '11px', 'font-weight': 700 }}>{charmVerdictText(drop(), state().charm)}</div>
                   <CharmCard charm={drop()} />
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '2px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>

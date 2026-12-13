@@ -83,6 +83,7 @@ function bossOfSave(raw: unknown): Boss {
     maxHp,
     elite: generated.elite,
     hits: whole(source.hits, 0, 0, 1_000),
+    retry: source.retry === true,
   }
 }
 

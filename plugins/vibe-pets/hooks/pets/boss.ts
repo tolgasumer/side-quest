@@ -68,7 +68,7 @@ export function bossOf(depth: number): Boss {
   const maxHp = bossHpOf(safeDepth, elite)
   const name = NAMES[(safeDepth - 1) % NAMES.length] ?? 'The Unknown Boss'
 
-  return { name, depth: safeDepth, hp: maxHp, maxHp, elite, hits: 0 }
+  return { name, depth: safeDepth, hp: maxHp, maxHp, elite, hits: 0, retry: false }
 }
 
 export function bossNameOf(depth: number): string {

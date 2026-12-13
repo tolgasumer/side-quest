@@ -76,6 +76,23 @@ Bosses:
 - A boss **escapes after 12 hits**. It leaves no charm, and the same depth is retried.
 - There is no pet death. The escape is the soft fail.
 
+## Moments
+
+Each work turn picks **one** banner, so moments do not stack:
+
+- **Boss down / elite down** — names the next nemesis.
+- **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
+- **Escape** — names the boss and marks the rematch.
+- **Evolved** — the stage change gets its own line.
+- **Triple!** — a gold celebration for three hits.
+- **Finish it** — the next hit is guaranteed to land the kill.
+- **Rematch** — the first hit against an escaped boss.
+- **Full turn** — a 6 XP turn.
+
+A returning keeper gets a `Mochi missed you.` greeting after a long break. A new
+charm gets a strict **UPGRADE / SIDEGRADE / DOWNGRADE / SAME STATS** verdict with
+only the stat changes that matter.
+
 ## Pets
 
 One pet for the whole run. Choose a cat, fox or owl look with `/pets pet` before

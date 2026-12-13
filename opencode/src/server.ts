@@ -15,6 +15,7 @@ import {
   powerOf,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { greetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { canChangeSpecies, cleanPetName, petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
   defaultSave,
@@ -97,6 +98,7 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         killed: strike.killed,
         escaped: strike.escaped,
         bossName: strike.bossName,
+        moment: strike.moment,
       }
 
 const petView = (save: PetSave): PetView => ({
@@ -119,6 +121,7 @@ const bossView = (save: PetSave): BossView => ({
   elite: save.boss.elite,
   hits: save.boss.hits,
   limit: BOSS_LIMIT,
+  retry: save.boss.retry,
 })
 
 export default Plugin.define({
@@ -132,6 +135,7 @@ export default Plugin.define({
     const patchRemoved = new Map<string, number>()
 
     let save: PetSave | null = null
+    let greeting: string | null = null
     let revision = 0
     let isBlocked = false
     let isDirty = false
@@ -211,6 +215,7 @@ export default Plugin.define({
         raw = await ctx.storage.get(SAVE_KEY)
       } catch {
         save = defaultSave(now())
+        greeting = null
         return
       }
 
@@ -220,11 +225,13 @@ export default Plugin.define({
       if (isFutureSave(stored)) {
         isBlocked = true
         save = defaultSave(now())
+        greeting = null
 
         return
       }
 
       save = normalizeSave(stored, now())
+      greeting = greetingOf(save, now())
       revision = envelope?.revision ?? 0
     }
 
@@ -245,6 +252,7 @@ export default Plugin.define({
       return {
         pet: petView(current),
         boss: bossView(current),
+        greeting,
         charm: charmView(current.charm),
         drop: charmView(current.pendingCharm),
         lastStrike: strikeView(lastStrike),
@@ -376,6 +384,7 @@ export default Plugin.define({
         if (outcome !== null) {
           save = outcome.save
           lastStrike = outcome.strike
+          greeting = null
           isDirty = true
         }
       } else {

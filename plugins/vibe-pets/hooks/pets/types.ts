@@ -57,7 +57,26 @@ export type Boss = {
   elite: boolean
   /** Hits landed against this boss; it escapes at the limit. */
   hits: number
+  /** True on the first turn after an escape; the same depth is a rematch. */
+  retry: boolean
 }
+
+/** One earned moment, chosen once per turn so banners never stack. */
+export type Moment =
+  | {
+      kind: 'boss-down'
+      boss: string
+      nextBoss: string
+      elite: boolean
+      depth: number
+      mythic: string | null
+    }
+  | { kind: 'escape'; boss: string }
+  | { kind: 'evolve'; stage: string }
+  | { kind: 'triple' }
+  | { kind: 'finish'; hp: number }
+  | { kind: 'rematch'; boss: string }
+  | { kind: 'full-turn'; xp: number }
 
 /** The whole game. The old collection save is not read or migrated. */
 export type PetSave = {
@@ -83,6 +102,7 @@ export type Strike = {
   escaped: boolean
   drop: Charm | null
   bossName: string
+  moment: Moment | null
 }
 
 export type TurnResult = {

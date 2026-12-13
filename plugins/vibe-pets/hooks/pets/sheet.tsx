@@ -5,9 +5,16 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { powerOf } from './engine'
 import { BOSS_LIMIT, bossGlyph } from './boss'
-import { chanceText, charmEffectText } from './loot'
+import {
+  chanceText,
+  charmEffectText,
+  charmVerdictOf,
+  charmVerdictText,
+  type CharmVerdict,
+} from './loot'
+import { momentTextOf, momentToneOf } from './moments'
 import { PET_STAGE_ASCII, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
-import { isTriple, reelFrame } from './reels'
+import { reelFrame } from './reels'
 import { barOf } from './text'
 import { charmTrophyText } from './trophy'
 import type { Options } from './settings'
@@ -27,11 +34,12 @@ const RARITY_COLORS: Record<Charm['rarity'], string> = {
   mythic: 'warning',
 }
 
-const RARITY_LABELS: Record<Charm['rarity'], string> = {
-  common: 'common',
-  rare: 'rare',
-  epic: 'epic',
-  mythic: 'mythic',
+const VERDICT_COLORS: Record<CharmVerdict, string | undefined> = {
+  first: 'warning',
+  upgrade: 'success',
+  sidegrade: 'suggestion',
+  downgrade: 'inactive',
+  same: 'inactive',
 }
 
 const STAGE_COLORS: Record<PetStage, string | undefined> = {
@@ -76,7 +84,7 @@ function reelStripOf(strike: Strike, options: Options): string {
 function bossLineOf(save: PetSave, options: Options): string {
   const sigil = bossGlyph(save.boss.name, options.glyphs === 'ascii')
 
-  return `${sigil} Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}`
+  return `${sigil} Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}${save.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function hitStatusOf(strike: Strike, save: PetSave): string {
@@ -92,6 +100,7 @@ export function bandView(
   save: PetSave,
   options: Options,
   theirs: RenderElement | null,
+  greeting: string | null,
   lastStrike: Strike | null,
   drop: Charm | null,
   _columns: number,
@@ -99,15 +108,19 @@ export function bandView(
   const { Box, Text } = kit
   const power = powerOf(save)
   const mark = markOf(options)
-  const triple = lastStrike !== null && isTriple(lastStrike.reels)
 
   return (
     <Box flexDirection="column">
       {theirs}
-      {triple ? <Text bold color="warning">✦✦✦ TRIPLE! ✦✦✦</Text> : null}
+      {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
+      {lastStrike?.moment ? (
+        <Text bold color={momentToneOf(lastStrike.moment)} wrap="truncate-end">
+          {momentTextOf(lastStrike.moment)}
+        </Text>
+      ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
-          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
@@ -115,7 +128,7 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${RARITY_LABELS[drop.rarity].toUpperCase()} · ${drop.name} · ${drop.style} reel · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
+          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${drop.style} reel · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
@@ -143,6 +156,7 @@ export function paneView(
   options: Options,
   actions: PetActions,
   columns: number,
+  greeting: string | null,
   drop: Charm | null,
   lastStrike: Strike | null,
 ): RenderElement {
@@ -151,11 +165,11 @@ export function paneView(
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
   const charmColor = save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]
-  const triple = lastStrike !== null && isTriple(lastStrike.reels)
 
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
+      {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
       <Text dimColor>{nextStage === null ? 'Final form' : `Next evolution at Lv.${nextStage}`}</Text>
@@ -169,14 +183,18 @@ export function paneView(
         <Text color={charmColor}>{charmTrophyText(save.charm, columns, ascii)}</Text>
       </Box>
 
-      {triple ? <Text bold color="warning">✦✦✦ TRIPLE! ✦✦✦</Text> : null}
+      {lastStrike?.moment ? (
+        <Text bold color={momentToneOf(lastStrike.moment)}>
+          {momentTextOf(lastStrike.moment)}
+        </Text>
+      ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
+          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
 
-      {dropBox(kit, options, drop, actions.equip, actions.discard, columns)}
+      {dropBox(kit, options, drop, actions.equip, actions.discard, columns, save.charm)}
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
@@ -193,6 +211,7 @@ function dropBox(
   equip: () => void,
   discard: () => void,
   columns: number,
+  equipped: Charm | null,
 ): RenderElement | null {
   const { Box, Text, Button } = kit
 
@@ -201,6 +220,7 @@ function dropBox(
   return (
     <Box flexDirection="column" marginTop={1}>
       <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip or discard</Text>
+      <Text bold color={VERDICT_COLORS[charmVerdictOf(drop, equipped)]}>{charmVerdictText(drop, equipped)}</Text>
       <Text color={RARITY_COLORS[drop.rarity]}>{charmTrophyText(drop, columns, options.glyphs === 'ascii')}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
