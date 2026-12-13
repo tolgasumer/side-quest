@@ -83,7 +83,7 @@ chance (higher from an elite). Every charm remembers the chance it dropped at, s
 the pane and the guild card can show the flex line:
 
 ```text
-Gleaming Ember Blade of Grit     common  Warrior  +1 power          drop 50%
+Gleaming Ember Blade of Grit     common  Warrior  +1 power          drop 65%
 Stormy Copper Staff of the Tide  rare    Mage     +2 power          drop 25%
 Vicious Glass Dagger of Haste    epic    Rogue    wins ties         drop 10%
 Gilded Iron Gauntlet of the Tide mythic  Warrior  +2 power, +2 XP   drop 0.007%
