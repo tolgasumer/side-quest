@@ -139,6 +139,12 @@ test('an extra test pattern counts a test run', () => {
   const custom = optionsOf({ testPattern: 'verify\\.sh' })
 
   expect(actionOf(toolEvent({ tool: 'Bash', command: './verify.sh' }), custom, '1')?.kind).toBe('test-green')
+  expect(actionOf(toolEvent({ tool: 'Bash', command: 'make all && ./verify.sh' }), custom, '2')?.kind).toBe('test-green')
+
+  const broken = optionsOf({ testPattern: '(' })
+
+  expect(actionOf(toolEvent({ tool: 'Bash', command: 'make all && ./verify.sh' }), broken, '3')?.kind).toBe('bash')
+  expect(actionOf(toolEvent({ tool: 'Bash', command: 'npm test' }), broken, '4')?.kind).toBe('test-green')
 })
 
 test('reads and arguments do not masquerade as test runs', () => {

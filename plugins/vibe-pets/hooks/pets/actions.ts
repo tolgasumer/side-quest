@@ -102,6 +102,18 @@ function wordOf(segment: string): string {
 }
 
 export function isTestCommand(command: string, extra: string): boolean {
+  let extraPattern: RegExp | null = null
+
+  if (extra !== '') {
+    try {
+      extraPattern = new RegExp(extra, 'i')
+    } catch {
+      // A pattern this build cannot compile narrows nothing; the built-in
+      // test commands still count.
+      extraPattern = null
+    }
+  }
+
   for (const segment of segmentsOf(command)) {
     if (READ_ONLY_COMMANDS.has(wordOf(segment))) continue
 
@@ -109,13 +121,7 @@ export function isTestCommand(command: string, extra: string): boolean {
 
     if (TEST_COMMANDS.some(pattern => pattern.test(rest))) return true
 
-    if (extra !== '') {
-      try {
-        if (new RegExp(extra, 'i').test(rest)) return true
-      } catch {
-        return false
-      }
-    }
+    if (extraPattern?.test(rest) === true) return true
   }
 
   return false
