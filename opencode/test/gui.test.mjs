@@ -34,6 +34,7 @@ const copied = []
 const commands = []
 const pills = []
 const panels = []
+const calls = []
 
 const ctx = {
   id: 'vibe-pets',
@@ -44,9 +45,21 @@ const ctx = {
   },
   client: {
     rpc: () => ({
-      getState: async () => state,
-      card: async () => ({ card: 'CARD', footer: 'vibe-pets' }),
-      focus: async () => undefined,
+      getState: async (input, options) => {
+        calls.push({ method: 'getState', options })
+
+        return state
+      },
+      card: async (input, options) => {
+        calls.push({ method: 'card', options })
+
+        return { card: 'CARD', footer: 'vibe-pets' }
+      },
+      focus: async (input, options) => {
+        calls.push({ method: 'focus', input, options })
+
+        return undefined
+      },
       events: {
         on: (name, handler) => {
           events.set(name, handler)
@@ -56,7 +69,7 @@ const ctx = {
       },
     }),
   },
-  sessions: { current: () => ({ id: 'ses_test' }) },
+  sessions: { current: () => ({ id: 'ses_test', location: { directory: 'D:\\repo' } }) },
   layout: { open: (key, session) => opened.push({ key, session }) },
   toast: { show: options => toasts.push(options) },
   system: { copy: async text => copied.push(text) },
@@ -136,15 +149,26 @@ assert.equal(pets.slash.name, 'pets')
 assert.equal(card.slash.name, 'card')
 
 pets.run('guide')
-assert.deepEqual(opened.at(-1), { key: 'vibe-pets:guide', session: { id: 'ses_test' } })
+assert.deepEqual(opened.at(-1), {
+  key: 'vibe-pets:guide',
+  session: { id: 'ses_test', location: { directory: 'D:\\repo' } },
+})
+
+const location = { location: { directory: 'D:\\repo' } }
+
+assert.deepEqual(calls[0], { method: 'getState', options: location })
 
 await card.run('--footer')
+assert.deepEqual(calls.at(-1), { method: 'card', options: location })
 assert.deepEqual(copied.at(-1), 'vibe-pets')
 assert.equal(toasts.at(-1).description, 'Footer copied')
 
 card.run()
 await new Promise(resolve => setImmediate(resolve))
-assert.deepEqual(opened.at(-1), { key: 'vibe-pets:guide', session: { id: 'ses_test' } })
+assert.deepEqual(opened.at(-1), {
+  key: 'vibe-pets:guide',
+  session: { id: 'ses_test', location: { directory: 'D:\\repo' } },
+})
 
 events.get('hatched')({ data: { label: 'Bloop hatched!' } })
 assert.equal(toasts.at(-1).description, 'Bloop hatched!')

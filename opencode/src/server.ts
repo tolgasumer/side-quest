@@ -49,12 +49,22 @@ const removedLinesFromPatch = (patch: string): number => {
   return removed
 }
 
+/** OpenCode v1 calls the shell tool `bash`; v2 calls it `shell`. */
+const SHELL_TOOLS = new Set(['bash', 'shell'])
+/** v1 patches arrive as `patch`, newer builds may say `apply_patch`. */
+const PATCH_TOOLS = new Set(['patch', 'apply_patch'])
+const MULTI_EDIT_TOOLS = new Set(['multiedit', 'multi_edit'])
+
+const patchTextOf = (input: Record<string, unknown>): string =>
+  stringOf(input.patchText) || stringOf(input.patch) || stringOf(input.diff)
+
 export default Plugin.define({
   id: 'vibe-pets',
   async setup(ctx) {
     const options = optionsOf(ctx.options)
     const projectRoot = ctx.location.project.canonical || ctx.location.directory
     const now = () => Date.now()
+
     const prior = new Map<string, string>()
     const patchRemoved = new Map<string, number>()
 
@@ -215,7 +225,7 @@ export default Plugin.define({
       const failed = event.status === 'error' || exit !== 0
       let next: ToolEvent | null = null
 
-      if (tool === 'bash') {
+      if (SHELL_TOOLS.has(tool)) {
         next = {
           tool: 'Bash',
           command: stringOf(input.command),
@@ -248,8 +258,8 @@ export default Plugin.define({
           isError: false,
           at: now(),
         }
-      } else if (tool === 'patch' && !failed) {
-        const removed = patchRemoved.get(key) ?? removedLinesFromPatch(stringOf(input.patchText))
+      } else if (PATCH_TOOLS.has(tool) && !failed) {
+        const removed = patchRemoved.get(key) ?? removedLinesFromPatch(patchTextOf(input))
         const oldText = removed === 0 ? '' : Array.from({ length: removed }, () => 'x').join('\n')
 
         next = {
@@ -262,7 +272,7 @@ export default Plugin.define({
           isError: false,
           at: now(),
         }
-      } else if (tool === 'multiedit' && !failed) {
+      } else if (MULTI_EDIT_TOOLS.has(tool) && !failed) {
         const edits = Array.isArray(input.edits)
           ? input.edits.map(entry => {
               const edit = recordOf(entry)
@@ -326,8 +336,8 @@ export default Plugin.define({
 
       if (tool === 'write') {
         prior.set(key, await readOld(stringOf(input.path)))
-      } else if (tool === 'patch') {
-        patchRemoved.set(key, removedLinesFromPatch(stringOf(input.patchText)))
+      } else if (PATCH_TOOLS.has(tool)) {
+        patchRemoved.set(key, removedLinesFromPatch(patchTextOf(input)))
       }
     })
 

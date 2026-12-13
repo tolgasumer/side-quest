@@ -10,10 +10,12 @@ import { barOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
+type CallOptions = { location?: { directory: string } }
+
 type QuestClient = {
-  getState: (input: Record<string, never>) => Promise<VibePetsState>
-  card: (input: Record<string, never>) => Promise<VibePetsCard>
-  focus: (input: { speciesID: string }) => Promise<unknown>
+  getState: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsState>
+  card: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsCard>
+  focus: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -184,9 +186,22 @@ function CardTab(props: { card: VibePetsCard | null; onCopy: () => void }) {
     <Show when={props.card} fallback={<p style={{ opacity: .65 }}>Run /card to draw the card.</p>}>
       {(card: () => VibePetsCard) => (
         <div style={{ display: 'flex', 'flex-direction': 'column', gap: '10px' }}>
-          <pre style={{ margin: 0, 'font-size': '11px', 'line-height': '1.2', overflow: 'auto' }}>{card().card}</pre>
-          <div style={{ display: 'flex', gap: '8px', 'align-items': 'center' }}>
-            <button type="button" onClick={props.onCopy} style={{ font: 'inherit', 'font-size': '12px' }}>
+          <pre
+            style={{
+              margin: 0,
+              'font-family': 'ui-monospace, SFMono-Regular, Menlo, Consolas, monospace',
+              'font-size': '11px',
+              'line-height': '1.2',
+              'white-space': 'pre',
+              overflow: 'auto',
+            }}
+          >{card().card}</pre>
+          <div style={{ display: 'flex', gap: '8px', 'align-items': 'center', 'flex-wrap': 'wrap' }}>
+            <button
+              type="button"
+              onClick={props.onCopy}
+              style={{ font: 'inherit', 'font-size': '12px', 'white-space': 'nowrap', 'flex-shrink': 0 }}
+            >
               Copy card
             </button>
             <span style={{ opacity: .6, 'font-size': '11px' }}>{card().footer}</span>
@@ -244,26 +259,58 @@ export default Plugin.define({
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const quest = ctx.client.rpc(VibePetsRpc) as unknown as QuestClient
 
+    // Route calls to the plugin instance that serves the open session, so the
+    // card names the session's repo instead of whichever instance answers.
+    const at = (): CallOptions | undefined => {
+      const directory = ctx.sessions.current()?.location?.directory
+
+      return directory ? { location: { directory } } : undefined
+    }
+
+    const loadCard = async (): Promise<VibePetsCard | null> => {
+      try {
+        const next = await quest.card({}, at())
+        setCard(next)
+
+        return next
+      } catch {
+        return null
+      }
+    }
+
     const refresh = (): void => {
       void quest
-        .getState({})
+        .getState({}, at())
         .then(next => setState(next))
         .catch(() => undefined)
+
+      // Keep an already shown card in step with the save it is describing.
+      if (card() !== null) void loadCard()
     }
 
     const copyCard = (): void => {
-      const current = card()
+      void (async () => {
+        const current = await loadCard()
 
-      if (current === null) return
+        if (current === null) {
+          ctx.toast.show({ title: 'Vibe Pets', description: 'Vibe Pets is still loading', variant: 'default' })
 
-      void ctx.system
-        .copy(current.card)
-        .then(() => {
+          return
+        }
+
+        try {
+          await ctx.system.copy(current.card)
           ctx.toast.show({ title: 'Vibe Pets', description: 'Card copied', variant: 'success' })
-        })
-        .catch(() => {
+        } catch {
           ctx.toast.show({ title: 'Vibe Pets', description: 'Could not copy the card', variant: 'error' })
-        })
+        }
+      })()
+    }
+
+    const showTab = (next: PanelTab): void => {
+      setTab(next)
+
+      if (next === 'card') void loadCard()
     }
 
     const open = (next: PanelTab): void => {
@@ -281,17 +328,13 @@ export default Plugin.define({
     }
 
     const showCard = async (footerOnly: boolean): Promise<void> => {
-      let next: VibePetsCard
+      const next = await loadCard()
 
-      try {
-        next = await quest.card({})
-      } catch {
+      if (next === null) {
         ctx.toast.show({ title: 'Vibe Pets', description: 'Vibe Pets is still loading', variant: 'default' })
 
         return
       }
-
-      setCard(next)
 
       if (!footerOnly) {
         open('card')
@@ -334,9 +377,9 @@ export default Plugin.define({
           state={state()}
           tab={tab()}
           card={card()}
-          onTab={setTab}
+          onTab={showTab}
           onFocus={id => {
-            void quest.focus({ speciesID: id }).then(refresh).catch(() => undefined)
+            void quest.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
           }}
           onCopy={copyCard}
         />
