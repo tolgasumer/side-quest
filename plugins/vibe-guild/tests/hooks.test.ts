@@ -161,6 +161,17 @@ test('a full bar can be spent on a class and is saved', async ($, on) => {
   expect(next.hero.xp).toBe(0)
 })
 
+test('the card command prints a static share link', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const out = await $.command.run({ command: 'card', args: '--link', ...RUN })
+
+  expect(out.text).toMatch(/^https:\/\/tolgasumer\.github\.io\/vibe-guild\/card\.html\?d=/)
+})
+
 test('the pane opens on /guild', async ($, on) => {
   const world = newWorld()
 

@@ -15,7 +15,7 @@ the Claude Code plugin.
 - Shows a one-line band and a guild panel in the TUI.
 - Ships the Desktop GUI: a composer pill, the guild panel, `/guild` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-guild`
-  plugin ID. The old Vibe Pets save is separate and untouched.
+  plugin ID. Earlier saves use a different plugin ID and stay untouched.
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
 
@@ -46,11 +46,13 @@ Then use:
 /guild discard
 /card
 /card --footer
+/card --link
 ```
 
 `/guild` opens the pane. `/guild choose` spends a full XP bar; `/guild equip` and
 `/guild discard` resolve the waiting charm. `/card --footer` copies the one-line
-footer in the Desktop GUI and shows it in a TUI toast.
+footer in the Desktop GUI and shows it in a TUI toast. `/card --link` copies the
+static share card URL.
 
 ## Scope
 
