@@ -101,7 +101,7 @@ Each pet also has a type: Fire, Water, Earth or Air. Find every pet of a type to
 
 Your first pet is a common seeded from the project you first open, so a new guide starts with a pet that belongs to that project. Later projects join the same guide.
 
-Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star one is marked radiant with `✦`. A pet already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
+Every pet answers to its name. A duplicate at two stars earns an element title such as `Bloop the Tidal`, and three stars makes it radiant with `✦`. A pet already at three stars steps aside for an unseen one of the same rarity, so a finished favourite never blocks the guide.
 
 ## Commands
 
@@ -117,7 +117,7 @@ Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star 
 
 In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card** copies it; `/card --footer` copies the footer. In the terminal TUI, `/card --footer` shows the footer in a toast, and `/pets focus` picks the active pet.
 
-`/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. A nickname replaces the species name, the seeded title stays, and a grown or radiant pet carries its stage in the title, so `Mochi` becomes `Radiant Mochi the Patient`. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
+`/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. A nickname replaces the species name, and a grown or radiant pet carries its element title, so `Mochi` becomes `Mochi the Deep` at three stars. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
 
 ## Share
 

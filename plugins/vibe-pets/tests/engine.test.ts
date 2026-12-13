@@ -18,7 +18,7 @@ import {
   speciesForSeed,
   starterFor,
 } from '../hooks/pets/engine'
-import { cleanNickname, epithetOf, titledName } from '../hooks/pets/names'
+import { cleanNickname, petTitleOf } from '../hooks/pets/names'
 import { chooseKeepsake, keepsakeOptionsOf, makeKeepsake, normalizeKeepsake } from '../hooks/pets/keepsake'
 import { feedbackOf } from '../hooks/pets/feedback'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
@@ -27,7 +27,7 @@ import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
 import { spriteLines } from '../hooks/pets/sprite'
-import { stageFlavorOf, stageLabelOf, stageMarkOf, stageOf } from '../hooks/pets/stage'
+import { elementTitleOf, stageFlavorOf, stageLabelOf, stageMarkOf, stageOf } from '../hooks/pets/stage'
 import { barOf, cellsOf, clip, eggBarOf, eggTellOf, fit, starsOf } from '../hooks/pets/text'
 import type { Action, ToolEvent } from '../hooks/pets/types'
 
@@ -312,13 +312,18 @@ test('a maxed creature steps aside for an unseen one of its rarity', () => {
   expect(hatchSpeciesFor(`${chosen.seed}:hatch:0`, [])).toBe(chosen.species)
 })
 
-test('a familiar keeps a seeded epithet', () => {
-  expect(titledName('Nib', 'genome-1')).toBe(titledName('Nib', 'genome-1'))
-  expect(titledName('Nib', 'genome-1')).toContain('Nib ')
+test('a familiar earns an element title as it grows', () => {
+  const fire = SPECIES.find(entry => entry.affinity === 'fire')!
 
-  const epithets = new Set(Array.from({ length: 40 }, (_, index) => epithetOf(`genome-${index}`)))
+  const base = { speciesId: fire.id, stars: 1, genomeSeed: 'g', firstFoundAt: AT, lastFoundAt: AT }
 
-  expect(epithets.size).toBeGreaterThan(4)
+  expect(petTitleOf(base, fire)).toBe(fire.name)
+  expect(petTitleOf({ ...base, stars: 2 }, fire)).toBe(`${fire.name} the Kindled`)
+  expect(petTitleOf({ ...base, stars: 3 }, fire)).toBe(`${fire.name} the Beacon`)
+  expect(petTitleOf({ ...base, stars: 3, nickname: 'Biscuit' }, fire)).toBe('Biscuit the Beacon')
+  expect(elementTitleOf('water', 1)).toBe('')
+  expect(elementTitleOf('water', 2)).toBe('the Tidal')
+  expect(elementTitleOf('water', 3)).toBe('the Deep')
 })
 
 test('a red test costs nothing and breaks nothing', () => {
@@ -864,17 +869,17 @@ test('the card fits its frame and names the keeper, the pet and the project', ()
   expect(lines.length).toBeGreaterThan(12)
 })
 
-test('a grown pet and a radiant pet are named on the card', () => {
+test('a grown pet and a radiant pet carry their element title on the card', () => {
   const save = defaultSave(AT)
 
   save.roster = [{ speciesId: 'nib', stars: 2, genomeSeed: 'nib', firstFoundAt: AT, lastFoundAt: AT }]
   save.activeSpeciesId = 'nib'
 
-  expect(cardText(save, OPTIONS, 'repo')).toContain('Grown Bloop')
+  expect(cardText(save, OPTIONS, 'repo')).toContain('Bloop the Tidal')
 
   save.roster[0]!.stars = 3
 
-  expect(cardText(save, OPTIONS, 'repo')).toContain('Radiant Bloop')
+  expect(cardText(save, OPTIONS, 'repo')).toContain('Bloop the Deep')
 })
 
 test('an anomaly familiar gets a starred card frame', () => {

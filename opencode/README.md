@@ -27,7 +27,7 @@ card renderer as the Claude Code plugin.
 - Shows the four types in the guide, marks a type complete when every pet of it
   is found, and points the Next line at a type that is one pet away.
 - Cracks the egg bar as the last points land.
-- Lets `/pets name Mochi` name the active pet; the seeded title stays.
+- Lets `/pets name Mochi` name the active pet; its element title stays earned.
 - Flashes the earned points in the composer pill and shows stars and the
   egg hint there.
 - Shows the keeper's rank and level in the panel, card and footer, with a

@@ -198,7 +198,7 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   const card = await game.handlers.card({})
 
   assert.equal(named.familiar.name, 'Mochi')
-  assert.match(named.familiar.title, /^Mochi /)
+  assert.equal(named.familiar.title, 'Mochi')
   assert.match(card.card, /Mochi/)
 
   await game.handlers.rename({ nickname: '' })

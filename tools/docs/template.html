@@ -214,8 +214,7 @@
   .familiar-art.rarity-rare { background: radial-gradient(circle at 50% 42%, rgba(140,200,255,.15), transparent 66%); }
   .familiar-art.rarity-anomaly { background: radial-gradient(circle at 50% 42%, rgba(255,214,107,.17), transparent 66%); }
   .familiar-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
-  .familiar-body h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; font-size: 17px; }
-  .familiar-body .epithet { font-size: 12px; font-weight: 400; color: var(--faint); font-style: italic; }
+  .familiar-body h3 { font-size: 17px; }
   .familiar-body p { margin: 4px 0 8px; color: var(--muted); font-size: 13px; line-height: 1.5; flex: 1; }
   .familiar-foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
   .familiar-foot .glyph { font-size: 17px; }
@@ -442,9 +441,9 @@
             <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Collector, Zookeeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
             <li class="done"><b>Keepsake eggs.</b> Every rank-up offers three hinted eggs. Pick one in the Pet tab or with <code>/pets keep</code>; the next hatch is guaranteed to be that pet, and the choice can be changed until the egg hatches.</li>
             <li class="done"><b>Share page.</b> <code>/card --link</code> prints a static card page with the pet in the URL. A friend can paste its visit code into <code>/pets visit &lt;code&gt;</code> and see the pet as a session visitor. The plugin itself makes no network request.</li>
-            <li class="done"><b>Stage evolution.</b> A duplicate now grows the pet up at two stars and makes it radiant at three. Each stage has a palette shift, a stage label, a new flavor line and an evolution reveal; no stats or currency change.</li>
+            <li class="done"><b>Stage evolution.</b> A duplicate now grows the pet up at two stars and makes it radiant at three. Each stage has a palette shift, a stage label, a new flavor line, an earned element title and an evolution reveal; no stats or currency change.</li>
             <li class="done"><b>Six new pets.</b> Cinder, Ripple, Frost, Ember, Bramble and Rune join the guide, with their own stages, flavors and type placement.</li>
-            <li class="done"><b>Type stamps and nicknames.</b> The four types (Fire, Water, Earth, Air) are visible in the guide; finding every pet of a type completes it and the Next line points at the closest one. <code>/pets name Mochi</code> names the active pet, and the card keeps the seeded title.</li>
+            <li class="done"><b>Type stamps and nicknames.</b> The four types (Fire, Water, Earth, Air) are visible in the guide; finding every pet of a type completes it and the Next line points at the closest one. <code>/pets name Mochi</code> names the active pet, and the card keeps the title it has earned.</li>
             <li class="done"><b>Plain names.</b> The interface now says pet, project, pets, tests, mythic and rainbow, with Collector and Zookeeper as the middle ranks and a default keeper name of You.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
@@ -553,8 +552,8 @@
       <h2>Card maker</h2>
       <p class="lead">
         <code>/card</code> prints a 48-column ASCII card with your pet's silhouette, your name,
-        project, stars and completion. A nickname replaces the species name and keeps the
-        seeded title. <code>/card --footer</code> is one line for a pull request.
+        project, stars and completion. A nickname replaces the species name, and the element
+        title grows with the pet. <code>/card --footer</code> is one line for a pull request.
         Edit anything below to preview the output.
       </p>
 
@@ -565,7 +564,6 @@
           <div class="field full"><label for="f-species">Pet</label><select id="f-species"></select></div>
           <div class="field"><label for="f-nickname">Nickname</label><input type="text" id="f-nickname" value="" maxlength="16" placeholder="optional"></div>
           <div class="field"><label for="f-stars">Stars</label><select id="f-stars"><option>1</option><option>2</option><option>3</option></select></div>
-          <div class="field"><label for="f-seed">Seed</label><input type="text" id="f-seed" value="nib:demo"></div>
           <div class="field full"><label for="f-progress">Egg progress <span class="value" id="f-progress-value">0 / 10</span></label><input type="range" id="f-progress" min="0" max="9" value="0"></div>
           <div class="field"><label for="f-found">Pets found</label><input type="number" id="f-found" min="1" max="18" value="1"></div>
           <div class="field"><label for="f-hatches">Hatches</label><input type="number" id="f-hatches" min="0" value="0"></div>
@@ -748,7 +746,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   const data = JSON.parse(document.getElementById("vibe-pets-data").textContent);
   const species = data.species;
   const constants = data.constants;
-  const epithets = data.epithets;
   const rarityOrder = ["common", "uncommon", "rare", "anomaly"];
   const rarityRank = { common: 0, uncommon: 1, rare: 2, anomaly: 3 };
   const rarityLabels = { common: "common", uncommon: "uncommon", rare: "rare", anomaly: "mythic" };
@@ -935,20 +932,12 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     return rows;
   }
 
-  // ------------------------------------------------------------- epithets
-  function hashOf(text) {
-    let hash = 0x811c9dc5;
-    for (let index = 0; index < text.length; index += 1) {
-      hash ^= text.charCodeAt(index);
-      hash = Math.imul(hash, 0x01000193) >>> 0;
-    }
-    return hash >>> 0;
-  }
-  function epithetOf(seed) {
-    return epithets[hashOf("epithet:" + seed) % epithets.length] || "the Curious";
-  }
-  function titledName(name, seed) {
-    return name + " " + epithetOf(seed);
+  // ------------------------------------------------------------ pet titles
+  function titledName(name, affinity, stars) {
+    if (stars < 2) return name;
+    const titles = (data.elementTitles && data.elementTitles[affinity]) || {};
+    const word = titles[stars >= 3 ? 3 : 2];
+    return word ? name + " the " + word : name;
   }
 
   // ------------------------------------------------------------ familiars
@@ -966,7 +955,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       return '<article class="familiar" data-rarity="' + sp.rarity + '"' + (hidden ? " hidden" : "") + ">" +
         '<div class="familiar-art rarity-' + sp.rarity + '">' + spriteHtml(sp, showStage) + "</div>" +
         '<div class="familiar-body">' +
-        "<h3>" + esc(sp.name) + ' <span class="epithet">' + esc(epithetOf(sp.id + ":demo")) + "</span></h3>" +
+        "<h3>" + esc(titledName(sp.name, sp.affinity, showStage)) + "</h3>" +
         '<div class="pills"><span class="pill ' + sp.rarity + '">' + esc(rarityLabels[sp.rarity] || sp.rarity) + "</span>" +
         '<span class="pill">' + esc(data.affinityLabels[sp.affinity] || sp.affinity) + "</span>" +
         (stageLabel === "" ? "" : '<span class="pill">' + stageLabel + "</span>") + "</div>" +
@@ -999,7 +988,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     species: $("f-species"),
     nickname: $("f-nickname"),
     stars: $("f-stars"),
-    seed: $("f-seed"),
     progress: $("f-progress"),
     found: $("f-found"),
     hatches: $("f-hatches"),
@@ -1103,8 +1091,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     rows.push(lineOf("", width));
     for (const line of stamp) rows.push(lineOf(indent + line, width));
     rows.push(lineOf("", width));
-    const stageTitle = state.stars >= 3 ? "Radiant " : state.stars === 2 ? "Grown " : "";
-    rows.push(lineOf(centeredOf(asciiOf(titledName(stageTitle + ((state.nickname || "").trim() || sp.name), state.seed || sp.id + ":demo")), width), width));
+    rows.push(lineOf(centeredOf(asciiOf(titledName((state.nickname || "").trim() || sp.name, sp.affinity, state.stars)), width), width));
     rows.push(lineOf(centeredOf((rarityLabels[sp.rarity] || sp.rarity) + " | " + data.affinityLabels[sp.affinity], width), width));
     rows.push(lineOf(centeredOf(starText(state.stars, "ascii"), width), width));
     rows.push(ruleOf(width));
@@ -1118,8 +1105,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const mark = state.glyphs === "ascii" ? "*" : "🧬";
     const rank = rankOf(state.hatches);
-    const stageTitle = state.stars >= 3 ? "Radiant " : state.stars === 2 ? "Grown " : "";
-    const petName = stageTitle + ((state.nickname || "").trim() || sp.name);
+    const petName = titledName((state.nickname || "").trim() || sp.name, sp.affinity, state.stars);
     const pieces = [
       mark + " " + (state.glyphs === "ascii" ? asciiOf(petName) : petName) + " " + starText(state.stars, state.glyphs),
       ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),
@@ -1137,7 +1123,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
       speciesId: fields.species.value,
       nickname: fields.nickname.value,
       stars: Number(fields.stars.value),
-      seed: fields.seed.value,
       progress: Number(fields.progress.value),
       found: Math.max(1, Math.min(species.length, Number(fields.found.value) || 1)),
       hatches: Math.max(0, Number(fields.hatches.value) || 0),
@@ -1157,7 +1142,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
 
   $("card-form").addEventListener("input", renderCard);
   fields.species.addEventListener("change", () => {
-    fields.seed.value = fields.species.value + ":demo";
     renderCard();
   });
   renderCard();
@@ -1168,7 +1152,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     fields.species.value = "nib";
     fields.nickname.value = "";
     fields.stars.value = "1";
-    fields.seed.value = "nib:demo";
     fields.progress.value = "0";
     fields.found.value = "1";
     fields.hatches.value = "0";
@@ -1207,7 +1190,6 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     if (!button) return;
     const id = button.getAttribute("data-use");
     fields.species.value = id;
-    fields.seed.value = id + ":demo";
     renderCard();
     location.hash = "#card";
     $("copy-state").textContent = "Pet loaded";

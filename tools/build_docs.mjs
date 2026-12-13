@@ -122,33 +122,12 @@ function commitsOf() {
   })
 }
 
-const [{ SPECIES, RARITY_WEIGHTS, AFFINITY_LABELS, RARITY_LABELS }, constants, { TILE_SPRITES }, { STAGE_PALETTES }] = await Promise.all([
+const [{ SPECIES, RARITY_WEIGHTS, AFFINITY_LABELS, RARITY_LABELS }, constants, { TILE_SPRITES }, { STAGE_PALETTES, ELEMENT_TITLES }] = await Promise.all([
   load('plugins/vibe-pets/hooks/pets/catalog.ts'),
   load('plugins/vibe-pets/hooks/pets/constants.ts'),
   load('plugins/vibe-pets/hooks/pets/tile_sprites.ts'),
   load('plugins/vibe-pets/hooks/pets/stage.ts'),
 ])
-
-/**
- * names.ts imports './rng' without an extension, which Node's type stripping
- * will not resolve. The epithet list is plain string literals, so read it.
- */
-function epithetsOf() {
-  const source = fs.readFileSync(path.join(pluginDir, 'hooks', 'pets', 'names.ts'), 'utf8')
-  const start = source.indexOf('= [', source.indexOf('export const EPITHETS'))
-  const end = source.indexOf(']', start)
-
-  if (start < 0 || end < 0) return []
-
-  return [...source.slice(start, end).matchAll(/'([^']+)'/g)].map(match => match[1])
-}
-
-const EPITHETS = epithetsOf()
-
-if (EPITHETS.length === 0) {
-  console.error('Could not read the epithet list from names.ts; docs would show one title for every familiar.')
-  process.exit(1)
-}
 
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, '.claude-plugin', 'plugin.json'), 'utf8'))
 const opencodeManifest = JSON.parse(fs.readFileSync(path.join(repo, 'opencode', 'package.json'), 'utf8'))
@@ -172,7 +151,7 @@ const payload = {
   affinityLabels: AFFINITY_LABELS,
   tileSprites: TILE_SPRITES,
   stagePalettes: STAGE_PALETTES,
-  epithets: EPITHETS,
+  elementTitles: ELEMENT_TITLES,
   constants: {
     hatchCost: constants.HATCH_COST,
     maxStars: constants.MAX_STARS,

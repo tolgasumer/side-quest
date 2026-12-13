@@ -9,10 +9,16 @@ export const STAGE_LABELS: Record<Stage, string> = {
   3: 'radiant',
 }
 
-export const STAGE_TITLES: Record<Stage, string> = {
-  1: '',
-  2: 'Grown',
-  3: 'Radiant',
+/**
+ * The word a pet earns from its element as it grows. Base pets go by name
+ * alone; grown and radiant pets add the next word in the chain. The stage
+ * pill still says grown or radiant, so a title never repeats the stage.
+ */
+export const ELEMENT_TITLES: Record<Affinity, Record<2 | 3, string>> = {
+  fire: { 2: 'Kindled', 3: 'Beacon' },
+  water: { 2: 'Tidal', 3: 'Deep' },
+  earth: { 2: 'Rooted', 3: 'Bloom' },
+  air: { 2: 'Drifting', 3: 'Gale' },
 }
 
 /**
@@ -43,8 +49,12 @@ export function stageLabelOf(stars: number): string {
   return STAGE_LABELS[stageOf(stars)]
 }
 
-export function stageTitleOf(stars: number): string {
-  return STAGE_TITLES[stageOf(stars)]
+export function elementTitleOf(affinity: Affinity, stars: number): string {
+  const stage = stageOf(stars)
+
+  if (stage === 1) return ''
+
+  return `the ${ELEMENT_TITLES[affinity][stage]}`
 }
 
 /** The line a pet shows at its current stage, falling back to the base flavor. */

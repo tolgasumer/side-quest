@@ -1,9 +1,8 @@
 import { AFFINITY_LABELS, RARITY_LABELS, speciesOf } from './catalog'
 import { HATCH_COST } from './constants'
 import { activeOwned, completionOf } from './engine'
-import { petNameOf, petTitleOf } from './names'
+import { petTitleOf } from './names'
 import { rankOf } from './rank'
-import { stageTitleOf } from './stage'
 import type { Options } from './settings'
 import { spriteStamp } from './sprite'
 import { barOf, commaOf, fit, starsOf } from './text'
@@ -96,9 +95,8 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
     for (const line of spriteStamp(species)) rows.push(lineOf(`${indent}${line}`, width))
 
     rows.push(lineOf('', width))
-    const stageTitle = active === null ? '' : stageTitleOf(active.stars)
     const petTitle = petTitleOf(active, species)
-    rows.push(lineOf(centeredOf(asciiOf(`${stageTitle === '' ? '' : `${stageTitle} `}${petTitle}`), width), width))
+    rows.push(lineOf(centeredOf(asciiOf(petTitle), width), width))
     rows.push(
       lineOf(
         centeredOf(`${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}`, width),
@@ -140,13 +138,10 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
   const species = active === null ? null : speciesOf(active.speciesId)
   const { found, total } = completionOf(save)
   const mark = options.glyphs === 'ascii' ? '*' : '🧬'
-  const stageTitle = active === null ? '' : stageTitleOf(active.stars)
   const familiar =
     active === null || species === null
       ? 'No pet yet'
-      : `${stageTitle === '' ? '' : `${stageTitle} `}${
-          options.glyphs === 'ascii' ? asciiOf(petNameOf(active, species)) : petNameOf(active, species)
-        } ${starsOf(active.stars, options.glyphs)}`
+      : `${options.glyphs === 'ascii' ? asciiOf(petTitleOf(active, species)) : petTitleOf(active, species)} ${starsOf(active.stars, options.glyphs)}`
   const repoName = asciiOf(repo?.trim() ?? '')
   const rank = rankOf(save.stats.hatches)
   const pieces = [

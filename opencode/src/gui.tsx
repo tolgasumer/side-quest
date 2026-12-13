@@ -8,7 +8,7 @@ import { RARITY_LABELS, speciesOf } from '../../plugins/vibe-pets/hooks/pets/cat
 import { decodePostcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
-import { stageMarkOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/stage'
+import { elementTitleOf, stageMarkOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/stage'
 import { eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species, Stage } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState, type VisitorView } from './rpc'
@@ -161,8 +161,15 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
   const stageLabel = () => (stage() === 3 ? 'radiant' : stage() === 2 ? 'grown' : '')
   const rarityText = () =>
     RARITY_LABELS[props.hatch.rarity as keyof typeof RARITY_LABELS] ?? props.hatch.rarity
-  const title = () =>
-    props.state.familiar?.id === props.hatch.id ? props.state.familiar.title : props.hatch.name
+  const title = () => {
+    const current = entry()
+
+    if (current === undefined) return props.hatch.name
+
+    const earned = elementTitleOf(current.affinityID, props.hatch.stars)
+
+    return earned === '' ? props.hatch.name : `${props.hatch.name} ${earned}`
+  }
   const tag = () =>
     props.hatch.isKeepsake
       ? 'Keepsake'
