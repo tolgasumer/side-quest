@@ -4,9 +4,10 @@ import { For, Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { RARITY_LABELS } from '../../plugins/vibe-pets/hooks/pets/catalog'
+import { decodePostcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { barOf, eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
-import { VibePetsRpc, type FamiliarView, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+import { VibePetsRpc, type FamiliarView, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState, type VisitorView } from './rpc'
 
 type HatchView = {
   id: string
@@ -63,6 +64,7 @@ type PetsClient = {
   focus: (input: { speciesID: string }) => Promise<unknown>
   rename: (input: { nickname: string }) => Promise<unknown>
   keepsake: (input: { speciesID: string }) => Promise<unknown>
+  visit: (input: { code: string }) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -180,6 +182,25 @@ function FamiliarTab(props: { state: VibePetsState }) {
           </box>
         )}
       </Show>
+      <Show when={props.state.visitor}>
+        {(guest: () => VisitorView) => (
+          <box flexDirection="column">
+            <text fg="#ffd66b">
+              {guest().glyph} {guest().title}
+            </text>
+            <text>
+              {RARITY_LABELS[guest().rarity]} · {guest().affinity}{' '}
+              {starsOf(guest().stars, props.state.options.glyphs)}
+            </text>
+            <text>
+              Visiting{guest().project === null ? '' : ` from ${guest().project}`}
+              {guest().hatches > 0 ? ` · ${guest().hatches} hatches` : ''}
+            </text>
+            <text>{guest().flavor}</text>
+            <text>not part of your guide · /pets visit clears</text>
+          </box>
+        )}
+      </Show>
       <text>Next: {props.state.goal ?? 'Field guide complete'}</text>
     </box>
   )
@@ -239,6 +260,12 @@ function CardTab(props: { card: VibePetsCard | null; loading: boolean }) {
             <For each={card().card.split('\n')}>{line => <text>{line}</text>}</For>
             <text>{''}</text>
             <text>{card().footer}</text>
+            {card().link === null ? null : (
+              <text>
+                {''}
+                Share: {card().link}
+              </text>
+            )}
           </box>
         )}
       </Show>
@@ -468,6 +495,29 @@ export default Plugin.define({
       }
     }
 
+    /** Loads a postcard as a session visitor. An empty code clears it. */
+    const visitPostcard = async (code: string): Promise<void> => {
+      const trimmed = code.trim()
+      const card = trimmed === '' ? null : decodePostcard(trimmed)
+
+      if (trimmed !== '' && card === null) {
+        context.ui.toast.show({ message: 'That postcard did not decode', variant: 'error' })
+
+        return
+      }
+
+      try {
+        await pets.visit({ code: trimmed })
+        refresh()
+        context.ui.toast.show({
+          message: trimmed === '' ? 'Visitor cleared' : `${card?.t ?? 'A pet'} is visiting`,
+          variant: 'success',
+        })
+      } catch {
+        context.ui.toast.show({ message: 'Could not load the postcard', variant: 'error' })
+      }
+    }
+
     const offChanged = pets.events.on('changed', refresh)
     const offActed = pets.events.on('acted', event => {
       const label = typeof event.data?.label === 'string' ? event.data.label : ''
@@ -568,6 +618,12 @@ export default Plugin.define({
             }
 
             if (word === 'keep' || word === 'keepsake') return chooseKeepsake()
+
+            if (word === 'visit') {
+              void visitPostcard(words.slice(1).join(' '))
+
+              return
+            }
 
             if (word === 'focus') return chooseFamiliar()
 

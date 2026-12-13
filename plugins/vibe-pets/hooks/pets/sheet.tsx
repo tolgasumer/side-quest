@@ -18,6 +18,7 @@ import { activeOwned, completionOf, goalOf } from './engine'
 import { keepsakeOptionsOf } from './keepsake'
 import { rankOf } from './rank'
 import { petNameOf, petTitleOf } from './names'
+import type { Postcard } from './postcard'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
 import { agoOf, barOf, clip, commaOf, eggBarOf, eggTellOf, fit, starsOf } from './text'
@@ -155,7 +156,14 @@ function tabsOf(kit: Kit, tab: Tab, actions: PaneActions): RenderElement {
   )
 }
 
-function familiarTab(kit: Kit, save: Save, options: Options, actions: PaneActions, columns: number): RenderElement {
+function familiarTab(
+  kit: Kit,
+  save: Save,
+  options: Options,
+  actions: PaneActions,
+  columns: number,
+  visitor: Postcard | null,
+): RenderElement {
   const { Box, Text, Button } = kit
   const familiar = familiarOf(save)
   const { found, total } = completionOf(save)
@@ -176,6 +184,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, actions: PaneAction
   const tell = eggTellOf(save.progress)
   const separator = separatorOf(options)
   const keepsakeOptions = keepsakeOptionsOf(save)
+  const guest = visitor === null ? null : speciesOf(visitor.s)
 
   return (
     <Box flexDirection="column">
@@ -238,6 +247,21 @@ function familiarTab(kit: Kit, save: Save, options: Options, actions: PaneAction
               </Button>
             )
           })}
+        </Box>
+      ) : null}
+      {guest !== null && visitor !== null ? (
+        <Box flexDirection="column" marginTop={1}>
+          <Text bold>{`${guest.glyph} ${visitor.t}`}</Text>
+          <Text color={RARITY_COLORS[guest.rarity]}>
+            {`${RARITY_LABELS[guest.rarity]}${separator}${AFFINITY_LABELS[guest.affinity]}${separator}${starsOf(visitor.st, options.glyphs)}`}
+          </Text>
+          <Text dimColor>
+            {`Visiting${visitor.p === undefined ? '' : ` from ${visitor.p}`}${visitor.h > 0 ? `${separator}${visitor.h} hatches` : ''}`}
+          </Text>
+          <Text dimColor wrap="truncate-end">
+            {guest.flavor}
+          </Text>
+          <Text dimColor>not part of your guide</Text>
         </Box>
       ) : null}
       <Text color="suggestion">{`Next: ${goalOf(save) ?? 'Field guide complete'}`}</Text>
@@ -366,6 +390,7 @@ export function paneView(
   actions: PaneActions,
   columns: number,
   now: number,
+  visitor: Postcard | null,
 ): RenderElement {
   const { Box, Text } = kit
   const body =
@@ -373,7 +398,7 @@ export function paneView(
       ? guideTab(kit, save, options, actions, columns)
       : tab === 'log'
         ? logTab(kit, save, now)
-        : familiarTab(kit, save, options, actions, columns)
+        : familiarTab(kit, save, options, actions, columns, visitor)
 
   return (
     <Box flexDirection="column">

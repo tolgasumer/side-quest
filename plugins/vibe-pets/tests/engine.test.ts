@@ -21,6 +21,7 @@ import {
 import { cleanNickname, epithetOf, titledName } from '../hooks/pets/names'
 import { chooseKeepsake, keepsakeOptionsOf, makeKeepsake, normalizeKeepsake } from '../hooks/pets/keepsake'
 import { feedbackOf } from '../hooks/pets/feedback'
+import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { rankOf } from '../hooks/pets/rank'
 import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
@@ -484,6 +485,54 @@ test('a stored nickname with a non-ascii glyph still gives a plain ascii card', 
   expect(card).toContain('Mochi ?')
 
   for (const glyph of card) expect(glyph.codePointAt(0) ?? 0).toBeLessThan(128)
+})
+
+test('a postcard round-trips the active pet and the work', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
+
+  save.roster[0]!.nickname = 'Mochi'
+  save.stats.hatches = 12
+  save.stats.edits = 34
+  save.stats.testsGreen = 5
+  save.stats.commits = 6
+
+  const card = postcardOf(save, OPTIONS, 'vibe-pets')
+
+  expect(card).not.toBeNull()
+
+  if (card === null) return
+
+  expect(card.s).toBe(save.roster[0]?.speciesId)
+  expect(card.t).toContain('Mochi')
+  expect(card.p).toBe('vibe-pets')
+  expect(card.st).toBe(1)
+  expect(card.e).toBe(34)
+  expect(card.te).toBe(5)
+  expect(card.c).toBe(6)
+
+  const code = encodePostcard(card)
+
+  expect(code).toMatch(/^[A-Za-z0-9_-]+$/)
+  expect(decodePostcard(code)).toEqual(card)
+  expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(
+    `https://example.test/card.html?d=${code}`,
+  )
+})
+
+test('a postcard keeps a unicode nickname and rejects unknown pets', () => {
+  const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
+
+  save.roster[0]!.nickname = 'Mochi 🐾'
+  const card = postcardOf(save, OPTIONS, 'vibe-pets')
+
+  expect(card).not.toBeNull()
+
+  if (card === null) return
+
+  expect(decodePostcard(encodePostcard(card))?.t).toContain('Mochi 🐾')
+  expect(decodePostcard('nope')).toBeNull()
+  expect(decodePostcard(encodePostcard({ ...card, s: 'missing' }))).toBeNull()
+  expect(postcardOf(defaultSave(AT), OPTIONS, null)).toBeNull()
 })
 
 test('a save from a newer build is recognized instead of downgraded', () => {

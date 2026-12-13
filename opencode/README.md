@@ -31,7 +31,10 @@ card renderer as the Claude Code plugin.
   promotion toast at each milestone.
 - Offers three keepsake eggs at each rank-up; the chosen one guides the next
   hatch.
-- Uses no model calls, no network and no tokens.
+- Prints a static share link with `/card --link`; a friend can paste its visit
+  code with `/pets visit <code>` to see the pet as a session visitor.
+- Uses no model calls and no tokens. The plugin itself makes no network request;
+  the optional share page is a static file.
 
 ## Install
 
@@ -57,14 +60,18 @@ Then use:
 /pets focus
 /pets name Mochi
 /pets keep
+/pets visit <code>
 /card
+/card --link
 /card --footer
 ```
 
 `/pets focus` is the terminal way to pick the active pet. `/pets name Mochi`
 names the active pet; `/pets name` clears the nickname. `/pets keep` picks one
-of the keepsake eggs after a rank-up. `/card --footer` prints the one-line
-footer in Claude Code, copies it in the Desktop GUI and shows it in a TUI toast.
+of the keepsake eggs after a rank-up. `/pets visit <code>` shows a friend's pet
+as a session visitor; no code clears it. `/card --link` prints the static share
+link, and `/card --footer` prints the one-line footer in Claude Code, copies it
+in the Desktop GUI and shows it in a TUI toast.
 
 ## Scope
 

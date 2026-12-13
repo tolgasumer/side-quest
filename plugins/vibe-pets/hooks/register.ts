@@ -3,16 +3,18 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
 import { AFFINITY_LABELS, speciesOf } from './pets/catalog'
-import { PANE_ID, SAVE_KEY } from './pets/constants'
+import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
 import { activeOwned, applyAction, ensureStarter, renameActive, setActive } from './pets/engine'
 import { feedbackOf, type Feedback } from './pets/feedback'
 import { chooseKeepsake } from './pets/keepsake'
 import { cleanNickname } from './pets/names'
+import { encodePostcard, postcardOf, shareUrlOf, decodePostcard } from './pets/postcard'
 import { rankOf } from './pets/rank'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './pets/sheet'
 import type { Action, Hatch, Save, Tab, ToolEvent } from './pets/types'
+import type { Postcard } from './pets/postcard'
 
 /** Cells a self-opened pane needs before the engine seats it beside the transcript. */
 const AUTO_OPEN_COLUMNS = 144
@@ -117,6 +119,7 @@ export function register(on: On, raw: PluginOptions) {
   const options: Options = optionsOf(raw)
   let engine: Engine | null = null
   let save: Save | null = null
+  let visitor: Postcard | null = null
   let version = 0
   let isDirty = false
   let isOpen = false
@@ -364,13 +367,14 @@ export function register(on: On, raw: PluginOptions) {
 
     sessionCwd = typeof e.cwd === 'string' && e.cwd !== '' ? e.cwd : 'session'
     sessionRoot = await $.session.root().catch(() => sessionCwd)
+    visitor = null
 
     await Promise.all([
       engine
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets field guide',
-          argumentHint: '[pet|guide|log|name|keep]',
+          argumentHint: '[pet|guide|log|name|keep|visit]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -378,7 +382,7 @@ export function register(on: On, raw: PluginOptions) {
         .registerCommand({
           name: 'card',
           description: 'Print a shareable Vibe Pets card',
-          argumentHint: '[--footer]',
+          argumentHint: '[--footer|--link]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -500,6 +504,35 @@ export function register(on: On, raw: PluginOptions) {
       return {}
     }
 
+    if (verb === 'visit') {
+      const code = words.slice(1).join(' ')
+      const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
+
+      if (code === '') {
+        visitor = null
+        draw()
+        engine?.toast(`Vibe Pets — visitor cleared`, TOAST_MS)
+
+        return {}
+      }
+
+      const card = decodePostcard(code)
+
+      if (card === null) {
+        visitor = null
+        draw()
+        engine?.toast(`Vibe Pets — that postcard did not decode`, TOAST_MS)
+
+        return {}
+      }
+
+      visitor = card
+      draw()
+      engine?.toast(`Vibe Pets — ${card.t} is visiting${card.p === undefined ? '' : ` from ${card.p}`}${separator}/pets`, TOAST_MS)
+
+      return {}
+    }
+
     if (options.panel === 'off') {
       const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
 
@@ -521,7 +554,19 @@ export function register(on: On, raw: PluginOptions) {
     const current = ensureSave()
     const words = e.args.trim().toLowerCase().split(/\s+/)
     const wantsFooter = words.includes('--footer')
+    const wantsLink = words.includes('--link')
     const repo = repoNameOf(sessionRoot !== '' ? sessionRoot : sessionCwd)
+
+    if (wantsLink) {
+      const postcard = postcardOf(current, options, repo)
+
+      return {
+        text:
+          postcard === null
+            ? 'No pet yet. Work fills the egg.'
+            : shareUrlOf(encodePostcard(postcard), SHARE_BASE),
+      }
+    }
 
     return { text: wantsFooter ? footerLine(current, options, repo) : cardText(current, options, repo) }
   }).catch(($, e, next) => (next.called ? next(e) : {}))
@@ -562,7 +607,7 @@ export function register(on: On, raw: PluginOptions) {
 
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)
 
-    return paneView(kitOf(table), save, options, tab, actions, columns, nowMs())
+    return paneView(kitOf(table), save, options, tab, actions, columns, nowMs(), visitor)
   })
 
   on('ui.close', async ($, e, next) => {

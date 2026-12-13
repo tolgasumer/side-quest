@@ -418,6 +418,31 @@ test('the name command names the active pet and clears it', async ($, on) => {
   expect(saveOf(world).roster[0]?.nickname).toBeUndefined()
 })
 
+test('a share link carries a visit postcard', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const link = await $.command.run({ command: 'card', args: '--link', ...RUN })
+  const code = (link.text ?? '').split('d=')[1]
+
+  expect(link.text).toContain('card.html?d=')
+  expect(code).toBeDefined()
+
+  if (code === undefined || code === '') return
+
+  await $.command.run({ command: 'pets', args: `visit ${code}`, ...RUN })
+
+  const ui = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await ui.find({ type: 'Text', text: /Visiting/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /not part of your guide/ })).toBeDefined()
+
+  await ui.unmount()
+  await $.turn.complete(turnEnd('t'))
+})
+
 test('panel off keeps the guide closed even when asked', { options: { panel: 'off' } }, async ($, on) => {
   const world = newWorld()
 

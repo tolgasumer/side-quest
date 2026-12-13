@@ -108,12 +108,22 @@ Every pet carries a seeded title, such as `Bloop the Patient`, and a three-star 
 | `/pets [pet\|guide\|log]` | Opens the field guide on that tab |
 | `/pets name <name>` | Names the active pet; no name clears it |
 | `/pets keep` | Picks one of the keepsake eggs after a rank-up |
+| `/pets visit <code>` | Shows a friend's pet as a visitor; no code clears it |
 | `/card` | Prints a shareable card |
+| `/card --link` | Prints a link to a static card page |
 | `/card --footer` | Prints one line to paste under a pull request |
 
 In the OpenCode Desktop GUI, `/card` opens the panel's Card tab and **Copy card** copies it; `/card --footer` copies the footer. In the terminal TUI, `/card --footer` shows the footer in a toast, and `/pets focus` picks the active pet.
 
 `/card` frames your pet's ASCII silhouette with your name, the project, stars and completion. A nickname replaces the species name, and the seeded title stays, so `Mochi` becomes `Mochi the Patient`. The card is plain ASCII, so it survives a paste into any chat or PR. `/card --footer` is the one-line version; it follows your `glyphs` setting, so `ascii` makes it plain ASCII too.
+
+## Share
+
+`/card --link` prints a link to a static field card page. The link carries the pet, title, stars, rank and work stats in the URL, so there is no account and no database. The page unfurls with the Vibe Pets icon when pasted into a chat.
+
+The page has a **Copy visit code** button. A friend with the plugin pastes `/pets visit <code>` to see the pet as a visitor in their Pet tab. The visitor is cosmetic: it is not part of their guide, cannot be set active, and clears when the session ends or with `/pets visit`.
+
+The plugin itself still makes no network request. The share page is a static file; the link only contains what you chose to share.
 
 Only `/card` prints text. Every other command returns nothing to the model, so the loop stays token-free.
 
@@ -153,13 +163,15 @@ claude plugin test
 
 `claude plugin validate` reads the hooks module the way the engine does. `claude plugin test` runs the unit and hook tests in `tests/` with no session and no network.
 
-The docs page is generated from the catalog, sprite tiles, manifest, tests and git log:
+The docs page is generated from the catalog, sprite tiles, manifest, tests and git log. The same build writes the static share page and its icon:
 
 ```bash
 node tools/build_docs.mjs --check
 ```
 
-`--check` runs the typecheck, the tests and the validator first and records the result in `docs/checks.json`. Without it, the page reuses the last recorded checks.
+`--check` runs the typecheck, the tests and the validator first and records the result in `docs/checks.json`. Without it, the page reuses the last recorded checks. The outputs are `docs/index.html`, `docs/card.html` and `docs/icon.png`.
+
+The share page is served from `docs/` by GitHub Pages. Set **Pages → Build and deployment → Source** to **GitHub Actions** once; `.github/workflows/pages.yml` deploys `docs/` on every push.
 
 The engine writes `plugins/vibe-pets/.claude-plugin/types/claude-code/index.d.ts` when it loads the plugin. That file is ignored by git; without it, `tsc` cannot resolve `claude-code`.
 
@@ -182,6 +194,8 @@ vibe-pets/
 ├── tools/                            sprite and icon generators, docs builder
 ├── opencode/                         OpenCode V2 server, TUI and Desktop GUI adapter
 ├── docs/index.html                   generated living documentation
+├── docs/card.html                    generated static share page
+├── .github/workflows/pages.yml       deploys docs/ to GitHub Pages
 ├── LICENSE
 └── README.md
 ```

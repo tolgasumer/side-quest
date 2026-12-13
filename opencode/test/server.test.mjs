@@ -253,6 +253,32 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   await game.cleanup()
 }
 
+// A card link carries a visit postcard the other side can open.
+{
+  const game = await makeGame()
+
+  const card = await game.handlers.card({})
+
+  assert.match(card.link, /card\.html\?d=/)
+  assert.ok(card.code)
+
+  await game.handlers.visit({ code: card.code })
+
+  const visiting = await game.handlers.getState({})
+
+  assert.ok(visiting.visitor)
+  assert.equal(visiting.visitor.id, visiting.familiar.id)
+  assert.equal(visiting.visitor.title, visiting.familiar.title)
+
+  await game.handlers.visit({ code: '' })
+
+  const cleared = await game.handlers.getState({})
+
+  assert.equal(cleared.visitor, null)
+
+  await game.cleanup()
+}
+
 // A shell command that earns nothing neither writes nor announces.
 {
   const game = await makeGame()

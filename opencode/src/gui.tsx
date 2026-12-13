@@ -5,11 +5,12 @@ import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 
 import { RARITY_LABELS, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
+import { decodePostcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
 import { eggBarOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+import { VibePetsRpc, type KeepsakeView, type PanelTab, type VibePetsCard, type VibePetsState, type VisitorView } from './rpc'
 
 type CallOptions = { location?: { directory: string } }
 
@@ -51,6 +52,7 @@ type PetsClient = {
   focus: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
   rename: (input: { nickname: string }, options?: CallOptions) => Promise<unknown>
   keepsake: (input: { speciesID: string }, options?: CallOptions) => Promise<unknown>
+  visit: (input: { code: string }, options?: CallOptions) => Promise<unknown>
   events: {
     on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
   }
@@ -327,6 +329,50 @@ function KeepsakeBox(props: { keepsake: KeepsakeView; onPick: (id: string) => vo
   )
 }
 
+function VisitorBox(props: { visitor: VisitorView; glyphs: 'emoji' | 'ascii'; onDismiss: () => void }) {
+  const ink = () => inkOf(props.visitor.rarity)
+
+  return (
+    <div
+      style={{
+        border: '1px solid rgba(255,255,255,.14)',
+        background: 'rgba(255,255,255,.03)',
+        'border-radius': '10px',
+        padding: '9px 10px',
+        display: 'flex',
+        'flex-direction': 'column',
+        gap: '5px',
+      }}
+    >
+      <div style={{ display: 'flex', gap: '10px', 'align-items': 'center' }}>
+        <div style={{ padding: '4px', 'border-radius': '8px', background: `${ink()}18` }}>
+          <Sprite speciesID={props.visitor.id} prismatic={props.visitor.isPrismatic} size={12} />
+        </div>
+        <div style={{ display: 'flex', 'flex-direction': 'column', gap: '2px', 'min-width': 0, flex: 1 }}>
+          <strong style={{ 'font-size': '13px' }}>{props.visitor.title}</strong>
+          <span style={{ color: ink(), 'font-size': '11px' }}>
+            {RARITY_LABELS[props.visitor.rarity]} · {props.visitor.affinity}{' '}
+            {starsOf(props.visitor.stars, props.glyphs)}
+          </span>
+          <span style={{ opacity: .6, 'font-size': '11px' }}>
+            Visiting{props.visitor.project === null ? '' : ` from ${props.visitor.project}`}
+            {props.visitor.hatches > 0 ? ` · ${props.visitor.hatches} hatches` : ''}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={props.onDismiss}
+          style={{ font: 'inherit', 'font-size': '11px', background: 'none', border: 0, color: '#6fd3f2', cursor: 'pointer' }}
+        >
+          Dismiss
+        </button>
+      </div>
+      <span style={{ opacity: .62, 'font-size': '11px', 'line-height': '1.35' }}>{props.visitor.flavor}</span>
+      <span style={{ opacity: .45, 'font-size': '10px' }}>not part of your guide</span>
+    </div>
+  )
+}
+
 function RankRow(props: { state: VibePetsState }) {
   const rank = () => rankOf(props.state.hatches)
   const fraction = () => {
@@ -461,7 +507,13 @@ function LogTab(props: { state: VibePetsState }) {
   )
 }
 
-function CardTab(props: { card: VibePetsCard | null; loading: boolean; onCopy: () => void }) {
+function CardTab(props: {
+  card: VibePetsCard | null
+  loading: boolean
+  onCopy: () => void
+  onCopyLink: () => void
+  onCopyVisit: () => void
+}) {
   return (
     <Show
       when={props.card}
@@ -487,6 +539,22 @@ function CardTab(props: { card: VibePetsCard | null; loading: boolean; onCopy: (
             >
               Copy card
             </button>
+            <button
+              type="button"
+              onClick={props.onCopyLink}
+              disabled={card().link === null}
+              style={{ font: 'inherit', 'font-size': '12px', 'white-space': 'nowrap', 'flex-shrink': 0 }}
+            >
+              Copy link
+            </button>
+            <button
+              type="button"
+              onClick={props.onCopyVisit}
+              disabled={card().code === null}
+              style={{ font: 'inherit', 'font-size': '12px', 'white-space': 'nowrap', 'flex-shrink': 0 }}
+            >
+              Copy visit code
+            </button>
             <span style={{ opacity: .6, 'font-size': '11px' }}>{card().footer}</span>
           </div>
         </div>
@@ -504,7 +572,10 @@ function VibePetsPanel(props: {
   onTab: (next: PanelTab) => void
   onFocus: (id: string) => void
   onKeepsake: (id: string) => void
+  onDismissVisitor: () => void
   onCopy: () => void
+  onCopyLink: () => void
+  onCopyVisit: () => void
   onDismiss: () => void
 }) {
   return (
@@ -524,6 +595,15 @@ function VibePetsPanel(props: {
               <FamiliarTab state={state()} />
               <Show when={state().keepsake}>
                 {(keepsake: () => KeepsakeView) => <KeepsakeBox keepsake={keepsake()} onPick={props.onKeepsake} />}
+              </Show>
+              <Show when={state().visitor}>
+                {(guest: () => VisitorView) => (
+                  <VisitorBox
+                    visitor={guest()}
+                    glyphs={state().options.glyphs}
+                    onDismiss={props.onDismissVisitor}
+                  />
+                )}
               </Show>
               <div
                 style={{
@@ -551,7 +631,13 @@ function VibePetsPanel(props: {
               <LogTab state={state()} />
             </Show>
             <Show when={props.tab === 'card'}>
-              <CardTab card={props.card} loading={props.cardLoading} onCopy={props.onCopy} />
+              <CardTab
+                card={props.card}
+                loading={props.cardLoading}
+                onCopy={props.onCopy}
+                onCopyLink={props.onCopyLink}
+                onCopyVisit={props.onCopyVisit}
+              />
             </Show>
           </div>
         )}
@@ -693,6 +779,68 @@ export default Plugin.define({
       }
     }
 
+    /** Loads a postcard as a session visitor. An empty code clears it. */
+    const visitPostcard = async (code: string): Promise<void> => {
+      const trimmed = code.trim()
+      const card = trimmed === '' ? null : decodePostcard(trimmed)
+
+      if (trimmed !== '' && card === null) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'That postcard did not decode', variant: 'error' })
+
+        return
+      }
+
+      try {
+        await pets.visit({ code: trimmed }, at())
+        refresh()
+        ctx.toast.show({
+          title: 'Vibe Pets',
+          description: trimmed === '' ? 'Visitor cleared' : `${card?.t ?? 'A pet'} is visiting`,
+          variant: 'success',
+        })
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not load the postcard', variant: 'error' })
+      }
+    }
+
+    const copyLink = (): void => {
+      void (async () => {
+        const current = await loadCard()
+
+        if (current?.link == null) {
+          ctx.toast.show({ title: 'Vibe Pets', description: 'No share link yet', variant: 'default' })
+
+          return
+        }
+
+        try {
+          await ctx.system.copy(current.link)
+          ctx.toast.show({ title: 'Vibe Pets', description: 'Share link copied', variant: 'success' })
+        } catch {
+          ctx.toast.show({ title: 'Vibe Pets', description: 'Could not copy the link', variant: 'error' })
+        }
+      })()
+    }
+
+    const copyVisit = (): void => {
+      void (async () => {
+        const current = await loadCard()
+
+        if (current?.code == null) {
+          ctx.toast.show({ title: 'Vibe Pets', description: 'No visit code yet', variant: 'default' })
+
+          return
+        }
+
+        try {
+          await ctx.system.copy(`/pets visit ${current.code}`)
+          ctx.toast.show({ title: 'Vibe Pets', description: 'Visit code copied', variant: 'success' })
+        } catch {
+          ctx.toast.show({ title: 'Vibe Pets', description: 'Could not copy the visit code', variant: 'error' })
+        }
+      })()
+    }
+
     const open = (next: PanelTab): void => {
       setTab(next)
 
@@ -784,7 +932,12 @@ export default Plugin.define({
           onKeepsake={id => {
             void chooseKeepsake(id)
           }}
+          onDismissVisitor={() => {
+            void visitPostcard('')
+          }}
           onCopy={copyCard}
+          onCopyLink={copyLink}
+          onCopyVisit={copyVisit}
           onDismiss={dismissHatch}
         />
       ),
@@ -806,6 +959,12 @@ export default Plugin.define({
           return
         }
 
+        if (word === 'visit') {
+          void visitPostcard(words.slice(1).join(' '))
+
+          return
+        }
+
         open(tabOf(input))
       },
     })
@@ -815,7 +974,17 @@ export default Plugin.define({
       title: 'Show the Vibe Pets card',
       group: 'Vibe Pets',
       slash: { name: 'card', arguments: true },
-      run: input => showCard((input ?? '').toLowerCase().includes('--footer')),
+      run: input => {
+        const words = (input ?? '').toLowerCase().split(/\s+/)
+
+        if (words.includes('--link')) {
+          copyLink()
+
+          return
+        }
+
+        return showCard(words.includes('--footer'))
+      },
     })
 
     const offChanged = pets.events.on('changed', refresh)

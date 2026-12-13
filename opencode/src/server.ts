@@ -7,7 +7,7 @@ import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { typeCollectionsOf } from '../../plugins/vibe-pets/hooks/pets/collections'
-import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
+import { HATCH_COST, MAX_STARS, SHARE_BASE } from '../../plugins/vibe-pets/hooks/pets/constants'
 import {
   activeOwned,
   applyAction,
@@ -21,9 +21,11 @@ import { feedbackOf } from '../../plugins/vibe-pets/hooks/pets/feedback'
 import { chooseKeepsake, keepsakeOptionsOf } from '../../plugins/vibe-pets/hooks/pets/keepsake'
 import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { petNameOf, petTitleOf } from '../../plugins/vibe-pets/hooks/pets/names'
+import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
 import type { Action, Outcome, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { Postcard } from '../../plugins/vibe-pets/hooks/pets/postcard'
 import { VibePetsRpc, type VibePetsCard, type VibePetsState } from './rpc'
 
 const SAVE_KEY = 'save'
@@ -81,6 +83,7 @@ export default Plugin.define({
     const patchRemoved = new Map<string, number>()
 
     let save: Save | null = null
+    let visitor: Postcard | null = null
     let revision = 0
     let isBlocked = false
     let isDirty = false
@@ -211,6 +214,7 @@ export default Plugin.define({
       const species = active === null ? null : speciesOf(active.speciesId)
       const { found, total } = completionOf(current)
       const keepsakeOptions = keepsakeOptionsOf(current)
+      const visitorSpecies = visitor === null ? null : speciesOf(visitor.s)
 
       return {
         familiar:
@@ -246,6 +250,23 @@ export default Plugin.define({
                   stars: current.roster.find(owned => owned.speciesId === entry.id)?.stars ?? 0,
                 })),
               },
+        visitor:
+          visitor === null || visitorSpecies === null
+            ? null
+            : {
+                id: visitorSpecies.id,
+                title: visitor.t,
+                glyph: visitorSpecies.glyph,
+                rarity: visitorSpecies.rarity,
+                affinity: AFFINITY_LABELS[visitorSpecies.affinity],
+                affinityID: visitorSpecies.affinity,
+                flavor: visitorSpecies.flavor,
+                stars: visitor.st,
+                isPrismatic: visitor.st >= MAX_STARS,
+                project: visitor.p ?? null,
+                keeper: visitor.k ?? null,
+                hatches: visitor.h,
+              },
         types: typeCollectionsOf(current).map(collection => ({
           id: collection.affinity,
           label: collection.label,
@@ -278,10 +299,14 @@ export default Plugin.define({
     const cardOf = (): VibePetsCard => {
       const current = save ?? defaultSave(now())
       const repo = repoNameOf(projectRoot)
+      const postcard = postcardOf(current, options, repo)
+      const code = postcard === null ? null : encodePostcard(postcard)
 
       return {
         card: cardText(current, options, repo),
         footer: footerLine(current, options, repo),
+        link: code === null ? null : shareUrlOf(code, SHARE_BASE),
+        code,
       }
     }
 
@@ -543,6 +568,14 @@ export default Plugin.define({
             await emitRpc?.('changed', {})
           }
         }
+
+        return {}
+      },
+      visit: async input => {
+        const code = stringOf(recordOf(input).code).trim()
+
+        visitor = code === '' ? null : decodePostcard(code)
+        await emitRpc?.('changed', {})
 
         return {}
       },

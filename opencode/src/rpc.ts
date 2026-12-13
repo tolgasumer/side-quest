@@ -36,6 +36,15 @@ export const VibePetsRpc = Rpc.define({
       },
       output: empty,
     },
+    visit: {
+      input: {
+        type: 'object',
+        properties: { code: { type: 'string' } },
+        required: ['code'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
     card: { input: empty, output: object },
   },
   events: {
@@ -123,6 +132,21 @@ export type KeepsakeView = {
   options: KeepsakeOptionView[]
 }
 
+export type VisitorView = {
+  id: string
+  title: string
+  glyph: string
+  rarity: Rarity
+  affinity: string
+  affinityID: Affinity
+  flavor: string
+  stars: number
+  isPrismatic: boolean
+  project: string | null
+  keeper: string | null
+  hatches: number
+}
+
 export type FamiliarView = {
   id: string
   name: string
@@ -144,6 +168,7 @@ export type VibePetsState = {
   hatches: number
   goal: string | null
   keepsake: KeepsakeView | null
+  visitor: VisitorView | null
   types: TypeView[]
   guide: GuideEntry[]
   log: { at: number; text: string }[]
@@ -153,6 +178,8 @@ export type VibePetsState = {
 export type VibePetsCard = {
   card: string
   footer: string
+  link: string | null
+  code: string | null
 }
 
 export type PanelTab = Tab | 'card'
