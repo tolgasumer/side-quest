@@ -1,4 +1,5 @@
 import type { Charm, GuildSave } from './types'
+import { heroPowerOf } from './engine'
 import { chanceText, charmEffectText, oneInText } from './loot'
 import type { Options } from './settings'
 import { CARD_WIDTH } from './constants'
@@ -89,7 +90,7 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
 
   rows.push(lineOf(`${labelOf('Class')}  ${hero.className}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(hero.level)}`, width))
-  rows.push(lineOf(`${labelOf('Power')}  ${commaOf(hero.power)}`, width))
+  rows.push(lineOf(`${labelOf('Power')}  ${commaOf(heroPowerOf(save))}`, width))
   rows.push(...charmLines(hero.charm, width))
   rows.push(lineOf(`${labelOf('Record')}  ${commaOf(hero.wins)}W / ${commaOf(hero.losses)}L`, width))
   rows.push(lineOf(`${labelOf('XP')}  ${commaOf(hero.xp)} / ${commaOf(hero.threshold)}`, width))
@@ -104,7 +105,7 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
 export function footerLine(save: GuildSave, options: Options, repo: string | null = null): string {
   const hero = save.hero
   const pieces = [
-    `* ${hero.className} Lv.${hero.level} P${hero.power}`,
+    `* ${hero.className} Lv.${hero.level} P${heroPowerOf(save)}`,
     ...(repo === null || repo.trim() === '' ? [] : [asciiOf(repo.trim())]),
     `${hero.wins}W/${hero.losses}L`,
     `${hero.xp}/${hero.threshold} XP`,

@@ -130,11 +130,11 @@ export default Plugin.define({
   id: 'vibe-guild.tui',
   setup(context) {
     const [state, setState] = createSignal<GuildState | null>(null)
-    const pets = context.client.rpc(VibeGuildRpc) as unknown as GuildClient
+    const guild = context.client.rpc(VibeGuildRpc) as unknown as GuildClient
 
     const refresh = async (): Promise<void> => {
       try {
-        setState(await pets.getState({}))
+        setState(await guild.getState({}))
       } catch {
         // A closing session can refuse; the last state stays.
       }
@@ -148,7 +148,7 @@ export default Plugin.define({
 
     const choose = async (className: string): Promise<void> => {
       try {
-        await pets.choose({ className })
+        await guild.choose({ className })
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not choose a class.', variant: 'error' })
@@ -157,7 +157,7 @@ export default Plugin.define({
 
     const equip = async (): Promise<void> => {
       try {
-        await pets.equip({})
+        await guild.equip({})
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not equip the charm.', variant: 'error' })
@@ -166,7 +166,7 @@ export default Plugin.define({
 
     const discard = async (): Promise<void> => {
       try {
-        await pets.discard({})
+        await guild.discard({})
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not discard the charm.', variant: 'error' })
@@ -175,7 +175,7 @@ export default Plugin.define({
 
     const showCard = async (footer: boolean, link: boolean): Promise<void> => {
       try {
-        const next = await pets.card({})
+        const next = await guild.card({})
         const text = link ? (next.link ?? next.card) : footer ? next.footer : next.card
         context.ui.toast.show({ message: text, variant: 'info', duration: 15_000 })
       } catch {
@@ -183,7 +183,7 @@ export default Plugin.define({
       }
     }
 
-    const offChanged = pets.events.on('changed', () => {
+    const offChanged = guild.events.on('changed', () => {
       void refresh()
     })
 

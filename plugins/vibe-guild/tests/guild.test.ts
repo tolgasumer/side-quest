@@ -316,6 +316,7 @@ test('a guild postcard round-trips the class, charm and record', () => {
   const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
   const code = encodePostcard(card)
 
+  expect(card.pwr).toBe(11)
   expect(card.ch?.d).toBe('0.05%')
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
@@ -338,6 +339,7 @@ test('the ASCII guild card prints the charm drop chance', () => {
 
   const text = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
+  expect(text).toMatch(/POWER\s+6/)
   expect(text).toContain('drop 0.007%')
   expect(text).toContain('1 in 14,286')
 })

@@ -13,7 +13,7 @@ export const LEAN_POWER = 1
 
 /**
  * One meaningful turn. The caller passes the earning actions seen during the
- * turn; an empty or non-earning list means the pet rests and nothing happens.
+ * turn; an empty or non-earning list means the guild rests and nothing happens.
  */
 export function applyTurn(save: GuildSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
   if (isLevelReady(save) || save.pendingCharm !== null) return null

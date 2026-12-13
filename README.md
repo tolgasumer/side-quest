@@ -56,6 +56,7 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 - A question-only or read-only turn rests.
 - Win: 2 XP plus any charm bonus. Loss: 1 XP. Losing never blocks progress.
 - A full bar pauses the battle until you choose a class.
+- A waiting charm pauses the battle until you equip or discard it.
 - Every fifth level is an elite: more power, guaranteed rare or better loot.
 - **Omen reels:** each class sigil adds +1 power; three sigils add +2 more.
 - A matching charm with **luck** raises the hit chance. The rival keeps a fixed guard.

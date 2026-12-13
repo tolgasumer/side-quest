@@ -99,7 +99,11 @@ function testInventory() {
 }
 
 function commitsOf() {
-  const raw = git('log -20 --date=short --pretty=format:%h%x1f%ad%x1f%s')
+  // The old collection game is retained in history at the tag, but the living
+  // docs should only show the Vibe Guild changelog.
+  const raw =
+    git('log -20 --date=short --pretty=format:%h%x1f%ad%x1f%s vibe-pets-final..HEAD') ||
+    git('log -20 --date=short --pretty=format:%h%x1f%ad%x1f%s')
 
   if (raw === '') return []
 
@@ -128,7 +132,7 @@ const payload = {
       v: 1,
       cls: 'Warrior',
       lvl: 4,
-      pwr: 14,
+      pwr: 16,
       w: 18,
       l: 4,
       ch: { n: 'Gilded Iron Gauntlet of the Tide', c: 'Warrior', r: 'mythic', e: '+2 power · +2 XP on wins', d: '0.007%' },

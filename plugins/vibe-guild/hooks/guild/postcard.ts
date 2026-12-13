@@ -1,4 +1,5 @@
 import { CLASS_ORDER } from './classes'
+import { heroPowerOf } from './engine'
 import { chanceText, charmEffectText } from './loot'
 import type { ClassName, GuildSave } from './types'
 import type { Options } from './settings'
@@ -145,7 +146,7 @@ export function postcardOf(save: GuildSave, options: Options, repo: string | nul
     v: 1,
     cls: hero.className,
     lvl: hero.level,
-    pwr: hero.power,
+    pwr: heroPowerOf(save),
     w: hero.wins,
     l: hero.losses,
   }

@@ -10,7 +10,7 @@ the Claude Code plugin.
   Rogue, commits and big deletions Warrior.
 - Spins three omen reels per battle: +1 power per class sigil, +2 more on a triple.
 - Grants XP on the turn boundary (`session.idle`): win 2 plus charm bonus, loss 1.
-- Pauses battles on a full bar until you choose Warrior, Rogue or Mage.
+- Pauses battles on a full bar or a waiting charm until you choose, equip or discard.
 - Drops one procedurally named, class-specific charm; equip or discard it.
 - Makes every fifth level an elite with a guaranteed rare or better drop.
 - Gives charms a luck affix that raises reel odds, and shows each charm's drop
