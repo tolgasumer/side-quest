@@ -7,8 +7,8 @@ import server from './.build/server.mjs'
 const tmp = path.resolve('test/.tmp')
 const project = path.join(tmp, 'project')
 
-async function makeGame() {
-  const storage = new Map()
+async function makeGame(shared = new Map()) {
+  const storage = shared
   const hooks = {}
   const handlers = {}
   const events = []
@@ -136,5 +136,34 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   await game.cleanup()
 }
 
+// Two live sessions share one store without losing each other's work.
+{
+  const storage = new Map()
+  const one = await makeGame(storage)
+  const two = await makeGame(storage)
+
+  await one.run('a1', 'bash', { command: 'git commit -m "a one"' })
+  await two.run('b1', 'bash', { command: 'git commit -m "b one"' })
+  await one.run('a2', 'bash', { command: 'git commit -m "a two"' })
+  await two.run('b2', 'bash', { command: 'git commit -m "b two"' })
+
+  const stored = storage.get('save').save
+
+  assert.equal(stored.stats.commits, 4)
+  assert.equal(stored.hatches, 2)
+  assert.equal(stored.progress, 0)
+
+  for (const game of [one, two]) {
+    const seen = await game.handlers.getState({})
+
+    assert.equal(seen.hatches, 2)
+    assert.ok(seen.found >= 2)
+    assert.match((await game.handlers.card({})).card, /\| 4 commits/)
+  }
+
+  await one.cleanup()
+  await two.cleanup()
+}
+
 await rm(tmp, { recursive: true, force: true })
-console.log('opencode adapter: writes, commits, hatches, cards and red tests pass')
+console.log('opencode adapter: writes, commits, hatches, cards, red tests and shared stores pass')

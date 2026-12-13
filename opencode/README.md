@@ -17,6 +17,8 @@ card renderer as the Claude Code plugin.
   `/card` and hatch toasts.
 - Names the open session's repo on the card and redraws a shown card when the
   save changes; **Copy card** copies the current card text.
+- Folds each action into the stored save, so two live sessions add to the same
+  egg instead of overwriting each other's progress.
 - Uses no model calls, no network and no tokens.
 
 ## Install
@@ -62,6 +64,6 @@ npm run build:gui
 ```
 
 `npm test` bundles the server against small `@opencode/plugin` stubs and runs a
-fake-context test for writes, commits, hatches, cards, focus and red tests. It
-then builds the GUI bundle and smoke-tests its registrations against stub host
-APIs.
+fake-context test for writes, commits, hatches, cards, focus, red tests and a
+store shared by two live sessions. It then builds the GUI bundle and smoke-tests
+its registrations against stub host APIs.

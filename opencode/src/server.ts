@@ -9,9 +9,9 @@ import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hoo
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
 import { activeOwned, applyAction, completionOf, ensureStarter, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
-import { defaultSave, isFutureSave, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
+import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
-import type { Action, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { Action, Outcome, Save, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type VibePetsCard, type VibePetsState } from './rpc'
 
 const SAVE_KEY = 'save'
@@ -71,6 +71,7 @@ export default Plugin.define({
     let save: Save | null = null
     let revision = 0
     let isBlocked = false
+    let isDirty = false
     let queue: Promise<void> = Promise.resolve()
     let emitRpc: ((name: 'changed' | 'hatched', data: Record<string, unknown>) => Promise<void>) | null = null
 
@@ -89,12 +90,69 @@ export default Plugin.define({
       }
     }
 
+    type Stored = { save: Save; revision: number; exists: boolean }
+
+    /** Reads what the store holds, or null when it cannot be read or is from a newer build. */
+    const readStored = async (): Promise<Stored | null> => {
+      let raw: unknown
+
+      try {
+        raw = await ctx.storage.get(SAVE_KEY)
+      } catch {
+        return null
+      }
+
+      const envelope = envelopeOf(raw)
+      const stored = envelope === null ? raw : envelope.save
+
+      if (isFutureSave(stored)) {
+        isBlocked = true
+
+        return null
+      }
+
+      return {
+        save: normalizeSave(stored, now()),
+        revision: envelope?.revision ?? 0,
+        exists: raw !== undefined && raw !== null,
+      }
+    }
+
+    /**
+     * Keeps both sessions' guides, logs and active choice while the counters
+     * stay the applied save's. Counters are not summed, so work the store has
+     * already paid for is never paid twice.
+     */
+    const reconcile = (local: Save, applied: Save): Save => {
+      const merged = mergeSaves(local, applied)
+
+      return {
+        ...applied,
+        activeSpeciesId: merged.activeSpeciesId,
+        roster: merged.roster,
+        log: merged.log,
+        createdAt: merged.createdAt,
+      }
+    }
+
+    /** Writes the local view after folding in whatever another session stored first. */
     const persist = (): Promise<void> => {
       const run = queue.then(async () => {
-        if (save === null || isBlocked) return
+        if (save === null || isBlocked || !isDirty) return
 
-        revision += 1
-        await ctx.storage.set(SAVE_KEY, { revision, save })
+        const local = save
+        const stored = await readStored()
+
+        if (stored === null) return
+
+        const merged = reconcile(local, stored.save)
+        const nextRevision = Math.max(revision, stored.revision) + 1
+
+        await ctx.storage.set(SAVE_KEY, { revision: nextRevision, save: merged })
+
+        save = merged
+        revision = nextRevision
+        isDirty = false
       })
 
       queue = run.catch(() => undefined)
@@ -129,6 +187,7 @@ export default Plugin.define({
 
       if (next !== save) {
         save = next
+        isDirty = true
         await persist()
       }
     }
@@ -190,13 +249,7 @@ export default Plugin.define({
       }
     }
 
-    const apply = async (action: Action): Promise<void> => {
-      if (save === null) return
-
-      const outcome = applyAction(save, action)
-
-      save = outcome.save
-      await persist().catch(() => undefined)
+    const announce = async (outcome: Outcome): Promise<void> => {
       await emitRpc?.('changed', {})
 
       const hatch = outcome.hatches.at(-1)
@@ -209,6 +262,72 @@ export default Plugin.define({
           stars: hatch.stars,
         })
       }
+    }
+
+    /**
+     * Applies one action to the freshest stored save, so two live sessions add
+     * to the same egg instead of overwriting each other's progress. A store
+     * that cannot be read still plays the action locally, just without saving,
+     * the way a newer-schema save does.
+     */
+    const apply = async (action: Action): Promise<Outcome | null> => {
+      if (save === null) return null
+
+      let outcome: Outcome | null = null
+      const run = queue.then(async () => {
+        if (save === null) return
+
+        const stored = await readStored()
+
+        if (stored === null) {
+          outcome = applyAction(save, action)
+          save = outcome.save
+
+          return
+        }
+
+        const next = applyAction(stored.save, action)
+
+        outcome = next
+        save = reconcile(save, next.save)
+        revision = Math.max(revision, stored.revision) + 1
+
+        await ctx.storage.set(SAVE_KEY, { revision, save })
+      })
+
+      queue = run.catch(() => undefined)
+
+      await run.catch(() => undefined)
+
+      return outcome
+    }
+
+    /** Pulls in a newer save another session wrote, without touching local-only choices. */
+    const sync = async (): Promise<void> => {
+      if (save === null || isBlocked) return
+
+      const stored = await readStored()
+
+      if (stored === null || !stored.exists) return
+
+      const local = save
+      const incoming = stored.save
+      // Timestamps alone collide inside one millisecond, so counters and the
+      // guide length are the tie-breakers.
+      const isNewer =
+        stored.revision > revision ||
+        incoming.updatedAt > local.updatedAt ||
+        incoming.hatches > local.hatches ||
+        incoming.stats.actions > local.stats.actions ||
+        incoming.stats.commits > local.stats.commits ||
+        incoming.stats.testsGreen > local.stats.testsGreen ||
+        incoming.stats.edits > local.stats.edits ||
+        incoming.roster.length > local.roster.length
+
+      if (!isNewer) return
+
+      save = reconcile(local, incoming)
+      revision = Math.max(revision, stored.revision)
     }
 
     const after = async (event: {
@@ -302,13 +421,19 @@ export default Plugin.define({
 
       if (action === null) return
 
-      await apply(action)
+      const outcome = await apply(action)
+
+      if (outcome !== null) await announce(outcome)
     }
 
     await load()
 
     const rpc = await ctx.rpc.register(VibePetsRpc, {
-      getState: async () => stateOf(),
+      getState: async () => {
+        await sync()
+
+        return stateOf()
+      },
       focus: async input => {
         const speciesID = stringOf(recordOf(input).speciesID)
 
@@ -317,6 +442,7 @@ export default Plugin.define({
 
           if (next !== save) {
             save = next
+            isDirty = true
             await persist().catch(() => undefined)
             await emitRpc?.('changed', {})
           }
@@ -324,7 +450,11 @@ export default Plugin.define({
 
         return {}
       },
-      card: async () => cardOf(),
+      card: async () => {
+        await sync()
+
+        return cardOf()
+      },
     })
 
     emitRpc = (name, data) => rpc.events.emit(name, data as never)
