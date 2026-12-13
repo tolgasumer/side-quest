@@ -21,6 +21,8 @@ card renderer as the Claude Code plugin.
   egg instead of overwriting each other's progress.
 - Reveals each hatch in the panel, colors the guide by rarity and names the
   closest next goal.
+- Flashes the earned points in the composer pill and shows mastery stars and the
+  egg hint there.
 - Uses no model calls, no network and no tokens.
 
 ## Install

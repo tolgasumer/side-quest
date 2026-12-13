@@ -418,10 +418,12 @@ export default Plugin.define({
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
     const [hatch, setHatch] = createSignal<HatchView | null>(null)
+    const [gain, setGain] = createSignal<{ label: string } | null>(null)
     const pets = ctx.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let hatchTimer: ReturnType<typeof setTimeout> | undefined
+    let gainTimer: ReturnType<typeof setTimeout> | undefined
     let retries = 0
 
     // Route calls to the plugin instance that serves the open session, so the
@@ -558,8 +560,16 @@ export default Plugin.define({
 
         if (current === null) return undefined
 
+        const name = current.familiar?.name ?? 'No pet yet'
+        const stars = current.familiar ? ` ${starsOf(current.familiar.stars, current.options.glyphs)}` : ''
+        const boost = gain()
+        const tell =
+          boost === null && current.progress >= current.hatchCost - 1 ? ' · one to go' : ''
+
         return {
-          label: `${current.familiar?.name ?? 'No pet yet'} · ${current.progress}/${current.hatchCost}`,
+          label: boost
+            ? `${boost.label} · ${name}${stars} · ${current.progress}/${current.hatchCost}`
+            : `${name}${stars} · ${current.progress}/${current.hatchCost}${tell}`,
           title: 'Vibe Pets',
           tone: toneOf(current.familiar?.rarity),
           run: () => open('familiar'),
@@ -607,6 +617,19 @@ export default Plugin.define({
     })
 
     const offChanged = pets.events.on('changed', refresh)
+    const offActed = pets.events.on('acted', event => {
+      const label = typeof event.data?.label === 'string' ? event.data.label : ''
+
+      if (label === '') return
+
+      if (gainTimer !== undefined) clearTimeout(gainTimer)
+
+      setGain({ label })
+      gainTimer = setTimeout(() => {
+        gainTimer = undefined
+        setGain(null)
+      }, 2500)
+    })
     const offHatched = pets.events.on('hatched', event => {
       const data = event.data ?? {}
       const id = typeof data.id === 'string' ? data.id : ''
@@ -637,6 +660,7 @@ export default Plugin.define({
 
     return () => {
       offChanged()
+      offActed()
       offHatched()
 
       if (retryTimer !== undefined) {
@@ -647,6 +671,11 @@ export default Plugin.define({
       if (hatchTimer !== undefined) {
         clearTimeout(hatchTimer)
         hatchTimer = undefined
+      }
+
+      if (gainTimer !== undefined) {
+        clearTimeout(gainTimer)
+        gainTimer = undefined
       }
     }
   },

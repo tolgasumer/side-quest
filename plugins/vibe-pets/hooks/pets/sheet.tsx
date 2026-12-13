@@ -18,8 +18,7 @@ import { titledName } from './names'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
 import { agoOf, barOf, clip, commaOf, eggTellOf, fit, starsOf } from './text'
-import type { Hatch, Owned, Save, Species, Tab } from './types'
-
+import type { ActionKind, Hatch, Owned, Save, Species, Tab } from './types'
 /** The elements this mod draws with everywhere. `Progress` stays out so the bar reads the same on every surface. */
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
@@ -30,6 +29,15 @@ export type PaneActions = {
 
 function separatorOf(options: Options): string {
   return options.glyphs === 'ascii' ? ' | ' : ' · '
+}
+
+const GAIN_COLORS: Record<ActionKind, string> = {
+  edit: 'suggestion',
+  delete: 'warning',
+  'test-green': 'success',
+  'test-red': 'inactive',
+  commit: 'warning',
+  bash: 'inactive',
 }
 
 /** Cut to fit, and keep the ascii mode free of typographic punctuation. */
@@ -53,13 +61,12 @@ function familiarOf(save: Save): { owned: Owned; species: Species } | null {
 export function bandLine(save: Save, options: Options, columns: number): string {
   const familiar = familiarOf(save)
   const mark = options.glyphs === 'ascii' ? '*' : '🧬'
-  const crown =
-    familiar !== null && familiar.owned.stars >= MAX_STARS ? (options.glyphs === 'ascii' ? ' *' : ' ✦') : ''
+  const stars = familiar === null ? '' : ` ${starsOf(familiar.owned.stars, options.glyphs)}`
   const tell = eggTellOf(save.progress)
   const { found } = completionOf(save)
   const separator = separatorOf(options)
   const pieces: string[] = [
-    `${mark} ${familiar?.species.name ?? 'Unhatched'}${crown}`,
+    `${mark} ${familiar?.species.name ?? 'Unhatched'}${stars}`,
     `${barOf(save.progress / HATCH_COST, 7, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`,
     `${commaOf(found)} found`,
   ]
@@ -93,6 +100,7 @@ export function bandView(
   columns: number,
   theirs: RenderElement | null,
   ceremony: Hatch | null,
+  gain: { label: string; kind: ActionKind } | null,
 ): RenderElement {
   const { Box, Text } = kit
 
@@ -104,6 +112,7 @@ export function bandView(
           {ceremonyLine(ceremony, options)}
         </Text>
       )}
+      {gain === null ? null : <Text color={GAIN_COLORS[gain.kind]}>{gain.label}</Text>}
       <Text wrap="truncate-end">{bandLine(save, options, columns)}</Text>
     </Box>
   )

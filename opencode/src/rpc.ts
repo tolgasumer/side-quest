@@ -22,6 +22,18 @@ export const VibePetsRpc = Rpc.define({
   },
   events: {
     changed: { schema: empty },
+    acted: {
+      schema: {
+        type: 'object',
+        properties: {
+          kind: { type: 'string' },
+          label: { type: 'string' },
+          points: { type: 'number' },
+        },
+        required: ['kind', 'label', 'points'],
+        additionalProperties: false,
+      },
+    },
     hatched: {
       schema: {
         type: 'object',

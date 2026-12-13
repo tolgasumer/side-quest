@@ -135,7 +135,7 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.equal(pills.length, 1)
 assert.equal(pills[0].id, 'band')
-assert.match(pills[0].show().label, /^Bloop · 4\/10$/)
+assert.match(pills[0].show().label, /^Bloop ★☆☆ · 4\/10$/)
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
@@ -179,9 +179,13 @@ assert.equal(calls.filter(call => call.method === 'card').length, before + 1)
 events.get('hatched')({ data: { label: 'Bloop hatched!' } })
 assert.equal(toasts.at(-1).description, 'Bloop hatched!')
 
+events.get('acted')({ data: { kind: 'commit', label: '+5 commit', points: 5 } })
+assert.match(pills[0].show().label, /^\+5 commit · Bloop ★☆☆ · 4\/10$/)
+
 assert.equal(typeof cleanup, 'function')
 cleanup()
 assert.equal(events.has('changed'), false)
+assert.equal(events.has('acted'), false)
 assert.equal(events.has('hatched'), false)
 
 console.log('gui adapter ok')

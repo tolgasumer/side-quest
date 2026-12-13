@@ -102,6 +102,11 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   assert.equal(game.events.filter(event => event.name === 'changed').length, 2)
   assert.equal(game.events.filter(event => event.name === 'hatched').length, 1)
 
+  const acted = game.events.filter(event => event.name === 'acted')
+
+  assert.equal(acted.length, 2)
+  assert.equal(acted[0]?.data.label, '+5 commit')
+
   const hatched = game.events.find(event => event.name === 'hatched')
 
   assert.ok(hatched)

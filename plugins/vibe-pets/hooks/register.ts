@@ -5,6 +5,7 @@ import { cardText, footerLine, repoNameOf } from './pets/card'
 import { speciesOf } from './pets/catalog'
 import { PANE_ID, SAVE_KEY } from './pets/constants'
 import { applyAction, ensureStarter, setActive } from './pets/engine'
+import { feedbackOf, type Feedback } from './pets/feedback'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './pets/sheet'
@@ -119,6 +120,8 @@ export function register(on: On, raw: PluginOptions) {
   let sessionRoot = ''
   /** The last hatch, held on the band until the keeper does something else. */
   let ceremony: Hatch | null = null
+  /** The last earning action, held for the current turn. */
+  let gain: Feedback | null = null
   /** One flush at a time, so two hooks cannot race the same version. */
   let flushQueue: Promise<void> = Promise.resolve()
   /** A failed read means the next write must look at the store before trusting itself. */
@@ -297,6 +300,10 @@ export function register(on: On, raw: PluginOptions) {
     save = outcome.save
     isDirty = true
 
+    const feedback = feedbackOf(action.kind)
+
+    if (feedback !== null) gain = feedback
+
     const hatch = outcome.hatches.at(-1)
 
     if (hatch !== undefined) {
@@ -433,6 +440,11 @@ export function register(on: On, raw: PluginOptions) {
 
     await flush().catch(() => undefined)
 
+    if (gain !== null) {
+      gain = null
+      draw()
+    }
+
     return result
   })
 
@@ -480,7 +492,7 @@ export function register(on: On, raw: PluginOptions) {
 
     const theirs = await next(e)
 
-    return bandView(kitOf($.ui.resolve(e)), save, options, Math.max(8, wholeOf(e.props.bodyColumns)), theirs, ceremony)
+    return bandView(kitOf($.ui.resolve(e)), save, options, Math.max(8, wholeOf(e.props.bodyColumns)), theirs, ceremony, gain)
   })
 
   on('ui.render', { component: 'Pane' }, async ($, e, next) => {

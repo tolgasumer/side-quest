@@ -118,6 +118,7 @@ test('a clean edit fills one point and the band draws the egg', async ($, on) =>
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await ui.find({ type: 'Text', text: /1\/10/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /\+1 edit/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /found/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
   await ui.unmount()

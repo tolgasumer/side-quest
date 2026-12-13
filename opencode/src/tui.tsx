@@ -22,6 +22,13 @@ const RARITY_INK: Record<string, string> = {
   anomaly: '#f0a6ff',
 }
 
+const GAIN_INK: Record<string, string> = {
+  edit: '#75e3ff',
+  delete: '#feae34',
+  'test-green': '#43e1b3',
+  commit: '#ffd66b',
+}
+
 const inkOf = (rarity: string | undefined): string => RARITY_INK[rarity ?? 'common'] ?? RARITY_INK.common ?? '#8b9bb4'
 
 type PanelInput = {
@@ -61,17 +68,24 @@ function bandOf(state: VibePetsState | null): string {
 
   const mark = state.options.glyphs === 'ascii' ? '*' : (state.familiar?.glyph ?? '🫧')
   const name = state.familiar?.name ?? 'No pet yet'
+  const stars = state.familiar ? ` ${starsOf(state.familiar.stars, state.options.glyphs)}` : ''
   const bar = barOf(state.progress / state.hatchCost, 7, state.options.glyphs)
+  const tell = eggTellOf(state.progress)
   const separator = separatorOf(state)
 
-  return `${mark} ${name}${separator}${bar} ${state.progress}/${state.hatchCost}${separator}${state.found} found`
+  return `${mark} ${name}${stars}${separator}${bar} ${state.progress}/${state.hatchCost}${tell === null ? '' : `${separator}${tell}`}${separator}${state.found} found`
 }
 
-function Band(props: { state: VibePetsState | null; ceremony: HatchView | null }) {
+function Band(props: { state: VibePetsState | null; ceremony: HatchView | null; gain: { label: string; kind: string } | null }) {
   return (
     <box flexDirection="column">
       <Show when={props.ceremony}>
         {(hatch: () => HatchView) => <text fg={inkOf(hatch().rarity)}>{hatch().label}</text>}
+      </Show>
+      <Show when={props.gain}>
+        {(gain: () => { label: string; kind: string }) => (
+          <text fg={GAIN_INK[gain().kind] ?? '#6fd3f2'}>{gain().label}</text>
+        )}
       </Show>
       <text>{bandOf(props.state)}</text>
     </box>
@@ -225,10 +239,12 @@ export default Plugin.define({
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
     const [ceremony, setCeremony] = createSignal<HatchView | null>(null)
+    const [gain, setGain] = createSignal<{ label: string; kind: string } | null>(null)
     const pets = context.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     let retryTimer: ReturnType<typeof setTimeout> | undefined
     let ceremonyTimer: ReturnType<typeof setTimeout> | undefined
+    let gainTimer: ReturnType<typeof setTimeout> | undefined
     let retries = 0
 
     const loadCard = async (): Promise<VibePetsCard | null> => {
@@ -331,6 +347,20 @@ export default Plugin.define({
     }
 
     const offChanged = pets.events.on('changed', refresh)
+    const offActed = pets.events.on('acted', event => {
+      const label = typeof event.data?.label === 'string' ? event.data.label : ''
+      const kind = typeof event.data?.kind === 'string' ? event.data.kind : ''
+
+      if (label === '') return
+
+      if (gainTimer !== undefined) clearTimeout(gainTimer)
+
+      setGain({ label, kind })
+      gainTimer = setTimeout(() => {
+        gainTimer = undefined
+        setGain(null)
+      }, 2500)
+    })
     const offHatched = pets.events.on('hatched', event => {
       const data = event.data ?? {}
       const name = String(data.name ?? 'A pet')
@@ -356,7 +386,7 @@ export default Plugin.define({
 
     const disposeBand = context.ui.slot({
       append: 'session.composer.top',
-      render: () => <Band state={state()} ceremony={ceremony()} />,
+      render: () => <Band state={state()} ceremony={ceremony()} gain={gain()} />,
     })
 
     const disposePanel = context.ui.slot({
@@ -417,6 +447,7 @@ export default Plugin.define({
 
     return () => {
       offChanged()
+      offActed()
       offHatched()
       disposeBand()
       disposePanel()
@@ -429,6 +460,11 @@ export default Plugin.define({
       if (ceremonyTimer !== undefined) {
         clearTimeout(ceremonyTimer)
         ceremonyTimer = undefined
+      }
+
+      if (gainTimer !== undefined) {
+        clearTimeout(gainTimer)
+        gainTimer = undefined
       }
     }
   },

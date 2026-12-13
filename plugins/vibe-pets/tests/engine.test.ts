@@ -17,6 +17,7 @@ import {
   starterFor,
 } from '../hooks/pets/engine'
 import { epithetOf, titledName } from '../hooks/pets/names'
+import { feedbackOf } from '../hooks/pets/feedback'
 import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
@@ -179,6 +180,15 @@ test('the point table is make, check, ship', () => {
   expect(pointsOf('test-red')).toBe(0)
   expect(pointsOf('commit')).toBe(5)
   expect(pointsOf('bash')).toBe(0)
+})
+
+test('an earning action names itself for the band', () => {
+  expect(feedbackOf('edit')).toEqual({ label: '+1 edit', kind: 'edit', points: 1 })
+  expect(feedbackOf('delete')).toEqual({ label: '+4 delete', kind: 'delete', points: 4 })
+  expect(feedbackOf('test-green')).toEqual({ label: '+3 green', kind: 'test-green', points: 3 })
+  expect(feedbackOf('commit')).toEqual({ label: '+5 commit', kind: 'commit', points: 5 })
+  expect(feedbackOf('test-red')).toBeNull()
+  expect(feedbackOf('bash')).toBeNull()
 })
 
 test('ten points hatch exactly one pet', () => {

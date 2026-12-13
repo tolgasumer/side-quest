@@ -8,6 +8,7 @@ import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/
 import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
 import { activeOwned, applyAction, completionOf, ensureStarter, goalOf, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
+import { feedbackOf } from '../../plugins/vibe-pets/hooks/pets/feedback'
 import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
@@ -73,7 +74,7 @@ export default Plugin.define({
     let isBlocked = false
     let isDirty = false
     let queue: Promise<void> = Promise.resolve()
-    let emitRpc: ((name: 'changed' | 'hatched', data: Record<string, unknown>) => Promise<void>) | null = null
+    let emitRpc: ((name: 'changed' | 'acted' | 'hatched', data: Record<string, unknown>) => Promise<void>) | null = null
 
     const readOld = async (path: string): Promise<string> => {
       if (path === '') return ''
@@ -250,8 +251,18 @@ export default Plugin.define({
       }
     }
 
-    const announce = async (outcome: Outcome): Promise<void> => {
+    const announce = async (action: Action, outcome: Outcome): Promise<void> => {
       await emitRpc?.('changed', {})
+
+      const feedback = feedbackOf(action.kind)
+
+      if (feedback !== null) {
+        await emitRpc?.('acted', {
+          kind: feedback.kind,
+          label: feedback.label,
+          points: feedback.points,
+        })
+      }
 
       const hatch = outcome.hatches.at(-1)
 
@@ -433,7 +444,7 @@ export default Plugin.define({
 
       const outcome = await apply(action)
 
-      if (outcome !== null) await announce(outcome)
+      if (outcome !== null) await announce(action, outcome)
     }
 
     await load()
