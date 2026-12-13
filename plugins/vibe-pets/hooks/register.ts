@@ -284,8 +284,12 @@ export function register(on: On, raw: PluginOptions) {
   }
 
   function applyAndDraw(action: Action): void {
-    // Zero-point work (a stray `ls`, a red test) must not eat the last reveal.
-    if (action.kind !== 'bash' && action.kind !== 'test-red') ceremony = null
+    // Non-read-only shell work with no points is not a deed; leave the reveal
+    // and the save alone rather than writing for `npm run build`.
+    if (action.kind === 'bash') return
+
+    // A red test is remembered but earns nothing, so it must not eat the last reveal.
+    if (action.kind !== 'test-red') ceremony = null
 
     const current = ensureSave()
     const outcome = applyAction(current, action)

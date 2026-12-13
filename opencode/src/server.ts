@@ -419,7 +419,7 @@ export default Plugin.define({
 
       const action = actionOf(next, options, key)
 
-      if (action === null) return
+      if (action === null || action.kind === 'bash') return
 
       const outcome = await apply(action)
 

@@ -138,6 +138,23 @@ test('reading a file pays nothing, so the egg stays at zero', async ($, on) => {
   await ui.unmount()
 })
 
+test('a shell command that earns nothing leaves the egg and the save alone', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.turn.complete(turnEnd('t0'))
+
+  await $.tool.call({ tool: 'Bash', command: 'node build.js' })
+  await $.turn.complete(turnEnd('t1'))
+
+  const save = saveOf(world)
+
+  expect(save.progress).toBe(0)
+  expect(save.stats.actions).toBe(0)
+  expect(save.stats.commits).toBe(0)
+})
+
 test('a green test run fills more of the egg than a clean edit', async ($, on) => {
   const world = newWorld()
 

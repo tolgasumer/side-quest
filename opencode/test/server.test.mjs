@@ -136,6 +136,21 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   await game.cleanup()
 }
 
+// A shell command that earns nothing neither writes nor announces.
+{
+  const game = await makeGame()
+
+  await game.run('z1', 'bash', { command: 'node build.js' })
+
+  const stored = game.storage.get('save').save
+
+  assert.equal(stored.stats.actions, 0)
+  assert.equal(stored.progress, 0)
+  assert.equal(game.events.length, 0)
+
+  await game.cleanup()
+}
+
 // Two live sessions share one store without losing each other's work.
 {
   const storage = new Map()
