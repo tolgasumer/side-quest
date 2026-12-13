@@ -68,6 +68,20 @@ The band hints when the egg is close — `warm`, `wobbling`, `one to go` — fla
 
 Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A red test costs nothing and breaks no streak. There is no streak.
 
+## Keeper rank
+
+Your keeper has a level equal to your lifetime hatches, capped at 100, and a named rank at the milestones:
+
+| Hatches | Rank |
+| ---: | --- |
+| 0 | New Keeper |
+| 10 | Field Keeper |
+| 25 | Naturalist |
+| 50 | Menagerie Keeper |
+| 100 | Vibe Legend |
+
+The panel shows the rank and a bar to the next one, the card has a `RANK` line, and the footer ends with the level. When a hatch crosses a threshold, the promotion gets its own toast rather than crowding the band.
+
 ## The hatch
 
 Rarity is rolled when the egg hatches:

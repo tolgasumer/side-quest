@@ -18,6 +18,7 @@ import {
 } from '../hooks/pets/engine'
 import { epithetOf, titledName } from '../hooks/pets/names'
 import { feedbackOf } from '../hooks/pets/feedback'
+import { rankOf } from '../hooks/pets/rank'
 import { rollOf } from '../hooks/pets/rng'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { optionsOf } from '../hooks/pets/settings'
@@ -437,6 +438,30 @@ test('the field guide counts found species out of the catalog', () => {
   expect(completionOf(save)).toEqual({ found: 1, total: SPECIES.length })
 })
 
+test('keeper ranks follow hatches and stop at Vibe Legend', () => {
+  expect(rankOf(0)).toMatchObject({
+    name: 'New Keeper',
+    level: 1,
+    nextName: 'Field Keeper',
+    nextAt: 10,
+    toNext: 10,
+  })
+  expect(rankOf(10)).toMatchObject({
+    name: 'Field Keeper',
+    level: 10,
+    nextName: 'Naturalist',
+    toNext: 15,
+  })
+  expect(rankOf(43)).toMatchObject({
+    name: 'Naturalist',
+    level: 43,
+    nextName: 'Menagerie Keeper',
+    toNext: 7,
+  })
+  expect(rankOf(100)).toMatchObject({ name: 'Vibe Legend', level: 100, nextName: null, toNext: null })
+  expect(rankOf(150)).toMatchObject({ name: 'Vibe Legend', level: 100 })
+})
+
 test('the next goal finishes the guide before mastery', () => {
   const starter = ensureStarter(defaultSave(AT), '/work/repo', AT)
 
@@ -457,6 +482,14 @@ test('the next goal finishes the guide before mastery', () => {
 
   for (const entry of full.roster) entry.stars = 3
 
+  expect(goalOf(full)).toBe('Hatch 10 more for Field Keeper')
+
+  full.stats.hatches = 43
+
+  expect(goalOf(full)).toBe('Hatch 7 more for Menagerie Keeper')
+
+  full.stats.hatches = 100
+
   expect(goalOf(full)).toBeNull()
 })
 
@@ -471,6 +504,7 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   expect(card).toContain('VIBE PETS')
   expect(card).toContain('KEEPER')
   expect(card).toContain('REPO')
+  expect(card).toContain('RANK')
   expect(card).toContain('vibe-pets')
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')

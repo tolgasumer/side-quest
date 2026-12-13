@@ -6,6 +6,7 @@ import { speciesOf } from './pets/catalog'
 import { PANE_ID, SAVE_KEY } from './pets/constants'
 import { applyAction, ensureStarter, setActive } from './pets/engine'
 import { feedbackOf, type Feedback } from './pets/feedback'
+import { rankOf } from './pets/rank'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
 import { bandView, paneView, widgetView, type Kit, type PaneActions } from './pets/sheet'
@@ -295,6 +296,7 @@ export function register(on: On, raw: PluginOptions) {
     if (action.kind !== 'test-red') ceremony = null
 
     const current = ensureSave()
+    const rankBefore = rankOf(current.stats.hatches).name
     const outcome = applyAction(current, action)
 
     save = outcome.save
@@ -303,6 +305,12 @@ export function register(on: On, raw: PluginOptions) {
     const feedback = feedbackOf(action.kind)
 
     if (feedback !== null) gain = feedback
+
+    const rankAfter = rankOf(outcome.save.stats.hatches)
+
+    if (rankAfter.name !== rankBefore) {
+      engine?.toast(`Vibe Pets — promoted to ${rankAfter.name} · Lv. ${rankAfter.level}`, TOAST_MS)
+    }
 
     const hatch = outcome.hatches.at(-1)
 

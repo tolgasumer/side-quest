@@ -4,6 +4,7 @@ import { For, Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
 type HatchView = {
@@ -13,6 +14,9 @@ type HatchView = {
   name: string
   rarity: string
   stars: number
+  rank: string
+  level: number
+  isRankUp: boolean
 }
 
 const RARITY_INK: Record<string, string> = {
@@ -113,6 +117,7 @@ function FamiliarTab(props: { state: VibePetsState }) {
   const familiar = () => props.state.familiar
   const tell = () => eggTellOf(props.state.progress)
   const ready = () => props.state.progress >= props.state.hatchCost - 1
+  const rank = () => rankOf(props.state.hatches)
 
   return (
     <box flexDirection="column">
@@ -137,6 +142,10 @@ function FamiliarTab(props: { state: VibePetsState }) {
       </text>
       <text>
         Found {props.state.found} of {props.state.total} · {props.state.hatches} hatches
+      </text>
+      <text fg="#6fd3f2">
+        {rank().name} · Lv. {rank().level}
+        {rank().nextName === null ? '' : ` · ${rank().toNext} to ${rank().nextName}`}
       </text>
       <text>Next: {props.state.goal ?? 'Field guide complete'}</text>
     </box>
@@ -365,6 +374,9 @@ export default Plugin.define({
       const data = event.data ?? {}
       const name = String(data.name ?? 'A pet')
       const label = String(data.label ?? `${name} hatched!`)
+      const rank = typeof data.rank === 'string' ? data.rank : ''
+      const level = typeof data.level === 'number' ? data.level : 0
+      const isRankUp = data.isRankUp === true
 
       if (typeof data.id === 'string' && data.id !== '') {
         if (ceremonyTimer !== undefined) clearTimeout(ceremonyTimer)
@@ -376,11 +388,22 @@ export default Plugin.define({
           name,
           rarity: typeof data.rarity === 'string' ? data.rarity : 'common',
           stars: typeof data.stars === 'number' ? data.stars : 1,
+          rank,
+          level,
+          isRankUp,
         })
         ceremonyTimer = setTimeout(() => {
           ceremonyTimer = undefined
           setCeremony(null)
         }, 6000)
+      }
+
+      if (isRankUp) {
+        context.ui.toast.show({
+          title: 'Vibe Pets',
+          message: `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}`,
+          variant: 'success',
+        })
       }
     })
 

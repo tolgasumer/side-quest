@@ -9,6 +9,7 @@ import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hoo
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
 import { activeOwned, applyAction, completionOf, ensureStarter, goalOf, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { feedbackOf } from '../../plugins/vibe-pets/hooks/pets/feedback'
+import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
@@ -267,6 +268,9 @@ export default Plugin.define({
       const hatch = outcome.hatches.at(-1)
 
       if (hatch !== undefined) {
+        const rank = rankOf(outcome.save.hatches)
+        const before = rankOf(outcome.save.hatches - outcome.hatches.length)
+
         await emitRpc?.('hatched', {
           id: hatch.species.id,
           isNew: hatch.isNew,
@@ -274,6 +278,9 @@ export default Plugin.define({
           name: hatch.species.name,
           rarity: hatch.species.rarity,
           stars: hatch.stars,
+          rank: rank.name,
+          level: rank.level,
+          isRankUp: rank.name !== before.name,
         })
       }
     }

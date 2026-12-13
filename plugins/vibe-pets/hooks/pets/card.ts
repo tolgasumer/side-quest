@@ -2,6 +2,7 @@ import { AFFINITY_LABELS, RARITY_LABELS, speciesOf } from './catalog'
 import { HATCH_COST, MAX_STARS } from './constants'
 import { activeOwned, completionOf } from './engine'
 import { titledName } from './names'
+import { rankOf } from './rank'
 import type { Options } from './settings'
 import { spriteStamp } from './sprite'
 import { barOf, commaOf, fit, starsOf } from './text'
@@ -78,8 +79,11 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   rows.push(lineOf(`${labelOf('Keeper')}  ${asciiOf(options.keeperName)}`, width))
 
   const repoName = asciiOf(repo?.trim() ?? '')
+  const rank = rankOf(save.stats.hatches)
 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Repo')}  ${repoName}`, width))
+
+  rows.push(lineOf(`${labelOf('Rank')}  ${rank.name} | Lv. ${rank.level}`, width))
 
   rows.push(ruleOf(width))
 
@@ -142,11 +146,13 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
       ? 'No pet yet'
       : `${species.name} ${starsOf(active.stars, options.glyphs)}`
   const repoName = asciiOf(repo?.trim() ?? '')
+  const rank = rankOf(save.stats.hatches)
   const pieces = [
     `${mark} ${familiar}`,
     ...(repoName === '' ? [] : [repoName]),
     `${commaOf(found)}/${commaOf(total)} found`,
     `${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green`,
+    `Lv. ${rank.level}`,
   ]
 
   return pieces.join(' | ')

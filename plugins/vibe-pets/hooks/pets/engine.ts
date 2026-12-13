@@ -1,5 +1,6 @@
 import { RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
+import { rankOf } from './rank'
 import { pickOf, rollOf } from './rng'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
 
@@ -221,9 +222,17 @@ export function goalOf(save: Save): string | null {
     .sort((left, right) => right.stars - left.stars || left.speciesId.localeCompare(right.speciesId))
   const next = unfinished[0]
 
-  if (next === undefined) return null
+  if (next !== undefined) {
+    const species = speciesOf(next.speciesId)
 
-  const species = speciesOf(next.speciesId)
+    return `Take ${species?.name ?? 'a pet'} to three stars`
+  }
 
-  return `Take ${species?.name ?? 'a pet'} to three stars`
+  const rank = rankOf(save.stats.hatches)
+
+  if (rank.nextName !== null && rank.toNext !== null) {
+    return `Hatch ${rank.toNext} more for ${rank.nextName}`
+  }
+
+  return null
 }

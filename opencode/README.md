@@ -23,6 +23,8 @@ card renderer as the Claude Code plugin.
   closest next goal.
 - Flashes the earned points in the composer pill and shows mastery stars and the
   egg hint there.
+- Shows the keeper's rank and level in the panel, card and footer, with a
+  promotion toast at each milestone.
 - Uses no model calls, no network and no tokens.
 
 ## Install

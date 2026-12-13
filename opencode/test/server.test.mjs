@@ -111,6 +111,9 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
 
   assert.ok(hatched)
   assert.equal(state.familiar.name, hatched.data.name)
+  assert.equal(typeof hatched.data.rank, 'string')
+  assert.equal(typeof hatched.data.level, 'number')
+  assert.equal(typeof hatched.data.isRankUp, 'boolean')
 
   const card = await game.handlers.card({})
 
@@ -142,6 +145,37 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   assert.equal(state.progress, 0)
   assert.equal(stored.save.stats.testsRed, 1)
   assert.equal(stored.save.stats.testsGreen, 0)
+
+  await game.cleanup()
+}
+
+// A hatch that crosses a rank threshold says so in the hatched event.
+{
+  const storage = new Map()
+  const seed = {
+    schemaVersion: 2,
+    activeSpeciesId: 'nib',
+    progress: 5,
+    hatches: 49,
+    roster: [{ speciesId: 'nib', stars: 1, genomeSeed: 'seed', firstFoundAt: 1, lastFoundAt: 1 }],
+    stats: { hatches: 49 },
+    log: [],
+    createdAt: 1,
+    updatedAt: 1,
+  }
+
+  storage.set('save', { revision: 1, save: seed })
+
+  const game = await makeGame(storage)
+
+  await game.run('r1', 'bash', { command: 'git commit -m "rank"' })
+
+  const hatched = game.events.find(event => event.name === 'hatched')
+
+  assert.ok(hatched)
+  assert.equal(hatched.data.rank, 'Menagerie Keeper')
+  assert.equal(hatched.data.level, 50)
+  assert.equal(hatched.data.isRankUp, true)
 
   await game.cleanup()
 }

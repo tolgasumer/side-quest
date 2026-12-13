@@ -5,6 +5,7 @@ import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 
 import { speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
+import { rankOf } from '../../plugins/vibe-pets/hooks/pets/rank'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
 import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -19,6 +20,9 @@ type HatchView = {
   name: string
   rarity: string
   stars: number
+  rank: string
+  level: number
+  isRankUp: boolean
 }
 
 const RARITY_INK: Record<string, string> = {
@@ -182,6 +186,11 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
         </span>
         <span style={{ opacity: .7, 'font-size': '12px', 'line-height': '1.35' }}>{entry()?.flavor ?? ''}</span>
         <span style={{ opacity: .55, 'font-size': '11px' }}>{props.hatch.label}</span>
+        {props.hatch.isRankUp ? (
+          <span style={{ color: '#ffd66b', 'font-size': '12px' }}>
+            Promoted to {props.hatch.rank} · Lv. {props.hatch.level}
+          </span>
+        ) : null}
       </div>
       <button
         type="button"
@@ -242,6 +251,48 @@ function FamiliarTab(props: { state: VibePetsState }) {
         </div>
       )}
     </Show>
+  )
+}
+
+function RankRow(props: { state: VibePetsState }) {
+  const rank = () => rankOf(props.state.hatches)
+  const fraction = () => {
+    const next = rank().nextAt
+
+    if (next === null) return 1
+
+    const span = next - rank().at
+
+    return span <= 0 ? 1 : Math.min(1, Math.max(0, (rank().level - rank().at) / span))
+  }
+
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '4px' }}>
+      <div style={{ display: 'flex', 'align-items': 'baseline', gap: '8px', 'font-size': '12px' }}>
+        <span style={{ color: '#6fd3f2', 'font-weight': 600 }}>{rank().name}</span>
+        <span style={{ opacity: .72 }}>Lv. {rank().level}</span>
+        <span style={{ opacity: .5 }}>
+          {rank().nextName === null ? 'top rank' : `${rank().toNext} to ${rank().nextName}`}
+        </span>
+      </div>
+      <div
+        style={{
+          height: '5px',
+          'border-radius': '3px',
+          background: 'rgba(255,255,255,.08)',
+          overflow: 'hidden',
+        }}
+      >
+        <div
+          style={{
+            width: `${Math.round(fraction() * 100)}%`,
+            height: '100%',
+            background: '#6fd3f2',
+            'border-radius': '3px',
+          }}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -391,6 +442,7 @@ function VibePetsPanel(props: {
                 Found {state().found} of {state().total} · {state().hatches} hatches
               </div>
               <CollectionMeter state={state()} />
+              <RankRow state={state()} />
               <div style={{ color: '#6fd3f2', 'font-size': '12px' }}>
                 Next: {state().goal ?? 'Field guide complete'}
               </div>
@@ -635,6 +687,9 @@ export default Plugin.define({
       const id = typeof data.id === 'string' ? data.id : ''
       const name = String(data.name ?? 'A pet')
       const label = String(data.label ?? `${name} hatched!`)
+      const rank = typeof data.rank === 'string' ? data.rank : ''
+      const level = typeof data.level === 'number' ? data.level : 0
+      const isRankUp = data.isRankUp === true
 
       if (id !== '') {
         if (hatchTimer !== undefined) clearTimeout(hatchTimer)
@@ -646,6 +701,9 @@ export default Plugin.define({
           name,
           rarity: typeof data.rarity === 'string' ? data.rarity : 'common',
           stars: typeof data.stars === 'number' ? data.stars : 1,
+          rank,
+          level,
+          isRankUp,
         })
         hatchTimer = setTimeout(() => {
           hatchTimer = undefined
@@ -654,6 +712,14 @@ export default Plugin.define({
       }
 
       ctx.toast.show({ title: 'Vibe Pets', description: label, variant: 'success' })
+
+      if (isRankUp) {
+        ctx.toast.show({
+          title: 'Vibe Pets',
+          description: `Promoted to ${rank}${level > 0 ? ` · Lv. ${level}` : ''}`,
+          variant: 'success',
+        })
+      }
     })
 
     refresh()

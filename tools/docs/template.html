@@ -438,6 +438,7 @@
             <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, zero-point shell work stays out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, red runs stay out of the deed log, and the footer repo name is plain ASCII.</li>
             <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg hints as it nears, the guide shows a 12-segment collection meter, rarity colors the familiar tile, anomaly cards get a starred frame, and a Next line names the closest goal.</li>
             <li class="done"><b>Band feedback.</b> Every earning action flashes <code>+1</code>, <code>+3</code>, <code>+4</code> or <code>+5</code> in the band and pill, which now also show mastery stars and the egg hint.</li>
+            <li class="done"><b>Keeper rank.</b> Lifetime hatches give the keeper a level and a named rank (New Keeper, Field Keeper, Naturalist, Menagerie Keeper, Vibe Legend). The panel shows a bar to the next rank, the card and footer show the level, and a promotion gets its own toast.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -1044,6 +1045,15 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const empty = glyphs === "ascii" ? "-" : "☆";
     return full.repeat(filled) + empty.repeat(3 - filled);
   }
+  function rankOf(hatches) {
+    const steps = [[100, "Vibe Legend"], [50, "Menagerie Keeper"], [25, "Naturalist"], [10, "Field Keeper"], [0, "New Keeper"]];
+    const count = Math.max(0, Math.floor(Number(hatches) || 0));
+    const level = Math.max(1, Math.min(100, count));
+    const index = Math.max(0, steps.findIndex(([at]) => count >= at));
+    const [at, name] = steps[index];
+    const next = index > 0 ? steps[index - 1] : null;
+    return { name, level, at, nextName: next ? next[1] : null, nextAt: next ? next[0] : null, toNext: next ? next[0] - count : null };
+  }
   function cardText(state) {
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const width = CARD_WIDTH;
@@ -1051,6 +1061,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     const rows = [frameOf(width, edge), lineOf(centeredOf("VIBE PETS - FIELD CARD", width), width), frameOf(width, edge)];
     rows.push(lineOf(labelOf("Keeper") + "  " + asciiOf(state.keeper), width));
     if (state.repo.trim() !== "") rows.push(lineOf(labelOf("Repo") + "  " + asciiOf(state.repo.trim()), width));
+    const rank = rankOf(state.hatches);
+    rows.push(lineOf(labelOf("Rank") + "  " + rank.name + " | Lv. " + rank.level, width));
     rows.push(ruleOf(width));
     const stamp = stampOf(sp.id);
     const indent = " ".repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)));
@@ -1071,11 +1083,13 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function footerLine(state) {
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const mark = state.glyphs === "ascii" ? "*" : "🧬";
+    const rank = rankOf(state.hatches);
     const pieces = [
       mark + " " + sp.name + " " + starText(state.stars, state.glyphs),
       ...(state.repo.trim() === "" ? [] : [state.repo.trim()]),
       commaOf(state.found) + "/" + commaOf(species.length) + " found",
       commaOf(state.edits) + " edits | " + commaOf(state.green) + " green",
+      "Lv. " + rank.level,
     ];
     return pieces.join(" | ");
   }

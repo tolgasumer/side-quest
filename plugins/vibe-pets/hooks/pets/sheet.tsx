@@ -14,6 +14,7 @@ import {
 } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { activeOwned, completionOf, goalOf } from './engine'
+import { rankOf } from './rank'
 import { titledName } from './names'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
@@ -167,6 +168,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
 
   const { owned, species } = familiar
   const isWide = columns >= 52
+  const rank = rankOf(save.stats.hatches)
   const isPrismatic = owned.stars >= MAX_STARS
   const tell = eggTellOf(save.progress)
   const separator = separatorOf(options)
@@ -211,6 +213,9 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
       <Box marginTop={1}>
         <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`}</Text>
       </Box>
+      <Text color="suggestion">
+        {`${rank.name} · Lv. ${rank.level}${rank.nextName === null ? '' : `${separator}${rank.toNext} to ${rank.nextName}`}`}
+      </Text>
       <Text color="suggestion">{`Next: ${goalOf(save) ?? 'Field guide complete'}`}</Text>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
