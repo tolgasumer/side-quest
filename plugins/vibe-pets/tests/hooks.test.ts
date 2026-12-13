@@ -324,7 +324,7 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
   expect(card.text).toContain('VIBE PETS')
-  expect(card.text).toContain('Repo')
+  expect(card.text).toContain('REPO')
   expect(card.text).toContain('work')
 
   const save = saveOf(world)

@@ -435,8 +435,8 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
 
   expect(widths.size).toBe(1)
   expect(card).toContain('VIBE PETS')
-  expect(card).toContain('Keeper')
-  expect(card).toContain('Repo')
+  expect(card).toContain('KEEPER')
+  expect(card).toContain('REPO')
   expect(card).toContain('vibe-pets')
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')

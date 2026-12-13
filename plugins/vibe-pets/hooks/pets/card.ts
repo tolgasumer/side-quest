@@ -9,6 +9,7 @@ import type { Save } from './types'
 
 const CARD_WIDTH = 48
 const PORTRAIT_COLUMNS = 16
+const LABEL_WIDTH = 8
 
 function lineOf(text: string, width: number): string {
   return `| ${fit(text, width - 4).replaceAll('…', '~')} |`
@@ -16,6 +17,22 @@ function lineOf(text: string, width: number): string {
 
 function ruleOf(width: number): string {
   return `+${'-'.repeat(width - 2)}+`
+}
+
+function frameOf(width: number): string {
+  return `+${'='.repeat(width - 2)}+`
+}
+
+/** Centers already-ASCII text inside the card's inner width. */
+function centeredOf(text: string, width: number): string {
+  const room = width - 4
+  const pad = Math.max(0, Math.floor((room - text.length) / 2))
+
+  return `${' '.repeat(pad)}${text}`
+}
+
+function labelOf(text: string): string {
+  return fit(text.toUpperCase(), LABEL_WIDTH)
 }
 
 /**
@@ -51,46 +68,64 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const active = activeOwned(save)
   const species = active === null ? null : speciesOf(active.speciesId)
   const { found, total } = completionOf(save)
-  const rows: string[] = [ruleOf(width), lineOf('VIBE PETS - FIELD CARD', width), ruleOf(width)]
+  const rows: string[] = [
+    frameOf(width),
+    lineOf(centeredOf('VIBE PETS - FIELD CARD', width), width),
+    frameOf(width),
+  ]
 
-  rows.push(lineOf(`Keeper    ${asciiOf(options.keeperName)}`, width))
+  rows.push(lineOf(`${labelOf('Keeper')}  ${asciiOf(options.keeperName)}`, width))
 
   const repoName = asciiOf(repo?.trim() ?? '')
 
-  if (repoName !== '') rows.push(lineOf(`Repo      ${repoName}`, width))
+  if (repoName !== '') rows.push(lineOf(`${labelOf('Repo')}  ${repoName}`, width))
 
   rows.push(ruleOf(width))
 
   if (active !== null && species !== null) {
     const indent = ' '.repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)))
+    const prismatic = active.stars >= MAX_STARS ? ' | prismatic' : ''
+
+    rows.push(lineOf('', width))
 
     for (const line of spriteStamp(species)) rows.push(lineOf(`${indent}${line}`, width))
 
     rows.push(lineOf('', width))
-    rows.push(lineOf(`  ${titledName(species.name, active.genomeSeed)}`, width))
-
-    const prismatic = active.stars >= MAX_STARS ? ' | prismatic' : ''
-
+    rows.push(lineOf(centeredOf(titledName(species.name, active.genomeSeed), width), width))
     rows.push(
       lineOf(
-        `  ${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}${prismatic} | ${starsOf(active.stars, 'ascii')}`,
+        centeredOf(
+          `${RARITY_LABELS[species.rarity]} | ${AFFINITY_LABELS[species.affinity]}${prismatic}`,
+          width,
+        ),
         width,
       ),
     )
+    rows.push(lineOf(centeredOf(starsOf(active.stars, 'ascii'), width), width))
   } else {
-    rows.push(lineOf('Familiar  -', width))
+    rows.push(lineOf(`${labelOf('Familiar')}  -`, width))
   }
 
   rows.push(ruleOf(width))
-  rows.push(lineOf(`Egg       ${barOf(save.progress / HATCH_COST, 10, 'ascii')} ${save.progress}/${HATCH_COST}`, width))
-  rows.push(lineOf(`Found     ${commaOf(found)} / ${commaOf(total)} species | ${commaOf(save.stats.hatches)} hatches`, width))
   rows.push(
     lineOf(
-      `Work      ${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green | ${commaOf(save.stats.commits)} commits`,
+      `${labelOf('Egg')}  [${barOf(save.progress / HATCH_COST, 10, 'ascii')}] ${save.progress}/${HATCH_COST}`,
       width,
     ),
   )
-  rows.push(ruleOf(width))
+  rows.push(
+    lineOf(
+      `${labelOf('Found')}  ${commaOf(found)} / ${commaOf(total)} species | ${commaOf(save.stats.hatches)} hatches`,
+      width,
+    ),
+  )
+  rows.push(
+    lineOf(
+      `${labelOf('Work')}  ${commaOf(save.stats.edits)} edits | ${commaOf(save.stats.testsGreen)} green | ${commaOf(save.stats.commits)} commits`,
+      width,
+    ),
+  )
+  rows.push(frameOf(width))
 
   return rows.join('\n')
 }

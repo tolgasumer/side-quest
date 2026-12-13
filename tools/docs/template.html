@@ -740,6 +740,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   const HATCH_COST = constants.hatchCost;
   const CARD_WIDTH = 48;
   const PORTRAIT_COLUMNS = 16;
+  const LABEL_WIDTH = 8;
 
   const $ = (id) => document.getElementById(id);
   const esc = (value) => String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
@@ -1016,6 +1017,17 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function ruleOf(width) {
     return "+" + "-".repeat(width - 2) + "+";
   }
+  function frameOf(width) {
+    return "+" + "=".repeat(width - 2) + "+";
+  }
+  function centeredOf(text, width) {
+    const room = width - 4;
+    const pad = Math.max(0, Math.floor((room - text.length) / 2));
+    return " ".repeat(pad) + text;
+  }
+  function labelOf(text) {
+    return fit(text.toUpperCase(), LABEL_WIDTH);
+  }
   function commaOf(value) {
     return String(Math.max(0, Math.floor(Number(value) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
@@ -1033,22 +1045,24 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function cardText(state) {
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const width = CARD_WIDTH;
-    const rows = [ruleOf(width), lineOf("VIBE PETS - FIELD CARD", width), ruleOf(width)];
-    rows.push(lineOf("Keeper    " + asciiOf(state.keeper), width));
-    if (state.repo.trim() !== "") rows.push(lineOf("Repo      " + asciiOf(state.repo.trim()), width));
+    const rows = [frameOf(width), lineOf(centeredOf("VIBE PETS - FIELD CARD", width), width), frameOf(width)];
+    rows.push(lineOf(labelOf("Keeper") + "  " + asciiOf(state.keeper), width));
+    if (state.repo.trim() !== "") rows.push(lineOf(labelOf("Repo") + "  " + asciiOf(state.repo.trim()), width));
     rows.push(ruleOf(width));
     const stamp = stampOf(sp.id);
     const indent = " ".repeat(Math.max(0, Math.floor((width - 4 - PORTRAIT_COLUMNS) / 2)));
+    rows.push(lineOf("", width));
     for (const line of stamp) rows.push(lineOf(indent + line, width));
     rows.push(lineOf("", width));
-    rows.push(lineOf("  " + titledName(sp.name, state.seed || sp.id + ":demo"), width));
+    rows.push(lineOf(centeredOf(titledName(sp.name, state.seed || sp.id + ":demo"), width), width));
     const prismatic = state.stars >= MAX_STARS ? " | prismatic" : "";
-    rows.push(lineOf("  " + sp.rarity + " | " + data.affinityLabels[sp.affinity] + prismatic + " | " + starText(state.stars, "ascii"), width));
+    rows.push(lineOf(centeredOf(sp.rarity + " | " + data.affinityLabels[sp.affinity] + prismatic, width), width));
+    rows.push(lineOf(centeredOf(starText(state.stars, "ascii"), width), width));
     rows.push(ruleOf(width));
-    rows.push(lineOf("Egg       " + barOf(state.progress / HATCH_COST, 10) + " " + state.progress + "/" + HATCH_COST, width));
-    rows.push(lineOf("Found     " + commaOf(state.found) + " / " + commaOf(species.length) + " species | " + commaOf(state.hatches) + " hatches", width));
-    rows.push(lineOf("Work      " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " green | " + commaOf(state.commits) + " commits", width));
-    rows.push(ruleOf(width));
+    rows.push(lineOf(labelOf("Egg") + "  [" + barOf(state.progress / HATCH_COST, 10) + "] " + state.progress + "/" + HATCH_COST, width));
+    rows.push(lineOf(labelOf("Found") + "  " + commaOf(state.found) + " / " + commaOf(species.length) + " species | " + commaOf(state.hatches) + " hatches", width));
+    rows.push(lineOf(labelOf("Work") + "  " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " green | " + commaOf(state.commits) + " commits", width));
+    rows.push(frameOf(width));
     return rows.join("\n");
   }
   function footerLine(state) {
