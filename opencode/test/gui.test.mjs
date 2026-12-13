@@ -170,6 +170,12 @@ assert.deepEqual(opened.at(-1), {
   session: { id: 'ses_test', location: { directory: 'D:\\repo' } },
 })
 
+// An open card follows the save: a changed event redraws it.
+const before = calls.filter(call => call.method === 'card').length
+events.get('changed')()
+await new Promise(resolve => setImmediate(resolve))
+assert.equal(calls.filter(call => call.method === 'card').length, before + 1)
+
 events.get('hatched')({ data: { label: 'Bloop hatched!' } })
 assert.equal(toasts.at(-1).description, 'Bloop hatched!')
 
