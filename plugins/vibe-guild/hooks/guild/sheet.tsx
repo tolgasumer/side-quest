@@ -144,7 +144,7 @@ export function paneView(
           {`${mark} ${charmLine(hero.charm)}`}
         </Text>
         {hero.charm !== null && hero.charm.dropChance > 0 ? (
-          <Text dimColor>{`${RARITY_LABELS[hero.charm.rarity]} · drop ${chanceText(hero.charm.dropChance)} · ${oneInText(hero.charm.dropChance)}`}</Text>
+          <Text dimColor>{`${RARITY_LABELS[hero.charm.rarity]} · rarity ${chanceText(hero.charm.dropChance)} · ${oneInText(hero.charm.dropChance)} drops`}</Text>
         ) : null}
         {hero.charm !== null && hero.charm.className !== hero.className ? (
           <Text dimColor>{`Switch to ${hero.charm.className} to use it.`}</Text>
@@ -198,7 +198,7 @@ function dropBox(
       <Text bold color={RARITY_COLORS[drop.rarity]}>{`New charm · ${RARITY_LABELS[drop.rarity]}`}</Text>
       <Text>{`${markOf(options)} ${drop.name}`}</Text>
       <Text dimColor>{`${drop.className} · ${charmEffectText(drop)}`}</Text>
-      <Text dimColor>{`Drop ${chanceText(drop.dropChance)} · ${oneInText(drop.dropChance)}`}</Text>
+      <Text dimColor>{`Rarity ${chanceText(drop.dropChance)} · ${oneInText(drop.dropChance)} drops`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>

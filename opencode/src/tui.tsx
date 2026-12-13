@@ -90,7 +90,7 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
                   : `${state().charm?.name} · ${state().charm?.className} · ${state().charm?.effect}`}
               </text>
               <Show when={(state().charm?.dropChance ?? 0) > 0}>
-                <text>{`${state().charm?.rarity} · drop ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)}`}</text>
+                <text>{`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}</text>
               </Show>
               <Show when={state().lastBattle}>
                 {(battle: () => NonNullable<GuildState['lastBattle']>) => (
@@ -104,7 +104,7 @@ function GuildPanel(props: { panel: PanelInput; state: GuildState | null }) {
                   <box flexDirection="column">
                     <text fg="#ffd66b">{`New charm: ${drop().name}`}</text>
                     <text>{`${drop().rarity} · ${drop().className} · ${drop().effect}`}</text>
-                    <text>{`Drop ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)}`}</text>
+                    <text>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</text>
                     <text>/guild equip or /guild discard</text>
                   </box>
                 )}

@@ -41,6 +41,9 @@ function charmOf(value: unknown): Charm | null {
 
   if (name === '') return null
 
+  const tie = source.tie === true && className !== 'Rogue'
+  const luck = fraction(source.luck, 0, 0, 0.25)
+
   return {
     id: typeof source.id === 'string' ? source.id.slice(0, 32) : 'charm',
     name,
@@ -48,8 +51,10 @@ function charmOf(value: unknown): Charm | null {
     rarity,
     power: whole(source.power, 0, 0, 5),
     xp: whole(source.xp, 0, 0, 5),
-    tie: source.tie === true,
-    luck: fraction(source.luck, 0, 0, 0.25),
+    tie,
+    luck: className === 'Rogue' && source.tie === true
+      ? Math.max(luck, rarity === 'common' ? 0.05 : 0.1)
+      : luck,
     dropChance: fraction(source.dropChance, 0, 0, 1, 6),
   }
 }

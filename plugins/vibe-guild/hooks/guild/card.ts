@@ -67,7 +67,7 @@ function charmLines(charm: Charm | null, width: number): string[] {
   }
 
   if (charm.dropChance > 0) {
-    rows.push(lineOf(asciiOf(`         drop ${chanceText(charm.dropChance)} · ${oneInText(charm.dropChance)}`), width))
+    rows.push(lineOf(asciiOf(`         rarity ${chanceText(charm.dropChance)} · ${oneInText(charm.dropChance)} drops`), width))
   }
 
   return rows

@@ -78,7 +78,7 @@ function GuildPanel(props: {
             </div>
             <Show when={(state().charm?.dropChance ?? 0) > 0}>
               <div style={{ opacity: .55, 'font-size': '11px' }}>
-                {`${state().charm?.rarity} · drop ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)}`}
+                {`${state().charm?.rarity} · rarity ${chanceText(state().charm?.dropChance ?? 0)} · ${oneInText(state().charm?.dropChance ?? 0)} drops`}
               </div>
             </Show>
             <Show when={state().lastBattle}>
@@ -93,7 +93,7 @@ function GuildPanel(props: {
                 <div style={{ border: '1px solid rgba(255,214,107,.35)', 'border-radius': '10px', padding: '9px 10px', background: 'rgba(255,214,107,.06)' }}>
                   <div style={{ 'font-weight': 700 }}>{`New charm · ${drop().name}`}</div>
                   <div style={{ opacity: .7, 'font-size': '12px' }}>{`${drop().rarity} · ${drop().className} · ${drop().effect}`}</div>
-                  <div style={{ opacity: .55, 'font-size': '11px' }}>{`Drop ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)}`}</div>
+                  <div style={{ opacity: .55, 'font-size': '11px' }}>{`Rarity ${chanceText(drop().dropChance)} · ${oneInText(drop().dropChance)} drops`}</div>
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '7px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
                     <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>

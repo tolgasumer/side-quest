@@ -122,6 +122,13 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
     reelLuck = 0.2
   }
 
+  // A Rogue already wins exact ties, so a tie affix would be dead. Turn it
+  // into reel luck instead of handing out a blank effect.
+  if (className === 'Rogue' && tie) {
+    tie = false
+    reelLuck = rarity === 'common' ? 0.05 : 0.1
+  }
+
   return {
     id: hashOf(seed).toString(36),
     name,

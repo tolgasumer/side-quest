@@ -107,6 +107,34 @@ test('a matching luck charm raises the reel odds; a mismatch does not', () => {
   expect(battleOf(hero, null, 'luck-seed').hitChance).toBe(0.5)
 })
 
+test('Rogue charms turn a tie affix into reel luck', () => {
+  let lucky = 0
+
+  for (let index = 0; index < 500; index += 1) {
+    const charm = charmOf(`rogue-tie-${index}:charm`)
+
+    if (charm.className !== 'Rogue') continue
+    expect(charm.tie).toBe(false)
+    if (charm.luck > 0) lucky += 1
+  }
+
+  expect(lucky).toBeGreaterThan(0)
+
+  const legacy = normalizeSave(
+    {
+      schemaVersion: 1,
+      hero: {
+        className: 'Rogue',
+        charm: { name: 'Old Dagger', className: 'Rogue', rarity: 'rare', tie: true },
+      },
+    },
+    AT,
+  )
+
+  expect(legacy.hero.charm?.tie).toBe(false)
+  expect(legacy.hero.charm?.luck).toBe(0.1)
+})
+
 test('luck appears on some charms and is clamped by the save', () => {
   let lucky = null
 
@@ -323,7 +351,7 @@ test('a guild postcard round-trips the class, charm and record', () => {
   expect(decodePostcard('nope')).toBeNull()
 })
 
-test('the ASCII guild card prints the charm drop chance', () => {
+test('the ASCII guild card prints the charm rarity chance', () => {
   const save = defaultSave(AT)
   save.hero.charm = {
     id: 'mythic',
@@ -340,8 +368,8 @@ test('the ASCII guild card prints the charm drop chance', () => {
   const text = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
   expect(text).toMatch(/POWER\s+6/)
-  expect(text).toContain('drop 0.007%')
-  expect(text).toContain('1 in 14,286')
+  expect(text).toContain('rarity 0.007%')
+  expect(text).toContain('1 in 14,286 drops')
 })
 
 test('the further save wins a merge, and the record keeps the largest counts', () => {

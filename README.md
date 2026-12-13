@@ -78,22 +78,24 @@ One charm slot. Charms are generated from a seed: a name, a rarity, a class and 
 one-line effect. A charm only works while your class matches its class. A better
 charm can tempt a class switch at the next level.
 
-Rarities are **common, rare, epic and mythic**. Mythic sits at a **0.007%** table
-chance (higher from an elite). Every charm remembers the chance it dropped at, so
-the pane and the guild card can show the flex line:
+Rarities are **common, rare, epic and mythic**. Mythic sits at a **0.007%** rarity
+chance (higher from an elite). That number is conditional on a charm dropping — it
+is not the chance per battle. Every charm remembers the rarity chance it dropped
+at, so the pane and the guild card can show the flex line:
 
 ```text
-Gleaming Ember Blade of Grit     common  Warrior  +1 power          drop 65%
-Stormy Copper Staff of the Tide  rare    Mage     +2 power          drop 25%
-Vicious Glass Dagger of Haste    epic    Rogue    wins ties         drop 10%
-Gilded Iron Gauntlet of the Tide mythic  Warrior  +2 power, +2 XP   drop 0.007%
+Gleaming Ember Blade of Grit     common  Warrior  +1 power          rarity 65%
+Stormy Copper Staff of the Tide  rare    Mage     +2 power          rarity 25%
+Vicious Glass Dagger of Haste    epic    Rogue    wins ties         rarity 10%
+Gilded Iron Gauntlet of the Tide mythic  Warrior  +2 power, +2 XP   rarity 0.007%
 ```
 
 A luck charm adds reel odds while your class matches: `+5%` common, `+10%` rare,
-`+15%` epic and `+20%` mythic. The odds cap at 75% per reel.
+`+15%` epic and `+20%` mythic. The odds cap at 75% per reel. Rogue charms never
+roll `wins ties`; a Rogue already wins ties, so that affix becomes reel luck.
 
-The guild pane and `/card` print the charm's table chance and a one-in-N line, so
-a mythic has something to flex.
+The guild pane and `/card` print the charm's rarity chance and a one-in-N drops
+line, so a mythic has something to flex.
 
 ## OpenCode
 
