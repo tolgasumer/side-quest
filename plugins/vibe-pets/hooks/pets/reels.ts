@@ -9,6 +9,11 @@ const MARKS: Record<CharmStyle, { emoji: string; ascii: string }> = {
 const PLAIN = { emoji: '✦', ascii: '*' } as const
 const BLANK = { emoji: '·', ascii: '.' } as const
 
+/** Three hits. A triple is a celebration, not a separate damage rule. */
+export function isTriple(reels: readonly boolean[]): boolean {
+  return reels.length === 3 && reels.every(Boolean)
+}
+
 function markOf(style: CharmStyle | null, ascii: boolean): string {
   return style === null ? PLAIN[ascii ? 'ascii' : 'emoji'] : MARKS[style][ascii ? 'ascii' : 'emoji']
 }

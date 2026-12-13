@@ -6,7 +6,7 @@ import { Plugin } from '@opencode/plugin/tui'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { isTriple, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import { VibePetsRpc, type PetCard, type PetState } from './rpc'
@@ -99,9 +99,14 @@ function Band(props: { state: PetState | null }) {
           <>
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                  {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
-                </text>
+                <>
+                  <Show when={isTriple(strike().reels)}>
+                    <text fg="#ffd66b">✦✦✦ TRIPLE! ✦✦✦</text>
+                  </Show>
+                  <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
+                    {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}${strike().evolved ? ' · EVOLVED' : ''}`}
+                  </text>
+                </>
               )}
             </Show>
             <text fg={state().boss.elite ? '#ffd66b' : '#a89bb8'}>
@@ -151,9 +156,14 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               </text>
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                  <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                    {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
-                  </text>
+                  <>
+                    <Show when={isTriple(strike().reels)}>
+                      <text fg="#ffd66b">✦✦✦ TRIPLE! ✦✦✦</text>
+                    </Show>
+                    <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
+                      {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}
+                    </text>
+                  </>
                 )}
               </Show>
               <Show when={state().drop}>

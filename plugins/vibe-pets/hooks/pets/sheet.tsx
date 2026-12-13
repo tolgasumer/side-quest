@@ -7,7 +7,7 @@ import { powerOf } from './engine'
 import { BOSS_LIMIT, bossGlyph } from './boss'
 import { chanceText, charmEffectText } from './loot'
 import { PET_STAGE_ASCII, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
-import { reelFrame } from './reels'
+import { isTriple, reelFrame } from './reels'
 import { barOf } from './text'
 import { charmTrophyText } from './trophy'
 import type { Options } from './settings'
@@ -99,10 +99,12 @@ export function bandView(
   const { Box, Text } = kit
   const power = powerOf(save)
   const mark = markOf(options)
+  const triple = lastStrike !== null && isTriple(lastStrike.reels)
 
   return (
     <Box flexDirection="column">
       {theirs}
+      {triple ? <Text bold color="warning">✦✦✦ TRIPLE! ✦✦✦</Text> : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
           {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}
@@ -149,6 +151,7 @@ export function paneView(
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
   const charmColor = save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]
+  const triple = lastStrike !== null && isTriple(lastStrike.reels)
 
   return (
     <Box flexDirection="column">
@@ -166,6 +169,7 @@ export function paneView(
         <Text color={charmColor}>{charmTrophyText(save.charm, columns, ascii)}</Text>
       </Box>
 
+      {triple ? <Text bold color="warning">✦✦✦ TRIPLE! ✦✦✦</Text> : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
           {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}${lastStrike.evolved ? ' · EVOLVED' : ''}`}

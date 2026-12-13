@@ -1,7 +1,9 @@
 import type { On } from 'claude-code'
 import { expect, test } from 'claude-code/testing'
 
+import { strikeOf } from '../hooks/pets/battle'
 import { bossOf } from '../hooks/pets/boss'
+import { isTriple } from '../hooks/pets/reels'
 import { defaultSave } from '../hooks/pets/save'
 import { charmOf } from '../hooks/pets/loot'
 import type { PetSave } from '../hooks/pets/types'
@@ -215,6 +217,30 @@ test('the band and pane carry the boss face, stage aura and charm trophy', async
   expect(await pane.find({ type: 'Text', text: new RegExp(save.charm.name) })).toBeDefined()
 
   await pane.unmount()
+})
+
+test('a triple draws the celebration line', async ($, on) => {
+  const pet = defaultSave(AT).pet
+  let seed = ''
+
+  for (let index = 0; index < 500 && seed === ''; index += 1) {
+    if (isTriple(strikeOf(pet, null, `triple-${index}`).reels)) seed = `triple-${index}`
+  }
+
+  expect(seed).not.toBe('')
+
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'one', new_string: 'two' })
+  await $.turn.complete(turnEnd(seed))
+
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await band.find({ type: 'Text', text: /✦✦✦ TRIPLE! ✦✦✦/ })).toBeDefined()
+
+  await band.unmount()
 })
 
 test('the card command prints a static share link', async ($, on) => {

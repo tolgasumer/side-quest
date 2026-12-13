@@ -16,7 +16,7 @@ import {
 } from '../hooks/pets/loot'
 import { PET_LOOK, cleanPetName, nextStageAt, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
-import { reelFrame } from '../hooks/pets/reels'
+import { isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
@@ -220,6 +220,12 @@ test('every boss has a face in emoji and ascii', () => {
 test('the reels draw as one slot window', () => {
   expect(reelFrame('heavy', [true, false, true])).toBe('[⚔│·│⚔]')
   expect(reelFrame(null, [true, false, false], true)).toBe('[*|.|.]')
+})
+
+test('a triple is a celebration, not a damage rule', () => {
+  expect(isTriple([true, true, true])).toBe(true)
+  expect(isTriple([true, true, false])).toBe(false)
+  expect(isTriple([false, false, false])).toBe(false)
 })
 
 test('the charm trophy frames a drop and an empty slot', () => {

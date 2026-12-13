@@ -69,8 +69,9 @@ copies the static share card URL when the Pages site is public.
 | Precise | 🗡 |
 | Wild | ✦ |
 
-The skin only changes the mark on a hit. Every reel hit adds **+1 damage**; the
-charm's power, work XP and reel odds are the real stats.
+The skin only changes the mark on a hit. Every reel hit adds **+1 damage**; a
+three-hit turn shows a gold **TRIPLE!** moment, but it is cosmetic and adds no
+extra damage. The charm's power, work XP and reel odds are the real stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.

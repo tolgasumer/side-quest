@@ -108,7 +108,9 @@ Each charm has a **reel skin**, a rarity, a stat line and a stored rarity chance
 | **Wild** | ✦ |
 
 The skin is cosmetic: it changes the mark on a hit, not the odds. Every reel hit
-adds **+1 damage**. The stats — power, work XP and reel odds — are the build.
+adds **+1 damage**. Three hits draw a gold **TRIPLE!** moment; it is a
+celebration, not a separate rule, so the damage is the same +3. The stats —
+power, work XP and reel odds — are the build.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a

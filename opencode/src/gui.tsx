@@ -7,7 +7,7 @@ import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { isTriple, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { VibePetsRpc, type PetCard, type PetState } from './rpc'
 
@@ -180,11 +180,16 @@ function PetPanel(props: {
             <CharmCard charm={state().charm} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
-                <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
-                  <span>{`Last: HIT ${strike().damage} `}</span>
-                  <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
-                  <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
-                </div>
+                <>
+                  <Show when={isTriple(strike().reels)}>
+                    <div style={{ color: '#ffd66b', 'font-weight': 700, 'letter-spacing': '.08em', 'font-size': '12px' }}>✦✦✦ TRIPLE! ✦✦✦</div>
+                  </Show>
+                  <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
+                    <span>{`Last: HIT ${strike().damage} `}</span>
+                    <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                    <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().evolved ? ' · EVOLVED' : ''}`}</span>
+                  </div>
+                </>
               )}
             </Show>
             <Show when={state().drop}>
