@@ -143,7 +143,7 @@ function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss:
         : 'New'
       : prismatic()
         ? 'Prismatic'
-        : 'Mastery'
+        : 'Another star'
 
   return (
     <div
