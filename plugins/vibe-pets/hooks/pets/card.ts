@@ -19,8 +19,8 @@ function ruleOf(width: number): string {
   return `+${'-'.repeat(width - 2)}+`
 }
 
-function frameOf(width: number): string {
-  return `+${'='.repeat(width - 2)}+`
+function frameOf(width: number, edge = '='): string {
+  return `+${edge.repeat(width - 2)}+`
 }
 
 /** Centers already-ASCII text inside the card's inner width. */
@@ -68,10 +68,11 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
   const active = activeOwned(save)
   const species = active === null ? null : speciesOf(active.speciesId)
   const { found, total } = completionOf(save)
+  const edge = species?.rarity === 'anomaly' ? '*' : '='
   const rows: string[] = [
-    frameOf(width),
+    frameOf(width, edge),
     lineOf(centeredOf('VIBE PETS - FIELD CARD', width), width),
-    frameOf(width),
+    frameOf(width, edge),
   ]
 
   rows.push(lineOf(`${labelOf('Keeper')}  ${asciiOf(options.keeperName)}`, width))
@@ -125,7 +126,7 @@ export function cardText(save: Save, options: Options, repo: string | null = nul
       width,
     ),
   )
-  rows.push(frameOf(width))
+  rows.push(frameOf(width, edge))
 
   return rows.join('\n')
 }

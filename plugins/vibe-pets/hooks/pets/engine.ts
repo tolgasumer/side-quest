@@ -1,4 +1,4 @@
-import { RARITY_WEIGHTS, SPECIES, speciesByRarity } from './catalog'
+import { RARITY_WEIGHTS, SPECIES, speciesByRarity, speciesOf } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
 import { pickOf, rollOf } from './rng'
 import type { Action, ActionKind, Hatch, Owned, Outcome, Rarity, Save, Species } from './types'
@@ -204,4 +204,26 @@ export function setActive(save: Save, speciesId: string, now: number): Save {
 
 export function completionOf(save: Save): { found: number; total: number } {
   return { found: save.roster.length, total: SPECIES.length }
+}
+
+/**
+ * The one thing worth doing next, in the order a collection actually unfolds:
+ * finish the guide, then take the closest pet to three stars. Null when there
+ * is nothing left.
+ */
+export function goalOf(save: Save): string | null {
+  const { found, total } = completionOf(save)
+
+  if (found < total) return `Find ${total - found} more species`
+
+  const unfinished = save.roster
+    .filter(entry => entry.stars < MAX_STARS)
+    .sort((left, right) => right.stars - left.stars || left.speciesId.localeCompare(right.speciesId))
+  const next = unfinished[0]
+
+  if (next === undefined) return null
+
+  const species = speciesOf(next.speciesId)
+
+  return `Take ${species?.name ?? 'a pet'} to three stars`
 }

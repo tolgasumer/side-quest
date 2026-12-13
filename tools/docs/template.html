@@ -436,6 +436,7 @@
             <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
             <li class="done"><b>OpenCode adapter.</b> A server, TUI and Desktop GUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is experimental.</li>
             <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, zero-point shell work stays out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, red runs stay out of the deed log, and the footer repo name is plain ASCII.</li>
+            <li class="done"><b>Reward loop.</b> A hatch gets a reveal card in the Desktop panel, the egg hints as it nears, the guide shows a 12-segment collection meter, rarity colors the familiar tile, anomaly cards get a starred frame, and a Next line names the closest goal.</li>
             <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
@@ -1017,8 +1018,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function ruleOf(width) {
     return "+" + "-".repeat(width - 2) + "+";
   }
-  function frameOf(width) {
-    return "+" + "=".repeat(width - 2) + "+";
+  function frameOf(width, edge = "=") {
+    return "+" + edge.repeat(width - 2) + "+";
   }
   function centeredOf(text, width) {
     const room = width - 4;
@@ -1045,7 +1046,8 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
   function cardText(state) {
     const sp = species.find((entry) => entry.id === state.speciesId) || species[0];
     const width = CARD_WIDTH;
-    const rows = [frameOf(width), lineOf(centeredOf("VIBE PETS - FIELD CARD", width), width), frameOf(width)];
+    const edge = sp.rarity === "anomaly" ? "*" : "=";
+    const rows = [frameOf(width, edge), lineOf(centeredOf("VIBE PETS - FIELD CARD", width), width), frameOf(width, edge)];
     rows.push(lineOf(labelOf("Keeper") + "  " + asciiOf(state.keeper), width));
     if (state.repo.trim() !== "") rows.push(lineOf(labelOf("Repo") + "  " + asciiOf(state.repo.trim()), width));
     rows.push(ruleOf(width));
@@ -1062,7 +1064,7 @@ npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .</code></pre>
     rows.push(lineOf(labelOf("Egg") + "  [" + barOf(state.progress / HATCH_COST, 10) + "] " + state.progress + "/" + HATCH_COST, width));
     rows.push(lineOf(labelOf("Found") + "  " + commaOf(state.found) + " / " + commaOf(species.length) + " species | " + commaOf(state.hatches) + " hatches", width));
     rows.push(lineOf(labelOf("Work") + "  " + commaOf(state.edits) + " edits | " + commaOf(state.green) + " green | " + commaOf(state.commits) + " commits", width));
-    rows.push(frameOf(width));
+    rows.push(frameOf(width, edge));
     return rows.join("\n");
   }
   function footerLine(state) {

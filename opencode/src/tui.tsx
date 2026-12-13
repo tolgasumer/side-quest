@@ -3,8 +3,26 @@ import { For, Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
-import { barOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+
+type HatchView = {
+  id: string
+  isNew: boolean
+  label: string
+  name: string
+  rarity: string
+  stars: number
+}
+
+const RARITY_INK: Record<string, string> = {
+  common: '#8b9bb4',
+  uncommon: '#43e1b3',
+  rare: '#feae34',
+  anomaly: '#f0a6ff',
+}
+
+const inkOf = (rarity: string | undefined): string => RARITY_INK[rarity ?? 'common'] ?? RARITY_INK.common ?? '#8b9bb4'
 
 type PanelInput = {
   readonly name: string
@@ -41,7 +59,7 @@ const separatorOf = (state: VibePetsState): string => (state.options.glyphs === 
 function bandOf(state: VibePetsState | null): string {
   if (state === null) return 'Vibe Pets'
 
-  const mark = state.options.glyphs === 'ascii' ? '*' : '🫧'
+  const mark = state.options.glyphs === 'ascii' ? '*' : (state.familiar?.glyph ?? '🫧')
   const name = state.familiar?.name ?? 'No pet yet'
   const bar = barOf(state.progress / state.hatchCost, 7, state.options.glyphs)
   const separator = separatorOf(state)
@@ -49,9 +67,12 @@ function bandOf(state: VibePetsState | null): string {
   return `${mark} ${name}${separator}${bar} ${state.progress}/${state.hatchCost}${separator}${state.found} found`
 }
 
-function Band(props: { state: VibePetsState | null }) {
+function Band(props: { state: VibePetsState | null; ceremony: HatchView | null }) {
   return (
-    <box>
+    <box flexDirection="column">
+      <Show when={props.ceremony}>
+        {(hatch: () => HatchView) => <text fg={inkOf(hatch().rarity)}>{hatch().label}</text>}
+      </Show>
       <text>{bandOf(props.state)}</text>
     </box>
   )
@@ -76,13 +97,16 @@ function Tabs(props: { tab: PanelTab }) {
 
 function FamiliarTab(props: { state: VibePetsState }) {
   const familiar = () => props.state.familiar
+  const tell = () => eggTellOf(props.state.progress)
+  const ready = () => props.state.progress >= props.state.hatchCost - 1
 
   return (
     <box flexDirection="column">
       <Show when={familiar()} fallback={<text>No pet yet. Work fills the egg.</text>}>
         {(pet: () => FamiliarView) => (
           <box flexDirection="column">
-            <text>
+            <text fg={inkOf(pet().rarity)}>
+              {pet().isPrismatic ? '* ' : ''}
               {pet().name} {starsOf(pet().stars, props.state.options.glyphs)}
             </text>
             <text>
@@ -92,29 +116,32 @@ function FamiliarTab(props: { state: VibePetsState }) {
           </box>
         )}
       </Show>
-      <text>
+      <text fg={ready() ? '#ffd66b' : undefined}>
         Egg {barOf(props.state.progress / props.state.hatchCost, 12, props.state.options.glyphs)} {props.state.progress}/
         {props.state.hatchCost}
+        {tell() === null ? '' : `${separatorOf(props.state)}${tell()}`}
       </text>
       <text>
         Found {props.state.found} of {props.state.total} · {props.state.hatches} hatches
       </text>
+      <text>Next: {props.state.goal ?? 'Field guide complete'}</text>
     </box>
   )
 }
 
 function GuideTab(props: { state: VibePetsState }) {
-  const separator = separatorOf(props.state)
   const active = props.state.options.glyphs === 'ascii' ? ' <- active' : ' ← active'
 
   return (
     <box flexDirection="column">
       <text>
-        Found {props.state.found} / {props.state.total}{separator}duplicates add stars
+        Found {props.state.found} / {props.state.total}{' '}
+        {barOf(props.state.found / props.state.total, 12, props.state.options.glyphs)}
       </text>
+      <text>duplicates add stars</text>
       <For each={props.state.guide}>
         {entry => (
-          <text>
+          <text fg={entry.owned ? inkOf(entry.rarity) : undefined}>
             {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : 'not seen'}
             {entry.active ? active : ''}
           </text>
@@ -197,9 +224,11 @@ export default Plugin.define({
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
+    const [ceremony, setCeremony] = createSignal<HatchView | null>(null)
     const pets = context.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let ceremonyTimer: ReturnType<typeof setTimeout> | undefined
     let retries = 0
 
     const loadCard = async (): Promise<VibePetsCard | null> => {
@@ -303,16 +332,31 @@ export default Plugin.define({
 
     const offChanged = pets.events.on('changed', refresh)
     const offHatched = pets.events.on('hatched', event => {
-      context.ui.toast.show({
-        title: 'Vibe Pets',
-        message: String(event.data?.label ?? 'A pet hatched!'),
-        variant: 'success',
-      })
+      const data = event.data ?? {}
+      const name = String(data.name ?? 'A pet')
+      const label = String(data.label ?? `${name} hatched!`)
+
+      if (typeof data.id === 'string' && data.id !== '') {
+        if (ceremonyTimer !== undefined) clearTimeout(ceremonyTimer)
+
+        setCeremony({
+          id: data.id,
+          isNew: data.isNew === true,
+          label,
+          name,
+          rarity: typeof data.rarity === 'string' ? data.rarity : 'common',
+          stars: typeof data.stars === 'number' ? data.stars : 1,
+        })
+        ceremonyTimer = setTimeout(() => {
+          ceremonyTimer = undefined
+          setCeremony(null)
+        }, 6000)
+      }
     })
 
     const disposeBand = context.ui.slot({
       append: 'session.composer.top',
-      render: () => <Band state={state()} />,
+      render: () => <Band state={state()} ceremony={ceremony()} />,
     })
 
     const disposePanel = context.ui.slot({
@@ -380,6 +424,11 @@ export default Plugin.define({
       if (retryTimer !== undefined) {
         clearTimeout(retryTimer)
         retryTimer = undefined
+      }
+
+      if (ceremonyTimer !== undefined) {
+        clearTimeout(ceremonyTimer)
+        ceremonyTimer = undefined
       }
     }
   },

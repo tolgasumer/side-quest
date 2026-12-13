@@ -7,7 +7,7 @@ import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import { AFFINITY_LABELS, SPECIES, speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { HATCH_COST, MAX_STARS } from '../../plugins/vibe-pets/hooks/pets/constants'
-import { activeOwned, applyAction, completionOf, ensureStarter, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
+import { activeOwned, applyAction, completionOf, ensureStarter, goalOf, setActive } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { titledName } from '../../plugins/vibe-pets/hooks/pets/names'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from '../../plugins/vibe-pets/hooks/pets/save'
 import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
@@ -218,6 +218,7 @@ export default Plugin.define({
         found,
         total,
         hatches: current.hatches,
+        goal: goalOf(current),
         guide: SPECIES.map(entry => {
           const owned = current.roster.find(candidate => candidate.speciesId === entry.id)
 
@@ -256,6 +257,8 @@ export default Plugin.define({
 
       if (hatch !== undefined) {
         await emitRpc?.('hatched', {
+          id: hatch.species.id,
+          isNew: hatch.isNew,
           label: hatch.label,
           name: hatch.species.name,
           rarity: hatch.species.rarity,

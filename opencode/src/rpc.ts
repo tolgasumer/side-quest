@@ -26,12 +26,14 @@ export const VibePetsRpc = Rpc.define({
       schema: {
         type: 'object',
         properties: {
+          id: { type: 'string' },
+          isNew: { type: 'boolean' },
           label: { type: 'string' },
           name: { type: 'string' },
           rarity: { type: 'string' },
           stars: { type: 'number' },
         },
-        required: ['label', 'name', 'rarity', 'stars'],
+        required: ['id', 'isNew', 'label', 'name', 'rarity', 'stars'],
         additionalProperties: false,
       },
     },
@@ -70,6 +72,7 @@ export type VibePetsState = {
   found: number
   total: number
   hatches: number
+  goal: string | null
   guide: GuideEntry[]
   log: { at: number; text: string }[]
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }

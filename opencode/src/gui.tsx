@@ -6,11 +6,29 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 
 import { speciesOf } from '../../plugins/vibe-pets/hooks/pets/catalog'
 import { spriteRuns } from '../../plugins/vibe-pets/hooks/pets/sprite'
-import { barOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { barOf, eggTellOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Species } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
 
 type CallOptions = { location?: { directory: string } }
+
+type HatchView = {
+  id: string
+  isNew: boolean
+  label: string
+  name: string
+  rarity: string
+  stars: number
+}
+
+const RARITY_INK: Record<string, string> = {
+  common: '#8b9bb4',
+  uncommon: '#43e1b3',
+  rare: '#feae34',
+  anomaly: '#f0a6ff',
+}
+
+const inkOf = (rarity: string | undefined): string => RARITY_INK[rarity ?? 'common'] ?? RARITY_INK.common ?? '#8b9bb4'
 
 type PetsClient = {
   getState: (input: Record<string, never>, options?: CallOptions) => Promise<VibePetsState>
@@ -112,19 +130,109 @@ function Tabs(props: { tab: PanelTab; onPick: (next: PanelTab) => void }) {
   )
 }
 
+function HatchReveal(props: { hatch: HatchView; state: VibePetsState; onDismiss: () => void }) {
+  const entry = () => props.state.guide.find(candidate => candidate.id === props.hatch.id)
+  const ink = () => inkOf(props.hatch.rarity)
+  const prismatic = () => props.hatch.stars >= 3
+  const title = () =>
+    props.state.familiar?.id === props.hatch.id ? props.state.familiar.title : props.hatch.name
+  const tag = () =>
+    props.hatch.isNew
+      ? props.hatch.rarity === 'anomaly'
+        ? 'Anomaly'
+        : 'New'
+      : prismatic()
+        ? 'Prismatic'
+        : 'Mastery'
+
+  return (
+    <div
+      style={{
+        position: 'relative',
+        display: 'flex',
+        gap: '14px',
+        'align-items': 'center',
+        padding: '12px',
+        'margin-bottom': '12px',
+        'border-radius': '14px',
+        border: `1px solid ${ink()}aa`,
+        background: `linear-gradient(160deg, ${ink()}24, rgba(255,255,255,.02) 70%)`,
+        'box-shadow': `0 0 26px ${ink()}44`,
+      }}
+    >
+      <div style={{ display: 'flex', 'flex-direction': 'column', 'align-items': 'center', gap: '5px' }}>
+        <div style={{ padding: '6px', 'border-radius': '12px', background: `${ink()}18` }}>
+          <Sprite speciesID={props.hatch.id} prismatic={prismatic()} size={17} />
+        </div>
+        <span style={{ color: ink(), 'font-size': '10px', 'letter-spacing': '.08em', 'text-transform': 'uppercase' }}>
+          {tag()}
+        </span>
+      </div>
+      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', flex: 1, 'min-width': 0 }}>
+        <strong style={{ 'font-size': '15px' }}>
+          {prismatic() ? '✦ ' : ''}
+          {title()}
+        </strong>
+        <span style={{ color: ink(), 'font-size': '12px' }}>
+          {props.hatch.rarity}
+          {entry() ? ` · ${entry()!.affinity}` : ''}
+        </span>
+        <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
+          {starsOf(props.hatch.stars, props.state.options.glyphs)}
+        </span>
+        <span style={{ opacity: .7, 'font-size': '12px', 'line-height': '1.35' }}>{entry()?.flavor ?? ''}</span>
+        <span style={{ opacity: .55, 'font-size': '11px' }}>{props.hatch.label}</span>
+      </div>
+      <button
+        type="button"
+        onClick={props.onDismiss}
+        aria-label="Dismiss the hatch"
+        style={{
+          position: 'absolute',
+          top: '6px',
+          right: '8px',
+          background: 'none',
+          border: 0,
+          color: 'inherit',
+          opacity: .55,
+          cursor: 'pointer',
+          font: 'inherit',
+          'font-size': '14px',
+        }}
+      >
+        ×
+      </button>
+    </div>
+  )
+}
+
 function FamiliarTab(props: { state: VibePetsState }) {
   const familiar = () => props.state.familiar
+  const ink = () => inkOf(familiar()?.rarity)
 
   return (
     <Show when={familiar()} fallback={<p style={{ opacity: .65 }}>No pet yet. Work fills the egg.</p>}>
       {(pet: () => NonNullable<VibePetsState['familiar']>) => (
         <div style={{ display: 'flex', gap: '16px', 'align-items': 'center' }}>
-          <Sprite speciesID={pet().id} prismatic={pet().isPrismatic} size={15} />
-          <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px' }}>
-            <strong>{pet().title}</strong>
-            <span style={{ opacity: .7, 'font-size': '12px' }}>
-              {pet().rarity} · {pet().affinity}
-              {pet().isPrismatic ? ' · prismatic' : ''}
+          <div
+            style={{
+              padding: '10px',
+              'border-radius': '14px',
+              border: `1px solid ${ink()}55`,
+              background: `radial-gradient(circle at 50% 38%, ${ink()}26, rgba(255,255,255,.02) 70%)`,
+              'box-shadow': pet().isPrismatic ? `0 0 18px ${ink()}55` : 'none',
+            }}
+          >
+            <Sprite speciesID={pet().id} prismatic={pet().isPrismatic} size={18} />
+          </div>
+          <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', 'min-width': 0 }}>
+            <strong style={{ 'font-size': '15px' }}>
+              {pet().isPrismatic ? '✦ ' : ''}
+              {pet().title}
+            </strong>
+            <span style={{ opacity: .75, 'font-size': '12px' }}>
+              <span style={{ color: ink(), 'font-weight': 600 }}>{pet().rarity}</span> · {pet().affinity}
+              {pet().isPrismatic ? ' · ✦ prismatic' : ''}
             </span>
             <span style={{ color: '#ffd66b', 'font-size': '13px' }}>
               {starsOf(pet().stars, props.state.options.glyphs)}
@@ -143,11 +251,33 @@ function GuideTab(props: { state: VibePetsState; onFocus: (id: string) => void }
       <p style={{ opacity: .65, 'font-size': '12px', margin: '0 0 4px' }}>
         Found {props.state.found} / {props.state.total} — duplicates add stars
       </p>
+      <div style={{ display: 'flex', gap: '3px', margin: '0 0 6px' }} aria-hidden="true">
+        <For each={props.state.guide}>
+          {entry => (
+            <span
+              title={entry.owned ? `${entry.name} · ${entry.rarity}` : 'Not seen'}
+              style={{
+                flex: 1,
+                height: '6px',
+                'border-radius': '3px',
+                background: entry.owned ? inkOf(entry.rarity) : 'rgba(255,255,255,.08)',
+                opacity: entry.owned ? 1 : .7,
+              }}
+            />
+          )}
+        </For>
+      </div>
       <For each={props.state.guide}>
         {entry => (
           <div style={{ display: 'flex', gap: '8px', 'align-items': 'baseline', 'font-size': '13px' }}>
             <span style={{ width: '18px' }}>{entry.owned ? entry.glyph : '?'}</span>
-            <span style={{ flex: 1, opacity: entry.owned ? 1 : .45 }}>
+            <span
+              style={{
+                flex: 1,
+                color: entry.owned ? inkOf(entry.rarity) : undefined,
+                opacity: entry.owned ? 1 : .45,
+              }}
+            >
               {entry.owned ? entry.name : '???'}
             </span>
             <span style={{ opacity: .7, 'font-size': '11px' }}>
@@ -220,24 +350,42 @@ function VibePetsPanel(props: {
   tab: PanelTab
   card: VibePetsCard | null
   cardLoading: boolean
+  hatch: HatchView | null
   onTab: (next: PanelTab) => void
   onFocus: (id: string) => void
   onCopy: () => void
+  onDismiss: () => void
 }) {
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', 'min-width': 0 }}>
       <Tabs tab={props.tab} onPick={props.onTab} />
+      <Show when={props.hatch && props.state}>
+        <HatchReveal
+          hatch={props.hatch as HatchView}
+          state={props.state as VibePetsState}
+          onDismiss={props.onDismiss}
+        />
+      </Show>
       <Show when={props.state} fallback={<p style={{ opacity: .65 }}>Loading Vibe Pets…</p>}>
         {(state: () => VibePetsState) => (
           <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
             <Show when={props.tab === 'familiar'}>
               <FamiliarTab state={state()} />
-              <div style={{ 'font-size': '13px' }}>
+              <div
+                style={{
+                  'font-size': '13px',
+                  color: state().progress >= state().hatchCost - 1 ? '#ffd66b' : undefined,
+                }}
+              >
                 Egg {barOf(state().progress / state().hatchCost, 12, state().options.glyphs)} {state().progress}/
                 {state().hatchCost}
+                {eggTellOf(state().progress) === null ? '' : ` · ${eggTellOf(state().progress)}`}
               </div>
               <div style={{ opacity: .65, 'font-size': '12px' }}>
                 Found {state().found} of {state().total} · {state().hatches} hatches
+              </div>
+              <div style={{ color: '#6fd3f2', 'font-size': '12px' }}>
+                Next: {state().goal ?? 'Field guide complete'}
               </div>
             </Show>
             <Show when={props.tab === 'guide'}>
@@ -262,9 +410,11 @@ export default Plugin.define({
     const [tab, setTab] = createSignal<PanelTab>('familiar')
     const [card, setCard] = createSignal<VibePetsCard | null>(null)
     const [isLoadingCard, setLoadingCard] = createSignal(false)
+    const [hatch, setHatch] = createSignal<HatchView | null>(null)
     const pets = ctx.client.rpc(VibePetsRpc) as unknown as PetsClient
 
     let retryTimer: ReturnType<typeof setTimeout> | undefined
+    let hatchTimer: ReturnType<typeof setTimeout> | undefined
     let retries = 0
 
     // Route calls to the plugin instance that serves the open session, so the
@@ -384,6 +534,15 @@ export default Plugin.define({
       }
     }
 
+    const dismissHatch = (): void => {
+      if (hatchTimer !== undefined) {
+        clearTimeout(hatchTimer)
+        hatchTimer = undefined
+      }
+
+      setHatch(null)
+    }
+
     ctx.add(ComposerPill, {
       id: 'band',
       order: 10,
@@ -412,11 +571,13 @@ export default Plugin.define({
           tab={tab()}
           card={card()}
           cardLoading={isLoadingCard()}
+          hatch={hatch()}
           onTab={showTab}
           onFocus={id => {
             void pets.focus({ speciesID: id }, at()).then(refresh).catch(() => undefined)
           }}
           onCopy={copyCard}
+          onDismiss={dismissHatch}
         />
       ),
     })
@@ -440,11 +601,29 @@ export default Plugin.define({
 
     const offChanged = pets.events.on('changed', refresh)
     const offHatched = pets.events.on('hatched', event => {
-      ctx.toast.show({
-        title: 'Vibe Pets',
-        description: String(event.data?.label ?? 'A pet hatched!'),
-        variant: 'success',
-      })
+      const data = event.data ?? {}
+      const id = typeof data.id === 'string' ? data.id : ''
+      const name = String(data.name ?? 'A pet')
+      const label = String(data.label ?? `${name} hatched!`)
+
+      if (id !== '') {
+        if (hatchTimer !== undefined) clearTimeout(hatchTimer)
+
+        setHatch({
+          id,
+          isNew: data.isNew === true,
+          label,
+          name,
+          rarity: typeof data.rarity === 'string' ? data.rarity : 'common',
+          stars: typeof data.stars === 'number' ? data.stars : 1,
+        })
+        hatchTimer = setTimeout(() => {
+          hatchTimer = undefined
+          setHatch(null)
+        }, 8000)
+      }
+
+      ctx.toast.show({ title: 'Vibe Pets', description: label, variant: 'success' })
     })
 
     refresh()
@@ -456,6 +635,11 @@ export default Plugin.define({
       if (retryTimer !== undefined) {
         clearTimeout(retryTimer)
         retryTimer = undefined
+      }
+
+      if (hatchTimer !== undefined) {
+        clearTimeout(hatchTimer)
+        hatchTimer = undefined
       }
     }
   },

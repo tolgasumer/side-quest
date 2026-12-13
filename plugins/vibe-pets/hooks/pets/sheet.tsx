@@ -13,7 +13,7 @@ import {
   speciesOf,
 } from './catalog'
 import { HATCH_COST, LOG_LIMIT, MAX_STARS } from './constants'
-import { activeOwned, completionOf } from './engine'
+import { activeOwned, completionOf, goalOf } from './engine'
 import { titledName } from './names'
 import type { Options } from './settings'
 import { spriteLines, spriteRuns } from './sprite'
@@ -202,6 +202,7 @@ function familiarTab(kit: Kit, save: Save, options: Options, columns: number): R
       <Box marginTop={1}>
         <Text>{`Egg ${barOf(save.progress / HATCH_COST, 12, options.glyphs)} ${save.progress}/${HATCH_COST}${tell === null ? '' : `${separator}${tell}`}`}</Text>
       </Box>
+      <Text color="suggestion">{`Next: ${goalOf(save) ?? 'Field guide complete'}`}</Text>
       {save.hatches === 0 ? (
         <Text dimColor wrap="truncate-end">
           {`Every edit, green test and commit fills the egg. ${HATCH_COST} points hatches a pet.`}
@@ -223,7 +224,10 @@ function guideTab(kit: Kit, save: Save, options: Options, actions: PaneActions, 
     (left, right) => RARITY_RANK[right.rarity] - RARITY_RANK[left.rarity] || left.name.localeCompare(right.name),
   )
   const rows: RenderElement[] = [
-    <Text key="guide-head" dimColor>{`Found ${commaOf(found)} / ${commaOf(total)}${separatorOf(options)}duplicates add stars`}</Text>,
+    <Text key="guide-head" dimColor>
+      {`Found ${commaOf(found)} / ${commaOf(total)}  ${barOf(found / total, 12, options.glyphs)}`}
+    </Text>,
+    <Text key="guide-hint" dimColor>{`duplicates add stars`}</Text>,
   ]
 
   for (const species of ordered) {

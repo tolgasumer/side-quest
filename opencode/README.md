@@ -19,6 +19,8 @@ card renderer as the Claude Code plugin.
   save changes; **Copy card** copies the current card text.
 - Folds each action into the stored save, so two live sessions add to the same
   egg instead of overwriting each other's progress.
+- Reveals each hatch in the panel, colors the guide by rarity and names the
+  closest next goal.
 - Uses no model calls, no network and no tokens.
 
 ## Install

@@ -9,6 +9,7 @@ import {
   applyAction,
   completionOf,
   ensureStarter,
+  goalOf,
   hatchSpeciesFor,
   pointsOf,
   setActive,
@@ -426,6 +427,29 @@ test('the field guide counts found species out of the catalog', () => {
   expect(completionOf(save)).toEqual({ found: 1, total: SPECIES.length })
 })
 
+test('the next goal finishes the guide before mastery', () => {
+  const starter = ensureStarter(defaultSave(AT), '/work/repo', AT)
+
+  expect(goalOf(starter)).toBe(`Find ${SPECIES.length - 1} more species`)
+
+  const full = defaultSave(AT)
+
+  full.roster = SPECIES.map(species => ({
+    speciesId: species.id,
+    stars: 1,
+    genomeSeed: species.id,
+    firstFoundAt: AT,
+    lastFoundAt: AT,
+  }))
+  full.activeSpeciesId = SPECIES[0]?.id ?? null
+
+  expect(goalOf(full)).toMatch(/^Take .+ to three stars$/)
+
+  for (const entry of full.roster) entry.stars = 3
+
+  expect(goalOf(full)).toBeNull()
+})
+
 test('the card fits its frame and names the keeper, the familiar and the repo', () => {
   const save = ensureStarter(defaultSave(AT), '/work/vibe-pets', AT)
   const species = SPECIES.find(candidate => candidate.id === save.roster[0]?.speciesId)
@@ -441,6 +465,22 @@ test('the card fits its frame and names the keeper, the familiar and the repo', 
   expect(species).toBeDefined()
   expect(card).toContain(species?.name ?? '')
   expect(lines.length).toBeGreaterThan(12)
+})
+
+test('an anomaly familiar gets a starred card frame', () => {
+  const save = defaultSave(AT)
+
+  save.roster = [
+    { speciesId: 'gilded-wisp', stars: 1, genomeSeed: 'halo', firstFoundAt: AT, lastFoundAt: AT },
+  ]
+  save.activeSpeciesId = 'gilded-wisp'
+
+  const card = cardText(save, OPTIONS, 'repo')
+  const lines = card.split('\n')
+
+  expect(lines[0]).toBe(`+${'*'.repeat(46)}+`)
+  expect(lines.at(-1)).toBe(lines[0])
+  expect(new Set(lines.map(cellsOf)).size).toBe(1)
 })
 
 test('the share card is plain ASCII, with or without a familiar', () => {
