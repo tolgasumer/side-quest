@@ -6,7 +6,7 @@ the Claude Code plugin.
 ## What it does
 
 - Tracks OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
-- Fights one automatic battle per meaningful turn: edits train Mage, passing tests
+- Fights one automatic battle per ready turn: edits train Mage, passing tests
   Rogue, commits and big deletions Warrior.
 - Spins three omen reels per battle: +1 power per class sigil, +2 more on a triple.
 - Grants XP on the turn boundary (`session.idle`): win 2 plus charm bonus, loss 1.

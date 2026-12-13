@@ -2,11 +2,11 @@
 
 A tiny class-and-loot game for the work you already do in Claude Code.
 
-Every meaningful turn sends your class into one automatic battle. Wins and losses
-grant XP. A full bar becomes a class choice. Each fight spins three omen reels:
-every class sigil adds +1 power, and three add +2 more. Battles can drop a
-procedurally named charm, and every fifth level is an elite with a guaranteed rare
-or better drop.
+Every earning turn sends your class into one automatic battle, unless a class
+choice or a waiting charm is due. Wins and losses grant XP. A full bar becomes a
+class choice. Each fight spins three omen reels: every class sigil adds +1 power,
+and three add +2 more. Battles can drop a procedurally named charm, and every
+fifth level is an elite with a guaranteed rare or better drop.
 
 One class, one charm, one bar, three reels. No pets, no collection, no retirement,
 no second currency. No model calls, no network, no tokens spent on play.
