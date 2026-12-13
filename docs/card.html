@@ -125,9 +125,9 @@
 
 <script>
   const CLASSES = {
-    Warrior: { glyph: '🛡', color: 'var(--warrior)', move: 'Cleave', beats: 'Rogue' },
-    Rogue: { glyph: '🏹', color: 'var(--rogue)', move: 'Backstab', beats: 'Mage' },
-    Mage: { glyph: '📖', color: 'var(--mage)', move: 'Arcane', beats: 'Warrior' },
+    Warrior: { glyph: '🛡', color: 'var(--warrior)', move: 'Cleave', work: 'commits' },
+    Rogue: { glyph: '🏹', color: 'var(--rogue)', move: 'Backstab', work: 'tests' },
+    Mage: { glyph: '📖', color: 'var(--mage)', move: 'Arcane', work: 'edits' },
   };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
@@ -155,7 +155,7 @@
     $('sigil').textContent = meta.glyph;
     $('sigil').style.color = meta.color;
     $('title').textContent = `${card.cls} · Lv.${card.lvl}`;
-    $('sub').textContent = `${meta.move} · beats ${meta.beats}`;
+    $('sub').textContent = `${meta.move} · ${meta.work}`;
     $('power').textContent = String(card.pwr ?? 0);
     $('power').style.color = meta.color;
     $('record').textContent = `${card.w ?? 0}W / ${card.l ?? 0}L`;
