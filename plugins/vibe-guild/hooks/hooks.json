@@ -1,0 +1,4 @@
+{
+  "description": "Vibe Guild: the class-and-loot hooks module",
+  "modules": ["./register.ts"]
+}

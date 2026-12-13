@@ -1,4 +1,4 @@
-name: Deploy docs and card page
+name: Deploy Vibe Guild docs and card
 
 on:
   push:

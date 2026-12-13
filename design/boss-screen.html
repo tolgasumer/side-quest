@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Pets — evolution choice (paper)</title>
+  <style>
+    :root {
+      --bg: #17131f;
+      --panel: #211a2c;
+      --panel-2: #2a2238;
+      --ink: #f4eef8;
+      --muted: #a89bb8;
+      --faint: #756a84;
+      --gold: #ffd66b;
+      --fire: #ff9f5a;
+      --guard: #8ee6a8;
+      --tempo: #8fc7ff;
+      --line: rgba(255,255,255,.09);
+      --good: #8ee6a8;
+      --bad: #ff8b9a;
+      --draw: #c7b8e8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 28px;
+    }
+    main { max-width: 980px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 4px; font-size: 28px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 22px; max-width: 70ch; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card.old { border-color: rgba(255,214,107,.28); }
+    .card h2 { margin: 0 0 2px; font-size: 18px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px 0; }
+    .stat { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+    .stat b { display: block; font-size: 18px; font-variant-numeric: tabular-nums; }
+    .stat span { color: var(--faint); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .traits { color: var(--muted); font-size: 12px; }
+    .traits b { color: var(--ink); font-weight: 600; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin: 18px 0; padding: 12px 14px; border-radius: 12px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; letter-spacing: .04em; }
+    .chip.power { background: rgba(255,159,90,.16); color: var(--fire); }
+    .hint { margin-left: auto; color: var(--muted); font-size: 12px; }
+    .hint b { color: var(--gold); }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 12px; }
+    .option {
+      text-align: left; cursor: pointer; color: var(--ink);
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 14px; padding: 14px; font: inherit; transition: .15s ease;
+    }
+    .option:hover { border-color: rgba(255,255,255,.25); transform: translateY(-1px); }
+    .option[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255,214,107,.25), 0 0 24px rgba(255,214,107,.08); }
+    .option .name { font-weight: 800; font-size: 16px; }
+    .option .gain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .option .traitline { margin-top: 10px; color: var(--faint); font-size: 11px; }
+    .option .nudge { color: var(--fire); font-size: 11px; margin-top: 6px; }
+    .preview { margin-top: 14px; }
+    .preview h3 { margin: 0 0 8px; font-size: 14px; }
+    .battle {
+      margin-top: 16px; padding: 14px 16px; border-radius: 14px;
+      background: #120f18; border: 1px solid var(--line); font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; line-height: 1.7; white-space: pre-wrap;
+    }
+    .actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; }
+    button.primary, button.ghost {
+      border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button.primary { background: var(--gold); color: #211a2c; border: 0; }
+    button.primary:disabled { opacity: .35; cursor: default; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .toggle { margin-left: auto; color: var(--muted); font-size: 12px; display: flex; gap: 7px; align-items: center; }
+    .toggle input { accent-color: var(--gold); }
+    .note { color: var(--faint); font-size: 12px; margin-top: 18px; }
+    .win { color: var(--good); }
+    .lose { color: var(--bad); }
+    .tie { color: var(--draw); }
+    @media (max-width: 760px) {
+      body { padding: 16px; }
+      .row, .options { grid-template-columns: 1fr; }
+      .hint { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype · no plugin code</div>
+  <h1>Evolution 6 — choose a path</h1>
+  <p class="lead">Your work leans Power, but the retired card is a boss. Read the old card, pick a package, then fight. The question is whether the choice is readable — and whether the hint makes it too easy.</p>
+
+  <div class="row">
+    <section class="card">
+      <h2 id="your-name">Cinder</h2>
+      <div class="sub" id="your-sub">Fire · evolution 5 · XP ready</div>
+      <div class="stats" id="your-stats"></div>
+      <div class="traits" id="your-traits"></div>
+    </section>
+    <section class="card old">
+      <h2>Retired Cinder</h2>
+      <div class="sub">The card you have to beat · W 14 / L 6</div>
+      <div class="stats" id="old-stats"></div>
+      <div class="traits" id="old-traits"></div>
+    </section>
+  </div>
+
+  <div class="work">
+    <span>This evolution: <b>14 commits · 3 edits · 1 test</b></span>
+    <span class="chip power">work leans Power</span>
+    <label class="hint"><input type="checkbox" id="hint-toggle" checked> hint: <b id="hint-text">old card is weakest in Tempo</b></label>
+  </div>
+
+  <div class="options" id="options"></div>
+
+  <div class="preview">
+    <h3>After evolution</h3>
+    <div class="stats" id="preview-stats"></div>
+    <div class="traits" id="preview-traits"></div>
+  </div>
+
+  <div class="actions">
+    <button class="primary" id="fight" disabled>Fight the old card</button>
+    <button class="ghost" id="reset">Reset</button>
+    <span class="note">No dice. Same-stat rounds. Ties go to Grit.</span>
+  </div>
+
+  <div class="battle" id="battle" hidden></div>
+
+  <p class="note">The test: did you pick Power because it is your work, or Tempo because it wins? Would you have found Tempo without the hint? The card is the boss manual — the hint is the new player's training wheel.</p>
+</main>
+
+<script>
+  const your = { name: 'Cinder', pwr: 10, grd: 10, tmp: 5, grt: 3, traits: ['Opening Strike', 'Bulwark'] };
+  const old = { name: 'Retired Cinder', pwr: 11, grd: 13, tmp: 7, grt: 4, traits: ['Opening Strike', 'Bulwark'] };
+  const packages = [
+    { id: 'power', name: 'Power', gain: '+2 PWR, +1 GRD', apply: { pwr: 4, grd: 2, tmp: 1, grt: 1 }, trait: 'Opening Strike', nudge: true, color: 'var(--fire)' },
+    { id: 'guard', name: 'Guard', gain: '+2 GRD, +1 TMP', apply: { pwr: 1, grd: 3, tmp: 2, grt: 1 }, trait: 'Bulwark', nudge: false, color: 'var(--guard)' },
+    { id: 'tempo', name: 'Tempo', gain: '+2 TMP, +1 PWR', apply: { pwr: 2, grd: 1, tmp: 3, grt: 1 }, trait: 'Flurry', nudge: false, color: 'var(--tempo)' },
+  ];
+
+  const labels = { pwr: 'PWR', grd: 'GRD', tmp: 'TMP', grt: 'GRT' };
+  const $ = (id) => document.getElementById(id);
+  let picked = null;
+
+  function statsHtml(stats) {
+    return Object.keys(labels).map((key) => `<div class="stat"><b>${stats[key]}</b><span>${labels[key]}</span></div>`).join('');
+  }
+
+  function renderStatic() {
+    $('your-stats').innerHTML = statsHtml(your);
+    $('old-stats').innerHTML = statsHtml(old);
+    $('your-traits').innerHTML = `<b>Traits</b> ${your.traits.join(' · ')}`;
+    $('old-traits').innerHTML = `<b>Traits</b> ${old.traits.join(' · ')}`;
+    $('options').innerHTML = packages.map((pkg) => `
+      <button class="option" data-id="${pkg.id}" aria-pressed="false">
+        <div class="name" style="color:${pkg.color}">${pkg.name}</div>
+        <div class="gain">${pkg.gain}</div>
+        ${pkg.nudge ? '<div class="nudge">+1 PWR from the commit streak</div>' : ''}
+        <div class="traitline">learn ${pkg.trait}</div>
+      </button>
+    `).join('');
+    document.querySelectorAll('.option').forEach((button) => button.addEventListener('click', () => pick(button.dataset.id)));
+    $('hint-toggle').addEventListener('change', (event) => {
+      $('hint-text').textContent = event.target.checked ? 'old card is weakest in Tempo' : 'hidden — read the card';
+    });
+    $('fight').addEventListener('click', fight);
+    $('reset').addEventListener('click', reset);
+  }
+
+  function projected(pkg) {
+    return {
+      pwr: your.pwr + pkg.apply.pwr,
+      grd: your.grd + pkg.apply.grd,
+      tmp: your.tmp + pkg.apply.tmp,
+      grt: your.grt + pkg.apply.grt,
+    };
+  }
+
+  function pick(id) {
+    picked = packages.find((pkg) => pkg.id === id);
+    document.querySelectorAll('.option').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
+    const stats = projected(picked);
+    $('preview-stats').innerHTML = statsHtml(stats);
+    const traits = new Set([...your.traits, picked.trait]);
+    $('preview-traits').innerHTML = `<b>Traits</b> ${[...traits].join(' · ')}`;
+    $('fight').disabled = false;
+    $('battle').hidden = true;
+  }
+
+  function fight() {
+    if (picked === null) return;
+    const me = projected(picked);
+    const rounds = [
+      { stat: 'pwr', mine: me.pwr + (your.traits.includes('Opening Strike') ? 2 : 0), theirs: old.pwr + (old.traits.includes('Opening Strike') ? 2 : 0) },
+      { stat: 'grd', mine: me.grd + (your.traits.includes('Bulwark') ? 2 : 0), theirs: old.grd + (old.traits.includes('Bulwark') ? 2 : 0) },
+      { stat: 'tmp', mine: me.tmp + (your.traits.includes('Flurry') || picked.trait === 'Flurry' ? 1 : 0), theirs: old.tmp },
+    ];
+    let wins = 0;
+    let losses = 0;
+    const lines = [`⚔ ${your.name} vs ${old.name}`, `Picked ${picked.name} · ${picked.gain}`];
+    for (const round of rounds) {
+      let result;
+      if (round.mine > round.theirs) { wins += 1; result = '<span class="win">✓</span>' }
+      else if (round.theirs > round.mine) { losses += 1; result = '<span class="lose">✗</span>' }
+      else if (me.grt > old.grt) { wins += 1; result = '<span class="win">✓ grit</span>' }
+      else if (old.grt > me.grt) { losses += 1; result = '<span class="lose">✗ grit</span>' }
+      else { result = '<span class="tie">– draw</span>' }
+      lines.push(`${labels[round.stat]}  ${round.mine} vs ${round.theirs}  ${result}`);
+    }
+    if (wins === losses) {
+      const mineTotal = me.pwr + me.grd + me.tmp + me.grt;
+      const oldTotal = old.pwr + old.grd + old.tmp + old.grt;
+      const result = mineTotal > oldTotal ? 'you win on total stats' : 'the old card holds on total stats';
+      if (mineTotal > oldTotal) wins += 1; else losses += 1;
+      lines.push(`Tied rounds · ${result}`);
+    }
+    const won = wins > losses;
+    lines.push('');
+    lines.push(won ? '<span class="win">You win. The lineage continues.</span>' : '<span class="lose">The old card holds. Try a different path.</span>');
+    $('battle').innerHTML = lines.join('\n');
+    $('battle').hidden = false;
+  }
+
+  function reset() {
+    picked = null;
+    document.querySelectorAll('.option').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    $('preview-stats').innerHTML = statsHtml(your);
+    $('preview-traits').innerHTML = `<b>Traits</b> ${your.traits.join(' · ')}`;
+    $('fight').disabled = true;
+    $('battle').hidden = true;
+  }
+
+  renderStatic();
+  reset();
+</script>
+</body>
+</html>

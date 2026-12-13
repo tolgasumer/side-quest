@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Pets — bounty loop</title>
+  <style>
+    :root {
+      --bg: #17131f; --panel: #211a2c; --panel-2: #2a2238; --ink: #f4eef8;
+      --muted: #a89bb8; --faint: #756a84; --gold: #ffd66b;
+      --safe: #8ee6a8; --fair: #8fc7ff; --risky: #ffb072;
+      --line: rgba(255,255,255,.09); --good: #8ee6a8; --bad: #ff8b9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); padding: 24px;
+      background: radial-gradient(circle at 18% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 3px; font-size: 27px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px;
+    }
+    .card.old { border-color: rgba(255,214,107,.28); }
+    .card h2 { margin: 0 0 1px; font-size: 17px; display: flex; align-items: baseline; gap: 7px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .power { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+    .power b { font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; }
+    .bar > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .25s ease; }
+    .barline { color: var(--faint); font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+      margin: 14px 0 10px; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .chip.safe { background: rgba(142,230,168,.13); color: var(--safe); }
+    .chip.fair { background: rgba(143,199,255,.13); color: var(--fair); }
+    .chip.risky { background: rgba(255,176,114,.15); color: var(--risky); }
+    .heading { display: flex; align-items: baseline; justify-content: space-between; margin: 14px 0 8px; }
+    .heading h3 { margin: 0; font-size: 14px; }
+    .heading span { color: var(--faint); font-size: 12px; }
+    .bounties { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .bounty {
+      text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 13px; padding: 13px 14px; transition: .15s ease;
+    }
+    .bounty:hover { border-color: rgba(255,255,255,.24); transform: translateY(-1px); }
+    .bounty:disabled { opacity: .45; cursor: default; transform: none; }
+    .bounty .tag { font-weight: 800; font-size: 15px; }
+    .bounty .risk { color: var(--muted); font-size: 12px; margin-top: 1px; }
+    .bounty .rival { display: flex; align-items: baseline; gap: 6px; margin-top: 9px; }
+    .bounty .rival b { font-size: 20px; font-variant-numeric: tabular-nums; }
+    .bounty .rival span { color: var(--faint); font-size: 11px; text-transform: uppercase; letter-spacing: .08em; }
+    .bounty .reward { color: var(--gold); font-size: 12px; margin-top: 6px; }
+    .bounty .lean { color: var(--gold); font-size: 11px; margin-top: 5px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
+    button.primary, button.ghost { border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+    button.primary { background: var(--gold); color: #211a2c; border: 0; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    button.primary:disabled { opacity: .35; cursor: default; }
+    .log {
+      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+      background: #120f18; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px; line-height: 1.65; max-height: 210px; overflow: auto;
+    }
+    .log div { white-space: pre-wrap; }
+    .win { color: var(--good); } .lose { color: var(--bad); } .gold { color: var(--gold); }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .grid, .bounties { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype · bounty loop</div>
+  <h1>Vibe Pets — power, level, and a choice</h1>
+  <p class="lead">No classes, no stat pools. One power number, one XP bar, and three bounties per meaningful turn. Pick the risk, watch the auto-battle, grow. Retire a champion and raise the next pet to beat it.</p>
+
+  <div class="grid">
+    <section class="card" id="pet-card"></section>
+    <section class="card old hidden" id="legacy-card"></section>
+  </div>
+
+  <div class="work" id="work-line"></div>
+
+  <div class="heading">
+    <h3>Choose a bounty</h3>
+    <span id="board-hint">The auto-battle resolves after you pick.</span>
+  </div>
+  <div class="bounties" id="bounties"></div>
+
+  <div class="actions">
+    <button class="primary" id="next" disabled>Pick a bounty above</button>
+    <button class="ghost hidden" id="retire">Retire champion &amp; hatch</button>
+    <button class="ghost hidden" id="legacy">Fight your legacy</button>
+    <button class="ghost" id="reset">Reset</button>
+  </div>
+
+  <div class="log" id="log" aria-live="polite"></div>
+</main>
+
+<script>
+  const SPECIES = [
+    { name: 'Cinder', glyph: '🔥' }, { name: 'Bloop', glyph: '🫧' }, { name: 'Fern', glyph: '🌿' },
+    { name: 'Buzz', glyph: '🐝' }, { name: 'Comet', glyph: '🦄' }, { name: 'Prism', glyph: '💠' },
+  ];
+  const TAGS = [
+    { id: 'safe', name: 'Careful', risk: 'safe', reward: 1, color: 'var(--safe)' },
+    { id: 'fair', name: 'Clever', risk: 'fair', reward: 2, color: 'var(--fair)' },
+    { id: 'risky', name: 'Bold', risk: 'risky', reward: 3, color: 'var(--risky)' },
+  ];
+  const $ = (id) => document.getElementById(id);
+  let state;
+
+  function fresh() {
+    return {
+      pet: { species: SPECIES[0], power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0 },
+      lean: 'safe',
+      bounties: [],
+      old: null,
+      log: [],
+      busy: false,
+    };
+  }
+
+  function rng(n) { return Math.floor(Math.random() * n); }
+
+  function rollBounties() {
+    const p = state.pet.power;
+    state.lean = TAGS[rng(3)].id;
+    state.bounties = [
+      { ...TAGS[0], power: Math.max(1, p - 3 + rng(2)), lean: state.lean === 'safe' ? 1 : 0 },
+      { ...TAGS[1], power: Math.max(1, p - 1 + rng(2)), lean: state.lean === 'fair' ? 1 : 0 },
+      { ...TAGS[2], power: p + 2 + rng(2), lean: state.lean === 'risky' ? 1 : 0 },
+    ];
+    state.busy = false;
+  }
+
+  function pickBounty(index) {
+    if (state.busy) return;
+    const bounty = state.bounties[index];
+    if (!bounty) return;
+    state.busy = true;
+
+    const yourPower = state.pet.power + bounty.lean + rng(3);
+    const rivalPower = bounty.power + rng(3);
+    const won = yourPower > rivalPower;
+    const xp = won ? bounty.reward : 1;
+    state.pet.xp += xp;
+    if (won) state.pet.wins += 1; else state.pet.losses += 1;
+
+    state.log.unshift(`${won ? '<span class="win">WIN</span>' : '<span class="lose">LOSS</span>'} ${state.pet.species.glyph} power ${yourPower} vs ${bounty.name} ${rivalPower} · +${xp} XP`);
+
+    while (state.pet.xp >= state.pet.threshold) {
+      state.pet.xp -= state.pet.threshold;
+      state.pet.threshold += 2;
+      state.pet.level += 1;
+      state.pet.power += 1;
+      state.log.unshift(`<span class="gold">✦ LEVEL ${state.pet.level}</span> power ${state.pet.power}`);
+    }
+
+    rollBounties();
+    render();
+  }
+
+  function retire() {
+    if (state.pet.level < 6) return;
+    const pet = state.pet;
+    state.old = {
+      name: `Champion ${pet.species.name}`,
+      species: pet.species,
+      power: pet.power + 1,
+      record: `${pet.wins}W / ${pet.losses}L`,
+    };
+    state.pet = { species: SPECIES[rng(SPECIES.length)], power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0 };
+    state.log.unshift(`<span class="gold">✦ LINEAGE</span> ${state.old.name} retired at power ${state.old.power}. A new ${state.pet.species.name} hatched.`);
+    rollBounties();
+    render();
+  }
+
+  function fightLegacy() {
+    if (state.old === null) return;
+    const yourPower = state.pet.power + rng(3);
+    const oldPower = state.old.power + rng(3);
+    if (yourPower > oldPower) {
+      state.pet.power += 1;
+      state.log.unshift(`<span class="win">LEGACY BEATEN</span> ${yourPower} vs ${oldPower} · +1 power inherited`);
+    } else {
+      state.log.unshift(`<span class="lose">LEGACY HOLDS</span> ${yourPower} vs ${oldPower}`);
+    }
+    render();
+  }
+
+  function render() {
+    const pet = state.pet;
+    const pct = Math.min(100, Math.round((pet.xp / pet.threshold) * 100));
+    $('pet-card').innerHTML = `
+      <h2>${pet.species.glyph} ${pet.species.name}</h2>
+      <div class="sub">level ${pet.level} · ${pet.wins}W / ${pet.losses}L</div>
+      <div class="power"><b>${pet.power}</b><span>POWER</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="barline"><span>${pet.xp} / ${pet.threshold} XP</span><span>${pet.level >= 6 ? 'ready to retire' : 'next bounty'}</span></div>
+    `;
+
+    if (state.old === null) {
+      $('legacy-card').classList.add('hidden');
+    } else {
+      $('legacy-card').classList.remove('hidden');
+      $('legacy-card').innerHTML = `
+        <h2>${state.old.species.glyph} ${state.old.name}</h2>
+        <div class="sub">your legacy · ${state.old.record}</div>
+        <div class="power"><b>${state.old.power}</b><span>POWER</span></div>
+      `;
+    }
+
+    const leanName = TAGS.find((t) => t.id === state.lean).name;
+    $('work-line').innerHTML = `
+      <span>Your work leans <b>${leanName}</b> this turn</span>
+      <span class="chip ${state.lean}">+1 power on the ${leanName} bounty</span>
+      <span class="heading" style="margin:0"><span>Win 2 XP · loss 1 XP · level up = +1 power</span></span>
+    `;
+
+    $('bounties').innerHTML = state.bounties.map((b, index) => `
+      <button class="bounty" data-index="${index}" ${state.busy ? 'disabled' : ''}>
+        <div class="tag" style="color:${b.color}">${b.name}</div>
+        <div class="risk">${b.risk} bounty</div>
+        <div class="rival"><b>${b.power}</b><span>rival power</span></div>
+        <div class="reward">+${b.reward} XP</div>
+        ${b.lean ? '<div class="lean">+1 power from your week</div>' : ''}
+      </button>
+    `).join('');
+    document.querySelectorAll('.bounty').forEach((button) => button.addEventListener('click', () => pickBounty(Number(button.dataset.index))));
+
+    $('next').disabled = true;
+    $('next').textContent = state.busy ? 'Battle resolving…' : 'Pick a bounty above';
+    $('retire').classList.toggle('hidden', pet.level < 6);
+    $('legacy').classList.toggle('hidden', state.old === null);
+    $('log').innerHTML = state.log.slice(0, 9).map((line) => `<div>${line}</div>`).join('');
+  }
+
+  function reset() {
+    state = fresh();
+    rollBounties();
+    render();
+  }
+
+  $('retire').addEventListener('click', retire);
+  $('legacy').addEventListener('click', fightLegacy);
+  $('reset').addEventListener('click', reset);
+  reset();
+</script>
+</body>
+</html>

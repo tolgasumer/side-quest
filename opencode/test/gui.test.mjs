@@ -5,28 +5,12 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  familiar: {
-    id: 'nib',
-    name: 'Bloop',
-    title: 'Bloop the Steady',
-    glyph: '🫧',
-    rarity: 'common',
-    affinity: 'Fire',
-    flavor: 'It finishes your sentences.',
-    stars: 1,
-    isPrismatic: false,
-    stage: 1,
-    stageLabel: '',
-  },
-  options: { glyphs: 'emoji' },
-  progress: 4,
-  hatchCost: 10,
-  found: 1,
-  total: 18,
-  hatches: 1,
-  guide: [],
-  log: [],
-  settings: {},
+  hero: { className: 'Warrior', power: 12, level: 3, xp: 4, threshold: 8, wins: 2, losses: 1 },
+  charm: null,
+  drop: null,
+  lastBattle: null,
+  levelReady: false,
+  options: { keeperName: 'You', glyphs: 'emoji' },
 }
 
 const events = new Map()
@@ -39,7 +23,7 @@ const panels = []
 const calls = []
 
 const ctx = {
-  id: 'vibe-pets',
+  id: 'vibe-guild',
   add(token, contribution) {
     if (token === tokens.command) commands.push(contribution)
     if (token === tokens.pill) pills.push(contribution)
@@ -47,20 +31,22 @@ const ctx = {
   },
   client: {
     rpc: () => ({
-      getState: async (input, options) => {
+      getState: async options => {
         calls.push({ method: 'getState', options })
 
         return state
       },
-      card: async (input, options) => {
-        calls.push({ method: 'card', options })
-
-        return { card: 'CARD', footer: 'vibe-pets' }
-      },
-      focus: async (input, options) => {
-        calls.push({ method: 'focus', input, options })
+      choose: async input => {
+        calls.push({ method: 'choose', input })
 
         return undefined
+      },
+      equip: async () => undefined,
+      discard: async () => undefined,
+      card: async () => {
+        calls.push({ method: 'card' })
+
+        return { card: 'CARD', footer: 'FOOT', link: 'LINK', code: 'CODE' }
       },
       events: {
         on: (name, handler) => {
@@ -137,57 +123,32 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.equal(pills.length, 1)
 assert.equal(pills[0].id, 'band')
-assert.match(pills[0].show().label, /^🫧 Bloop ★☆☆ · ███░░░░$/)
+assert.equal(pills[0].show().label, 'Warrior Lv.3 · ████░░░░ 4/8 XP')
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
-assert.deepEqual(panels[0].list({ open: ['guide'] }).map(tab => tab.id), ['guide'])
+assert.equal(panels[0].id, 'guild')
+assert.deepEqual(panels[0].list({ open: ['guild'] }).map(tab => tab.id), ['guild'])
 assert.deepEqual(panels[0].list({ open: [] }), [])
 
 assert.equal(commands.length, 2)
-const pets = commands.find(entry => entry.id === 'pets')
+const guild = commands.find(entry => entry.id === 'guild')
 const card = commands.find(entry => entry.id === 'card')
-assert.equal(pets.slash.name, 'pets')
+
+assert.equal(guild.slash.name, 'guild')
 assert.equal(card.slash.name, 'card')
 
-pets.run('guide')
-assert.deepEqual(opened.at(-1), {
-  key: 'vibe-pets:guide',
-  session: { id: 'ses_test', location: { directory: 'D:\\repo' } },
-})
-
-const location = { location: { directory: 'D:\\repo' } }
-
-assert.deepEqual(calls[0], { method: 'getState', options: location })
-
-await card.run('--footer')
-assert.deepEqual(calls.at(-1), { method: 'card', options: location })
-assert.deepEqual(copied.at(-1), 'vibe-pets')
-assert.equal(toasts.at(-1).description, 'Footer copied')
-
-card.run()
+guild.run('choose Mage')
 await new Promise(resolve => setImmediate(resolve))
-assert.deepEqual(opened.at(-1), {
-  key: 'vibe-pets:guide',
-  session: { id: 'ses_test', location: { directory: 'D:\\repo' } },
-})
 
-// An open card follows the save: a changed event redraws it.
-const before = calls.filter(call => call.method === 'card').length
-events.get('changed')()
+assert.ok(calls.some(call => call.method === 'choose' && call.input.className === 'Mage'))
+
+card.run('')
 await new Promise(resolve => setImmediate(resolve))
-assert.equal(calls.filter(call => call.method === 'card').length, before + 1)
 
-events.get('hatched')({ data: { label: 'Bloop hatched!' } })
-assert.equal(toasts.at(-1).description, 'Bloop hatched!')
-
-events.get('acted')({ data: { kind: 'commit', label: '+5 commit', points: 5 } })
-assert.equal(pills[0].show().label, '✦ +5 commit · 🫧 Bloop ★☆☆')
+assert.ok(copied.includes('CARD'))
+assert.equal(toasts.at(-1)?.description, 'Card copied')
 
 assert.equal(typeof cleanup, 'function')
 cleanup()
 assert.equal(events.has('changed'), false)
-assert.equal(events.has('acted'), false)
-assert.equal(events.has('hatched'), false)
-
-console.log('gui adapter ok')

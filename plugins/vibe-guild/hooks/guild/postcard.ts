@@ -1,0 +1,231 @@
+import { CLASS_ORDER } from './classes'
+import { charmEffectText } from './loot'
+import type { ClassName, GuildSave } from './types'
+import type { Options } from './settings'
+
+/** A compact, self-contained guild card. The share link carries it. */
+export type GuildPostcard = {
+  v: 1
+  cls: ClassName
+  lvl: number
+  pwr: number
+  w: number
+  l: number
+  ch?: { n: string; c: ClassName; r: string; e: string }
+  k?: string
+  p?: string
+}
+
+const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
+
+function cleanText(value: unknown, max: number): string {
+  if (typeof value !== 'string') return ''
+
+  return [...value.replace(/[\u0000-\u001f\u007f]/g, '').trim()].slice(0, max).join('')
+}
+
+function whole(value: unknown, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback
+
+  return Math.min(max, Math.max(0, Math.floor(value)))
+}
+
+function classNameOf(value: unknown): ClassName | null {
+  return typeof value === 'string'
+    ? (CLASS_ORDER.find(className => className.toLowerCase() === value.toLowerCase()) ?? null)
+    : null
+}
+
+function utf8Bytes(text: string): number[] {
+  const bytes: number[] = []
+
+  for (const glyph of text) {
+    const code = glyph.codePointAt(0) ?? 0
+
+    if (code <= 0x7f) {
+      bytes.push(code)
+    } else if (code <= 0x7ff) {
+      bytes.push(0xc0 | (code >> 6), 0x80 | (code & 0x3f))
+    } else if (code <= 0xffff) {
+      bytes.push(0xe0 | (code >> 12), 0x80 | ((code >> 6) & 0x3f), 0x80 | (code & 0x3f))
+    } else {
+      bytes.push(
+        0xf0 | (code >> 18),
+        0x80 | ((code >> 12) & 0x3f),
+        0x80 | ((code >> 6) & 0x3f),
+        0x80 | (code & 0x3f),
+      )
+    }
+  }
+
+  return bytes
+}
+
+function utf8Text(bytes: number[]): string | null {
+  let text = ''
+
+  for (let index = 0; index < bytes.length; ) {
+    const first = bytes[index] ?? 0
+
+    if (first < 0x80) {
+      text += String.fromCodePoint(first)
+      index += 1
+      continue
+    }
+
+    const size = first >= 0xf0 ? 4 : first >= 0xe0 ? 3 : first >= 0xc0 ? 2 : 0
+
+    if (size === 0 || index + size > bytes.length) return null
+
+    let code = first & (size === 4 ? 0x07 : size === 3 ? 0x0f : 0x1f)
+
+    for (let offset = 1; offset < size; offset += 1) {
+      const next = bytes[index + offset] ?? 0
+
+      if ((next & 0xc0) !== 0x80) return null
+
+      code = (code << 6) | (next & 0x3f)
+    }
+
+    text += String.fromCodePoint(code)
+    index += size
+  }
+
+  return text
+}
+
+function base64UrlOf(bytes: number[]): string {
+  let text = ''
+
+  for (let index = 0; index < bytes.length; index += 3) {
+    const first = bytes[index] ?? 0
+    const second = bytes[index + 1]
+    const third = bytes[index + 2]
+
+    text += ALPHABET[first >> 2]
+    text += ALPHABET[((first & 0x03) << 4) | ((second ?? 0) >> 4)]
+
+    if (second === undefined) break
+
+    text += ALPHABET[((second & 0x0f) << 2) | ((third ?? 0) >> 6)]
+
+    if (third === undefined) break
+
+    text += ALPHABET[third & 0x3f]
+  }
+
+  return text
+}
+
+function bytesOfBase64Url(code: string): number[] | null {
+  const bytes: number[] = []
+  let buffer = 0
+  let bits = 0
+
+  for (const glyph of code) {
+    const value = ALPHABET.indexOf(glyph)
+
+    if (value < 0) return null
+
+    buffer = (buffer << 6) | value
+    bits += 6
+
+    if (bits >= 8) {
+      bits -= 8
+      bytes.push((buffer >> bits) & 0xff)
+    }
+  }
+
+  return bytes
+}
+
+export function postcardOf(save: GuildSave, options: Options, repo: string | null): GuildPostcard {
+  const hero = save.hero
+  const card: GuildPostcard = {
+    v: 1,
+    cls: hero.className,
+    lvl: hero.level,
+    pwr: hero.power,
+    w: hero.wins,
+    l: hero.losses,
+  }
+
+  if (hero.charm !== null) {
+    card.ch = {
+      n: cleanText(hero.charm.name, 64),
+      c: hero.charm.className,
+      r: hero.charm.rarity,
+      e: charmEffectText(hero.charm),
+    }
+  }
+
+  const keeper = cleanText(options.keeperName, 32)
+  const project = cleanText(repo?.trim() ?? '', 48)
+
+  if (keeper !== '') card.k = keeper
+  if (project !== '') card.p = project
+
+  return card
+}
+
+export function encodePostcard(card: GuildPostcard): string {
+  return base64UrlOf(utf8Bytes(JSON.stringify(card)))
+}
+
+export function decodePostcard(code: string): GuildPostcard | null {
+  const trimmed = code.trim()
+
+  if (trimmed === '') return null
+
+  const bytes = bytesOfBase64Url(trimmed)
+
+  if (bytes === null || bytes.length === 0) return null
+
+  const text = utf8Text(bytes)
+
+  if (text === null) return null
+
+  let raw: unknown
+
+  try {
+    raw = JSON.parse(text) as unknown
+  } catch {
+    return null
+  }
+
+  if (typeof raw !== 'object' || raw === null) return null
+
+  const record = raw as Record<string, unknown>
+  const className = classNameOf(record.cls)
+
+  if (record.v !== 1 || className === null) return null
+
+  const charmRaw = typeof record.ch === 'object' && record.ch !== null ? (record.ch as Record<string, unknown>) : null
+  const charmClass = charmRaw === null ? null : classNameOf(charmRaw.c)
+  const charmName = charmRaw === null ? '' : cleanText(charmRaw.n, 64)
+  const charm: GuildPostcard['ch'] =
+    charmRaw !== null && charmClass !== null && charmName !== ''
+      ? {
+          n: charmName,
+          c: charmClass,
+          r: typeof charmRaw.r === 'string' ? charmRaw.r.slice(0, 12) : 'common',
+          e: cleanText(charmRaw.e, 64),
+        }
+      : undefined
+
+  return {
+    v: 1,
+    cls: className,
+    lvl: whole(record.lvl, 0),
+    pwr: whole(record.pwr, 0),
+    w: whole(record.w, 0),
+    l: whole(record.l, 0),
+    ...(charm === undefined ? {} : { ch: charm }),
+    ...(cleanText(record.k, 32) === '' ? {} : { k: cleanText(record.k, 32) }),
+    ...(cleanText(record.p, 48) === '' ? {} : { p: cleanText(record.p, 48) }),
+  }
+}
+
+export function shareUrlOf(code: string, base: string): string {
+  return `${base}?d=${code}`
+}

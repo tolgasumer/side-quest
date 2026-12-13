@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Pets — class + loot prototype</title>
+  <style>
+    :root {
+      --bg: #17131f; --panel: #211a2c; --panel-2: #2a2238; --ink: #f4eef8;
+      --muted: #a89bb8; --faint: #756a84; --gold: #ffd66b;
+      --warrior: #ffb072; --rogue: #8ee6a8; --mage: #8fc7ff;
+      --common: #a89bb8; --rare: #8fc7ff; --epic: #d9a6ff;
+      --line: rgba(255,255,255,.09); --good: #8ee6a8; --bad: #ff8b9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); padding: 24px;
+      background: radial-gradient(circle at 18% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 900px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 3px; font-size: 27px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px;
+    }
+    .card.old { border-color: rgba(255,214,107,.28); }
+    .card h2 { margin: 0 0 1px; font-size: 17px; display: flex; align-items: baseline; gap: 7px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .power { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+    .power b { font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .item { margin-top: 8px; font-size: 12px; color: var(--muted); }
+    .item b { color: var(--ink); }
+    .item .rarity { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; }
+    .bar > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .25s ease; }
+    .barline { color: var(--faint); font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+      margin: 14px 0; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .chip.Warrior { background: rgba(255,176,114,.15); color: var(--warrior); }
+    .chip.Rogue { background: rgba(142,230,168,.13); color: var(--rogue); }
+    .chip.Mage { background: rgba(143,199,255,.13); color: var(--mage); }
+    .triangle { margin-left: auto; color: var(--faint); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+    .panel { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .panel h3 { margin: 0 0 4px; font-size: 14px; }
+    .panel p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .option {
+      text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 13px; transition: .15s ease;
+    }
+    .option:hover { border-color: rgba(255,255,255,.24); transform: translateY(-1px); }
+    .option .name { font-weight: 800; font-size: 16px; }
+    .option .gain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .option .nudge { color: var(--gold); font-size: 11px; margin-top: 4px; }
+    .option .beats { color: var(--faint); font-size: 11px; margin-top: 7px; }
+    .drop {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255,214,107,.08), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,214,107,.35);
+    }
+    .drop h3 { margin: 0 0 2px; font-size: 15px; }
+    .drop .effect { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .drop .compare { color: var(--faint); font-size: 11px; margin-top: 6px; }
+    .drop .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
+    button.primary, button.ghost {
+      border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button.primary { background: var(--gold); color: #211a2c; border: 0; }
+    button.primary:disabled { opacity: .35; cursor: default; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .note { color: var(--faint); font-size: 12px; }
+    .log {
+      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+      background: #120f18; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px; line-height: 1.65; max-height: 210px; overflow: auto;
+    }
+    .log div { white-space: pre-wrap; }
+    .win { color: var(--good); } .lose { color: var(--bad); } .gold { color: var(--gold); }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .grid, .options { grid-template-columns: 1fr; }
+      .triangle { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype · class + loot</div>
+  <h1>Vibe Pets — one pet, one class, one charm</h1>
+  <p class="lead">Three classes for identity, one item slot for excitement, one power number. Fight automatically, collect a charm, evolve the class, retire a champion, and beat your legacy.</p>
+
+  <div class="grid">
+    <section class="card" id="pet-card"></section>
+    <section class="card" id="rival-card"></section>
+  </div>
+
+  <section class="card old hidden" id="legacy-card" style="margin-top:12px"></section>
+
+  <div class="work" id="work-line"></div>
+
+  <section class="drop hidden" id="drop"></section>
+
+  <section class="panel hidden" id="evolution">
+    <h3>Evolution ready — choose a class</h3>
+    <p id="evo-sub"></p>
+    <div class="options" id="evo-options"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="next">Next meaningful turn</button>
+    <button class="ghost hidden" id="retire">Retire champion &amp; hatch</button>
+    <button class="ghost hidden" id="legacy">Fight your legacy</button>
+    <button class="ghost" id="reset">Reset</button>
+    <span class="note" id="hint">Warrior › Rogue › Mage › Warrior · Rogue wins ties · one charm slot</span>
+  </div>
+
+  <div class="log" id="log" aria-live="polite"></div>
+</main>
+
+<script>
+  const CLASSES = {
+    Warrior: { stat: 'STR', color: 'var(--warrior)', move: 'Cleave', beats: 'Rogue' },
+    Rogue: { stat: 'AGI', color: 'var(--rogue)', move: 'Backstab', beats: 'Mage' },
+    Mage: { stat: 'INT', color: 'var(--mage)', move: 'Arcane', beats: 'Warrior' },
+  };
+  const ORDER = ['Warrior', 'Rogue', 'Mage'];
+  const SPECIES = [
+    { name: 'Cinder', glyph: '🔥' }, { name: 'Bloop', glyph: '🫧' }, { name: 'Fern', glyph: '🌿' },
+    { name: 'Buzz', glyph: '🐝' }, { name: 'Comet', glyph: '🦄' }, { name: 'Prism', glyph: '💠' },
+  ];
+  const ITEMS = [
+    { name: 'Rusty Blade', glyph: '🗡', className: 'Warrior', effect: 'power', value: 1, rarity: 'common' },
+    { name: 'Quick Dagger', glyph: '🔪', className: 'Rogue', effect: 'power', value: 1, rarity: 'common' },
+    { name: 'Apprentice Staff', glyph: '🪄', className: 'Mage', effect: 'power', value: 1, rarity: 'common' },
+    { name: 'Iron Charm', glyph: '🛡', className: 'Warrior', effect: 'power', value: 2, rarity: 'rare' },
+    { name: 'Silver Fang', glyph: '🦷', className: 'Rogue', effect: 'power', value: 2, rarity: 'rare' },
+    { name: 'Moon Sigil', glyph: '🌙', className: 'Mage', effect: 'xp', value: 2, rarity: 'rare' },
+    { name: 'Ember Crown', glyph: '👑', className: 'Warrior', effect: 'power', value: 2, rarity: 'epic' },
+    { name: 'Shadow Cloak', glyph: '🧥', className: 'Rogue', effect: 'tie', value: 1, rarity: 'epic' },
+    { name: 'Arcane Orb', glyph: '🔮', className: 'Mage', effect: 'power', value: 2, rarity: 'epic' },
+  ];
+  const $ = (id) => document.getElementById(id);
+  let state;
+
+  function fresh() {
+    return {
+      pet: { species: SPECIES[0], className: 'Warrior', power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0, item: null },
+      lean: 'Warrior',
+      rival: null,
+      drop: null,
+      old: null,
+      log: [],
+      pending: false,
+      pity: 0,
+    };
+  }
+
+  function rng(n) { return Math.floor(Math.random() * n); }
+  function matches(pet) { return pet.item !== null && pet.item.className === pet.className; }
+  function powerOf(pet) { return pet.power + (matches(pet) && pet.item.effect === 'power' ? pet.item.value : 0); }
+  function xpBonus(pet) { return matches(pet) && pet.item.effect === 'xp' ? pet.item.value : 0; }
+  function tiePet(pet) { return pet.className === 'Rogue' || (matches(pet) && pet.item.effect === 'tie'); }
+  function effectText(item) {
+    if (item.effect === 'power') return `+${item.value} power`;
+    if (item.effect === 'xp') return `+${item.value} XP on wins`;
+    return 'wins ties';
+  }
+
+  function randomItem() {
+    const roll = Math.random();
+    const rarity = roll < 0.7 ? 'common' : roll < 0.95 ? 'rare' : 'epic';
+    const pool = ITEMS.filter((item) => item.rarity === rarity);
+    return { ...pool[rng(pool.length)] };
+  }
+
+  function battle(yourClass, yourPower, rivalClass, rivalPower, yourTie, rivalTie) {
+    const yourEdge = CLASSES[yourClass].beats === rivalClass ? 3 : 0;
+    const rivalEdge = CLASSES[rivalClass].beats === yourClass ? 3 : 0;
+    const yourTotal = yourPower + yourEdge;
+    const rivalTotal = rivalPower + rivalEdge;
+    let won;
+    if (yourTotal !== rivalTotal) won = yourTotal > rivalTotal;
+    else if (yourTie) won = true;
+    else if (rivalTie) won = false;
+    else won = false;
+    return { won, yourEdge, rivalEdge, yourTotal, rivalTotal };
+  }
+
+  function nextTurn() {
+    if (state.pending || state.drop !== null) return;
+    const pet = state.pet;
+    state.lean = ORDER[rng(3)];
+    const rivalClass = ORDER[rng(3)];
+    const rival = { species: SPECIES[rng(SPECIES.length)], className: rivalClass, power: 3 + pet.level * 2 + rng(2) };
+    state.rival = rival;
+
+    const yourPower = powerOf(pet) + (state.lean === pet.className ? 1 : 0);
+    const out = battle(pet.className, yourPower, rival.className, rival.power, tiePet(pet), rival.className === 'Rogue');
+    pet.xp += out.won ? 2 + xpBonus(pet) : 1;
+    if (out.won) pet.wins += 1; else pet.losses += 1;
+    state.pity = out.won ? state.pity + 1 : state.pity + 0;
+
+    const move = CLASSES[pet.className].move;
+    state.log.unshift(`${out.won ? '<span class="win">WIN</span>' : '<span class="lose">LOSS</span>'} ${pet.species.glyph} ${pet.className} ${move} ${out.yourTotal} vs ${rival.species.glyph} ${rival.className} ${out.rivalTotal} · +${out.won ? 2 + xpBonus(pet) : 1} XP`);
+
+    if (out.won && (Math.random() < 0.25 || state.pity >= 8)) {
+      state.drop = randomItem();
+      state.pity = 0;
+    } else if (!out.won && Math.random() < 0.05) {
+      state.drop = randomItem();
+      state.pity = 0;
+    }
+
+    if (pet.xp >= pet.threshold) state.pending = true;
+    render();
+  }
+
+  function equip() {
+    if (state.drop === null) return;
+    state.pet.item = state.drop;
+    state.log.unshift(`<span class="gold">✦ CHARM</span> ${state.drop.glyph} ${state.drop.name} equipped`);
+    state.drop = null;
+    render();
+  }
+
+  function discard() {
+    if (state.drop === null) return;
+    state.log.unshift(`<span class="lose">✧ DISCARD</span> ${state.drop.glyph} ${state.drop.name} left behind`);
+    state.drop = null;
+    render();
+  }
+
+  function evolve(className) {
+    if (!state.pending) return;
+    const cls = CLASSES[className];
+    const nudge = state.lean === className ? 1 : 0;
+    state.pet.power += 2 + nudge;
+    state.pet.className = className;
+    state.pet.xp -= state.pet.threshold;
+    state.pet.threshold += 2;
+    state.pet.level += 1;
+    state.pending = false;
+    state.log.unshift(`<span class="gold">✦ EVOLVED</span> ${state.pet.species.glyph} became ${className} · power +${2 + nudge}${nudge ? ' (work lean)' : ''}`);
+    render();
+  }
+
+  function retire() {
+    if (state.pet.level < 6 || state.pending || state.drop !== null) return;
+    const pet = state.pet;
+    state.old = {
+      name: `Champion ${pet.species.name}`,
+      species: pet.species,
+      className: pet.className,
+      power: powerOf(pet) + 1,
+      item: pet.item,
+      record: `${pet.wins}W / ${pet.losses}L`,
+    };
+    state.pet = { species: SPECIES[rng(SPECIES.length)], className: 'Warrior', power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0, item: null };
+    state.pending = false;
+    state.drop = null;
+    state.log.unshift(`<span class="gold">✦ LINEAGE</span> ${state.old.name} retired at power ${state.old.power}. A new ${state.pet.species.name} hatched.`);
+    render();
+  }
+
+  function fightLegacy() {
+    if (state.old === null || state.drop !== null) return;
+    const yourPower = powerOf(state.pet);
+    const out = battle(state.pet.className, yourPower, state.old.className, state.old.power, tiePet(state.pet), false);
+    if (out.won) {
+      state.log.unshift(`<span class="win">LEGACY BEATEN</span> ${out.yourTotal} vs ${out.rivalTotal} · the heirloom is yours`);
+      state.drop = state.old.item ? { ...state.old.item } : randomItem();
+    } else {
+      state.log.unshift(`<span class="lose">LEGACY HOLDS</span> ${out.yourTotal} vs ${out.rivalTotal}`);
+    }
+    render();
+  }
+
+  function render() {
+    const pet = state.pet;
+    const cls = CLASSES[pet.className];
+    const pct = Math.min(100, Math.round((pet.xp / pet.threshold) * 100));
+    $('pet-card').innerHTML = `
+      <h2>${pet.species.glyph} ${pet.species.name} <span class="sub">${pet.className}</span></h2>
+      <div class="sub">level ${pet.level} · ${pet.wins}W / ${pet.losses}L</div>
+      <div class="power"><b>${powerOf(pet)}</b><span>${cls.stat}</span></div>
+      <div class="item">${pet.item ? `${pet.item.glyph} <b>${pet.item.name}</b> <span class="rarity" style="color:var(--${pet.item.rarity})">${pet.item.rarity}</span> · ${pet.item.className} · ${effectText(pet.item)}${matches(pet) ? '' : ' · <span style="color:var(--faint)">not your class</span>'}` : 'No charm equipped'}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="barline"><span>${pet.xp} / ${pet.threshold} XP</span><span>${state.pending ? 'evolution ready' : 'next battle'}</span></div>
+    `;
+
+    if (state.rival === null) {
+      $('rival-card').innerHTML = `<h2>No rival yet</h2><div class="sub">Take a meaningful turn to meet one.</div>`;
+    } else {
+      const rival = state.rival;
+      $('rival-card').innerHTML = `
+        <h2>${rival.species.glyph} ${rival.species.name}</h2>
+        <div class="sub">${rival.className} · rival</div>
+        <div class="power"><b>${rival.power}</b><span>${CLASSES[rival.className].stat}</span></div>
+        <div class="item">${CLASSES[rival.className].move}</div>
+      `;
+    }
+
+    if (state.old === null) {
+      $('legacy-card').classList.add('hidden');
+    } else {
+      $('legacy-card').classList.remove('hidden');
+      $('legacy-card').innerHTML = `
+        <h2>${state.old.species.glyph} ${state.old.name}</h2>
+        <div class="sub">${state.old.className} · your legacy · ${state.old.record}</div>
+        <div class="power"><b>${state.old.power}</b><span>${CLASSES[state.old.className].stat}</span></div>
+        <div class="item">${state.old.item ? `${state.old.item.glyph} ${state.old.item.name} · ${state.old.item.className} · ${effectText(state.old.item)}` : 'No charm'}</div>
+      `;
+    }
+
+    const lean = state.lean;
+    $('work-line').innerHTML = `
+      <span>Your work leans <b>${lean}</b> this turn</span>
+      <span class="chip ${lean}">+1 power as ${lean}</span>
+      <span class="triangle">Warrior › Rogue › Mage › Warrior</span>
+    `;
+
+    $('drop').classList.toggle('hidden', state.drop === null);
+    if (state.drop === null) {
+      $('drop').innerHTML = '';
+    } else {
+      const current = pet.item;
+      $('drop').innerHTML = `
+        <h3>${state.drop.glyph} ${state.drop.name} <span class="rarity" style="color:var(--${state.drop.rarity})">${state.drop.rarity}</span></h3>
+        <div class="effect">${state.drop.className} · ${effectText(state.drop)}</div>
+        <div class="compare">${current ? `Current: ${current.glyph} ${current.name}` : 'Current: no charm'}${state.drop.className === pet.className ? '' : ' · switch class at evolution to use it'}</div>
+        <div class="actions">
+          <button class="primary" id="equip">Equip</button>
+          <button class="ghost" id="discard">Discard</button>
+        </div>
+      `;
+      $('equip').addEventListener('click', equip);
+      $('discard').addEventListener('click', discard);
+    }
+
+    $('evolution').classList.toggle('hidden', !state.pending);
+    if (state.pending) {
+      $('evo-sub').textContent = `Pick a class for level ${pet.level + 1}. The work lean adds +1 power to ${lean}.`;
+      $('evo-options').innerHTML = ORDER.map((name) => `
+        <button class="option" data-class="${name}">
+          <div class="name" style="color:${CLASSES[name].color}">${name}</div>
+          <div class="gain">${CLASSES[name].stat} · +2 power${lean === name ? ' +1' : ''}</div>
+          ${lean === name ? '<div class="nudge">+1 from your week</div>' : ''}
+          <div class="beats">beats ${CLASSES[name].beats}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-class]').forEach((button) => button.addEventListener('click', () => evolve(button.dataset.class)));
+    }
+
+    $('next').disabled = state.pending || state.drop !== null;
+    $('retire').classList.toggle('hidden', pet.level < 6);
+    $('legacy').classList.toggle('hidden', state.old === null);
+    $('log').innerHTML = state.log.slice(0, 9).map((line) => `<div>${line}</div>`).join('');
+  }
+
+  function reset() {
+    state = fresh();
+    render();
+  }
+
+  $('next').addEventListener('click', nextTurn);
+  $('retire').addEventListener('click', retire);
+  $('legacy').addEventListener('click', fightLegacy);
+  $('reset').addEventListener('click', reset);
+  reset();
+</script>
+</body>
+</html>

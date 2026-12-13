@@ -1,8 +1,8 @@
 {
-  "name": "vibe-pets",
-  "version": "0.2.1",
+  "name": "vibe-guild",
+  "version": "0.1.0",
   "private": true,
-  "description": "Vibe Pets for OpenCode: hatch little pets from the work you do.",
+  "description": "Vibe Guild for OpenCode: a class, a charm, and one autonomous battle per meaningful turn.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",

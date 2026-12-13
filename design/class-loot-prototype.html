@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Guild — class + procedural loot</title>
+  <style>
+    :root {
+      --bg: #17131f; --panel: #211a2c; --panel-2: #2a2238; --ink: #f4eef8;
+      --muted: #a89bb8; --faint: #756a84; --gold: #ffd66b;
+      --warrior: #ffb072; --rogue: #8ee6a8; --mage: #8fc7ff;
+      --common: #a89bb8; --rare: #8fc7ff; --epic: #d9a6ff;
+      --line: rgba(255,255,255,.09); --good: #8ee6a8; --bad: #ff8b9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); padding: 24px;
+      background: radial-gradient(circle at 18% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 860px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 3px; font-size: 27px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px;
+    }
+    .card h2 { margin: 0 0 1px; font-size: 18px; display: flex; align-items: baseline; gap: 7px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .power { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+    .power b { font-size: 32px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .item { margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .item b { color: var(--ink); }
+    .rarity { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; }
+    .bar > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .25s ease; }
+    .barline { color: var(--faint); font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+      margin: 14px 0; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .chip.Warrior { background: rgba(255,176,114,.15); color: var(--warrior); }
+    .chip.Rogue { background: rgba(142,230,168,.13); color: var(--rogue); }
+    .chip.Mage { background: rgba(143,199,255,.13); color: var(--mage); }
+    .triangle { margin-left: auto; color: var(--faint); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+    .panel { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .panel h3 { margin: 0 0 4px; font-size: 14px; }
+    .panel p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .option {
+      text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 13px; transition: .15s ease;
+    }
+    .option:hover { border-color: rgba(255,255,255,.24); transform: translateY(-1px); }
+    .option .name { font-weight: 800; font-size: 16px; }
+    .option .gain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .option .nudge { color: var(--gold); font-size: 11px; margin-top: 4px; }
+    .option .beats { color: var(--faint); font-size: 11px; margin-top: 7px; }
+    .drop {
+      margin-top: 14px; padding: 14px 16px; border-radius: 14px;
+      background: linear-gradient(160deg, rgba(255,214,107,.08), rgba(255,255,255,.02));
+      border: 1px solid rgba(255,214,107,.35);
+    }
+    .drop h3 { margin: 0 0 2px; font-size: 15px; }
+    .drop .effect { color: var(--muted); font-size: 13px; margin-top: 3px; }
+    .drop .compare { color: var(--faint); font-size: 11px; margin-top: 6px; }
+    .drop .actions { display: flex; gap: 8px; margin-top: 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; align-items: center; margin-top: 14px; }
+    button.primary, button.ghost { border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer; }
+    button.primary { background: var(--gold); color: #211a2c; border: 0; }
+    button.primary:disabled { opacity: .35; cursor: default; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .note { color: var(--faint); font-size: 12px; }
+    .log {
+      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+      background: #120f18; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px; line-height: 1.65; max-height: 220px; overflow: auto;
+    }
+    .log div { white-space: pre-wrap; }
+    .win { color: var(--good); } .lose { color: var(--bad); } .gold { color: var(--gold); }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .grid, .options { grid-template-columns: 1fr; }
+      .triangle { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype · Vibe Guild</div>
+  <h1>Vibe Guild — one class, one charm, random loot</h1>
+  <p class="lead">A tiny class-and-loot game for the work you already do. No pets, no retirement: you are a class with a power number and one charm slot. Fight automatically, level up, switch class to use the loot, and chase the next strange item.</p>
+
+  <div class="grid">
+    <section class="card" id="hero-card"></section>
+    <section class="card" id="rival-card"></section>
+  </div>
+
+  <div class="work" id="work-line"></div>
+
+  <section class="drop hidden" id="drop"></section>
+
+  <section class="panel hidden" id="levelup">
+    <h3>Level up — choose a class</h3>
+    <p id="level-sub"></p>
+    <div class="options" id="level-options"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="next">Next meaningful turn</button>
+    <button class="ghost" id="reset">Reset</button>
+    <span class="note">Warrior › Rogue › Mage › Warrior · Rogue wins ties · one charm slot</span>
+  </div>
+
+  <div class="log" id="log" aria-live="polite"></div>
+</main>
+
+<script>
+  const CLASSES = {
+    Warrior: { stat: 'STR', color: 'var(--warrior)', move: 'Cleave', beats: 'Rogue' },
+    Rogue: { stat: 'AGI', color: 'var(--rogue)', move: 'Backstab', beats: 'Mage' },
+    Mage: { stat: 'INT', color: 'var(--mage)', move: 'Arcane', beats: 'Warrior' },
+  };
+  const ORDER = ['Warrior', 'Rogue', 'Mage'];
+  const PREFIX = ['Rusty', 'Gleaming', 'Cracked', 'Ancient', 'Lucky', 'Vicious', 'Quiet', 'Radiant', 'Mossy', 'Stormy'];
+  const MATERIAL = ['Iron', 'Ember', 'Frost', 'Moss', 'Storm', 'Moon', 'Ash', 'Tide', 'Copper', 'Glass'];
+  const BASES = {
+    Warrior: ['Blade', 'Axe', 'Charm'],
+    Rogue: ['Dagger', 'Boots', 'Cloak'],
+    Mage: ['Staff', 'Orb', 'Ring'],
+  };
+  const SUFFIX = ['of Haste', 'of Grit', 'of the Fox', 'of Nine Lives', 'of the Ember', 'of the Tide', 'of Quiet Steps', 'of the Long Night'];
+  const $ = (id) => document.getElementById(id);
+  let state;
+
+  function fresh() {
+    return {
+      hero: { className: 'Warrior', power: 4, level: 0, xp: 0, threshold: 6, wins: 0, losses: 0, item: null },
+      lean: 'Warrior',
+      rival: null,
+      drop: null,
+      pending: false,
+      log: [],
+      pity: 0,
+    };
+  }
+
+  function rng(n) { return Math.floor(Math.random() * n); }
+  function matches(hero) { return hero.item !== null && hero.item.className === hero.className; }
+  function powerOf(hero) { return hero.power + (matches(hero) ? hero.item.power : 0); }
+  function xpBonus(hero) { return matches(hero) ? hero.item.xp : 0; }
+  function tieHero(hero) { return hero.className === 'Rogue' || (matches(hero) && hero.item.tie); }
+
+  function itemEffect(item) {
+    const parts = [];
+    if (item.power > 0) parts.push(`+${item.power} power`);
+    if (item.xp > 0) parts.push(`+${item.xp} XP on wins`);
+    if (item.tie) parts.push('wins ties');
+    return parts.join(' · ');
+  }
+
+  function randomItem() {
+    const className = ORDER[rng(3)];
+    const base = BASES[className][rng(BASES[className].length)];
+    const name = `${PREFIX[rng(PREFIX.length)]} ${MATERIAL[rng(MATERIAL.length)]} ${base} ${SUFFIX[rng(SUFFIX.length)]}`;
+    const roll = Math.random();
+    const rarity = roll < 0.7 ? 'common' : roll < 0.95 ? 'rare' : 'epic';
+    let power = 0;
+    let xp = 0;
+    let tie = false;
+
+    if (rarity === 'common') {
+      const pick = rng(3);
+      if (pick === 0) power = 1;
+      else if (pick === 1) xp = 1;
+      else tie = true;
+    } else if (rarity === 'rare') {
+      const pick = rng(3);
+      if (pick === 0) power = 2;
+      else if (pick === 1) xp = 2;
+      else { power = 1; tie = true; }
+    } else {
+      const pick = rng(3);
+      if (pick === 0) { power = 2; xp = 1; }
+      else if (pick === 1) { power = 2; tie = true; }
+      else { xp = 2; tie = true; }
+    }
+
+    return { name, className, rarity, power, xp, tie };
+  }
+
+  function battle(aClass, aPower, bClass, bPower, aTie, bTie) {
+    const aEdge = CLASSES[aClass].beats === bClass ? 3 : 0;
+    const bEdge = CLASSES[bClass].beats === aClass ? 3 : 0;
+    const at = aPower + aEdge;
+    const bt = bPower + bEdge;
+    let won;
+    if (at !== bt) won = at > bt;
+    else if (aTie) won = true;
+    else if (bTie) won = false;
+    else won = false;
+    return { won, at, bt };
+  }
+
+  function nextTurn() {
+    if (state.pending || state.drop !== null) return;
+    const hero = state.hero;
+    state.lean = ORDER[rng(3)];
+    const rivalClass = ORDER[rng(3)];
+    state.rival = { className: rivalClass, power: 4 + hero.level * 2 + rng(2) };
+
+    const out = battle(hero.className, powerOf(hero) + (state.lean === hero.className ? 1 : 0), rivalClass, state.rival.power, tieHero(hero), rivalClass === 'Rogue');
+    const gained = out.won ? 2 + xpBonus(hero) : 1;
+    hero.xp += gained;
+    if (out.won) { hero.wins += 1; state.pity += 1; } else { hero.losses += 1; }
+    state.log.unshift(`${out.won ? '<span class="win">WIN</span>' : '<span class="lose">LOSS</span>'} ${hero.className} ${CLASSES[hero.className].move} ${out.at} vs ${rivalClass} ${CLASSES[rivalClass].move} ${out.bt} · +${gained} XP`);
+
+    if (out.won && (Math.random() < 0.2 || state.pity >= 8)) {
+      state.drop = randomItem();
+      state.pity = 0;
+    } else if (!out.won && Math.random() < 0.05) {
+      state.drop = randomItem();
+      state.pity = 0;
+    }
+
+    if (hero.xp >= hero.threshold) state.pending = true;
+    render();
+  }
+
+  function equip() {
+    if (state.drop === null) return;
+    state.hero.item = state.drop;
+    state.log.unshift(`<span class="gold">✦ CHARM</span> ${state.drop.name} equipped`);
+    state.drop = null;
+    render();
+  }
+
+  function discard() {
+    if (state.drop === null) return;
+    state.log.unshift(`<span class="muted">✧ DISCARD</span> ${state.drop.name}`);
+    state.drop = null;
+    render();
+  }
+
+  function levelUp(className) {
+    if (!state.pending) return;
+    const nudge = state.lean === className ? 1 : 0;
+    state.hero.className = className;
+    state.hero.power += 2 + nudge;
+    state.hero.level += 1;
+    state.hero.xp -= state.hero.threshold;
+    state.hero.threshold += 2;
+    state.pending = false;
+    state.log.unshift(`<span class="gold">✦ LEVEL ${state.hero.level}</span> ${className} · power +${2 + nudge}${nudge ? ' (work lean)' : ''}`);
+    render();
+  }
+
+  function render() {
+    const hero = state.hero;
+    const pct = Math.min(100, Math.round((hero.xp / hero.threshold) * 100));
+    $('hero-card').innerHTML = `
+      <h2 style="color:${CLASSES[hero.className].color}">${hero.className}</h2>
+      <div class="sub">level ${hero.level} · ${hero.wins}W / ${hero.losses}L</div>
+      <div class="power"><b>${powerOf(hero)}</b><span>${CLASSES[hero.className].stat}</span></div>
+      <div class="item">${hero.item ? `${hero.item.name}<br><span class="rarity" style="color:var(--${hero.item.rarity})">${hero.item.rarity}</span> · ${hero.item.className} · ${itemEffect(hero.item)}${matches(hero) ? '' : ' · <span style="color:var(--faint)">not your class</span>'}` : 'No charm equipped'}</div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="barline"><span>${hero.xp} / ${hero.threshold} XP</span><span>${state.pending ? 'level up' : 'next battle'}</span></div>
+    `;
+
+    if (state.rival === null) {
+      $('rival-card').innerHTML = `<h2>No rival yet</h2><div class="sub">Take a meaningful turn to meet one.</div>`;
+    } else {
+      const rival = state.rival;
+      $('rival-card').innerHTML = `
+        <h2 style="color:${CLASSES[rival.className].color}">${rival.className}</h2>
+        <div class="sub">rival</div>
+        <div class="power"><b>${rival.power}</b><span>${CLASSES[rival.className].stat}</span></div>
+        <div class="item">${CLASSES[rival.className].move}</div>
+      `;
+    }
+
+    $('work-line').innerHTML = `
+      <span>Your work leans <b>${state.lean}</b> this turn</span>
+      <span class="chip ${state.lean}">+1 power as ${state.lean}</span>
+      <span class="triangle">Warrior › Rogue › Mage › Warrior</span>
+    `;
+
+    $('drop').classList.toggle('hidden', state.drop === null);
+    if (state.drop === null) {
+      $('drop').innerHTML = '';
+    } else {
+      const current = hero.item;
+      $('drop').innerHTML = `
+        <h3>${state.drop.name}</h3>
+        <div class="effect"><span class="rarity" style="color:var(--${state.drop.rarity})">${state.drop.rarity}</span> · ${state.drop.className} · ${itemEffect(state.drop)}</div>
+        <div class="compare">${current ? `Current: ${current.name}` : 'Current: no charm'}${state.drop.className === hero.className ? '' : ' · switch class at level up to use it'}</div>
+        <div class="actions">
+          <button class="primary" id="equip">Equip</button>
+          <button class="ghost" id="discard">Discard</button>
+        </div>
+      `;
+      $('equip').addEventListener('click', equip);
+      $('discard').addEventListener('click', discard);
+    }
+
+    $('levelup').classList.toggle('hidden', !state.pending);
+    if (state.pending) {
+      $('level-sub').textContent = `Pick a class for level ${hero.level + 1}. The work lean adds +1 power to ${state.lean}.`;
+      $('level-options').innerHTML = ORDER.map((name) => `
+        <button class="option" data-class="${name}">
+          <div class="name" style="color:${CLASSES[name].color}">${name}</div>
+          <div class="gain">${CLASSES[name].stat} · +2 power${state.lean === name ? ' +1' : ''}</div>
+          ${state.lean === name ? '<div class="nudge">+1 from your week</div>' : ''}
+          <div class="beats">beats ${CLASSES[name].beats}</div>
+        </button>
+      `).join('');
+      document.querySelectorAll('[data-class]').forEach((button) => button.addEventListener('click', () => levelUp(button.dataset.class)));
+    }
+
+    $('next').disabled = state.pending || state.drop !== null;
+    $('log').innerHTML = state.log.slice(0, 10).map((line) => `<div>${line}</div>`).join('');
+  }
+
+  function reset() {
+    state = fresh();
+    render();
+  }
+
+  $('next').addEventListener('click', nextTurn);
+  $('reset').addEventListener('click', reset);
+  reset();
+</script>
+</body>
+</html>

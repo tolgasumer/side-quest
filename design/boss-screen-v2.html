@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Pets — evolution choice v2</title>
+  <style>
+    :root {
+      --bg: #17131f;
+      --panel: #211a2c;
+      --panel-2: #2a2238;
+      --ink: #f4eef8;
+      --muted: #a89bb8;
+      --faint: #756a84;
+      --gold: #ffd66b;
+      --guardian: #ffb072;
+      --scout: #8ee6a8;
+      --scholar: #8fc7ff;
+      --line: rgba(255,255,255,.09);
+      --good: #8ee6a8;
+      --bad: #ff8b9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at 20% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      color: var(--ink);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 26px;
+    }
+    main { max-width: 880px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 4px; font-size: 27px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 20px; max-width: 68ch; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 14px 16px;
+    }
+    .card.old { border-color: rgba(255,214,107,.28); }
+    .card h2 { margin: 0 0 1px; font-size: 17px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .power { display: flex; align-items: baseline; gap: 8px; margin-top: 10px; }
+    .power b { font-size: 30px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .mini { color: var(--faint); font-size: 11px; margin-top: 4px; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
+      margin: 16px 0; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .chip.guardian { background: rgba(255,176,114,.15); color: var(--guardian); }
+    .triangle { margin-left: auto; color: var(--faint); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; }
+    .option {
+      text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 13px; padding: 13px 14px; transition: .15s ease;
+    }
+    .option:hover { border-color: rgba(255,255,255,.24); transform: translateY(-1px); }
+    .option[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255,214,107,.22); }
+    .option .name { font-weight: 800; font-size: 16px; display: flex; align-items: baseline; gap: 7px; }
+    .option .glyph { font-size: 18px; }
+    .option .gain { color: var(--muted); font-size: 12px; margin-top: 3px; }
+    .option .nudge { color: var(--guardian); font-size: 11px; margin-top: 4px; }
+    .option .beats { color: var(--faint); font-size: 11px; margin-top: 8px; }
+    .result {
+      margin-top: 14px; padding: 13px 15px; border-radius: 13px;
+      background: #120f18; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 13px; line-height: 1.6; white-space: pre-wrap;
+    }
+    .result.hidden { display: none; }
+    .actions { margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; font: inherit; cursor: pointer; }
+    .note { color: var(--faint); font-size: 12px; }
+    .win { color: var(--good); }
+    .lose { color: var(--bad); }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .row, .options { grid-template-columns: 1fr; }
+      .triangle { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype v2 · simpler</div>
+  <h1>Evolution 6 — choose a path</h1>
+  <p class="lead">Three familiar stats, three classes, one comparison. Your work leans Warrior; the retired card is a Mage. Follow the work, or pick the counter.</p>
+
+  <div class="row">
+    <section class="card">
+      <h2>Cinder</h2>
+      <div class="sub">Fire · Warrior · evolution 5</div>
+      <div class="power"><b>10</b><span>STR</span></div>
+      <div class="mini">STR 10 · AGI 10 · INT 8</div>
+    </section>
+    <section class="card old">
+      <h2>Retired Cinder</h2>
+      <div class="sub">Mage · the card to beat · W 14 / L 6</div>
+      <div class="power"><b>12</b><span>INT</span></div>
+      <div class="mini">STR 9 · AGI 8 · INT 12</div>
+    </section>
+  </div>
+
+  <div class="work">
+    <span>Your week: <b>14 commits · 3 edits · 1 test</b></span>
+    <span class="chip guardian">leans Warrior</span>
+    <span class="triangle">Warrior › Rogue › Mage › Warrior</span>
+  </div>
+
+  <div class="options" id="options"></div>
+
+  <div class="result hidden" id="result"></div>
+
+  <div class="actions">
+    <button class="ghost" id="reset">Try another path</button>
+    <span class="note">Same class: higher power wins. Ties go to the old card.</span>
+  </div>
+
+  <p class="note">The question: is one class choice enough? Does the work nudge on Warrior make the counter feel like a real decision, or does the triangle make it too obvious?</p>
+</main>
+
+<script>
+  const your = { name: 'Cinder', str: 10, agi: 10, int: 8 };
+  const old = { name: 'Retired Cinder', className: 'Mage', stat: 'INT', power: 12 };
+  const classes = [
+    { id: 'guardian', name: 'Warrior', glyph: '🛡', stat: 'STR', key: 'str', value: 12, nudge: true, beats: 'Rogue', color: 'var(--guardian)' },
+    { id: 'scout', name: 'Rogue', glyph: '🏹', stat: 'AGI', key: 'agi', value: 12, nudge: false, beats: 'Mage', color: 'var(--scout)' },
+    { id: 'scholar', name: 'Mage', glyph: '📖', stat: 'INT', key: 'int', value: 10, nudge: false, beats: 'Warrior', color: 'var(--scholar)' },
+  ];
+  const order = ['Warrior', 'Rogue', 'Mage'];
+  const $ = (id) => document.getElementById(id);
+
+  function beats(a, b) {
+    const ai = order.indexOf(a);
+    const bi = order.indexOf(b);
+    return (ai + 1) % 3 === bi;
+  }
+
+  function render() {
+    $('options').innerHTML = classes.map((c) => `
+      <button class="option" data-id="${c.id}" aria-pressed="false">
+        <div class="name" style="color:${c.color}"><span class="glyph">${c.glyph}</span>${c.name}</div>
+        <div class="gain">${c.stat} ${c.value}</div>
+        ${c.nudge ? '<div class="nudge">+1 from your week</div>' : ''}
+        <div class="beats">beats ${c.beats}</div>
+      </button>
+    `).join('');
+    document.querySelectorAll('.option').forEach((button) => button.addEventListener('click', () => choose(button.dataset.id)));
+    $('reset').addEventListener('click', reset);
+  }
+
+  function choose(id) {
+    const picked = classes.find((c) => c.id === id);
+    const power = picked.value + (picked.nudge ? 1 : 0);
+    const yourClass = picked.name;
+    const oldClass = old.className;
+    const yourEdge = beats(yourClass, oldClass);
+    const oldEdge = beats(oldClass, yourClass);
+    const yourTotal = power + (yourEdge ? 3 : 0);
+    const oldTotal = old.power + (oldEdge ? 3 : 0);
+    const won = yourTotal > oldTotal || (yourTotal === oldTotal && false);
+
+    document.querySelectorAll('.option').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.id === id)));
+
+    const lines = [
+      `⚔ Cinder (${yourClass} · ${picked.stat} ${power}) vs ${old.name} (${oldClass} · ${old.stat} ${old.power})`,
+    ];
+    if (yourEdge) lines.push(`${yourClass} beats ${oldClass}: +3 for Cinder.`);
+    else if (oldEdge) lines.push(`${oldClass} beats ${yourClass}: +3 for the old card.`);
+    else lines.push(`Same class: no class edge.`);
+    lines.push(`${yourTotal} vs ${oldTotal}`);
+    lines.push('');
+    lines.push(won ? '<span class="win">Cinder wins. The lineage continues.</span>' : '<span class="lose">The old card holds. Try the counter.</span>');
+
+    $('result').innerHTML = lines.join('\n');
+    $('result').classList.remove('hidden');
+    $('result').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function reset() {
+    document.querySelectorAll('.option').forEach((button) => button.setAttribute('aria-pressed', 'false'));
+    $('result').classList.add('hidden');
+    $('result').innerHTML = '';
+  }
+
+  render();
+</script>
+</body>
+</html>

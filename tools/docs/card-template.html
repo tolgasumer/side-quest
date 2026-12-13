@@ -3,378 +3,179 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Pets — a field card</title>
-  <meta name="description" content="A small pet hatched from real work. A postcard from Vibe Pets.">
-  <meta property="og:title" content="A Vibe Pets field card">
-  <meta property="og:description" content="A small pet hatched from real work. Make your own in Claude Code or OpenCode.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/icon.png">
-  <meta name="twitter:card" content="summary_large_image">
+  <title>Vibe Guild — a field card</title>
+  <meta property="og:title" content="A Vibe Guild field card">
+  <meta property="og:description" content="A class, a charm, and a record from the work that made it.">
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0b10;
-      --panel: #15151d;
-      --panel-2: #1c1b25;
-      --line: rgba(255,255,255,.10);
-      --text: #f3eef0;
-      --muted: #a99ea6;
-      --faint: #7f7481;
-      --cyan: #6fd3f2;
+      --bg: #17131f;
+      --panel: #211a2c;
+      --panel-2: #2a2238;
+      --ink: #f4eef8;
+      --muted: #a89bb8;
+      --faint: #756a84;
       --gold: #ffd66b;
-      --green: #8ee6a8;
-      --violet: #f0a6ff;
-      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+      --warrior: #ffb072;
+      --rogue: #8ee6a8;
+      --mage: #8fc7ff;
+      --line: rgba(255,255,255,.09);
     }
     * { box-sizing: border-box; }
-    [hidden] { display: none !important; }
     body {
       margin: 0;
       min-height: 100vh;
-      background:
-        radial-gradient(circle at 18% 0%, rgba(111,211,242,.14), transparent 32rem),
-        radial-gradient(circle at 88% 12%, rgba(255,214,107,.10), transparent 30rem),
-        var(--bg);
-      color: var(--text);
-      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, Segoe UI, sans-serif;
+      background: radial-gradient(circle at 18% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      color: var(--ink);
+      font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      padding: 28px;
     }
-    main { width: min(760px, calc(100% - 28px)); margin: 0 auto; padding: 26px 0 48px; }
-    a { color: var(--cyan); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-    .brand { display: flex; align-items: center; gap: 12px; margin-bottom: 22px; }
-    .brand img { width: 44px; height: 44px; border-radius: 11px; image-rendering: pixelated; }
-    .brand strong { display: block; font-size: 17px; letter-spacing: .01em; }
-    .brand span { display: block; color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-    .brand .spacer { flex: 1; }
-    .brand .make { font-size: 12px; color: var(--muted); }
+    main { max-width: 760px; margin: 0 auto; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
+    .brand img { width: 44px; height: 44px; border-radius: 12px; }
+    .brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
+    .brand span { display: block; color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     .card {
-      position: relative;
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
       border: 1px solid var(--line);
       border-radius: 20px;
-      background: linear-gradient(160deg, rgba(255,255,255,.055), rgba(255,255,255,.015) 55%, rgba(0,0,0,.08));
-      box-shadow: 0 24px 80px rgba(0,0,0,.38);
-      padding: 24px;
-      overflow: hidden;
+      padding: 22px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.32);
     }
-    .card::before {
-      content: "";
-      position: absolute;
-      inset: -30% -10% auto;
-      height: 60%;
-      background: radial-gradient(circle at 50% 0%, rgba(111,211,242,.16), transparent 70%);
-      pointer-events: none;
-    }
-    .pet { position: relative; display: flex; gap: 22px; align-items: center; }
-    .glyph {
+    .top { display: flex; gap: 16px; align-items: center; }
+    .sigil {
+      width: 82px; height: 82px; border-radius: 20px; display: grid; place-items: center;
+      font-size: 40px; background: rgba(255,255,255,.04); border: 1px solid var(--line);
       flex: 0 0 auto;
-      width: 132px;
-      height: 132px;
-      display: grid;
-      place-items: center;
-      border-radius: 22px;
-      border: 1px solid rgba(111,211,242,.30);
-      background: radial-gradient(circle at 50% 38%, rgba(111,211,242,.20), rgba(255,255,255,.02) 70%);
-      font-size: 74px;
-      line-height: 1;
-      text-shadow: 0 10px 30px rgba(0,0,0,.35);
-      overflow: hidden;
     }
-    .glyph .sprite {
-      display: grid;
-      grid-template-columns: repeat(16, 1fr);
-      grid-template-rows: repeat(16, 1fr);
-      width: 100%;
-      height: 100%;
-    }
-    .glyph .sprite span { display: block; }
-    @keyframes vp-sprite {
-      from { opacity: 0; transform: scale(.96); }
-      to { opacity: 1; transform: none; }
-    }
-    .glyph .sprite { animation: vp-sprite .35s ease-out both; }
-    @media (prefers-reduced-motion: reduce) {
-      .glyph .sprite { animation: none !important; }
-    }
-    h1 { margin: 0 0 4px; font-size: clamp(24px, 4vw, 36px); line-height: 1.12; letter-spacing: -.02em; }
-    .line { margin: 0; color: var(--muted); font-size: 13px; }
-    .line .rarity { font-weight: 650; }
-    .stars { margin: 7px 0 0; color: var(--gold); font-size: 18px; letter-spacing: .12em; }
-    .flavor { margin: 10px 0 0; color: var(--muted); font-size: 14px; max-width: 46ch; }
-    .facts {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px;
-      margin: 22px 0 0;
-      padding-top: 18px;
-      border-top: 1px solid var(--line);
-    }
-    .facts div { min-width: 0; }
-    .facts dt { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
-    .facts dd { margin: 3px 0 0; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .work { margin: 14px 0 0; color: var(--faint); font-size: 12px; font-family: var(--mono); }
-    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 20px; }
-    button {
-      appearance: none;
-      border: 1px solid rgba(111,211,242,.55);
-      background: rgba(111,211,242,.14);
-      color: #eafcff;
-      border-radius: 999px;
-      padding: 8px 14px;
-      font: inherit;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    button:hover { background: rgba(111,211,242,.22); }
-    button.ghost { border-color: var(--line); background: transparent; color: var(--text); }
-    button.ghost:hover { background: rgba(255,255,255,.06); }
-    .copy-state { color: var(--green); font-size: 12px; min-height: 1.2em; }
-    .install {
-      margin-top: 18px;
-      border: 1px solid var(--line);
-      border-radius: 16px;
-      background: rgba(255,255,255,.025);
-      padding: 18px 20px;
-    }
-    .install h2 { margin: 0 0 6px; font-size: 15px; }
-    .install p { margin: 0 0 10px; color: var(--muted); font-size: 13px; }
-    pre {
-      margin: 0;
-      padding: 12px 14px;
-      border-radius: 10px;
-      background: #0b0b10;
-      border: 1px solid var(--line);
-      color: #dce8ee;
-      font-family: var(--mono);
-      font-size: 12px;
-      line-height: 1.55;
-      overflow-x: auto;
-    }
-    .empty { text-align: center; padding: 44px 24px; }
-    .empty .glyph { margin: 0 auto 16px; width: 96px; height: 96px; font-size: 52px; }
-    .empty h1 { font-size: 26px; }
-    .empty p { color: var(--muted); max-width: 46ch; margin: 8px auto 0; }
-    footer { margin-top: 22px; color: var(--faint); font-size: 12px; text-align: center; }
-    footer a { color: var(--muted); }
-    @media (max-width: 620px) {
-      .pet { flex-direction: column; text-align: center; }
-      .glyph { width: 112px; height: 112px; font-size: 62px; }
-      .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .flavor { margin-left: auto; margin-right: auto; }
-      .actions { justify-content: center; }
+    .title { min-width: 0; }
+    .title h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
+    .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+    .rule { height: 1px; background: var(--line); margin: 18px 0; }
+    .power { display: flex; align-items: baseline; gap: 9px; }
+    .power b { font-size: 46px; letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+    .rows { display: grid; gap: 8px; margin-top: 14px; }
+    .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
+    .row span:first-child { color: var(--faint); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
+    .row span:last-child { text-align: right; }
+    .charm { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .charm .name { font-weight: 700; }
+    .charm .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .footer { color: var(--faint); font-size: 12px; margin-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .empty { text-align: center; padding: 30px 10px; }
+    .empty h1 { font-size: 26px; margin: 0 0 6px; }
+    .empty p { color: var(--muted); margin: 0; }
+    .make { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .make h2 { margin: 0 0 4px; font-size: 14px; }
+    .make p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
+    a { color: var(--gold); }
+    .hidden { display: none !important; }
+    @media (max-width: 540px) {
+      body { padding: 16px; }
+      .title h1 { font-size: 24px; }
+      .sigil { width: 64px; height: 64px; font-size: 30px; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header class="brand">
-      <img id="icon" alt="Vibe Pets icon">
-      <div><strong>Vibe Pets</strong><span>a field card</span></div>
-      <span class="spacer"></span>
-      <a class="make" href="https://github.com/tolgasumer/vibe-pets">make your own</a>
-    </header>
+<main>
+  <div class="brand">
+    <img src="icon.png" alt="">
+    <div><b>Vibe Guild</b><span>a field card</span></div>
+  </div>
 
-    <section class="card" id="card" hidden>
-      <div class="pet">
-        <div class="glyph" id="glyph"><div class="sprite" id="sprite"></div></div>
-        <div>
-          <h1 id="title">A pet</h1>
-          <p class="line"><span class="rarity" id="rarity"></span> · <span id="type"></span></p>
-          <p class="stars" id="stars"></p>
-          <p class="flavor" id="flavor"></p>
-        </div>
+  <section class="card" id="card" hidden>
+    <div class="top">
+      <div class="sigil" id="sigil">⚔</div>
+      <div class="title">
+        <h1 id="title">A class</h1>
+        <div class="sub" id="sub">The work that made it.</div>
       </div>
-      <dl class="facts">
-        <div><dt>Rank</dt><dd id="rank">—</dd></div>
-        <div><dt>Hatches</dt><dd id="hatches">—</dd></div>
-        <div><dt>Project</dt><dd id="project">—</dd></div>
-        <div><dt>Keeper</dt><dd id="keeper">—</dd></div>
-      </dl>
-      <p class="work" id="work"></p>
-      <div class="actions">
-        <button id="copy-visit">Copy visit code</button>
-        <button class="ghost" id="copy-link">Copy link</button>
-        <span class="copy-state" id="copy-state"></span>
-      </div>
-    </section>
+    </div>
+    <div class="rule"></div>
+    <div class="power"><b id="power">0</b><span>Power</span></div>
+    <div class="rows">
+      <div class="row"><span>Record</span><span id="record">0W / 0L</span></div>
+      <div class="row"><span>Keeper</span><span id="keeper">You</span></div>
+      <div class="row"><span>Project</span><span id="project">—</span></div>
+    </div>
+    <div class="charm" id="charm"></div>
+    <div class="footer"><span id="classline">Vibe Guild</span><span>the link carries the card; the plugin never calls the network</span></div>
+  </section>
 
-    <section class="card empty" id="empty" hidden>
-      <div class="glyph">🥚</div>
-      <h1>No postcard in this link.</h1>
-      <p>Cards carry their pet in the URL. This one is missing or damaged, but you can still make your own from the work you already do.</p>
-    </section>
+  <section class="empty" id="empty" hidden>
+    <h1>No card in this link.</h1>
+    <p>Open the share link that `/card --link` printed.</p>
+  </section>
 
-    <section class="install">
-      <h2>Make your own</h2>
-      <p>Vibe Pets runs inside Claude Code and OpenCode. Every edit, passing test and commit fills one egg. No model calls, no tokens spent on play.</p>
-      <pre><code>/plugin marketplace add tolgasumer/vibe-pets
-/plugin install vibe-pets@vibe-pets-market</code></pre>
-    </section>
+  <section class="make">
+    <h2>Make your own</h2>
+    <p>Vibe Guild runs inside Claude Code and OpenCode. Every meaningful turn fights one battle; wins grow a class; elites drop real charms.</p>
+    <pre>/plugin marketplace add tolgasumer/vibe-guild
+/plugin install vibe-guild@vibe-guild-market</pre>
+  </section>
 
-    <footer>
-      <a href="https://github.com/tolgasumer/vibe-pets">source on GitHub</a>
-      · <a href="https://tolgasumer.github.io/vibe-pets/">living docs</a>
-      · the link carries the card; the plugin never calls the network
-    </footer>
-  </main>
+  <div class="footer">
+    <a href="https://github.com/tolgasumer/vibe-guild">source on GitHub</a>
+    <a href="https://tolgasumer.github.io/vibe-guild/">living docs</a>
+  </div>
+</main>
 
-  <script id="vibe-pets-card-data" type="application/json">__VIBE_PETS_CARD_DATA__</script>
-  <script>
-    const data = JSON.parse(document.getElementById("vibe-pets-card-data").textContent);
-    const species = new Map((data.species || []).map(entry => [entry.id, entry]));
-    const icon = document.getElementById("icon");
-    if (data.icon) icon.src = data.icon;
+<script>
+  const CLASSES = {
+    Warrior: { glyph: '🛡', color: 'var(--warrior)', move: 'Cleave', beats: 'Rogue' },
+    Rogue: { glyph: '🏹', color: 'var(--rogue)', move: 'Backstab', beats: 'Mage' },
+    Mage: { glyph: '📖', color: 'var(--mage)', move: 'Arcane', beats: 'Warrior' },
+  };
+  const $ = id => document.getElementById(id);
+  const code = (new URLSearchParams(location.search).get('d') || '').trim();
 
-    const params = new URLSearchParams(location.search);
-    const code = (params.get("d") || "").trim();
+  function decode(text) {
+    if (text === '') return null;
 
-    function decode(code) {
-      if (code === "") return null;
-
-      try {
-        const padded = code.replace(/-/g, "+").replace(/_/g, "/") + "=".repeat((4 - (code.length % 4)) % 4);
-        const raw = atob(padded);
-        const bytes = Uint8Array.from(raw, glyph => glyph.charCodeAt(0));
-        const value = JSON.parse(new TextDecoder().decode(bytes));
-
-        if (value.v !== 1) return null;
-        if (typeof value.s !== "string" || typeof value.t !== "string") return null;
-        if (!data.species.some(entry => entry.id === value.s)) return null;
-
-        return value;
-      } catch {
-        return null;
-      }
+    try {
+      const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
+      const bytes = Uint8Array.from(atob(padded), char => char.charCodeAt(0));
+      return JSON.parse(new TextDecoder().decode(bytes));
+    } catch {
+      return null;
     }
+  }
 
-    function rankOf(hatches) {
-      const steps = [[100, "Vibe Legend"], [50, "Zookeeper"], [25, "Collector"], [10, "Field Keeper"], [0, "New Keeper"]];
-      const count = Math.max(0, Math.floor(Number(hatches) || 0));
-      const level = Math.max(1, Math.min(100, count));
-      const found = steps.find(([at]) => count >= at) || steps[steps.length - 1];
+  const card = decode(code);
 
-      return { name: found[1], level };
-    }
+  if (card === null || card.v !== 1 || !(card.cls in CLASSES)) {
+    $('empty').hidden = false;
+  } else {
+    const meta = CLASSES[card.cls];
+    $('card').hidden = false;
+    document.title = `${card.cls} · Lv.${card.lvl} · Vibe Guild`;
+    $('sigil').textContent = meta.glyph;
+    $('sigil').style.color = meta.color;
+    $('title').textContent = `${card.cls} · Lv.${card.lvl}`;
+    $('sub').textContent = `${meta.move} · beats ${meta.beats}`;
+    $('power').textContent = String(card.pwr ?? 0);
+    $('power').style.color = meta.color;
+    $('record').textContent = `${card.w ?? 0}W / ${card.l ?? 0}L`;
+    $('keeper').textContent = card.k || 'You';
+    $('project').textContent = card.p || '—';
+    $('classline').textContent = `${card.cls} · ${meta.move}`;
 
-    function starsOf(stars) {
-      const filled = Math.min(3, Math.max(0, Math.floor(Number(stars) || 0)));
-      return "★".repeat(filled) + "☆".repeat(3 - filled);
-    }
-
-    const INDEX_CHARS = "123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-    function luminanceOf(hex) {
-      const r = parseInt(hex.slice(1, 3), 16) / 255;
-      const g = parseInt(hex.slice(3, 5), 16) / 255;
-      const b = parseInt(hex.slice(5, 7), 16) / 255;
-      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-    }
-
-    function stagePaletteOf(tile, affinity, stage) {
-      if (stage === 1) return tile.palette;
-      const ramp = data.stagePalettes && data.stagePalettes[affinity] && data.stagePalettes[affinity][stage];
-      if (!ramp) return tile.palette;
-      const unique = [...new Set(tile.palette)].sort((left, right) => luminanceOf(left) - luminanceOf(right));
-      const colors = new Map();
-      unique.forEach((color, index) => {
-        const at = unique.length === 1 ? 0 : Math.round((index / (unique.length - 1)) * (ramp.length - 1));
-        colors.set(color, ramp[at] || color);
-      });
-      return tile.palette.map((color) => colors.get(color) || color);
-    }
-
-    function renderSprite(entry, stage) {
-      const glyph = document.getElementById("glyph");
-      const sprite = document.getElementById("sprite");
-      const tile = data.tileSprites && data.tileSprites[entry.id];
-
-      if (!tile || !sprite) {
-        glyph.textContent = entry.glyph;
-        return;
-      }
-
-      const palette = stagePaletteOf(tile, entry.affinity, stage);
-      const cells = [];
-
-      for (let y = 0; y < 16; y += 1) {
-        for (let x = 0; x < 16; x += 1) {
-          const glyphChar = (tile.rows[y] || "")[x] || ".";
-          const index = INDEX_CHARS.indexOf(glyphChar);
-          const color = glyphChar === "." || index < 0 ? null : palette[index] || null;
-          cells.push('<span style="background:' + (color || "transparent") + '"></span>');
-        }
-      }
-
-      sprite.innerHTML = cells.join("");
-    }
-
-    function render(card) {
-      const entry = data.species.find(candidate => candidate.id === card.s);
-      const rarity = (data.rarityLabels && data.rarityLabels[entry.rarity]) || entry.rarity;
-      const type = (data.affinityLabels && data.affinityLabels[entry.affinity]) || entry.affinity;
-      const rank = rankOf(card.h);
-      const title = card.t;
-      const stage = card.st >= 3 ? "radiant" : card.st === 2 ? "grown" : "";
-      const stageNumber = card.st >= 3 ? 3 : card.st === 2 ? 2 : 1;
-      const flavor =
-        card.st >= 3 ? entry.radiantFlavor || entry.flavor : card.st === 2 ? entry.grownFlavor || entry.flavor : entry.flavor;
-
-      document.title = title + " · Vibe Pets";
-      document.getElementById("card").hidden = false;
-      renderSprite(entry, stageNumber);
-      document.getElementById("title").textContent = title;
-      document.getElementById("rarity").textContent = rarity;
-      document.getElementById("type").textContent = type + (stage === "" ? "" : " · " + stage);
-      document.getElementById("stars").textContent = starsOf(card.st);
-      document.getElementById("flavor").textContent = flavor;
-      document.getElementById("rank").textContent = rank.name + " · Lv. " + rank.level;
-      document.getElementById("hatches").textContent = commaOf(card.h);
-      document.getElementById("project").textContent = card.p || "—";
-      document.getElementById("keeper").textContent = card.k || "You";
-
-      const work = [];
-      if (Number(card.e) > 0) work.push(commaOf(card.e) + " edits");
-      if (Number(card.te) > 0) work.push(commaOf(card.te) + " tests");
-      if (Number(card.c) > 0) work.push(commaOf(card.c) + " commits");
-      document.getElementById("work").textContent = work.join(" · ");
-
-      document.getElementById("copy-visit").addEventListener("click", () => copy("/pets visit " + code, "Visit code copied"));
-      document.getElementById("copy-link").addEventListener("click", () => copy(location.href, "Link copied"));
-    }
-
-    function commaOf(value) {
-      return String(Math.max(0, Math.floor(Number(value) || 0))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    }
-
-    function copy(text, label) {
-      const state = document.getElementById("copy-state");
-      const done = () => {
-        state.textContent = label;
-        setTimeout(() => { state.textContent = ""; }, 1800);
-      };
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(done).catch(fallback);
-      } else {
-        fallback();
-      }
-
-      function fallback() {
-        const area = document.createElement("textarea");
-        area.value = text;
-        document.body.appendChild(area);
-        area.select();
-        try { document.execCommand("copy"); done(); } catch { state.textContent = "copy failed"; }
-        area.remove();
-      }
-    }
-
-    const card = decode(code);
-
-    if (card === null) {
-      document.getElementById("empty").hidden = false;
+    if (card.ch && typeof card.ch.n === 'string' && card.ch.n !== '') {
+      const charm = document.createElement('div');
+      const name = document.createElement('div');
+      name.className = 'name';
+      name.textContent = card.ch.n;
+      const detail = document.createElement('div');
+      detail.className = 'meta';
+      detail.textContent = `${card.ch.r || 'common'} · ${card.ch.c || 'any class'} · ${card.ch.e || 'a small edge'}`;
+      charm.append(name, detail);
+      $('charm').append(charm);
     } else {
-      render(card);
+      $('charm').textContent = 'No charm equipped.';
     }
-  </script>
+  }
+</script>
 </body>
 </html>

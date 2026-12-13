@@ -1,4 +1,0 @@
-{
-  "description": "Vibe Pets: the one-bar egg loop hooks module",
-  "modules": ["./register.ts"]
-}

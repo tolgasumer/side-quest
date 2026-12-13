@@ -1,0 +1,51 @@
+{
+  "name": "vibe-guild",
+  "displayName": "Vibe Guild",
+  "version": "0.1.0",
+  "description": "A tiny class-and-loot game for the work you already do in Claude Code. One class, one charm, one bar; no model calls and no network.",
+  "license": "MIT",
+  "author": {
+    "name": "Tolga Sümer"
+  },
+  "userConfig": {
+    "keeperName": {
+      "type": "string",
+      "title": "Your name",
+      "description": "The name shown on the guild card.",
+      "default": "You"
+    },
+    "panel": {
+      "type": "string",
+      "title": "Guild pane",
+      "description": "auto opens the pane in a wide fullscreen terminal. command opens it only on /guild. off never opens it.",
+      "default": "command",
+      "options": [
+        "auto",
+        "command",
+        "off"
+      ]
+    },
+    "glyphs": {
+      "type": "string",
+      "title": "Symbols",
+      "description": "emoji draws picture symbols. ascii draws plain letters, for terminals where emoji misalign.",
+      "default": "emoji",
+      "options": [
+        "emoji",
+        "ascii"
+      ]
+    },
+    "testPattern": {
+      "type": "string",
+      "title": "Extra test command pattern",
+      "description": "A regular expression, without the slashes. A Bash command that matches it counts as a test run.",
+      "default": ""
+    },
+    "bashSignals": {
+      "type": "boolean",
+      "title": "Read Bash commands",
+      "description": "When true, test runs and git commits count as work. Turn off to train from file edits alone.",
+      "default": true
+    }
+  }
+}

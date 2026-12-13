@@ -1,16 +1,16 @@
 {
-  "name": "vibe-pets-market",
+  "name": "vibe-guild-market",
   "owner": {
     "name": "Tolga Sümer"
   },
   "metadata": {
-    "description": "Vibe Pets: hatch original little pets from your coding sessions"
+    "description": "Vibe Guild: a tiny class-and-loot game for the work you already do"
   },
   "plugins": [
     {
-      "name": "vibe-pets",
-      "source": "./plugins/vibe-pets",
-      "description": "One bar, one egg. Edits, passing tests and commits hatch pets. Play stays local; no tokens spent on play."
+      "name": "vibe-guild",
+      "source": "./plugins/vibe-guild",
+      "description": "One class, one charm, one autonomous battle per meaningful turn. Procedural loot, elite rivals and a guild card. Play stays local; no tokens spent on play."
     }
   ]
 }

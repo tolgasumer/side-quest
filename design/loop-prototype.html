@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vibe Pets — loop prototype</title>
+  <style>
+    :root {
+      --bg: #17131f; --panel: #211a2c; --panel-2: #2a2238; --ink: #f4eef8;
+      --muted: #a89bb8; --faint: #756a84; --gold: #ffd66b;
+      --warrior: #ffb072; --rogue: #8ee6a8; --mage: #8fc7ff;
+      --line: rgba(255,255,255,.09); --good: #8ee6a8; --bad: #ff8b9a;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--ink); padding: 24px;
+      background: radial-gradient(circle at 18% 0%, #2b1a27 0, transparent 38%), var(--bg);
+      font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main { max-width: 900px; margin: 0 auto; }
+    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
+    h1 { margin: 6px 0 3px; font-size: 27px; letter-spacing: -.02em; }
+    .lead { color: var(--muted); margin: 0 0 18px; max-width: 70ch; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .card {
+      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--line); border-radius: 15px; padding: 14px 16px;
+    }
+    .card.old { border-color: rgba(255,214,107,.28); }
+    .card h2 { margin: 0 0 1px; font-size: 17px; display: flex; align-items: baseline; gap: 7px; }
+    .sub { color: var(--muted); font-size: 12px; }
+    .power { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+    .power b { font-size: 28px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+    .power span { color: var(--faint); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .mini { color: var(--faint); font-size: 11px; margin-top: 3px; }
+    .bar { height: 7px; border-radius: 999px; background: rgba(255,255,255,.07); overflow: hidden; margin-top: 10px; }
+    .bar > i { display: block; height: 100%; background: var(--gold); border-radius: 999px; transition: width .25s ease; }
+    .barline { color: var(--faint); font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; }
+    .work {
+      display: flex; flex-wrap: wrap; gap: 9px; align-items: center;
+      margin: 14px 0; padding: 10px 13px; border-radius: 11px;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      color: var(--muted); font-size: 13px;
+    }
+    .chip { border-radius: 999px; padding: 2px 9px; font-size: 11px; font-weight: 700; }
+    .chip.Warrior { background: rgba(255,176,114,.15); color: var(--warrior); }
+    .chip.Rogue { background: rgba(142,230,168,.13); color: var(--rogue); }
+    .chip.Mage { background: rgba(143,199,255,.13); color: var(--mage); }
+    .triangle { margin-left: auto; color: var(--faint); font-size: 12px; font-family: ui-monospace, Consolas, monospace; }
+    .options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 4px; }
+    .option {
+      text-align: left; cursor: pointer; color: var(--ink); font: inherit;
+      background: rgba(255,255,255,.03); border: 1px solid var(--line);
+      border-radius: 12px; padding: 12px 13px; transition: .15s ease;
+    }
+    .option:hover { border-color: rgba(255,255,255,.24); transform: translateY(-1px); }
+    .option[aria-pressed="true"] { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(255,214,107,.22); }
+    .option .name { font-weight: 800; font-size: 16px; }
+    .option .gain { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .option .nudge { color: var(--gold); font-size: 11px; margin-top: 4px; }
+    .option .beats { color: var(--faint); font-size: 11px; margin-top: 7px; }
+    .panel { margin-top: 14px; padding: 14px 16px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
+    .panel h3 { margin: 0 0 4px; font-size: 14px; }
+    .panel p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+    .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; margin-top: 14px; }
+    button.primary, button.ghost {
+      border-radius: 999px; padding: 9px 16px; font: inherit; font-weight: 700; cursor: pointer;
+    }
+    button.primary { background: var(--gold); color: #211a2c; border: 0; }
+    button.primary:disabled { opacity: .35; cursor: default; }
+    button.ghost { background: transparent; color: var(--muted); border: 1px solid var(--line); }
+    .note { color: var(--faint); font-size: 12px; }
+    .log {
+      margin-top: 14px; padding: 12px 14px; border-radius: 13px;
+      background: #120f18; border: 1px solid var(--line);
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 12px; line-height: 1.65; max-height: 220px; overflow: auto;
+    }
+    .log div { white-space: pre-wrap; }
+    .win { color: var(--good); } .lose { color: var(--bad); } .gold { color: var(--gold); }
+    .hidden { display: none !important; }
+    @media (max-width: 720px) {
+      body { padding: 16px; }
+      .grid, .options { grid-template-columns: 1fr; }
+      .triangle { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<main>
+  <div class="kicker">Paper prototype · loop</div>
+  <h1>Vibe Pets — auto-battle loop</h1>
+  <p class="lead">One meaningful turn → one auto-battle → XP → a class choice. Win 2 XP, loss 1. Evolve, retire a champion, then raise the next pet to beat it. The work lean is simulated here; the plugin will derive it from your actual edits, tests and commits.</p>
+
+  <div class="grid">
+    <section class="card" id="pet-card"></section>
+    <section class="card" id="rival-card"></section>
+  </div>
+
+  <section class="card old hidden" id="legacy-card" style="margin-top:12px"></section>
+
+  <div class="work" id="work-line"></div>
+
+  <section class="panel hidden" id="evolution">
+    <h3>Evolution ready — choose a class</h3>
+    <p id="evo-sub"></p>
+    <div class="options" id="evo-options"></div>
+  </section>
+
+  <div class="actions">
+    <button class="primary" id="next">Next meaningful turn</button>
+    <button class="ghost hidden" id="retire">Retire champion &amp; hatch</button>
+    <button class="ghost hidden" id="legacy">Fight your legacy</button>
+    <button class="ghost" id="reset">Reset</button>
+    <span class="note" id="hint">Warrior › Rogue › Mage › Warrior · ties go to Rogue, otherwise the defender</span>
+  </div>
+
+  <div class="log" id="log" aria-live="polite"></div>
+</main>
+
+<script>
+  const CLASSES = {
+    Warrior: { stat: 'STR', key: 'str', color: 'var(--warrior)', move: 'Cleave', beats: 'Rogue' },
+    Rogue: { stat: 'AGI', key: 'agi', color: 'var(--rogue)', move: 'Backstab', beats: 'Mage' },
+    Mage: { stat: 'INT', key: 'int', color: 'var(--mage)', move: 'Arcane', beats: 'Warrior' },
+  };
+  const ORDER = ['Warrior', 'Rogue', 'Mage'];
+  const SPECIES = [
+    { name: 'Cinder', glyph: '🔥' }, { name: 'Bloop', glyph: '🫧' }, { name: 'Fern', glyph: '🌿' },
+    { name: 'Buzz', glyph: '🐝' }, { name: 'Comet', glyph: '🦄' }, { name: 'Prism', glyph: '💠' },
+  ];
+  const $ = (id) => document.getElementById(id);
+
+  let state;
+
+  function fresh() {
+    return {
+      pet: { species: SPECIES[0], className: 'Warrior', level: 0, xp: 0, threshold: 6, power: 4, wins: 0, losses: 0 },
+      lean: 'Warrior',
+      log: [],
+      old: null,
+      pending: false,
+      lastRival: null,
+      legacyResult: null,
+    };
+  }
+
+  function powerOf(pet) {
+    return pet.power;
+  }
+
+  function battle(yourClass, yourPower, rivalClass, rivalPower, defenderWinsTies = true) {
+    const yourEdge = CLASSES[yourClass].beats === rivalClass ? 3 : 0;
+    const rivalEdge = CLASSES[rivalClass].beats === yourClass ? 3 : 0;
+    const yourTotal = yourPower + yourEdge;
+    const rivalTotal = rivalPower + rivalEdge;
+    let won;
+    if (yourTotal !== rivalTotal) won = yourTotal > rivalTotal;
+    else if (yourClass === 'Rogue') won = true;
+    else if (rivalClass === 'Rogue') won = false;
+    else won = !defenderWinsTies;
+    return { won, yourEdge, rivalEdge, yourTotal, rivalTotal };
+  }
+
+  function randomClass() { return ORDER[Math.floor(Math.random() * ORDER.length)]; }
+
+  function nextTurn() {
+    if (state.pending) return;
+    const lean = randomClass();
+    state.lean = lean;
+    const rivalClass = randomClass();
+    const rival = { species: SPECIES[Math.floor(Math.random() * SPECIES.length)], className: rivalClass, power: 3 + state.pet.level * 2 + Math.floor(Math.random() * 2) };
+    state.lastRival = rival;
+
+    const yourPower = state.pet.power + (lean === state.pet.className ? 1 : 0);
+    const out = battle(state.pet.className, yourPower, rival.className, rival.power);
+    const xp = out.won ? 2 : 1;
+    state.pet.xp += xp;
+    if (out.won) state.pet.wins += 1; else state.pet.losses += 1;
+
+    const move = CLASSES[state.pet.className].move;
+    state.log.unshift(`${out.won ? '<span class="win">WIN</span>' : '<span class="lose">LOSS</span>'} ${state.pet.species.glyph} ${state.pet.className} ${move} ${out.yourTotal} vs ${rival.species.glyph} ${rival.className} ${out.rivalTotal} · +${xp} XP`);
+
+    if (state.pet.xp >= state.pet.threshold) state.pending = true;
+    render();
+  }
+
+  function evolve(className) {
+    if (!state.pending) return;
+    const cls = CLASSES[className];
+    const nudge = state.lean === className ? 1 : 0;
+    state.pet.power += 2 + nudge;
+    state.pet.className = className;    state.pet.xp -= state.pet.threshold;
+    state.pet.threshold += 2;
+    state.pet.level += 1;
+    state.pending = false;
+    state.log.unshift(`<span class="gold">✦ EVOLVED</span> ${state.pet.species.glyph} became ${className} · ${cls.stat} +${2 + nudge}${nudge ? ' (work lean)' : ''}`);
+    render();
+  }
+
+  function retire() {
+    if (state.pet.level < 6) return;
+    const pet = state.pet;
+    state.old = {
+      name: `Champion ${pet.species.name}`,
+      species: pet.species,
+      className: pet.className,
+      power: pet.power + 1,
+      record: `${pet.wins}W / ${pet.losses}L`,
+    };
+    state.pet = { species: SPECIES[Math.floor(Math.random() * SPECIES.length)], className: 'Warrior', level: 0, xp: 0, threshold: 6, power: 4, wins: 0, losses: 0 };
+    state.pending = false;
+    state.legacyResult = null;
+    state.log.unshift(`<span class="gold">✦ LINEAGE</span> ${state.old.name} retired as a ${state.old.className}. A new ${state.pet.species.name} hatched.`);
+    render();
+  }
+
+  function fightLegacy() {
+    if (state.old === null) return;
+    const old = state.old;
+    const yourPower = powerOf(state.pet);
+    const out = battle(state.pet.className, yourPower, old.className, old.power);
+    state.legacyResult = out.won ? 'won' : 'lost';
+    state.log.unshift(`${out.won ? '<span class="win">LEGACY BEATEN</span>' : '<span class="lose">LEGACY HOLDS</span>'} ${state.pet.species.glyph} ${state.pet.className} ${out.yourTotal} vs ${old.species.glyph} ${old.className} ${out.rivalTotal}`);
+    render();
+  }
+
+  function render() {
+    const pet = state.pet;
+    const cls = CLASSES[pet.className];
+    const pct = Math.min(100, Math.round((pet.xp / pet.threshold) * 100));
+    $('pet-card').innerHTML = `
+      <h2>${pet.species.glyph} ${pet.species.name} <span class="sub">${pet.className}</span></h2>
+      <div class="sub">level ${pet.level} · ${pet.wins}W / ${pet.losses}L</div>
+      <div class="power"><b>${powerOf(pet)}</b><span>${cls.stat}</span></div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+      <div class="barline"><span>${pet.xp} / ${pet.threshold} XP</span><span>${state.pending ? 'evolution ready' : 'next battle'}</span></div>
+    `;
+
+    if (state.lastRival === null) {
+      $('rival-card').innerHTML = `<h2>No rival yet</h2><div class="sub">Take a meaningful turn to meet one.</div>`;
+    } else {
+      const rival = state.lastRival;
+      $('rival-card').innerHTML = `
+        <h2>${rival.species.glyph} ${rival.species.name}</h2>
+        <div class="sub">${rival.className} · rival</div>
+        <div class="power"><b>${rival.power}</b><span>${CLASSES[rival.className].stat}</span></div>
+        <div class="mini">${rival.className} · ${CLASSES[rival.className].move}</div>
+      `;
+    }
+
+    if (state.old === null) {
+      $('legacy-card').classList.add('hidden');
+    } else {
+      const old = state.old;
+      $('legacy-card').classList.remove('hidden');
+      $('legacy-card').innerHTML = `
+        <h2>${old.species.glyph} ${old.name}</h2>
+        <div class="sub">${old.className} · your legacy · ${old.record}</div>
+        <div class="power"><b>${old.power}</b><span>${CLASSES[old.className].stat}</span></div>
+      `;
+    }
+
+    $('work-line').innerHTML = `
+      <span>Your work leans <b>${state.lean}</b> this turn</span>
+      <span class="chip ${state.lean}">+1 power if you fight as ${state.lean}</span>
+      <span class="triangle">Warrior › Rogue › Mage › Warrior</span>
+    `;
+
+    $('evolution').classList.toggle('hidden', !state.pending);
+    if (state.pending) {
+      $('evo-sub').textContent = `Pick a class for level ${pet.level + 1}. The work lean adds +1 to ${state.lean}.`;
+      $('evo-options').innerHTML = ORDER.map((name) => {
+        const c = CLASSES[name];
+        return `<button class="option" data-class="${name}" aria-pressed="false">
+          <div class="name" style="color:${c.color}">${name}</div>
+          <div class="gain">${c.stat} +2${state.lean === name ? ' +1' : ''}</div>
+          ${state.lean === name ? '<div class="nudge">+1 from your week</div>' : ''}
+          <div class="beats">beats ${c.beats}</div>
+        </button>`;
+      }).join('');
+      document.querySelectorAll('[data-class]').forEach((button) => button.addEventListener('click', () => evolve(button.dataset.class)));
+    }
+
+    $('next').disabled = state.pending;
+    $('retire').classList.toggle('hidden', pet.level < 6);
+    $('legacy').classList.toggle('hidden', state.old === null);
+    $('log').innerHTML = state.log.slice(0, 9).map((line) => `<div>${line}</div>`).join('');
+  }
+
+  function reset() {
+    state = fresh();
+    render();
+  }
+
+  $('next').addEventListener('click', nextTurn);
+  $('retire').addEventListener('click', retire);
+  $('legacy').addEventListener('click', fightLegacy);
+  $('reset').addEventListener('click', reset);
+  reset();
+</script>
+</body>
+</html>
