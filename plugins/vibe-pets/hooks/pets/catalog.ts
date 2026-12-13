@@ -33,7 +33,7 @@ export const SPECIES: readonly Species[] = [
   {
     id: 'prismite',
     name: 'Prism',
-    rarity: 'common',
+    rarity: 'rare',
     affinity: 'water',
     body: 'serpent',
     glyph: '💠',
