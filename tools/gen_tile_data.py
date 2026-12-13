@@ -20,7 +20,8 @@ DEFAULT_OUT = ROOT.parent / "plugins" / "vibe-pets" / "hooks" / "pets" / "tile_s
 
 # Species id -> Tiny Creatures tile number. See NOTICE for provenance.
 # The cast is all animals with faces: slime, frog, sea-dragon, bee, hen, pup,
-# owl, moth, gecko, hamster, pegasus, crowned spirit.
+# owl, moth, gecko, hamster, pegasus, crowned spirit, cat, sea creature, wolf,
+# fox, bear and dragon.
 MAPPING = {
     "nib": 47,
     "mossbit": 1,
@@ -34,6 +35,12 @@ MAPPING = {
     "stackling": 120,
     "kernel-kite": 31,
     "gilded-wisp": 36,
+    "miso": 93,
+    "ripple": 77,
+    "frost": 165,
+    "ember": 157,
+    "bramble": 102,
+    "rune": 111,
 }
 
 # The tiles are drawn on a pure-black backdrop with a 2px plum sticker outline.

@@ -603,25 +603,32 @@ test('keeper ranks follow hatches and stop at Vibe Legend', () => {
 test('the next goal points at a type that is one pet away', () => {
   const save = defaultSave(AT)
 
-  save.roster.push({ speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT })
+  save.roster.push(
+    { speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'miso', stars: 1, genomeSeed: 'miso', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'frost', stars: 1, genomeSeed: 'frost', firstFoundAt: AT, lastFoundAt: AT },
+  )
   save.activeSpeciesId = 'static'
 
   const collections = typeCollectionsOf(save)
 
   expect(collections.find(collection => collection.affinity === 'static')).toMatchObject({
     label: 'Static',
-    found: 1,
-    total: 2,
+    found: 3,
+    total: 4,
     complete: false,
   })
-  expect(collections.find(collection => collection.affinity === 'pulse')).toMatchObject({ found: 0, total: 4 })
-  expect(closestTypeOf(save)).toMatchObject({ affinity: 'static', found: 1, total: 2 })
+  expect(collections.find(collection => collection.affinity === 'pulse')).toMatchObject({
+    found: 0,
+    total: 5,
+  })
+  expect(closestTypeOf(save)).toMatchObject({ affinity: 'static', found: 3, total: 4 })
   expect(goalOf(save)).toBe('Find 1 more Static pet')
 
   save.roster.push({ speciesId: 'cache-crow', stars: 1, genomeSeed: 'sage', firstFoundAt: AT, lastFoundAt: AT })
 
   expect(closestTypeOf(save)).toBeNull()
-  expect(goalOf(save)).toBe(`Find ${SPECIES.length - 2} more pets`)
+  expect(goalOf(save)).toBe(`Find ${SPECIES.length - 4} more pets`)
 })
 
 test('a new pet that completes a type records the finish', () => {
@@ -639,7 +646,11 @@ test('a new pet that completes a type records the finish', () => {
 
   const save = defaultSave(AT)
 
-  save.roster.push({ speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT })
+  save.roster.push(
+    { speciesId: 'static', stars: 1, genomeSeed: 'buzz', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'miso', stars: 1, genomeSeed: 'miso', firstFoundAt: AT, lastFoundAt: AT },
+    { speciesId: 'frost', stars: 1, genomeSeed: 'frost', firstFoundAt: AT, lastFoundAt: AT },
+  )
   save.activeSpeciesId = 'static'
   save.progress = HATCH_COST - 1
 

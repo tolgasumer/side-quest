@@ -23,6 +23,7 @@ card renderer as the Claude Code plugin.
   closest next goal.
 - Grows a duplicate into a new stage at two stars, then a radiant form at
   three stars, with a new palette and flavor line.
+- Holds eighteen pets across four types, each with its own stages and flavor.
 - Shows the four types in the guide, marks a type complete when every pet of it
   is found, and points the Next line at a type that is one pet away.
 - Cracks the egg bar as the last points land.

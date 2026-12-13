@@ -75,7 +75,7 @@ await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
   const state = await game.handlers.getState({})
 
   assert.equal(state.progress, 4)
-  assert.equal(state.guide.length, 12)
+  assert.equal(state.guide.length, 18)
 
   const stored = game.storage.get('save')
 
