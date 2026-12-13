@@ -64,7 +64,7 @@ For a generated, interactive overview of the project — status, economy, the wh
 
 Ten points hatch one pet. Progress carries over, so a busy commit can leave most of the next egg already full.
 
-The band hints when the egg is close — `warm`, `wobbling`, `one to go` — and a hatch keeps its own line on the band until your next action, so the reveal stays up long enough to read.
+The band hints when the egg is close — `warm`, `wobbling`, `one to go` — flashes the earned points (`+1`, `+3`, `+4`, `+5`) after each action, and keeps a hatch on its own line until your next move, so the reveal stays up long enough to read. It also carries the active pet's mastery stars.
 
 Reading files, searching and listing earn nothing, so the egg cannot be farmed by re-reading the same file. A red test costs nothing and breaks no streak. There is no streak.
 
