@@ -477,6 +477,11 @@ test('ascii-mode line sprites are plain ASCII', () => {
 test('the repo line reads the last path segment from either separator', () => {
   expect(repoNameOf('D:\\work\\vibe-pets')).toBe('vibe-pets')
   expect(repoNameOf('/home/me/game/')).toBe('game')
+  expect(repoNameOf('D:\\work\\vibe-pets\\')).toBe('vibe-pets')
+  expect(repoNameOf('C:\\Users\\tolga')).toBeNull()
+  expect(repoNameOf('/home/me')).toBeNull()
+  expect(repoNameOf('/Users/me')).toBeNull()
+  expect(repoNameOf('C:\\')).toBeNull()
   expect(repoNameOf('')).toBeNull()
 })
 
@@ -489,6 +494,11 @@ test('the footer is one line with the familiar, the repo and the egg count', () 
   expect(footer).toContain(species?.name ?? '')
   expect(footer).toContain('repo')
   expect(footer).toContain(`${SPECIES.length}`)
+
+  const folded = footerLine(save, OPTIONS, 'café/ Pokémon')
+
+  expect(folded).toContain('cafe/ Pokemon')
+  expect(folded).not.toContain('é')
 })
 
 test('the egg hints when it is nearly ready', () => {

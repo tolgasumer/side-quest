@@ -30,11 +30,19 @@ function asciiOf(text: string): string {
     .replace(/[^\x20-\x7e]/gu, '?')
 }
 
-/** The repository a session runs in, from its working directory. */
+/** The repository a session runs in, from its working directory. A home or drive root has no repo name. */
 export function repoNameOf(cwd: string): string | null {
   const parts = cwd.split(/[\\/]+/).filter(part => part !== '' && part !== '.')
+  const last = parts.at(-1)
 
-  return parts.at(-1) ?? null
+  if (last === undefined) return null
+  if (parts.length === 1 && /^[A-Za-z]:$/.test(last)) return null
+
+  const isHome =
+    (parts.length === 3 && /^[A-Za-z]:$/.test(parts[0] ?? '') && parts[1]?.toLowerCase() === 'users') ||
+    (parts.length === 2 && ['home', 'users'].includes(parts[0]?.toLowerCase() ?? ''))
+
+  return isHome ? null : last
 }
 
 /** A shareable card, plain ASCII so it pastes into a chat window without breaking. */
@@ -97,7 +105,7 @@ export function footerLine(save: Save, options: Options, repo: string | null = n
     active === null || species === null
       ? 'No pet yet'
       : `${species.name} ${starsOf(active.stars, options.glyphs)}`
-  const repoName = repo?.trim() ?? ''
+  const repoName = asciiOf(repo?.trim() ?? '')
   const pieces = [
     `${mark} ${familiar}`,
     ...(repoName === '' ? [] : [repoName]),

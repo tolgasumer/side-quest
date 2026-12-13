@@ -435,7 +435,8 @@
           <ul class="clean">
             <li class="done"><b>New name and ids.</b> Claude Quest is now Vibe Pets. The plugin id, marketplace, install command and field-guide command are new; the save key, schema and species IDs are unchanged, so an existing save still loads.</li>
             <li class="done"><b>OpenCode adapter.</b> A server, TUI and Desktop GUI package in <code>opencode/</code> tracks OpenCode tools, stores the same save shape, and serves the composer pill, side panel, hatch toasts, <code>/pets</code> and <code>/card</code>. The GUI bundle is experimental.</li>
-            <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log. A failed read never writes over the store. A newer schema is left untouched.</li>
+            <li class="done"><b>Adapter hardening.</b> OpenCode actions fold into the stored save, zero-point shell work stays out of the store, the TUI gained <code>/pets focus</code> and lazy card loading, <code>panel: off</code> is honored, red runs stay out of the deed log, and the footer repo name is plain ASCII.</li>
+            <li class="done"><b>Save safety.</b> Flushes are serialized; a version conflict merges roster, stats and log in both adapters. A failed read never writes over the store. A newer schema is left untouched.</li>
             <li class="done"><b>Honest signals.</b> Commit is checked before tests; tests must start a shell segment; reads and arguments no longer pay. <code>Write</code> and notebook replacements can earn the deletion rule.</li>
             <li class="done"><b>Real ASCII.</b> Card, footer and ascii-mode line art use only characters under 128; the card has a test that enforces it.</li>
             <li class="done"><b>Packaging.</b> LICENSE, 512×512 icon, version bump, corrected copy, and the sprite generator moved into <code>tools/</code>.</li>

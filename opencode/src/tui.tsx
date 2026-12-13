@@ -36,14 +36,17 @@ const tabOf = (input: string | undefined): PanelTab => {
   return 'familiar'
 }
 
+const separatorOf = (state: VibePetsState): string => (state.options.glyphs === 'ascii' ? ' | ' : ' · ')
+
 function bandOf(state: VibePetsState | null): string {
   if (state === null) return 'Vibe Pets'
 
   const mark = state.options.glyphs === 'ascii' ? '*' : '🫧'
   const name = state.familiar?.name ?? 'No pet yet'
   const bar = barOf(state.progress / state.hatchCost, 7, state.options.glyphs)
+  const separator = separatorOf(state)
 
-  return `${mark} ${name} · ${bar} ${state.progress}/${state.hatchCost} · ${state.found} found`
+  return `${mark} ${name}${separator}${bar} ${state.progress}/${state.hatchCost}${separator}${state.found} found`
 }
 
 function Band(props: { state: VibePetsState | null }) {
@@ -101,16 +104,19 @@ function FamiliarTab(props: { state: VibePetsState }) {
 }
 
 function GuideTab(props: { state: VibePetsState }) {
+  const separator = separatorOf(props.state)
+  const active = props.state.options.glyphs === 'ascii' ? ' <- active' : ' ← active'
+
   return (
     <box flexDirection="column">
       <text>
-        Found {props.state.found} / {props.state.total} — duplicates add stars
+        Found {props.state.found} / {props.state.total}{separator}duplicates add stars
       </text>
       <For each={props.state.guide}>
         {entry => (
           <text>
             {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : 'not seen'}
-            {entry.active ? ' ← active' : ''}
+            {entry.active ? active : ''}
           </text>
         )}
       </For>
@@ -174,7 +180,11 @@ function GuidePanel(props: {
             </box>
           )}
         </Show>
-        <text>/pets · /card · Esc closes</text>
+        <text>
+          {props.state?.options.glyphs === 'ascii'
+            ? '/pets | /card | Esc closes'
+            : '/pets · /card · Esc closes'}
+        </text>
       </box>
     </Show>
   )
@@ -241,13 +251,13 @@ export default Plugin.define({
       }
 
       const choice = await context.ui.dialog.select({
-        title: 'Vibe Pets — choose your familiar',
+        title: `Vibe Pets${separatorOf(current)}choose your familiar`,
         placeholder: 'Search found pets',
         current: current.familiar?.id,
         options: owned.map(entry => ({
           title: entry.name,
           value: entry.id,
-          description: `${entry.rarity} · ${entry.affinity} · ${starsOf(entry.stars, current.options.glyphs)}`,
+          description: `${entry.rarity}${separatorOf(current)}${entry.affinity}${separatorOf(current)}${starsOf(entry.stars, current.options.glyphs)}`,
         })),
         search: (query, options) => {
           const wanted = query.trim().toLowerCase()
