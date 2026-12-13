@@ -30,6 +30,22 @@ claude --plugin-dir ./plugins/vibe-pets
 
 A band appears above the prompt with your current pet. Type `/pets` for the field guide.
 
+## OpenCode
+
+The OpenCode V2 adapter lives in [`opencode/`](opencode/). It is the server plus
+terminal TUI: band, session panel, `/pets`, `/card` and hatch toasts. Add the
+local package to `opencode.json(c)`:
+
+```jsonc
+{
+  "$schema": "https://opencode.ai/config.json",
+  "plugins": ["./opencode"]
+}
+```
+
+The Desktop GUI part is the next step. See [`opencode/README.md`](opencode/README.md)
+for the current scope and development checks.
+
 For a generated, interactive overview of the project — status, economy, the whole cast, a live card maker and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with `node tools/build_docs.mjs --check`.
 
 ## What fills the egg
@@ -141,6 +157,7 @@ vibe-pets/
 │   ├── hooks/pets/                   save, egg engine, catalog, sprites, drawing, card
 │   └── tests/                        unit and hook tests
 ├── tools/                            sprite and icon generators, docs builder
+├── opencode/                         OpenCode V2 server + TUI adapter
 ├── docs/index.html                   generated living documentation
 ├── LICENSE
 └── README.md

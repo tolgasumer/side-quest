@@ -147,6 +147,7 @@ if (EPITHETS.length === 0) {
 }
 
 const manifest = JSON.parse(fs.readFileSync(path.join(pluginDir, '.claude-plugin', 'plugin.json'), 'utf8'))
+const opencodeManifest = JSON.parse(fs.readFileSync(path.join(repo, 'opencode', 'package.json'), 'utf8'))
 const iconPath = path.join(pluginDir, '.claude-plugin', 'icon.png')
 const icon = fs.existsSync(iconPath) ? `data:image/png;base64,${fs.readFileSync(iconPath).toString('base64')}` : ''
 const commits = commitsOf()
@@ -182,6 +183,10 @@ const payload = {
     lastCommit: commits[0] ?? { hash: 'unknown', date: '', subject: '' },
     tests,
     checks,
+    adapters: [
+      { name: 'Claude Code', version: manifest.version, note: 'Hooks, band, pane, /pets and /card' },
+      { name: 'OpenCode', version: opencodeManifest.version, note: 'Server + TUI; Desktop GUI next' },
+    ],
   },
   commits,
 }

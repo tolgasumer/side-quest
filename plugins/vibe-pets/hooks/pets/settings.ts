@@ -1,5 +1,3 @@
-import type { PluginOptions } from 'claude-code'
-
 export type PanelMode = 'auto' | 'command' | 'off'
 export type GlyphMode = 'emoji' | 'ascii'
 
@@ -17,12 +15,14 @@ const isOneOf = <T extends string>(value: unknown, allowed: readonly T[], fallba
 const textOf = (value: unknown, fallback: string): string =>
   typeof value === 'string' && value.trim() !== '' ? value.trim() : fallback
 
-export function optionsOf(raw: PluginOptions): Options {
+export function optionsOf(raw: unknown): Options {
+  const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+
   return {
-    keeperName: textOf(raw.keeperName, 'Keeper'),
-    panel: isOneOf<PanelMode>(raw.panel, ['auto', 'command', 'off'], 'command'),
-    glyphs: isOneOf<GlyphMode>(raw.glyphs, ['emoji', 'ascii'], 'emoji'),
-    testPattern: typeof raw.testPattern === 'string' ? raw.testPattern : '',
-    bashSignals: raw.bashSignals !== false,
+    keeperName: textOf(source.keeperName, 'Keeper'),
+    panel: isOneOf<PanelMode>(source.panel, ['auto', 'command', 'off'], 'command'),
+    glyphs: isOneOf<GlyphMode>(source.glyphs, ['emoji', 'ascii'], 'emoji'),
+    testPattern: typeof source.testPattern === 'string' ? source.testPattern : '',
+    bashSignals: source.bashSignals !== false,
   }
 }

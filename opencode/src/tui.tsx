@@ -1,0 +1,269 @@
+/** @jsxImportSource @opentui/solid */
+import { For, Show, createSignal } from 'solid-js'
+
+import { Plugin } from '@opencode/plugin/tui'
+
+import { barOf, starsOf } from '../../plugins/vibe-pets/hooks/pets/text'
+import { VibePetsRpc, type FamiliarView, type PanelTab, type VibePetsCard, type VibePetsState } from './rpc'
+
+type PanelInput = {
+  readonly name: string
+  readonly sessionID: string
+  readonly width: number
+  readonly presentation: 'panel' | 'fullscreen'
+  readonly focused: boolean
+  readonly focus: () => void
+  readonly close: () => void
+  readonly toggleFullscreen: () => void
+}
+
+type QuestClient = {
+  getState: (input: Record<string, never>) => Promise<VibePetsState>
+  card: (input: Record<string, never>) => Promise<VibePetsCard>
+  focus: (input: { speciesID: string }) => Promise<unknown>
+  events: {
+    on: (name: string, handler: (event: { data?: Record<string, unknown> }) => void) => () => void
+  }
+}
+
+const tabOf = (input: string | undefined): PanelTab => {
+  const word = (input ?? '').trim().toLowerCase().split(/\s+/)[0]
+
+  if (word === 'guide' || word === 'field') return 'guide'
+  if (word === 'log' || word === 'deeds') return 'log'
+  if (word === 'card') return 'card'
+
+  return 'familiar'
+}
+
+function bandOf(state: VibePetsState | null): string {
+  if (state === null) return 'Vibe Pets'
+
+  const mark = state.options.glyphs === 'ascii' ? '*' : '🫧'
+  const name = state.familiar?.name ?? 'No pet yet'
+  const bar = barOf(state.progress / state.hatchCost, 7, state.options.glyphs)
+
+  return `${mark} ${name} · ${bar} ${state.progress}/${state.hatchCost} · ${state.found} found`
+}
+
+function Band(props: { state: VibePetsState | null }) {
+  return (
+    <box>
+      <text>{bandOf(props.state)}</text>
+    </box>
+  )
+}
+
+function Tabs(props: { tab: PanelTab }) {
+  const labels: readonly { id: PanelTab; label: string }[] = [
+    { id: 'familiar', label: 'Familiar' },
+    { id: 'guide', label: 'Field guide' },
+    { id: 'log', label: 'Log' },
+    { id: 'card', label: 'Card' },
+  ]
+
+  return (
+    <box flexDirection="row">
+      <For each={labels}>
+        {entry => <text>{props.tab === entry.id ? `[${entry.label}]` : ` ${entry.label} `}</text>}
+      </For>
+    </box>
+  )
+}
+
+function FamiliarTab(props: { state: VibePetsState }) {
+  const familiar = () => props.state.familiar
+
+  return (
+    <box flexDirection="column">
+      <Show when={familiar()} fallback={<text>No pet yet. Work fills the egg.</text>}>
+        {(pet: () => FamiliarView) => (
+          <box flexDirection="column">
+            <text>
+              {pet().name} {starsOf(pet().stars, props.state.options.glyphs)}
+            </text>
+            <text>
+              {pet().rarity} · {pet().affinity}
+              {pet().isPrismatic ? ' · prismatic' : ''}
+            </text>
+          </box>
+        )}
+      </Show>
+      <text>
+        Egg {barOf(props.state.progress / props.state.hatchCost, 12, props.state.options.glyphs)} {props.state.progress}/
+        {props.state.hatchCost}
+      </text>
+      <text>
+        Found {props.state.found} of {props.state.total} · {props.state.hatches} hatches
+      </text>
+    </box>
+  )
+}
+
+function GuideTab(props: { state: VibePetsState }) {
+  return (
+    <box flexDirection="column">
+      <text>
+        Found {props.state.found} / {props.state.total} — duplicates add stars
+      </text>
+      <For each={props.state.guide}>
+        {entry => (
+          <text>
+            {entry.owned ? entry.glyph : '?'} {entry.owned ? entry.name : '???'} {entry.owned ? starsOf(entry.stars, props.state.options.glyphs) : 'not seen'}
+            {entry.active ? ' ← active' : ''}
+          </text>
+        )}
+      </For>
+    </box>
+  )
+}
+
+function LogTab(props: { state: VibePetsState }) {
+  return (
+    <box flexDirection="column">
+      <Show when={props.state.log.length > 0} fallback={<text>No deeds yet.</text>}>
+        <For each={props.state.log}>{entry => <text>{entry.text}</text>}</For>
+      </Show>
+    </box>
+  )
+}
+
+function CardTab(props: { card: VibePetsCard | null }) {
+  return (
+    <box flexDirection="column">
+      <Show when={props.card} fallback={<text>Run /card to draw the card.</text>}>
+        {(card: () => VibePetsCard) => (
+          <box flexDirection="column">
+            <For each={card().card.split('\n')}>{line => <text>{line}</text>}</For>
+            <text>{''}</text>
+            <text>{card().footer}</text>
+          </box>
+        )}
+      </Show>
+    </box>
+  )
+}
+
+function GuidePanel(props: {
+  panel: PanelInput
+  state: VibePetsState | null
+  tab: PanelTab
+  card: VibePetsCard | null
+}) {
+  return (
+    <Show when={props.panel.name === 'vibe-pets.guide'}>
+      <box flexDirection="column">
+        <Tabs tab={props.tab} />
+        <Show when={props.state} fallback={<text>Loading Vibe Pets…</text>}>
+          {(state: () => VibePetsState) => (
+            <box flexDirection="column">
+              <Show when={props.tab === 'familiar'}>
+                <FamiliarTab state={state()} />
+              </Show>
+              <Show when={props.tab === 'guide'}>
+                <GuideTab state={state()} />
+              </Show>
+              <Show when={props.tab === 'log'}>
+                <LogTab state={state()} />
+              </Show>
+              <Show when={props.tab === 'card'}>
+                <CardTab card={props.card} />
+              </Show>
+            </box>
+          )}
+        </Show>
+        <text>/pets · /card · Esc closes</text>
+      </box>
+    </Show>
+  )
+}
+
+export default Plugin.define({
+  id: 'vibe-pets.tui',
+  setup(context) {
+    const [state, setState] = createSignal<VibePetsState | null>(null)
+    const [tab, setTab] = createSignal<PanelTab>('familiar')
+    const [card, setCard] = createSignal<VibePetsCard | null>(null)
+    const quest = context.client.rpc(VibePetsRpc) as unknown as QuestClient
+
+    const refresh = (): void => {
+      void quest
+        .getState({})
+        .then(next => setState(next))
+        .catch(() => undefined)
+    }
+
+    const open = (next: PanelTab): void => {
+      setTab(next)
+
+      if (!context.ui.panel.open('vibe-pets.guide')) {
+        context.ui.toast.show({ message: 'Open a session to view Vibe Pets', variant: 'info' })
+      }
+    }
+
+    const offChanged = quest.events.on('changed', refresh)
+    const offHatched = quest.events.on('hatched', event => {
+      context.ui.toast.show({
+        title: 'Vibe Pets',
+        message: String(event.data?.label ?? 'A pet hatched!'),
+        variant: 'success',
+      })
+    })
+
+    const disposeBand = context.ui.slot({
+      append: 'session.composer.top',
+      render: () => <Band state={state()} />,
+    })
+
+    const disposePanel = context.ui.slot({
+      append: 'session.panel',
+      render: panel => (
+        <GuidePanel panel={panel as PanelInput} state={state()} tab={tab()} card={card()} />
+      ),
+    })
+
+    context.keymap.layer(() => ({
+      mode: 'global',
+      commands: [
+        {
+          id: 'vibe-pets.open',
+          title: 'Open Vibe Pets',
+          group: 'Vibe Pets',
+          suggested: true,
+          slash: { name: 'pets', arguments: true },
+          run: input => open(tabOf(input)),
+        },
+        {
+          id: 'vibe-pets.card',
+          title: 'Show the Vibe Pets card',
+          group: 'Vibe Pets',
+          slash: { name: 'card', arguments: true },
+          run: async input => {
+            try {
+              const next = await quest.card({})
+
+              setCard(next)
+
+              if ((input ?? '').includes('--footer')) {
+                context.ui.toast.show({ message: next.footer, variant: 'info', duration: 10_000 })
+              } else {
+                open('card')
+              }
+            } catch {
+              context.ui.toast.show({ message: 'Vibe Pets is still loading', variant: 'warning' })
+            }
+          },
+        },
+      ],
+    }))
+
+    refresh()
+
+    return () => {
+      offChanged()
+      offHatched()
+      disposeBand()
+      disposePanel()
+    }
+  },
+})

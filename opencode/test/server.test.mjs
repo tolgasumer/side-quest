@@ -1,0 +1,140 @@
+import assert from 'node:assert/strict'
+import { mkdir, rm, writeFile } from 'node:fs/promises'
+import path from 'node:path'
+
+import server from './.build/server.mjs'
+
+const tmp = path.resolve('test/.tmp')
+const project = path.join(tmp, 'project')
+
+async function makeGame() {
+  const storage = new Map()
+  const hooks = {}
+  const handlers = {}
+  const events = []
+
+  const ctx = {
+    app: { version: 'test' },
+    options: { keeperName: 'Tolga', panel: 'command', glyphs: 'emoji', testPattern: '', bashSignals: true },
+    location: { directory: project, project: { canonical: project } },
+    storage: {
+      get: async key => storage.get(key),
+      set: async (key, value) => storage.set(key, value),
+      remove: async key => storage.delete(key),
+    },
+    rpc: {
+      register: async (_definition, next) => {
+        Object.assign(handlers, next)
+
+        return {
+          events: { emit: async (name, data) => events.push({ name, data }) },
+          dispose: async () => undefined,
+        }
+      },
+    },
+    tool: {
+      hook: async (name, callback) => {
+        hooks[name] = callback
+
+        return { dispose: async () => undefined }
+      },
+    },
+    event: {
+      subscribe: () => (async function* () {})(),
+    },
+  }
+
+  const cleanup = await server.setup(ctx)
+  const run = async (id, tool, input, status = 'completed') => {
+    if (tool === 'write') {
+      await hooks['execute.before']({ id, tool, input })
+    }
+
+    await hooks['execute.after']({
+      id,
+      tool,
+      input,
+      status,
+      ...(status === 'completed' ? { result: { metadata: { exitCode: 0 } } } : {}),
+    })
+  }
+
+  return { storage, hooks, handlers, events, run, cleanup }
+}
+
+await rm(tmp, { recursive: true, force: true })
+await mkdir(project, { recursive: true })
+await writeFile(path.join(project, 'big.txt'), `${'old\n'.repeat(120)}`, 'utf8')
+
+// A write over a long file earns the deletion rule because the prior file is read.
+{
+  const game = await makeGame()
+
+  await game.run('w1', 'write', { path: 'big.txt', content: 'new\n' })
+
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.progress, 4)
+  assert.equal(state.guide.length, 12)
+
+  const stored = game.storage.get('save')
+
+  assert.ok(stored)
+  assert.equal(stored.save.stats.edits, 1)
+  assert.ok(stored.save.stats.linesDeleted >= 100)
+  assert.ok(stored.revision >= 2)
+
+  await game.cleanup()
+}
+
+// Two commits hatch exactly one pet and emit both event kinds.
+{
+  const game = await makeGame()
+
+  await game.run('c1', 'bash', { command: 'git commit -m "one"' })
+  await game.run('c2', 'bash', { command: 'git commit -m "two"' })
+
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.hatches, 1)
+  assert.equal(state.progress, 0)
+  assert.ok(state.found >= 1)
+  assert.equal(game.events.filter(event => event.name === 'changed').length, 2)
+  assert.equal(game.events.filter(event => event.name === 'hatched').length, 1)
+
+  const card = await game.handlers.card({})
+
+  assert.match(card.card, /VIBE PETS/)
+  assert.ok(card.footer.includes('found'))
+
+  const other = state.guide.find(entry => entry.owned && entry.name !== state.familiar.name)
+
+  if (other) {
+    await game.handlers.focus({ speciesID: other.id })
+
+    const focused = await game.handlers.getState({})
+
+    assert.equal(focused.familiar.name, other.name)
+  }
+
+  await game.cleanup()
+}
+
+// A failed test run counts as red, not green, and pays nothing.
+{
+  const game = await makeGame()
+
+  await game.run('r1', 'bash', { command: 'npm test' }, 'error')
+
+  const state = await game.handlers.getState({})
+  const stored = game.storage.get('save')
+
+  assert.equal(state.progress, 0)
+  assert.equal(stored.save.stats.testsRed, 1)
+  assert.equal(stored.save.stats.testsGreen, 0)
+
+  await game.cleanup()
+}
+
+await rm(tmp, { recursive: true, force: true })
+console.log('opencode adapter: writes, commits, hatches, cards and red tests pass')
