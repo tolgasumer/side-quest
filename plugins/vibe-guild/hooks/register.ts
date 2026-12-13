@@ -409,7 +409,7 @@ export function register(on: On, raw: PluginOptions): void {
   // --------------------------------------------------------------- commands
 
   on('command.run', { command: 'guild' }, async ($, e, next) => {
-    const words = e.args.trim().split(/\s+/).filter(word => word !== '')
+    const words = e.args.trim().split(/\s+/).filter((word: string) => word !== '')
     const verb = (words[0] ?? '').toLowerCase()
     const current = ensureSave()
 
