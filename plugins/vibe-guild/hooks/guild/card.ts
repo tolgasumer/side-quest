@@ -95,7 +95,6 @@ export function cardText(save: GuildSave, options: Options, repo: string | null 
   rows.push(lineOf(`${labelOf('Record')}  ${commaOf(hero.wins)}W / ${commaOf(hero.losses)}L`, width))
   rows.push(lineOf(`${labelOf('XP')}  ${commaOf(hero.xp)} / ${commaOf(hero.threshold)}`, width))
   rows.push(ruleOf(width))
-  rows.push(lineOf('  Warrior > Rogue > Mage > Warrior', width))
   rows.push(frameOf(width))
 
   return rows.join('\n')

@@ -1,6 +1,6 @@
 import type { Action, ActionKind, ClassName } from './types'
 
-/** The familiar three. The triangle is the whole combat rule. */
+/** The familiar three. The work mapping and charm compatibility are the class rules. */
 export const CLASS_ORDER: readonly ClassName[] = ['Warrior', 'Rogue', 'Mage']
 
 export const CLASS_STATS: Record<ClassName, string> = {
@@ -13,14 +13,6 @@ export const CLASS_MOVES: Record<ClassName, string> = {
   Warrior: 'Cleave',
   Rogue: 'Backstab',
   Mage: 'Arcane',
-}
-
-/** Warrior beats Rogue, Rogue beats Mage, Mage beats Warrior. */
-export function beats(attacker: ClassName, defender: ClassName): boolean {
-  if (attacker === 'Warrior') return defender === 'Rogue'
-  if (attacker === 'Rogue') return defender === 'Mage'
-
-  return defender === 'Warrior'
 }
 
 /** The class a single deed trains. Reads and failed commands train nothing. */

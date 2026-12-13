@@ -2,7 +2,7 @@ import { expect, test } from 'claude-code/testing'
 
 import { battleOf, rivalOf } from '../hooks/guild/battle'
 import { cardText } from '../hooks/guild/card'
-import { beats, classOfAction, leanOf, CLASS_ORDER } from '../hooks/guild/classes'
+import { classOfAction, leanOf, CLASS_ORDER } from '../hooks/guild/classes'
 import { applyTurn, chooseClass, discardCharm, equipCharm, heroPowerOf } from '../hooks/guild/engine'
 import { activeLuck, activePower, activeTie, activeXp, chanceText, charmEffectText, charmOf, oneInText } from '../hooks/guild/loot'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/guild/postcard'
@@ -16,15 +16,6 @@ const AT = 1_700_000_000_000
 function deed(kind: ActionKind, seed: string = kind, at: number = AT): Action {
   return { kind, tool: 'Edit', lines: 0, at, seed }
 }
-
-test('the class triangle runs Warrior > Rogue > Mage > Warrior', () => {
-  expect(beats('Warrior', 'Rogue')).toBe(true)
-  expect(beats('Rogue', 'Mage')).toBe(true)
-  expect(beats('Mage', 'Warrior')).toBe(true)
-  expect(beats('Rogue', 'Warrior')).toBe(false)
-  expect(beats('Mage', 'Rogue')).toBe(false)
-  expect(beats('Warrior', 'Mage')).toBe(false)
-})
 
 test('the work lean maps commits, tests and edits to the three classes', () => {
   expect(classOfAction('commit')).toBe('Warrior')
@@ -191,7 +182,7 @@ test('the tuned reels stay in the target win band', () => {
   expect(rate).toBeLessThan(0.75)
 })
 
-test('a class edge, the lean and a matching charm all add to the hero', () => {
+test('the lean and a matching charm add to the hero', () => {
   const save = defaultSave(AT)
   save.hero.className = 'Warrior'
   save.hero.power = 10
@@ -209,7 +200,7 @@ test('a Rogue wins an exact tie; another class does not', () => {
   function tiedHero(className: 'Warrior' | 'Rogue' | 'Mage') {
     const hero = defaultSave(AT).hero
     hero.className = className
-    hero.power = rival.power + (beats(rival.className, className) ? 3 : 0) - (beats(className, rival.className) ? 3 : 0) - reelBonus
+    hero.power = rival.power - reelBonus
 
     return hero
   }

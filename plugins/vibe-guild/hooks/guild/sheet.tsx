@@ -175,7 +175,7 @@ export function paneView(
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Commits train Warrior. Tests train Rogue. Edits train Mage.</Text>
-        <Text dimColor>Warrior &gt; Rogue &gt; Mage &gt; Warrior. Elite every 5 levels.</Text>
+        <Text dimColor>Elite every 5 levels. Rogue wins exact ties.</Text>
         <Text dimColor>Omen reels add +1 power per hit; three add +2 more.</Text>
       </Box>
     </Box>

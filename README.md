@@ -63,14 +63,15 @@ A band appears above the prompt with your class and XP. Type `/guild` for the pa
 
 ## Classes
 
-| Class | Stat | Move | Beats |
+| Class | Stat | Move | Trains from |
 | --- | --- | --- | --- |
-| Warrior | STR | Cleave | Rogue |
-| Rogue | AGI | Backstab | Mage |
-| Mage | INT | Arcane | Warrior |
+| Warrior | STR | Cleave | commits, big deletions |
+| Rogue | AGI | Backstab | passing tests |
+| Mage | INT | Arcane | edits |
 
 The work lean adds +1 power when your class matches what the turn trained. The
-class choice is the strategy; the charm is the variable reward.
+class choice decides which charm works and whether the lean pays. The charm is the
+variable reward.
 
 ## Charms
 

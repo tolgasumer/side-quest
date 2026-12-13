@@ -1,4 +1,4 @@
-import { CLASS_MOVES, CLASS_ORDER, beats } from './classes'
+import { CLASS_MOVES, CLASS_ORDER } from './classes'
 import { activeLuck, activePower, activeTie, activeXp } from './loot'
 import { rollOf } from './rng'
 import type { Battle, ClassName, Hero, Rival } from './types'
@@ -26,10 +26,9 @@ export function battleOf(hero: Hero, lean: ClassName | null, seed: string): Batt
   const reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}`) < chance) as [boolean, boolean, boolean]
   const hits = reels.filter(hit => hit).length
   const reelBonus = hits === REEL_COUNT ? REEL_COUNT + 2 : hits
-  const heroPower = hero.power + activePower(hero.charm, hero.className) + leanPower + (beats(hero.className, rival.className) ? 3 : 0) + reelBonus
-  const rivalEdge = beats(rival.className, hero.className) ? 3 : 0
+  const heroPower = hero.power + activePower(hero.charm, hero.className) + leanPower + reelBonus
   const heroTotal = heroPower
-  const rivalTotal = rival.power + rivalEdge
+  const rivalTotal = rival.power
   const heroTie = hero.className === 'Rogue' || activeTie(hero.charm, hero.className)
 
   const won = heroTotal !== rivalTotal ? heroTotal > rivalTotal : heroTie
