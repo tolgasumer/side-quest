@@ -441,6 +441,14 @@ export function register(on: On, raw: PluginOptions) {
   // --------------------------------------------------------------- commands
 
   on('command.run', { command: 'pets' }, async ($, e, next) => {
+    if (options.panel === 'off') {
+      const separator = options.glyphs === 'ascii' ? ' | ' : ' · '
+
+      engine?.toast(`Vibe Pets — the guide pane is off${separator}/card still works`, TOAST_MS)
+
+      return {}
+    }
+
     const choice = TAB_WORDS[e.args.trim().toLowerCase().split(/\s+/)[0] ?? '']
 
     if (choice !== undefined) tab = choice

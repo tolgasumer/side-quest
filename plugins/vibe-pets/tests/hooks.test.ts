@@ -7,13 +7,14 @@ import type { Save } from '../hooks/pets/types'
 
 type Held = { value: unknown; version: number }
 
-/** What the test watches besides the drawing: the store, the log lines, the commands. */
-type World = { saved: Map<string, Held>; logs: string[]; commands: string[] }
+/** What the test watches besides the drawing: the store, the log lines, the commands, the panes. */
+type World = { saved: Map<string, Held>; logs: string[]; commands: string[]; opens: string[] }
 
 const newWorld = (save?: unknown): World => ({
   saved: new Map(save === undefined ? [] : [['save', { value: save, version: 1 }]]),
   logs: [],
   commands: [],
+  opens: [],
 })
 
 /** A store that answers the versioned reads and conditional writes this mod makes. */
@@ -52,7 +53,11 @@ function stubsOf(on: On, world: World): void {
   })
   on('tool.call', () => ({ result: 'ok' }))
   on('turn.complete', () => ({ text: '' }))
-  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.open', ($, e) => {
+    world.opens.push(e.id)
+
+    return { value: { isPlaced: true } }
+  })
   on('ui.log', ($, e) => {
     world.logs.push(e.text)
 
@@ -297,6 +302,7 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   await $.turn.complete(turnEnd('t0'))
 
   expect((await $.command.run({ command: 'pets', args: '', ...RUN })).text).toBeUndefined()
+  expect(world.opens).toContain('vibe-pets')
 
   const card = await $.command.run({ command: 'card', args: '', ...RUN })
 
@@ -315,6 +321,20 @@ test('only /card prints text; /pets shows the model nothing', async ($, on) => {
   expect(footer.text).toContain(species?.name ?? '')
   expect(footer.text).toContain('work')
   expect(footer.text).toContain(`/${SPECIES.length} found`)
+})
+
+test('panel off keeps the guide closed even when asked', { options: { panel: 'off' } }, async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const result = await $.command.run({ command: 'pets', args: 'guide', ...RUN })
+
+  expect(result.text).toBeUndefined()
+  expect(world.opens).toEqual([])
+
+  await $.turn.complete(turnEnd('t'))
 })
 
 test('a finished turn writes the save to the store', async ($, on) => {
