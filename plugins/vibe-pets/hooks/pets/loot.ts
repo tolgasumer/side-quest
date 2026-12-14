@@ -8,11 +8,11 @@ const PREFIX = [
 
 const MATERIAL = [
   'Iron', 'Ember', 'Frost', 'Moss', 'Storm', 'Moon', 'Ash', 'Tide', 'Copper', 'Glass',
-  'Bone', 'Salt', 'Amber', 'Verdigris',
+  'Bone', 'Salt', 'Amber', 'Jade',
 ] as const
 
 const BASE = [
-  'Collar', 'Bell', 'Toy', 'Treat', 'Feather', 'Tag', 'Charm', 'Whisker',
+  'Collar', 'Bell', 'Toy', 'Treat', 'Feather', 'Tag', 'Medallion', 'Bandana',
 ] as const
 
 const SUFFIX = [
@@ -25,6 +25,17 @@ const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
 
 export function styleOf(value: unknown): CharmStyle | null {
   return typeof value === 'string' && (STYLES as readonly string[]).includes(value) ? (value as CharmStyle) : null
+}
+
+/** The user-facing reel mark. The stored style stays stable for old saves. */
+export const STYLE_LABELS: Record<CharmStyle, string> = {
+  heavy: 'sword',
+  precise: 'dagger',
+  wild: 'spark',
+}
+
+export function styleLabelOf(style: CharmStyle): string {
+  return STYLE_LABELS[style]
 }
 
 export const MYTHIC_CHANCE = 0.00007
@@ -168,7 +179,7 @@ export function charmEffectText(charm: CharmStats, withLuck = true): string {
 
   if (charm.power > 0) parts.push(`+${charm.power} power`)
   if (charm.xp > 0) parts.push(`+${charm.xp} work XP`)
-  if (withLuck && luck > 0) parts.push(`+${Math.round(luck * 100)}% reel odds`)
+  if (withLuck && luck > 0) parts.push(`+${Math.round(luck * 100)}% hit chance`)
 
   return parts.join(' · ')
 }

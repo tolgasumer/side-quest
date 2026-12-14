@@ -3,7 +3,7 @@
 A tiny work-driven slot adventure for Claude Code and OpenCode.
 
 Your work earns XP. The XP grows one pet. The pet fights a boss with three
-trick reels, and a defeated boss drops a procedural charm. This is one companion,
+reels, and a defeated boss drops a procedural charm. This is one companion,
 not a collection: one pet, one charm, one boss, three reels. No classes, no
 retirement, no lineage, no second currency. No model calls and no network.
 
@@ -73,23 +73,23 @@ Bosses:
 - A boss has a visible HP bar and an escape counter.
 - Defeat it to earn a charm and move to the next boss.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better.
-- A boss **escapes after 12 hits**. It leaves no charm, and the same depth is retried.
+- A boss **escapes after 12 hits**. It leaves no charm, and the same boss is retried.
 - There is no pet death. The escape is the soft fail.
 
 ## Moments
 
 Each work turn picks **one** banner, so moments do not stack:
 
-- **Boss down / elite down** — names the next nemesis.
+- **Boss down / elite down** — names the next boss.
 - **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** — names the boss and marks the rematch.
-- **Evolved** — the stage change gets its own line.
+- **Evolved** — the form change gets its own line.
 - **Triple!** — a gold celebration for three hits.
 - **Finish it** — the next hit is guaranteed to land the kill.
-- **Rematch** — the first hit against an escaped boss.
-- **Full turn** — a 6 XP turn.
+- **Rematch** - the first hit against an escaped boss.
+- **Big turn** - a 6 XP turn.
 
-A returning keeper gets a `Mochi missed you.` greeting after a long break. A new
+A returning owner gets a `Mochi missed you.` greeting after a long break. A new
 charm gets a strict **UPGRADE / SIDEGRADE / DOWNGRADE / SAME STATS** verdict with
 only the stat changes that matter.
 
@@ -100,14 +100,14 @@ the first work turn; after that the look is the pet's identity. Name it with
 `/pets name Mochi` to make the card and band read **Mochi the Fox**; a rename is
 always allowed. The species is cosmetic; the charm is the build.
 
-The pet evolves through four stages, each with its own aura in the band, pane
-and card:
+The pet grows through four familiar forms, each with its own aura in the band,
+pane and card:
 
 ```text
-Lv.1  kit
-Lv.5  grown     ✦
-Lv.10 radiant   ✦✦
-Lv.15 mythic    ✧
+Lv.1  baby
+Lv.5  young     ✦
+Lv.10 adult     ✦✦
+Lv.15 elder     ✧
 ```
 
 There is no collection, retirement, lineage or second pet to raise.
@@ -116,30 +116,30 @@ There is no collection, retirement, lineage or second pet to raise.
 
 One charm slot. Charms are generic: no class lock, no dead off-class loot.
 
-Each charm has a **reel skin**, a rarity, a stat line and a stored rarity chance.
+Each charm has a **reel mark**, a rarity, a stat line and a stored rarity chance.
 
-| Reel skin | Hit mark |
+| Reel mark | Hit symbol |
 |---|---|
-| **Heavy** | ⚔ |
-| **Precise** | 🗡 |
-| **Wild** | ✦ |
+| **Sword** | ⚔ |
+| **Dagger** | 🗡 |
+| **Spark** | ✦ |
 
-The skin is cosmetic: it changes the mark on a hit, not the odds. Every reel hit
-adds **+1 damage**. Three hits draw a gold **TRIPLE!** moment; it is a
+The mark is cosmetic: it changes the symbol on a hit, not the odds. Every reel
+hit adds **+1 damage**. Three hits draw a gold **TRIPLE!** moment; it is a
 celebration, not a separate rule, so the damage is the same +3. The stats —
-power, work XP and reel odds — are the build.
+power, work XP and hit chance — are the build.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
 drop is mythic, not the chance per battle.
 
-Examples (the third column is the cosmetic reel skin):
+Examples (the third column is the cosmetic reel mark):
 
 ```text
-Gleaming Ember Collar of Grit     common  heavy    +1 power          rarity 65%
-Stormy Copper Bell of the Tide    rare    precise  +2 power          rarity 25%
-Vicious Glass Toy of Haste      epic    wild     +2 power, +1 work XP  rarity 10%
-Gilded Iron Collar of the Tide    mythic  heavy    +3 power, +15% reel odds  rarity 0.007%
+Gleaming Ember Collar of Grit     common  sword    +1 power          rarity 65%
+Stormy Copper Bell of the Tide    rare    dagger   +2 power          rarity 25%
+Vicious Glass Toy of Haste        epic    spark    +2 power, +1 work XP  rarity 10%
+Gilded Iron Collar of the Tide    mythic  sword    +3 power, +15% hit chance  rarity 0.007%
 ```
 
 The pane frames the equipped charm in its rarity color and prints the chance and
@@ -148,10 +148,10 @@ charm pauses the next battle until you equip or discard it.
 
 ## Bosses
 
-Boss HP scales with depth. Every boss has a face, an HP bar and an escape
-counter. Elite bosses appear every fifth depth and guarantee a rare or better
+Boss HP scales with the boss number. Every boss has a face, an HP bar and an
+escape counter. Every fifth boss is **elite** and guarantees a rare or better
 drop. The boss name and HP are always visible in the band and pane. Defeating a
-boss drops one charm and advances the depth.
+boss drops one charm and moves you to the next one.
 
 ## OpenCode
 

@@ -1,5 +1,5 @@
 export type PetSpecies = 'cat' | 'fox' | 'owl'
-/** The cosmetic reel skin. It changes the hit mark, not the odds. */
+/** The cosmetic reel mark. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
 export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
@@ -25,7 +25,7 @@ export type ToolEvent = {
   at: number
 }
 
-/** One dropped charm. The style is a cosmetic reel skin; the rest are stats. */
+/** One dropped charm. The style is a cosmetic reel mark; the rest are stats. */
 export type Charm = {
   id: string
   name: string
@@ -33,7 +33,7 @@ export type Charm = {
   rarity: Rarity
   power: number
   xp: number
-  /** Extra chance per trick reel, 0 to 0.25. */
+  /** Extra chance per reel, 0 to 0.25. */
   luck: number
   /** The table chance of this rarity at the moment it dropped, 0 to 1. */
   dropChance: number
@@ -41,7 +41,7 @@ export type Charm = {
 
 export type Pet = {
   species: PetSpecies
-  /** The keeper's name for the pet; empty means the species label. */
+  /** The owner's name for the pet; empty means the species label. */
   name: string
   level: number
   xp: number
@@ -57,7 +57,7 @@ export type Boss = {
   elite: boolean
   /** Hits landed against this boss; it escapes at the limit. */
   hits: number
-  /** True on the first turn after an escape; the same depth is a rematch. */
+  /** True on the first turn after an escape; the same boss is a rematch. */
   retry: boolean
 }
 

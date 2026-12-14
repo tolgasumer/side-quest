@@ -61,9 +61,9 @@
     .sample-top h2 { margin: 0; font-size: 25px; letter-spacing: -.03em; }
     .sample-sub { color: var(--muted); font-size: 12px; }
     .sample-stage { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
-    .sample-sigil.grown { border-color: rgba(142,230,168,.45); box-shadow: 0 0 26px rgba(142,230,168,.12); }
-    .sample-sigil.radiant { border-color: rgba(143,199,255,.5); box-shadow: 0 0 26px rgba(143,199,255,.16); }
-    .sample-sigil.mythic { border-color: rgba(255,214,107,.55); box-shadow: 0 0 30px rgba(255,214,107,.2); }
+    .sample-sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 26px rgba(142,230,168,.12); }
+    .sample-sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 26px rgba(143,199,255,.16); }
+    .sample-sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 30px rgba(255,214,107,.2); }
     .sample-power { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 4px; }
     .sample-power b { font-size: 40px; letter-spacing: -.05em; color: var(--gold); }
     .sample-power span { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
@@ -131,7 +131,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three reels.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one cosmetic reel skin. No classes, no pet collection, no retirement, no second currency — and no tokens spent on play.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one cosmetic reel mark. No classes, no pet collection, no retirement, no second currency — and no tokens spent on play.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
@@ -144,18 +144,18 @@
 
       <div class="sample-card">
         <div class="sample-top">
-          <div class="sample-sigil radiant">🦊</div>
-          <div><h2>Mochi the Fox · Lv.10</h2><div class="sample-sub"><span class="sample-stage">radiant ✦✦</span>🐇 The Dust Bunny · depth 6</div></div>
+          <div class="sample-sigil adult">🦊</div>
+          <div><h2>Mochi the Fox · Lv.10</h2><div class="sample-sub"><span class="sample-stage">adult ✦✦</span>🐇 The Dust Bunny · boss 6</div></div>
         </div>
         <div class="sample-power"><b>18</b><span>Power</span></div>
         <div class="sample-rows">
           <div class="sample-row"><span>Boss</span><span>🐇 The Dust Bunny · 6</span></div>
-          <div class="sample-row"><span>Keeper</span><span>You</span></div>
+          <div class="sample-row"><span>Owner</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
         <div class="sample-charm r-mythic">
           <div class="head"><b>Gilded Iron Collar of the Tide</b><span class="rarity">mythic</span></div>
-          <span>heavy reel · +3 power, +15% reel odds · rarity 0.007%</span>
+          <span>sword reels · +3 power, +15% hit chance · rarity 0.007%</span>
         </div>
       </div>
     </div>
@@ -166,7 +166,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Strike</div><h3>One boss hit</h3><p>Each meaningful turn deals power plus the trick reels. Three hits get a gold TRIPLE! moment; it is a celebration, not extra damage.</p></div>
+      <div class="card"><div class="tag">Strike</div><h3>One boss hit</h3><p>Each meaningful turn deals power plus the reels. Three hits get a gold TRIPLE! moment; it is a celebration, not extra damage.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each evolution. Thresholds start at 10 and rise by 5. Evolutions at levels 5, 10 and 15.</p></div>
     </div>
   </section>
@@ -175,20 +175,20 @@
     <h2>One pet, no collection</h2>
     <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; after that the look is the pet's identity. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. A rename is always allowed; the species is cosmetic and the charm is the build. There is no retirement, lineage or second pet.</p>
     <div class="classes">
-      <div class="class-card"><div class="name">Kit</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
-      <div class="class-card"><div class="name">Grown</div><div class="stat">Lv.5–9</div><p>The first evolution.</p></div>
-      <div class="class-card"><div class="name">Radiant</div><div class="stat">Lv.10–14</div><p>The second evolution.</p></div>
-      <div class="class-card"><div class="name">Mythic</div><div class="stat">Lv.15+</div><p>The long-run form.</p></div>
+      <div class="class-card"><div class="name">Baby</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
+      <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first evolution.</p></div>
+      <div class="class-card"><div class="name">Adult</div><div class="stat">Lv.10–14</div><p>The second evolution.</p></div>
+      <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>The long-run form.</p></div>
     </div>
   </section>
 
   <section id="boss">
     <h2>A visible boss</h2>
-    <p class="section-lead">The boss is progress, not a fail state. Every nemesis has a face, an HP bar and an escape counter.</p>
+    <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
     <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 hits left</div>
     <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>One HP bar</h3><p>Each work turn deals one hit. See exactly how close the next charm is.</p></div>
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 12 hits. No charm, same depth retried. The pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A boss escapes after 12 hits. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
     </div>
   </section>
@@ -197,28 +197,28 @@
     <h2>One moment per turn</h2>
     <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
     <div class="grid grid-3">
-      <div class="card"><div class="tag">Kill</div><h3>Boss down</h3><p>Names the next nemesis. An elite kill says ELITE DOWN; a mythic drop adds MYTHIC! to the line.</p></div>
+      <div class="card"><div class="tag">Kill</div><h3>Boss down</h3><p>Names the next boss. An elite kill says ELITE DOWN; a mythic drop adds MYTHIC! to the line.</p></div>
       <div class="card"><div class="tag">Tension</div><h3>Finish it</h3><p>The next hit is guaranteed to land the kill. The last few HP get their own line.</p></div>
       <div class="card"><div class="tag">Comeback</div><h3>Rematch</h3><p>The first hit against an escaped boss. The soft fail becomes a second chance.</p></div>
-      <div class="card"><div class="tag">Work</div><h3>Full turn</h3><p>A 6 XP turn gets FULL TURN. The best work turns are recognized, not just the output.</p></div>
+      <div class="card"><div class="tag">Work</div><h3>Big turn</h3><p>A 6 XP turn gets BIG TURN. The best work turns are recognized, not just the output.</p></div>
       <div class="card"><div class="tag">Loot</div><h3>Upgrade verdict</h3><p>A drop is compared to the equipped charm. Upgrade, sidegrade, downgrade or same stats, with only the deltas that matter.</p></div>
       <div class="card"><div class="tag">Return</div><h3>Welcome back</h3><p>A long break opens with Mochi missed you. Warmth, not a daily streak.</p></div>
     </div>
   </section>
 
   <section id="charms">
-    <h2>One charm, three reel skins</h2>
-    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The skin changes the hit mark, not the odds. Every reel hit adds +1 damage; rarity and stats change the numbers.</p>
+    <h2>One charm, three reel marks</h2>
+    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The mark changes the hit symbol, not the odds. Every reel hit adds +1 damage; rarity and stats change the numbers.</p>
     <div class="grid grid-3">
-      <div class="card"><h3>Heavy · ⚔</h3><p>A sword mark on every hit. Cosmetic only; the reels roll the same odds.</p></div>
-      <div class="card"><h3>Precise · 🗡</h3><p>A dagger mark on every hit. Cosmetic only; every hit already adds one damage.</p></div>
-      <div class="card"><h3>Wild · ✦</h3><p>A spark mark on every hit. Cosmetic only; the first reel is not forced.</p></div>
+      <div class="card"><h3>Sword · ⚔</h3><p>A sword symbol on every hit. Cosmetic only; the reels roll the same odds.</p></div>
+      <div class="card"><h3>Dagger · 🗡</h3><p>A dagger symbol on every hit. Cosmetic only; every hit already adds one damage.</p></div>
+      <div class="card"><h3>Spark · ✦</h3><p>A spark symbol on every hit. Cosmetic only; all three reels roll the same odds.</p></div>
     </div>
     <div class="loot-examples">
-      <div class="charm-example"><b>Rusty Iron Collar of Haste</b><span>common · heavy reel · +1 power · rarity 65%</span></div>
-      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · precise reel · +2 power · rarity 25%</span></div>
-      <div class="charm-example"><b>Vicious Glass Toy of Grit</b><span>epic · wild reel · +2 power, +1 work XP · rarity 10%</span></div>
-      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · heavy reel · +3 power, +15% reel odds · rarity 0.007%</span></div>
+      <div class="charm-example"><b>Rusty Iron Collar of Haste</b><span>common · sword reels · +1 power · rarity 65%</span></div>
+      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · dagger reels · +2 power · rarity 25%</span></div>
+      <div class="charm-example"><b>Vicious Glass Toy of Grit</b><span>epic · spark reels · +2 power, +1 work XP · rarity 10%</span></div>
+      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · sword reels · +3 power, +15% hit chance · rarity 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip or discard. The equipped charm is framed in its rarity color; a waiting charm pauses the next battle until resolved.</p></div>

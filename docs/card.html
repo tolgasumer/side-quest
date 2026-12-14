@@ -52,9 +52,9 @@
     .title h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .stage-badge { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
-    .sigil.grown { border-color: rgba(142,230,168,.45); box-shadow: 0 0 0 1px rgba(142,230,168,.08), 0 0 26px rgba(142,230,168,.12); }
-    .sigil.radiant { border-color: rgba(143,199,255,.5); box-shadow: 0 0 0 1px rgba(143,199,255,.08), 0 0 26px rgba(143,199,255,.16); }
-    .sigil.mythic { border-color: rgba(255,214,107,.55); box-shadow: 0 0 0 1px rgba(255,214,107,.1), 0 0 30px rgba(255,214,107,.2); }
+    .sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 0 1px rgba(142,230,168,.08), 0 0 26px rgba(142,230,168,.12); }
+    .sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 0 1px rgba(143,199,255,.08), 0 0 26px rgba(143,199,255,.16); }
+    .sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 0 1px rgba(255,214,107,.1), 0 0 30px rgba(255,214,107,.2); }
     .rule { height: 1px; background: var(--line); margin: 18px 0; }
     .power { display: flex; align-items: baseline; gap: 9px; }
     .power b { font-size: 46px; letter-spacing: -.05em; color: var(--gold); font-variant-numeric: tabular-nums; }
@@ -103,14 +103,14 @@
       <div class="sigil" id="sigil">🦊</div>
       <div class="title">
         <h1 id="title">A pet</h1>
-        <div class="sub"><span class="stage-badge" id="stage">kit</span><span id="subtext">The work that made it.</span></div>
+        <div class="sub"><span class="stage-badge" id="stage">baby</span><span id="subtext">The work that made it.</span></div>
       </div>
     </div>
     <div class="rule"></div>
     <div class="power"><b id="power">0</b><span>Power</span></div>
     <div class="rows">
       <div class="row"><span>Boss</span><span id="boss">0</span></div>
-      <div class="row"><span>Keeper</span><span id="keeper">You</span></div>
+      <div class="row"><span>Owner</span><span id="keeper">You</span></div>
       <div class="row"><span>Project</span><span id="project">—</span></div>
     </div>
     <div class="charm" id="charm"></div>
@@ -141,14 +141,22 @@
     fox: { glyph: '🦊', label: 'Fox' },
     owl: { glyph: '🦉', label: 'Owl' },
   };
+  const REELS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
 
   function stageOf(level) {
-    if (level >= 15) return 'mythic';
-    if (level >= 10) return 'radiant';
-    if (level >= 5) return 'grown';
-    return 'kit';
+    if (level >= 15) return 'elder';
+    if (level >= 10) return 'adult';
+    if (level >= 5) return 'young';
+    return 'baby';
+  }
+
+  function stageAura(stage) {
+    if (stage === 'young') return ' ✦';
+    if (stage === 'adult') return ' ✦✦';
+    if (stage === 'elder') return ' ✧';
+    return '';
   }
 
   function decode(text) {
@@ -170,10 +178,10 @@
   } else {
     const pet = PETS[card.sp];
     const stage = stageOf(card.lvl);
-    const aura = stage === 'grown' ? ' ✦' : stage === 'radiant' ? ' ✦✦' : stage === 'mythic' ? ' ✧' : '';
+    const aura = stageAura(stage);
     const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
-    const reelSkin = card.ch && card.ch.s ? `${card.ch.s} reels` : 'no charm';
+    const reelSkin = card.ch && card.ch.s ? `${REELS[card.ch.s] || 'sword'} reels` : 'no charm';
     $('card').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').textContent = pet.glyph;
@@ -182,7 +190,7 @@
     $('stage').textContent = stage + aura;
     $('subtext').textContent = `${pet.label} · ${reelSkin}`;
     $('power').textContent = String(card.pwr ?? 0);
-    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · depth ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
+    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
     $('petline').textContent = `${name} · ${stage}`;
@@ -201,7 +209,7 @@
       head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${card.ch.s || 'heavy'} reel · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
+      detail.textContent = `${REELS[card.ch.s] || 'sword'} reels · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
       charm.append(head, detail);
       $('charm').append(charm);
     } else {

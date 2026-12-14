@@ -38,30 +38,30 @@ export function workXpOf(actions: readonly Action[]): number {
   return Math.min(MAX_TURN_XP, total)
 }
 
-export type PetStage = 'kit' | 'grown' | 'radiant' | 'mythic'
+export type PetStage = 'baby' | 'young' | 'adult' | 'elder'
 
 export function stageOf(level: number): PetStage {
-  if (level >= 15) return 'mythic'
-  if (level >= 10) return 'radiant'
-  if (level >= 5) return 'grown'
+  if (level >= 15) return 'elder'
+  if (level >= 10) return 'adult'
+  if (level >= 5) return 'young'
 
-  return 'kit'
+  return 'baby'
 }
 
 /** The visible stage language: auras, badges and the next threshold. */
 export const PET_STAGE: Record<PetStage, { label: string; aura: string; next: number | null }> = {
-  kit: { label: 'kit', aura: '', next: 5 },
-  grown: { label: 'grown', aura: '✦', next: 10 },
-  radiant: { label: 'radiant', aura: '✦✦', next: 15 },
-  mythic: { label: 'mythic', aura: '✧', next: null },
+  baby: { label: 'baby', aura: '', next: 5 },
+  young: { label: 'young', aura: '✦', next: 10 },
+  adult: { label: 'adult', aura: '✦✦', next: 15 },
+  elder: { label: 'elder', aura: '✧', next: null },
 }
 
 /** The same stage aura in plain ASCII for glyph-limited terminals. */
 export const PET_STAGE_ASCII: Record<PetStage, string> = {
-  kit: '',
-  grown: '+',
-  radiant: '++',
-  mythic: '#',
+  baby: '',
+  young: '+',
+  adult: '++',
+  elder: '#',
 }
 
 export function nextStageAt(level: number): number | null {
@@ -89,12 +89,12 @@ export function cleanPetName(value: unknown): string {
     .trim()
 }
 
-/** The keeper's name, or the species label when the pet is still unnamed. */
+/** The owner's name, or the species label when the pet is still unnamed. */
 export function petNameOf(pet: Pet): string {
   return pet.name === '' ? PET_LOOK[pet.species].label : pet.name
 }
 
-/** A named pet reads as "Mochi the Fox · grown"; an unnamed one as "Fox · grown". */
+/** A named pet reads as "Mochi the Fox · young"; an unnamed one as "Fox · young". */
 export function petTitleOf(pet: Pet): string {
   const look = PET_LOOK[pet.species].label
   const stage = stageOf(pet.level)
@@ -116,7 +116,7 @@ export function petGlyph(species: PetSpecies, level: number): string {
   const glyph = PET_LOOK[species].glyph
   const stage = stageOf(level)
 
-  if (stage === 'mythic') return `✧${glyph}✧`
+  if (stage === 'elder') return `✧${glyph}✧`
 
   return `${glyph}${PET_STAGE[stage].aura}`
 }

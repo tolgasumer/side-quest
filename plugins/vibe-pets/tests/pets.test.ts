@@ -193,11 +193,11 @@ test('moments use one line of copy', () => {
     mythic: 'Gilded Iron Collar of the Tide',
   })).toContain('MYTHIC!')
   expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
-  expect(momentTextOf({ kind: 'evolve', stage: 'radiant' })).toBe('EVOLVED · RADIANT')
+  expect(momentTextOf({ kind: 'evolve', stage: 'adult' })).toBe('EVOLVED · ADULT')
   expect(momentTextOf({ kind: 'triple' })).toBe('✦✦✦ TRIPLE! ✦✦✦')
   expect(momentTextOf({ kind: 'finish', hp: 2 })).toBe('FINISH IT · 2 HP left')
   expect(momentTextOf({ kind: 'rematch', boss: 'The Dust Bunny' })).toBe('REMATCH · The Dust Bunny')
-  expect(momentTextOf({ kind: 'full-turn', xp: 6 })).toBe('FULL TURN · +6 XP')
+  expect(momentTextOf({ kind: 'full-turn', xp: 6 })).toBe('BIG TURN · +6 XP')
   expect(momentToneOf({ kind: 'triple' })).toBe('warning')
   expect(momentToneOf({ kind: 'full-turn', xp: 6 })).toBe('success')
 })
@@ -213,7 +213,7 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% odds')
 })
 
-test('a returning keeper gets a greeting, a fresh pet does not', () => {
+test('a returning owner gets a greeting, a fresh pet does not', () => {
   const save = defaultSave(AT)
 
   expect(greetingOf(save, AT + RETURN_AFTER_MS + 1)).toBeNull()
@@ -313,11 +313,11 @@ test('a mythic carries the rarity chance and one-in-N line', () => {
 })
 
 test('pet stages and species titles are stable', () => {
-  expect(stageOf(1)).toBe('kit')
-  expect(stageOf(5)).toBe('grown')
-  expect(stageOf(10)).toBe('radiant')
-  expect(stageOf(15)).toBe('mythic')
-  expect(petTitle('fox', 5)).toBe('Fox · grown')
+  expect(stageOf(1)).toBe('baby')
+  expect(stageOf(5)).toBe('young')
+  expect(stageOf(10)).toBe('adult')
+  expect(stageOf(15)).toBe('elder')
+  expect(petTitle('fox', 5)).toBe('Fox · young')
   expect(petGlyph('fox', 1)).toBe('🦊')
   expect(petGlyph('fox', 5)).toBe('🦊✦')
   expect(petGlyph('fox', 10)).toBe('🦊✦✦')
@@ -353,6 +353,7 @@ test('the charm trophy frames a drop and an empty slot', () => {
   const trophy = charmTrophyText(charmWith('heavy', 2, 0, 0.1), 40, true)
 
   expect(trophy).toContain('RARE')
+  expect(trophy).toContain('SWORD REELS')
   expect(trophy).toContain('Test Charm')
   expect(trophy.split('\n').every(line => line.length === 40)).toBe(true)
   expect(charmTrophyText(null, 40, true)).toContain('EMPTY CHARM SLOT')
@@ -367,8 +368,8 @@ test('a pet name is cleaned, kept and shown on the card', () => {
 
   const named = namePet(defaultSave(AT), '  Mochi  ', AT + 1)
   expect(named.pet.name).toBe('Mochi')
-  expect(petTitleOf(named.pet)).toBe('Mochi the Fox · kit')
-  expect(petTitleOf(defaultSave(AT).pet)).toBe('Fox · kit')
+  expect(petTitleOf(named.pet)).toBe('Mochi the Fox · baby')
+  expect(petTitleOf(defaultSave(AT).pet)).toBe('Fox · baby')
 
   const card = cardText(named, optionsOf({ keeperName: 'Tolga' }))
   const footer = footerLine(named, optionsOf({ keeperName: 'Tolga' }))
@@ -471,7 +472,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
   expect(card).toMatch(/BOSS\s+6/)
   expect(card).toContain('The Dust Bunny')
   expect(card).toContain('[MYTHIC]')
-  expect(card).toContain('heavy')
+  expect(card).toContain('sword')
   expect(card).toContain('rarity 0.007%')
   expect(footer).toContain('Fox Lv.4')
   expect(footer).toContain('Boss 6')

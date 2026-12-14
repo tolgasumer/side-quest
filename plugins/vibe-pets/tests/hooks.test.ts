@@ -119,7 +119,7 @@ test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
   expect(await ui.find({ type: 'Text', text: /HIT/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /🎰/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Fox · kit/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Fox · baby/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
 
   const save = saveOf(world)
@@ -159,7 +159,7 @@ test('the pets and card commands register, and the pane draws the pet', async ($
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
   expect(await pane.find({ type: 'Text', text: /Vibe Pets/ })).toBeDefined()
-  expect(await pane.find({ type: 'Text', text: /Fox · kit · Lv\.1/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Fox · baby · Lv\.1/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Power 4/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
 
@@ -206,7 +206,7 @@ test('the band and pane carry the boss face, stage aura and charm trophy', async
 
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await band.find({ type: 'Text', text: /Mochi the Fox · radiant/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /Mochi the Fox · adult/ })).toBeDefined()
   expect(await band.find({ type: 'Text', text: /🌀 Boss 3 · The Vacuum Beast/ })).toBeDefined()
 
   await band.unmount()

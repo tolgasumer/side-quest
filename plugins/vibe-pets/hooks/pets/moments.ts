@@ -28,7 +28,7 @@ export function momentTextOf(moment: Moment): string {
   if (moment.kind === 'finish') return `FINISH IT · ${moment.hp} HP left`
   if (moment.kind === 'rematch') return `REMATCH · ${moment.boss}`
 
-  return `FULL TURN · +${moment.xp} XP`
+  return `BIG TURN · +${moment.xp} XP`
 }
 
 export type MomentTone = 'success' | 'warning' | 'suggestion' | undefined

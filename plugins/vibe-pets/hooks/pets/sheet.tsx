@@ -10,6 +10,7 @@ import {
   charmEffectText,
   charmVerdictOf,
   charmVerdictText,
+  styleLabelOf,
   type CharmVerdict,
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
@@ -43,10 +44,10 @@ const VERDICT_COLORS: Record<CharmVerdict, string | undefined> = {
 }
 
 const STAGE_COLORS: Record<PetStage, string | undefined> = {
-  kit: undefined,
-  grown: 'success',
-  radiant: 'suggestion',
-  mythic: 'warning',
+  baby: undefined,
+  young: 'success',
+  adult: 'suggestion',
+  elder: 'warning',
 }
 
 function stageColorOf(save: PetSave): string | undefined {
@@ -128,7 +129,7 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${drop.style} reel · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
+          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${styleLabelOf(drop.style)} reels · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
@@ -198,7 +199,7 @@ export function paneView(
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
-        <Text dimColor>Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build.</Text>
+        <Text dimColor>Each reel hit adds +1 damage. One charm slot; the reel mark is cosmetic, the stats are the build.</Text>
       </Box>
     </Box>
   )

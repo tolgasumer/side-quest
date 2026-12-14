@@ -4,7 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { chanceText, charmVerdictOf, charmVerdictText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
@@ -59,10 +59,10 @@ function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']
 }
 
 const STAGE_FG: Record<string, string> = {
-  kit: '#f4eef8',
-  grown: '#8ee6a8',
-  radiant: '#8fc7ff',
-  mythic: '#ffd66b',
+  baby: '#f4eef8',
+  young: '#8ee6a8',
+  adult: '#8fc7ff',
+  elder: '#ffd66b',
 }
 
 const RARITY_FG: Record<string, string> = {
@@ -141,7 +141,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${drop().style} reel · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${styleLabelOf(drop().style)} reels · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
@@ -211,7 +211,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build.</text>
+              <text>Each reel hit adds +1 damage. One charm slot; the reel mark is cosmetic, the stats are the build.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}

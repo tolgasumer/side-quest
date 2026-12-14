@@ -5,7 +5,7 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  pet: { species: 'fox', name: '', stage: 'kit', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10, canChangeSpecies: true },
+  pet: { species: 'fox', name: '', stage: 'baby', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10, canChangeSpecies: true },
   boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
   charm: null,
   drop: null,

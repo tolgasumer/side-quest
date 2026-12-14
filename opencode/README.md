@@ -10,17 +10,17 @@ the Claude Code plugin.
 - Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
-  new stage at evolutions 5, 10 and 15.
+  new form at evolutions 5, 10 and 15.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
-- A boss escapes after 12 hits. No charm, same depth retried; the pet never dies.
+- A boss escapes after 12 hits. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one procedural charm with a cosmetic reel skin, rarity, stats and stored chance.
+- Drops one procedural charm with a cosmetic reel mark, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
 - Shows one priority moment per turn: boss down, elite down, mythic, escape,
-  evolve, triple, finish it, rematch or full turn.
+  evolve, triple, finish it, rematch or big turn.
 - Compares a drop to the equipped charm with an upgrade, sidegrade or downgrade
   verdict.
-- Greets a returning keeper after a long break.
+- Greets a returning owner after a long break.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
@@ -67,17 +67,17 @@ charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 
-## Reel skins
+## Reel marks
 
-| Skin | Hit mark |
+| Mark | Hit symbol |
 |---|---|
-| Heavy | ⚔ |
-| Precise | 🗡 |
-| Wild | ✦ |
+| Sword | ⚔ |
+| Dagger | 🗡 |
+| Spark | ✦ |
 
-The skin only changes the mark on a hit. Every reel hit adds **+1 damage**; a
+The mark only changes the symbol on a hit. Every reel hit adds **+1 damage**; a
 three-hit turn shows a gold **TRIPLE!** moment, but it is cosmetic and adds no
-extra damage. The charm's power, work XP and reel odds are the real stats.
+extra damage. The charm's power, work XP and hit chance are the real stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.

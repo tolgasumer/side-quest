@@ -5,7 +5,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { chanceText, charmVerdictOf, charmVerdictText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
@@ -58,10 +58,10 @@ function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']
 }
 
 const STAGE_FG: Record<string, string> = {
-  kit: '#f4eef8',
-  grown: '#8ee6a8',
-  radiant: '#8fc7ff',
-  mythic: '#ffd66b',
+  baby: '#f4eef8',
+  young: '#8ee6a8',
+  adult: '#8fc7ff',
+  elder: '#ffd66b',
 }
 
 const RARITY_TONE: Record<string, { border: string; background: string; color: string }> = {
@@ -145,7 +145,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
             </div>
             <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '3px' }}>
-              {`${charm().style} reel · ${charm().effect}`}
+              {`${styleLabelOf(charm().style)} reels · ${charm().effect}`}
             </div>
             <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
               {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops`}
@@ -225,7 +225,7 @@ function PetPanel(props: {
                   {bossLineOf(state())}
                 </strong>
                 <span style={{ color: '#756a84', 'font-size': '10px' }}>
-                  {`depth ${state().boss.depth}${state().boss.elite ? ' · elite' : ''}`}
+                  {`boss ${state().boss.depth}${state().boss.elite ? ' · elite' : ''}`}
                 </span>
               </div>
               <div style={{ opacity: .8, 'font-size': '12px', 'margin-top': '3px' }}>
@@ -267,7 +267,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each reel hit adds +1 damage. One charm slot; the reel skin is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each reel hit adds +1 damage. One charm slot; the reel mark is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}

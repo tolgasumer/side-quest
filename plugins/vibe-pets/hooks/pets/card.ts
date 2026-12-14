@@ -1,5 +1,5 @@
 import { bossGlyph } from './boss'
-import { chanceText, charmEffectText, oneInText } from './loot'
+import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { powerOf } from './engine'
 import { PET_STAGE, petNameOf, petTitleOf, stageOf } from './pet'
 import { CARD_WIDTH } from './constants'
@@ -59,14 +59,14 @@ function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
   const badge = `[${charm.rarity.toUpperCase()}]`
-  const effect = `${charm.style} reel · ${charmEffectText(charm, false)}`
+  const effect = `${styleLabelOf(charm.style)} reels · ${charmEffectText(charm, false)}`
   const rows = [
     lineOf(`${labelOf('Charm')}  ${badge} ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
   ]
 
   if (charm.luck > 0) {
-    rows.push(lineOf(`         +${Math.round(charm.luck * 100)}% reel odds`, width))
+    rows.push(lineOf(`         +${Math.round(charm.luck * 100)}% hit chance`, width))
   }
 
   if (charm.dropChance > 0) {
@@ -84,7 +84,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
     frameOf(width),
     lineOf(centeredOf('VIBE PETS', width), width),
     frameOf(width),
-    lineOf(`${labelOf('Keeper')}  ${asciiOf(options.keeperName)}`, width),
+    lineOf(`${labelOf('Owner')}  ${asciiOf(options.keeperName)}`, width),
   ]
 
   const repoName = asciiOf(repo?.trim() ?? '')
