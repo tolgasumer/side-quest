@@ -93,6 +93,10 @@
     .class-card .stat { color: var(--faint); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
     .class-card p { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
     .tri { margin-top: 14px; border-radius: 12px; border: 1px solid var(--line); background: #120f18; padding: 12px 14px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+    .combat { margin: 8px 0 0; border-radius: 12px; border: 1px solid var(--line); background: #120f18; padding: 11px 14px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.75; white-space: pre-wrap; }
+    .combat-note { color: var(--faint); font-size: 11px; margin: 6px 0 0; }
+    .plain-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; color: var(--muted); font-size: 13px; }
+    .plain-list b { color: var(--ink); }
     .loot-examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
     .charm-example { border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 12px; }
     .charm-example b { display: block; font-size: 13px; }
@@ -131,21 +135,21 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one cosmetic hit symbol. No classes, no pet collection, no retirement, no second currency — and no tokens spent on play.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one cosmetic hit symbol. No classes, no pet collection, no retirement, no second currency.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
       <div class="card">
         <div class="tag">The promise</div>
         <h3 style="font-size:22px;margin:6px 0 8px">Work is the clock. The charm is the build.</h3>
-        <p>Every meaningful work turn earns XP and hits the boss. Level-ups are automatic. The only build choice is the one charm in the slot. The plugin observes and draws; it never calls a model and never opens a socket. `/card` is a static share card.</p>
+        <p>Every meaningful work turn earns XP and hits the boss. Level-ups are automatic. The only build choice is the charm in the slot.</p>
         <div class="tri" style="margin-top:16px">edit 1 · failed test 1 · passing test 2 · commit 3 · big delete 3 · cap 6</div>
       </div>
 
       <div class="sample-card">
         <div class="sample-top">
           <div class="sample-sigil adult">🦊</div>
-          <div><h2>Mochi the Fox · Lv.10</h2><div class="sample-sub"><span class="sample-stage">adult ✦✦</span>🐇 The Dust Bunny · boss 6</div></div>
+          <div><h2>Mochi the Fox · Lv.10</h2><div class="sample-sub"><span class="sample-stage">adult ✦✦</span> 🐇 The Dust Bunny · boss 6</div></div>
         </div>
         <div class="sample-power"><b>18</b><span>Power</span></div>
         <div class="sample-rows">
@@ -173,7 +177,7 @@
 
   <section id="pets">
     <h2>One pet, no collection</h2>
-    <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; after that the look is the pet's identity. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. A rename is always allowed; the species is cosmetic and the charm is the build. There is no retirement, lineage or second pet.</p>
+    <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; then it is the pet's identity. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. The species is cosmetic.</p>
     <div class="classes">
       <div class="class-card"><div class="name">Baby</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
       <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first evolution.</p></div>
@@ -186,38 +190,42 @@
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
     <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 hits left</div>
-    <div class="grid grid-3" style="margin-top:14px">
-      <div class="card"><h3>One HP bar</h3><p>Each work turn deals one hit. See exactly how close the next charm is.</p></div>
+    <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>It can escape</h3><p>A boss escapes after 12 hits. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
     </div>
+
+    <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
+    <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
+    <pre class="combat">🦊 Mochi the Fox · young · Lv.7 · power 16   ██████░░░░ 24/40 XP · 🐇 Boss 3 · The Dust Bunny   ████░░░░ 18/42 · 5 hits left
+HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
+    <pre class="combat">✦✦✦ TRIPLE! ✦✦✦ · HIT 11 · 🎰[⚔│⚔│⚔] · The Dust Bunny 31/42 · +2 XP</pre>
+    <p class="combat-note">Desktop header band. The TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
   <section id="moments">
     <h2>One moment per turn</h2>
     <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
-    <div class="grid grid-3">
-      <div class="card"><div class="tag">Kill</div><h3>Boss down</h3><p>Names the next boss. An elite kill says ELITE DOWN; a mythic drop adds MYTHIC! to the line.</p></div>
-      <div class="card"><div class="tag">Tension</div><h3>Finish it</h3><p>The next hit is guaranteed to land the kill. The last few HP get their own line.</p></div>
-      <div class="card"><div class="tag">Comeback</div><h3>Rematch</h3><p>The first hit against an escaped boss. The soft fail becomes a second chance.</p></div>
-      <div class="card"><div class="tag">Work</div><h3>Big turn</h3><p>A 6 XP turn gets BIG TURN. The best work turns are recognized, not just the output.</p></div>
-      <div class="card"><div class="tag">Loot</div><h3>Upgrade verdict</h3><p>A drop is compared to the equipped charm. Upgrade, sidegrade, downgrade or same stats, with only the deltas that matter.</p></div>
-      <div class="card"><div class="tag">Return</div><h3>Welcome back</h3><p>A long break opens with Mochi missed you. Warmth, not a daily streak.</p></div>
-    </div>
+    <ul class="plain-list">
+      <li><b>Boss down</b> — names the next boss; elite and mythic get their own line.</li>
+      <li><b>Finish it</b> — the next hit is guaranteed to kill.</li>
+      <li><b>Rematch</b> — the first hit after an escape.</li>
+      <li><b>Big turn</b> — a 6 XP turn.</li>
+      <li><b>Upgrade verdict</b> — compare the drop to the equipped charm.</li>
+      <li><b>Welcome back</b> — a greeting after a long break.</li>
+    </ul>
   </section>
 
   <section id="charms">
     <h2>One charm, three hit symbols</h2>
     <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Every hit adds +1 damage; rarity and stats change the numbers.</p>
     <div class="grid grid-3">
-      <div class="card"><h3>Sword · ⚔</h3><p>A sword symbol on every hit. Cosmetic only; the rolls use the same odds.</p></div>
-      <div class="card"><h3>Dagger · 🗡</h3><p>A dagger symbol on every hit. Cosmetic only; every hit already adds one damage.</p></div>
-      <div class="card"><h3>Spark · ✦</h3><p>A spark symbol on every hit. Cosmetic only; all three rolls use the same odds.</p></div>
+      <div class="card"><h3>Sword · ⚔</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
+      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit adds the same damage.</p></div>
+      <div class="card"><h3>Spark · ✦</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
     </div>
     <div class="loot-examples">
       <div class="charm-example"><b>Rusty Iron Collar of Haste</b><span>common · sword symbol · +1 power · rarity 65%</span></div>
-      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · dagger symbol · +2 power · rarity 25%</span></div>
-      <div class="charm-example"><b>Vicious Glass Toy of Grit</b><span>epic · spark symbol · +2 power, +1 work XP · rarity 10%</span></div>
       <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
