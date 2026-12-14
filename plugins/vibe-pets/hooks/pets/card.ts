@@ -59,7 +59,7 @@ function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
   const badge = `[${charm.rarity.toUpperCase()}]`
-  const effect = `${styleLabelOf(charm.style)} reels · ${charmEffectText(charm, false)}`
+  const effect = `${styleLabelOf(charm.style)} symbol · ${charmEffectText(charm, false)}`
   const rows = [
     lineOf(`${labelOf('Charm')}  ${badge} ${asciiOf(charm.name)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
@@ -101,7 +101,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   rows.push(...charmLines(save.charm, width))
   rows.push(lineOf(`${labelOf('XP')}  ${barOf(pet.xp / pet.threshold, 10, true)} ${commaOf(pet.xp)} / ${commaOf(pet.threshold)}`, width))
   rows.push(ruleOf(width))
-  rows.push(lineOf('  one pet · one charm · three reels', width))
+  rows.push(lineOf('  one pet · one charm · three rolls', width))
   rows.push(frameOf(width))
 
   return rows.join('\n')

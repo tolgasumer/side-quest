@@ -141,7 +141,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${styleLabelOf(drop().style)} reels · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
@@ -211,7 +211,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>Each reel hit adds +1 damage. One charm slot; the reel mark is cosmetic, the stats are the build.</text>
+              <text>Each hit adds +1 damage. One charm slot; the hit symbol is cosmetic, the stats are the build.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}

@@ -14,7 +14,7 @@ the Claude Code plugin.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
 - A boss escapes after 12 hits. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one procedural charm with a cosmetic reel mark, rarity, stats and stored chance.
+- Drops one procedural charm with a cosmetic hit symbol, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
 - Shows one priority moment per turn: boss down, elite down, mythic, escape,
   evolve, triple, finish it, rematch or big turn.
@@ -67,15 +67,15 @@ charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 
-## Reel marks
+## Hit symbols
 
-| Mark | Hit symbol |
+| Hit symbol | Looks like |
 |---|---|
 | Sword | ⚔ |
 | Dagger | 🗡 |
 | Spark | ✦ |
 
-The mark only changes the symbol on a hit. Every reel hit adds **+1 damage**; a
+The symbol only changes what you see on a hit. Every hit adds **+1 damage**; a
 three-hit turn shows a gold **TRIPLE!** moment, but it is cosmetic and adds no
 extra damage. The charm's power, work XP and hit chance are the real stats.
 

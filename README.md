@@ -3,8 +3,8 @@
 A tiny work-driven slot adventure for Claude Code and OpenCode.
 
 Your work earns XP. The XP grows one pet. The pet fights a boss with three
-reels, and a defeated boss drops a procedural charm. This is one companion,
-not a collection: one pet, one charm, one boss, three reels. No classes, no
+rolls, and a defeated boss drops a procedural charm. This is one companion,
+not a collection: one pet, one charm, one boss, three rolls. No classes, no
 retirement, no lineage, no second currency. No model calls and no network.
 
 ## Requirements
@@ -116,15 +116,15 @@ There is no collection, retirement, lineage or second pet to raise.
 
 One charm slot. Charms are generic: no class lock, no dead off-class loot.
 
-Each charm has a **reel mark**, a rarity, a stat line and a stored rarity chance.
+Each charm has a **hit symbol**, a rarity, a stat line and a stored rarity chance.
 
-| Reel mark | Hit symbol |
+| Hit symbol | Looks like |
 |---|---|
 | **Sword** | ⚔ |
 | **Dagger** | 🗡 |
 | **Spark** | ✦ |
 
-The mark is cosmetic: it changes the symbol on a hit, not the odds. Every reel
+The symbol is cosmetic: it changes what you see on a hit, not the odds. Every
 hit adds **+1 damage**. Three hits draw a gold **TRIPLE!** moment; it is a
 celebration, not a separate rule, so the damage is the same +3. The stats —
 power, work XP and hit chance — are the build.
@@ -133,7 +133,7 @@ Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
 drop is mythic, not the chance per battle.
 
-Examples (the third column is the cosmetic reel mark):
+Examples (the third column is the cosmetic hit symbol):
 
 ```text
 Gleaming Ember Collar of Grit     common  sword    +1 power          rarity 65%

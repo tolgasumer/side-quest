@@ -1,5 +1,5 @@
 export type PetSpecies = 'cat' | 'fox' | 'owl'
-/** The cosmetic reel mark. It changes the hit mark, not the odds. */
+/** The cosmetic hit symbol. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
 export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
@@ -25,7 +25,7 @@ export type ToolEvent = {
   at: number
 }
 
-/** One dropped charm. The style is a cosmetic reel mark; the rest are stats. */
+/** One dropped charm. The style is a cosmetic hit symbol; the rest are stats. */
 export type Charm = {
   id: string
   name: string
@@ -33,7 +33,7 @@ export type Charm = {
   rarity: Rarity
   power: number
   xp: number
-  /** Extra chance per reel, 0 to 0.25. */
+  /** Extra chance per roll, 0 to 0.25. */
   luck: number
   /** The table chance of this rarity at the moment it dropped, 0 to 1. */
   dropChance: number

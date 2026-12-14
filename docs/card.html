@@ -141,7 +141,7 @@
     fox: { glyph: '🦊', label: 'Fox' },
     owl: { glyph: '🦉', label: 'Owl' },
   };
-  const REELS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
+  const SYMBOLS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
 
@@ -181,14 +181,14 @@
     const aura = stageAura(stage);
     const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
-    const reelSkin = card.ch && card.ch.s ? `${REELS[card.ch.s] || 'sword'} reels` : 'no charm';
+    const symbol = card.ch && card.ch.s ? `${SYMBOLS[card.ch.s] || 'sword'} symbol` : 'no charm';
     $('card').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').textContent = pet.glyph;
     $('sigil').className = `sigil ${stage}`;
     $('title').textContent = `${title} · Lv.${card.lvl}`;
     $('stage').textContent = stage + aura;
-    $('subtext').textContent = `${pet.label} · ${reelSkin}`;
+    $('subtext').textContent = `${pet.label} · ${symbol}`;
     $('power').textContent = String(card.pwr ?? 0);
     $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
     $('keeper').textContent = card.k || 'You';
@@ -209,7 +209,7 @@
       head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';
-      detail.textContent = `${REELS[card.ch.s] || 'sword'} reels · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
+      detail.textContent = `${SYMBOLS[card.ch.s] || 'sword'} symbol · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
       charm.append(head, detail);
       $('charm').append(charm);
     } else {

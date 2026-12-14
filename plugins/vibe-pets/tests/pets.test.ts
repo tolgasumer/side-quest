@@ -248,7 +248,7 @@ test('charm XP adds to the work XP', () => {
   expect(result?.save.pet.xp).toBe(3)
 })
 
-test('the reel skin is cosmetic and every hit adds one damage', () => {
+test('the hit symbol is cosmetic and every hit adds one damage', () => {
   const pet = defaultSave(AT).pet
   const seed = 'skin-seed'
   const plain = strikeOf(pet, null, seed)
@@ -263,7 +263,7 @@ test('the reel skin is cosmetic and every hit adds one damage', () => {
   }
 })
 
-test('a reel skin never rerolls or forces a reel', () => {
+test('a hit symbol never changes the roll results', () => {
   const pet = defaultSave(AT).pet
 
   for (let index = 0; index < 40; index += 1) {
@@ -276,7 +276,7 @@ test('a reel skin never rerolls or forces a reel', () => {
   }
 })
 
-test('no charm uses the plain reel', () => {
+test('no charm uses the plain roll', () => {
   const attack = strikeOf(defaultSave(AT).pet, null, 'plain-seed')
 
   expect(attack.style).toBeNull()
@@ -338,7 +338,7 @@ test('every boss has a face in emoji and ascii', () => {
   expect(bossGlyph('The Unknown Boss', true)).toBe('[?]')
 })
 
-test('the reels draw as one slot window', () => {
+test('the rolls draw as one slot window', () => {
   expect(reelFrame('heavy', [true, false, true])).toBe('[⚔│·│⚔]')
   expect(reelFrame(null, [true, false, false], true)).toBe('[*|.|.]')
 })
@@ -353,7 +353,7 @@ test('the charm trophy frames a drop and an empty slot', () => {
   const trophy = charmTrophyText(charmWith('heavy', 2, 0, 0.1), 40, true)
 
   expect(trophy).toContain('RARE')
-  expect(trophy).toContain('SWORD REELS')
+  expect(trophy).toContain('SWORD SYMBOL')
   expect(trophy).toContain('Test Charm')
   expect(trophy.split('\n').every(line => line.length === 40)).toBe(true)
   expect(charmTrophyText(null, 40, true)).toContain('EMPTY CHARM SLOT')

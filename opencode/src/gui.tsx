@@ -145,7 +145,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
             </div>
             <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '3px' }}>
-              {`${styleLabelOf(charm().style)} reels · ${charm().effect}`}
+              {`${styleLabelOf(charm().style)} symbol · ${charm().effect}`}
             </div>
             <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
               {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops`}
@@ -267,7 +267,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each reel hit adds +1 damage. One charm slot; the reel mark is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit adds +1 damage. One charm slot; the hit symbol is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}
