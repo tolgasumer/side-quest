@@ -156,8 +156,8 @@ boss drops one charm and advances the depth.
 ## OpenCode
 
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
-the terminal TUI and the Desktop GUI: a composer pill, a pet panel, `/pets` and
-`/card`. Add the local package to `opencode.json(c)`:
+the terminal TUI and the Desktop GUI: a compact header band, a composer pill, a
+pet panel, `/pets` and `/card`. Add the local package to `opencode.json(c)`:
 
 ```jsonc
 {

@@ -236,6 +236,8 @@ export default Plugin.define({
     }
 
     const open = (): void => {
+      void refresh()
+
       if (!context.ui.panel.open('vibe-pets.guide')) {
         context.ui.toast.show({ message: 'Open a session first.', variant: 'info' })
       }

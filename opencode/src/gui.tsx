@@ -2,7 +2,7 @@
 import { Show, createSignal } from 'solid-js'
 
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
-import { Command, ComposerPill, Panel, Plugin } from '@opencode/plugin/gui'
+import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText } from '../../plugins/vibe-pets/hooks/pets/loot'
@@ -157,6 +157,40 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
   )
 }
 
+function PetBand(props: { state: PetState | null }) {
+  return (
+    <Show when={props.state} fallback={null}>
+      {(state: () => PetState) => (
+        <div style={{
+          display: 'flex',
+          'flex-wrap': 'wrap',
+          'align-items': 'center',
+          gap: '9px',
+          border: '1px solid rgba(255,255,255,.08)',
+          'border-radius': '999px',
+          padding: '4px 11px',
+          background: 'rgba(20,16,26,.55)',
+          'font-size': '12px',
+          'line-height': 1.5,
+          'max-width': '100%',
+          overflow: 'hidden',
+        }}>
+          <strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>
+          <span style={{ opacity: .7 }}>{`Lv.${state().pet.level} · power ${state().pet.power}`}</span>
+          <span style={{ opacity: .85 }}>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</span>
+          <span style={{ opacity: .3 }}>·</span>
+          <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
+          <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
+          <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</span>
+          <Show when={state().drop}>
+            <span style={{ color: '#ffd66b', 'font-weight': 700 }}>◆ charm ready</span>
+          </Show>
+        </div>
+      )}
+    </Show>
+  )
+}
+
 function PetPanel(props: {
   state: PetState | null
   onEquip: () => void
@@ -256,6 +290,8 @@ export default Plugin.define({
     }
 
     const open = (): void => {
+      void refresh()
+
       const session = ctx.sessions.current()
 
       if (!session) {
@@ -332,7 +368,7 @@ export default Plugin.define({
       show: () => {
         const current = state()
 
-        if (current === null) return undefined
+        if (current === null) return { label: '🐾 Vibe Pets', title: 'Vibe Pets', run: open }
 
         return {
           label: `${petMark(current)} ${petTitleOf(current)} Lv.${current.pet.level} · ${barOfState(current)} ${current.pet.xp}/${current.pet.threshold} XP`,
@@ -341,6 +377,12 @@ export default Plugin.define({
           run: open,
         }
       },
+    })
+
+    ctx.add(Slot, {
+      at: 'session.header',
+      order: 10,
+      render: input => (input.active ? <PetBand state={state()} /> : null),
     })
 
     ctx.add(Panel, {
