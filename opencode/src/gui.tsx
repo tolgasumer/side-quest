@@ -163,27 +163,43 @@ function PetBand(props: { state: PetState | null }) {
       {(state: () => PetState) => (
         <div style={{
           display: 'flex',
-          'flex-wrap': 'wrap',
-          'align-items': 'center',
-          gap: '9px',
+          'flex-direction': 'column',
+          gap: '2px',
           border: '1px solid rgba(255,255,255,.08)',
-          'border-radius': '999px',
-          padding: '4px 11px',
+          'border-radius': '14px',
+          padding: '5px 11px',
           background: 'rgba(20,16,26,.55)',
           'font-size': '12px',
           'line-height': 1.5,
           'max-width': '100%',
           overflow: 'hidden',
         }}>
-          <strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>
-          <span style={{ opacity: .7 }}>{`Lv.${state().pet.level} · power ${state().pet.power}`}</span>
-          <span style={{ opacity: .85 }}>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</span>
-          <span style={{ opacity: .3 }}>·</span>
-          <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
-          <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
-          <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</span>
-          <Show when={state().drop}>
-            <span style={{ color: '#ffd66b', 'font-weight': 700 }}>◆ charm ready</span>
+          <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '9px' }}>
+            <strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>
+            <span style={{ opacity: .7 }}>{`Lv.${state().pet.level} · power ${state().pet.power}`}</span>
+            <span style={{ opacity: .85 }}>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</span>
+            <span style={{ opacity: .3 }}>·</span>
+            <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
+            <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
+            <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</span>
+            <Show when={state().drop}>
+              <span style={{ color: '#ffd66b', 'font-weight': 700 }}>◆ charm ready</span>
+            </Show>
+          </div>
+          <Show when={state().lastStrike}>
+            {(strike: () => NonNullable<PetState['lastStrike']>) => (
+              <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
+                <Show when={strike().moment}>
+                  {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
+                    <span style={{ color: momentFg(moment()), 'font-weight': 700 }}>{momentTextOf(moment())}</span>
+                  )}
+                </Show>
+                <span style={{ color: '#a89bb8' }}>{`HIT ${strike().damage}`}</span>
+                <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                <span style={{ color: '#a89bb8' }}>{hitStatusOf(state(), strike())}</span>
+                <span style={{ color: '#756a84' }}>{`+${strike().xp} XP`}</span>
+              </div>
+            )}
           </Show>
         </div>
       )}

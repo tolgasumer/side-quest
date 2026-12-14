@@ -25,8 +25,8 @@ the Claude Code plugin.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
 - Shows a one-line band and a pet panel in the TUI.
-- Ships the Desktop GUI: a compact header band, a composer pill, the pet panel,
-  `/pets` and `/card`.
+- Ships the Desktop GUI: a compact header band with the pet, boss, last hit and
+  moment, a composer pill, the pet panel, `/pets` and `/card`.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.
