@@ -310,7 +310,7 @@ test('jingle turns a triple into four hits', () => {
   const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'jingle'), seed)
 
   expect(attack.damage).toBe(pet.power * 4)
-  expect(attack.note).toBe('JINGLE x4')
+  expect(attack.note).toBe('CHARM: triple x4')
 })
 
 test('mark doubles a single hit', () => {
@@ -319,14 +319,14 @@ test('mark doubles a single hit', () => {
   const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'mark'), seed)
 
   expect(attack.damage).toBe(pet.power * 2)
-  expect(attack.note).toBe('MARK x2')
+  expect(attack.note).toBe('CHARM: single hit x2')
 })
 
 test('wild makes the first reel a hit', () => {
   const attack = strikeOf(defaultSave(AT).pet, charmWith('heavy', 0, 0, 0, 'wild'), 'wild-ability')
 
   expect(attack.reels[0]).toBe(true)
-  expect(attack.note).toBe('WILD')
+  expect(attack.note).toBe('CHARM: first reel hit')
 })
 
 test('fetch rerolls a full miss', () => {
@@ -341,7 +341,7 @@ test('fetch rerolls a full miss', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.some(Boolean)).toBe(true)
-  expect(attack.note).toBe('FETCH')
+  expect(attack.note).toBe('CHARM: miss rerolled')
 })
 
 test('tease rerolls one blank', () => {
@@ -356,7 +356,7 @@ test('tease rerolls one blank', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.filter(Boolean).length).toBeGreaterThan(0)
-  expect(attack.note).toBe('TEASE')
+  expect(attack.note).toBe('CHARM: blank rerolled')
 })
 
 test('guard stops a miss from advancing the escape counter', () => {
@@ -366,7 +366,7 @@ test('guard stops a miss from advancing the escape counter', () => {
   const seed = seedWithReels('guard-miss', reels => reels.every(hit => !hit))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.note).toBe('GUARD')
+  expect(result?.strike.note).toBe('CHARM: escape held')
   expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
   expect(result?.save.boss.retry).toBe(false)
 })
@@ -379,7 +379,7 @@ test('snack gives +2 XP on a miss', () => {
 
   expect(result?.strike.damage).toBe(0)
   expect(result?.strike.xp).toBe(3)
-  expect(result?.strike.note).toBe('SNACK +2 XP')
+  expect(result?.strike.note).toBe('CHARM: +2 XP')
   expect(result?.save.pet.xp).toBe(3)
 })
 
@@ -390,7 +390,7 @@ test('lucky buys one extra roll after a triple', () => {
   const seed = seedWithReels('lucky-triple', reels => isTriple(reels))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.note).toBe('LUCKY +1')
+  expect(result?.strike.note).toBe('CHARM: +1 roll')
   expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
   expect(result?.save.boss.retry).toBe(false)
 })

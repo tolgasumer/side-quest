@@ -59,15 +59,15 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   if (ability === 'guard' && miss) {
     hits = boss.hits
-    note = 'GUARD'
+    note = 'CHARM: escape held'
   }
 
   if (ability === 'lucky' && isTriple(attack.reels)) {
     hits = Math.max(0, hits - 1)
-    note = 'LUCKY +1'
+    note = 'CHARM: +1 roll'
   }
 
-  if (ability === 'snack' && miss) note = 'SNACK +2 XP'
+  if (ability === 'snack' && miss) note = 'CHARM: +2 XP'
 
   const escaped = !killed && hits >= BOSS_LIMIT
   const finish = !killed && !escaped && hp <= next.pet.power + activePower(next.charm)
