@@ -40,6 +40,7 @@
       border-radius: 20px;
       padding: 22px;
       box-shadow: 0 24px 70px rgba(0,0,0,.32);
+      animation: rise .45s ease both;
     }
     .top { display: flex; gap: 16px; align-items: center; }
     .sigil {
@@ -76,6 +77,21 @@
     .charm.r-epic .badge { color: #c6a8ff; }
     .charm.r-mythic .badge { color: var(--gold); }
     .footer { color: var(--faint); font-size: 12px; margin-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+    .save-btn {
+      border: 1px solid rgba(255,214,107,.5);
+      background: rgba(255,214,107,.1);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: rgba(255,214,107,.18); }
+    .save-btn:disabled { opacity: .55; cursor: default; }
+    .actions span { color: var(--faint); font-size: 12px; }
     .empty { text-align: center; padding: 30px 10px; }
     .empty h1 { font-size: 26px; margin: 0 0 6px; }
     .empty p { color: var(--muted); margin: 0; }
@@ -85,10 +101,17 @@
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     a { color: var(--gold); }
     .hidden { display: none !important; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @media (max-width: 540px) {
       body { padding: 16px; }
       .title h1 { font-size: 24px; }
       .sigil { width: 64px; height: 64px; font-size: 30px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -120,6 +143,11 @@
     <div class="footer"><span id="petline">Vibe Pets</span><span>the link carries the card; the plugin never calls the network</span></div>
   </section>
 
+  <div class="actions" id="card-actions" hidden>
+    <button type="button" class="save-btn" id="save-card">Save PNG</button>
+    <span>Share the card image. No network needed.</span>
+  </div>
+
   <section class="empty" id="empty" hidden>
     <h1>No card in this link.</h1>
     <p>Open the share link that `/card --link` printed.</p>
@@ -138,6 +166,7 @@
   </div>
 </main>
 
+<script src="share.js"></script>
 <script>
   const PETS = {
     cat: { glyph: '🐈', label: 'Cat' },
@@ -205,6 +234,7 @@
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
     const symbol = card.ch && card.ch.s ? `${SYMBOLS[card.ch.s] || 'sword'} symbol` : 'no charm';
     $('card').hidden = false;
+    $('card-actions').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').textContent = pet.glyph;
     $('sigil').className = `sigil ${stage}`;
@@ -267,6 +297,25 @@
     } else {
       $('charm').textContent = 'No charm equipped.';
     }
+
+    const save = $('save-card');
+
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      save.textContent = 'Saving...';
+
+      try {
+        await VibePetsShare.savePng($('card'), 'vibe-pets-card.png');
+        save.textContent = 'Saved PNG';
+        setTimeout(() => {
+          save.textContent = 'Save PNG';
+          save.disabled = false;
+        }, 1600);
+      } catch {
+        save.textContent = 'Could not save';
+        save.disabled = false;
+      }
+    });
   }
 </script>
 </body>

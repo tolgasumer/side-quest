@@ -1,0 +1,21 @@
+{
+  "name": "vibe-pets",
+  "version": "0.1.0",
+  "description": "Vibe Pets for OpenCode: one work-fed pet, one visible boss, one charm slot and friendly duels.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./opencode/src/server.ts",
+    "./tui": "./opencode/src/tui.tsx",
+    "./gui-experimental": "./opencode/dist/gui-experimental.cjs",
+    "./rpc": "./opencode/src/rpc.ts"
+  },
+  "files": [
+    "opencode/src",
+    "opencode/dist",
+    "plugins/vibe-pets/hooks/pets"
+  ],
+  "dependencies": {
+    "@opencode/plugin": "2.5.1"
+  }
+}

@@ -17,7 +17,6 @@
       --blue: #8fc7ff;
       --green: #8ee6a8;
       --purple: #c6a8ff;
-      --red: #ff8b9a;
       --line: rgba(255,255,255,.09);
     }
     * { box-sizing: border-box; }
@@ -36,42 +35,70 @@
     .brand b { display: block; font-size: 16px; letter-spacing: -.01em; }
     .brand span { display: block; color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     .winner {
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 18px 20px;
-      background: linear-gradient(160deg, var(--panel), var(--panel-2));
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(255,214,107,.35);
+      border-radius: 20px;
+      padding: 20px 22px;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(255,214,107,.16), transparent 44%),
+        linear-gradient(160deg, var(--panel), var(--panel-2));
       margin-bottom: 14px;
+      animation: rise .45s ease both;
     }
-    .winner h1 { margin: 0; font-size: 32px; letter-spacing: -.03em; color: var(--gold); }
-    .winner p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .winner::after {
+      content: "";
+      position: absolute;
+      inset: -40% -10% auto auto;
+      width: 220px;
+      height: 220px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,214,107,.22), transparent 68%);
+      pointer-events: none;
+    }
+    .winner h1 { margin: 0; font-size: 36px; letter-spacing: -.04em; color: var(--gold); text-shadow: 0 0 28px rgba(255,214,107,.22); }
+    .winner p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
     .boss {
       display: flex;
       justify-content: space-between;
       gap: 12px;
       align-items: baseline;
+      flex-wrap: wrap;
       border: 1px solid var(--line);
       border-radius: 12px;
       padding: 10px 14px;
       margin-bottom: 14px;
       color: var(--muted);
       font-size: 13px;
+      background: rgba(255,255,255,.02);
     }
     .boss b { color: var(--ink); }
     .fighters { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
-    .vs { display: grid; place-items: center; color: var(--faint); font-weight: 800; letter-spacing: .1em; }
+    .vs {
+      display: grid;
+      place-items: center;
+      color: var(--gold);
+      font-weight: 900;
+      font-size: 18px;
+      letter-spacing: .12em;
+      text-shadow: 0 0 18px rgba(255,214,107,.3);
+    }
     .fighter {
       background: linear-gradient(160deg, var(--panel), var(--panel-2));
       border: 1px solid var(--line);
       border-radius: 16px;
       padding: 16px;
       min-width: 0;
+      animation: rise .45s ease both;
     }
+    .fighter:nth-of-type(2) { animation-delay: .06s; }
+    .fighter.win { border-color: rgba(255,214,107,.5); box-shadow: 0 0 34px rgba(255,214,107,.1); }
     .fighter .top { display: flex; gap: 10px; align-items: center; }
-    .glyph { font-size: 32px; line-height: 1; flex: 0 0 auto; }
+    .glyph { font-size: 34px; line-height: 1; flex: 0 0 auto; }
     .fighter h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; overflow-wrap: anywhere; }
     .tag { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
     .power { display: flex; align-items: baseline; gap: 7px; margin: 14px 0 8px; }
-    .power b { font-size: 34px; color: var(--gold); letter-spacing: -.04em; line-height: 1; }
+    .power b { font-size: 38px; color: var(--gold); letter-spacing: -.05em; line-height: 1; font-variant-numeric: tabular-nums; }
     .power span { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
     .charm { margin-top: 12px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
     .charm .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
@@ -81,14 +108,33 @@
     .charm .ability.boon { color: var(--gold); }
     .charm.r-rare { border-color: rgba(143,199,255,.45); background: rgba(143,199,255,.06); }
     .charm.r-epic { border-color: rgba(198,168,255,.5); background: rgba(198,168,255,.07); }
-    .charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); }
+    .charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 0 28px rgba(255,214,107,.08); }
     .charm.r-rare .rarity { color: var(--blue); }
     .charm.r-epic .rarity { color: var(--purple); }
     .charm.r-mythic .rarity { color: var(--gold); }
     .stats { display: flex; gap: 12px; flex-wrap: wrap; color: var(--muted); font-size: 12px; margin-top: 12px; }
+    .boss-left { margin-top: 12px; }
+    .boss-left .label { display: flex; justify-content: space-between; gap: 8px; color: var(--faint); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 4px; }
+    .hp { height: 7px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; }
+    .hp i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8b9a, #ffd66b); transition: width .35s ease; }
+    .actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 14px 0 2px; }
+    .save-btn {
+      border: 1px solid rgba(255,214,107,.5);
+      background: rgba(255,214,107,.1);
+      color: var(--gold);
+      border-radius: 999px;
+      padding: 8px 15px;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-btn:hover { background: rgba(255,214,107,.18); }
+    .save-btn:disabled { opacity: .55; cursor: default; }
+    .actions span { color: var(--faint); font-size: 12px; }
     .log { margin-top: 18px; display: grid; gap: 8px; }
     .log h2 { margin: 0 0 2px; font-size: 16px; }
-    .turn { border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); padding: 10px 12px; }
+    .turn { border: 1px solid var(--line); border-radius: 12px; background: rgba(255,255,255,.025); padding: 10px 12px; animation: rise .35s ease both; }
     .turn-head { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 6px; }
     .turn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .hit { color: var(--muted); font-size: 12px; min-width: 0; }
@@ -105,12 +151,19 @@
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     .footer { color: var(--faint); font-size: 12px; margin-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .hidden { display: none !important; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
     @media (max-width: 700px) {
       body { padding: 16px; }
       .fighters { grid-template-columns: 1fr; }
       .vs { padding: 2px 0; }
       .turn-grid { grid-template-columns: 1fr; }
-      .winner h1 { font-size: 26px; }
+      .winner h1 { font-size: 28px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
     }
   </style>
 </head>
@@ -122,15 +175,21 @@
   </div>
 
   <section id="duel" hidden>
-    <div class="winner">
-      <h1 id="winner">Duel</h1>
-      <p id="winner-detail"></p>
+    <div id="duel-shot">
+      <div class="winner">
+        <h1 id="winner">Duel</h1>
+        <p id="winner-detail"></p>
+      </div>
+      <div class="boss"><span id="boss"></span><span id="score"></span></div>
+      <div class="fighters">
+        <article class="fighter" id="fighter-a"></article>
+        <div class="vs">VS</div>
+        <article class="fighter" id="fighter-b"></article>
+      </div>
     </div>
-    <div class="boss"><span id="boss"></span><span id="score"></span></div>
-    <div class="fighters">
-      <article class="fighter" id="fighter-a"></article>
-      <div class="vs">VS</div>
-      <article class="fighter" id="fighter-b"></article>
+    <div class="actions">
+      <button type="button" class="save-btn" id="save-duel">Save PNG</button>
+      <span>Share the result card. No network needed.</span>
     </div>
     <div class="log" id="log"></div>
     <div class="footer"><span>friendly duel · self-reported pets · no network</span><a href="index.html">living docs</a></div>
@@ -154,228 +213,17 @@
   </div>
 </main>
 
+<script src="duel-engine.js"></script>
+<script src="share.js"></script>
 <script>
-  const PETS = {
-    cat: { glyph: '🐈', label: 'Cat' },
-    fox: { glyph: '🦊', label: 'Fox' },
-    owl: { glyph: '🦉', label: 'Owl' },
-  };
-  const ABILITIES = {
-    guard: ['Guard', "a miss doesn't count toward escape"],
-    jingle: ['Jingle', 'triples deal 4x damage'],
-    fetch: ['Fetch', 'after a miss, roll all three again once'],
-    snack: ['Snack', 'a miss gives +2 XP'],
-    tease: ['Tease', 'one miss gets a second chance every roll'],
-    mark: ['Mark', 'a single hit deals double damage'],
-    lucky: ['Lucky', 'a triple gives one extra roll before escape'],
-    wild: ['Wild', 'the first roll is always a hit'],
-  };
-  const BOONS = {
-    fury: ['Fury', 'two hits deal 3x damage instead of 2x'],
-    giant: ['Giant', 'triples deal +1x damage'],
-    bounty: ['Bounty', 'fuses for +2 extra power'],
-  };
-  const BOSS_NAMES = [
-    'The Dust Bunny', 'The Sock Goblin', 'The Vacuum Beast', 'The Red Dot', 'The Paper Bag',
-    'The Thunder Cat', 'The Squeaky Toy', 'The Shiny Coin', 'The Bath Monster', 'The Nail Clipper',
-    'The Empty Bowl', 'The Cardboard Box', 'The Hairball', 'The Doorbell', 'The Cucumber',
-    'The Laser Pointer', 'The Rain Cloud', 'The Suitcase', 'The Feather Duster', 'The Last Treat',
-  ];
+  const PETS = VibePetsDuel.PET_LOOK;
+  const ABILITIES = VibePetsDuel.ABILITIES;
+  const BOONS = VibePetsDuel.BOONS;
   const MARKS = { heavy: '⚔', precise: '🗡', wild: '✦' };
   const $ = id => document.getElementById(id);
 
-  function decodeLink(text) {
-    if (text === '') return null;
-
-    try {
-      const padded = text.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (text.length % 4)) % 4);
-      const bytes = Uint8Array.from(atob(padded), char => char.charCodeAt(0));
-      return JSON.parse(new TextDecoder().decode(bytes));
-    } catch {
-      return null;
-    }
-  }
-
-  function hashOf(text) {
-    let hash = 0x811c9dc5;
-
-    for (let index = 0; index < text.length; index += 1) {
-      hash ^= text.charCodeAt(index);
-      hash = Math.imul(hash, 0x01000193) >>> 0;
-    }
-
-    return hash >>> 0;
-  }
-
-  function rollOf(seed) {
-    let state = hashOf(seed) || 1;
-    state ^= state << 13;
-    state >>>= 0;
-    state ^= state >>> 17;
-    state ^= state << 5;
-    state >>>= 0;
-
-    return state / 0x100000000;
-  }
-
-  function appendNote(current, next) {
-    return current === null || current === '' ? next : `${current} · ${next}`;
-  }
-
-  function isTriple(reels) {
-    return reels.length === 3 && reels.every(Boolean);
-  }
-
-  function abilitiesOf(pet) {
-    const charm = pet.ch;
-
-    if (!charm) return [];
-
-    return charm.a2 && charm.a2 !== charm.a ? [charm.a, charm.a2] : [charm.a];
-  }
-
-  function strikeOf(pet, seed) {
-    const charm = pet.ch || null;
-    const luck = charm && Number.isFinite(charm.l) ? charm.l : 0;
-    const chance = Math.min(0.75, 0.5 + luck);
-    const abilities = abilitiesOf(pet);
-    let reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}`) < chance);
-    let note = null;
-
-    if (abilities.includes('wild')) {
-      reels[0] = true;
-      note = 'CHARM: first roll hit';
-    }
-
-    let hits = reels.filter(Boolean).length;
-
-    if (abilities.includes('fetch') && hits === 0) {
-      reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}:fetch`) < chance);
-      hits = reels.filter(Boolean).length;
-      note = appendNote(note, 'CHARM: miss rolled again');
-    }
-
-    if (abilities.includes('tease')) {
-      const blank = reels.findIndex(hit => !hit);
-
-      if (blank !== -1) {
-        reels[blank] = rollOf(`${seed}:reel:${blank}:tease`) < chance;
-        hits = reels.filter(Boolean).length;
-        note = appendNote(note, 'CHARM: one miss rolled again');
-      }
-    }
-
-    let multiplier = hits;
-
-    if (abilities.includes('mark') && hits === 1) {
-      multiplier = 2;
-      note = appendNote(note, 'CHARM: single hit x2');
-    }
-
-    if (abilities.includes('jingle') && isTriple(reels)) {
-      multiplier = 4;
-      note = appendNote(note, 'CHARM: triple x4');
-    }
-
-    if (charm && charm.bo === 'giant' && isTriple(reels)) {
-      multiplier += 1;
-      note = appendNote(note, 'BOON: triple +1x');
-    }
-
-    if (charm && charm.bo === 'fury' && hits === 2) {
-      multiplier = 3;
-      note = appendNote(note, 'BOON: two hits x3');
-    }
-
-    return {
-      damage: pet.pw * multiplier,
-      reels,
-      style: charm ? charm.s : null,
-      note,
-    };
-  }
-
-  function bossOf(a, b) {
-    const depth = Math.max(1, Math.round((a.dp + b.dp) / 2));
-    const elite = depth % 5 === 0;
-    const base = 18 + depth * 6;
-    const maxHp = elite ? Math.round(base * 1.35) : base;
-
-    return {
-      name: BOSS_NAMES[(depth - 1) % BOSS_NAMES.length] || 'The Unknown Boss',
-      depth,
-      elite,
-      maxHp,
-    };
-  }
-
-  function simulate(match) {
-    const boss = bossOf(match.a, match.b);
-    const turns = [];
-    let hpA = boss.maxHp;
-    let hpB = boss.maxHp;
-    let totalA = 0;
-    let totalB = 0;
-    let winner = null;
-    let reason = 'draw';
-
-    for (let index = 0; index < 8; index += 1) {
-      const seed = `${match.s}:duel:${index}`;
-      const a = strikeOf(match.a, seed);
-      const b = strikeOf(match.b, seed);
-      totalA += a.damage;
-      totalB += b.damage;
-      hpA = Math.max(0, hpA - a.damage);
-      hpB = Math.max(0, hpB - b.damage);
-      turns.push({ turn: index + 1, seed, a, b, hpA, hpB, totalA, totalB });
-
-      const killedA = hpA === 0;
-      const killedB = hpB === 0;
-
-      if (killedA || killedB) {
-        if (killedA && killedB) {
-          if (totalA > totalB) {
-            winner = 'a';
-            reason = 'kill';
-          } else if (totalB > totalA) {
-            winner = 'b';
-            reason = 'kill';
-          } else {
-            winner = 'draw';
-            reason = 'draw';
-          }
-        } else {
-          winner = killedA ? 'a' : 'b';
-          reason = 'kill';
-        }
-
-        break;
-      }
-    }
-
-    if (winner === null) {
-      if (totalA > totalB) {
-        winner = 'a';
-        reason = 'damage';
-      } else if (totalB > totalA) {
-        winner = 'b';
-        reason = 'damage';
-      } else {
-        winner = 'draw';
-        reason = 'draw';
-      }
-    }
-
-    return { match, boss, turns, totalA, totalB, hpA, hpB, winner, reason };
-  }
-
-  function validPet(pet) {
-    return pet && typeof pet === 'object' && typeof pet.sp === 'string' && pet.sp in PETS
-      && typeof pet.n === 'string' && Number.isFinite(pet.pw) && Number.isFinite(pet.dp);
-  }
-
   function starsOf(pet) {
-    const count = Number.isFinite(pet.ev) ? Math.max(0, Math.floor(pet.ev)) : 0;
+    const count = Number.isFinite(pet.evolutions) ? Math.max(0, Math.floor(pet.evolutions)) : 0;
 
     return count > 0 ? ` ★${count > 1 ? count : ''}` : '';
   }
@@ -395,24 +243,37 @@
     return `[${strike.reels.map(hit => (hit ? mark : '·')).join('│')}]`;
   }
 
-  function renderFighter(container, pet) {
-    const info = PETS[pet.sp];
+  function renderFighter(container, pet, hp, maxHp, won) {
+    const info = PETS[pet.species] || { glyph: '🐾', label: 'Pet' };
+
+    if (won) container.classList.add('win');
+
     const top = el('div', 'top');
     top.append(el('div', 'glyph', info.glyph));
     const heading = el('div');
-    heading.append(el('h2', '', pet.n), el('div', 'tag', `${info.label}${starsOf(pet)}`));
+    heading.append(el('h2', '', pet.name), el('div', 'tag', `${info.label}${starsOf(pet)}`));
     top.append(heading);
     container.append(top);
 
     const power = el('div', 'power');
-    power.append(el('b', '', String(pet.pw)), el('span', '', 'Power'));
+    power.append(el('b', '', String(pet.power)), el('span', '', 'Power'));
     container.append(power);
 
     const stats = el('div', 'stats');
-    stats.append(el('span', '', `Boss ${pet.dp}`), el('span', '', `Evolve ${Number.isFinite(pet.ev) ? pet.ev : 0}`));
+    stats.append(el('span', '', `Boss ${pet.depth}`), el('span', '', `Evolve ${pet.evolutions}`));
     container.append(stats);
 
-    const charm = pet.ch;
+    const bar = el('div', 'boss-left');
+    const label = el('div', 'label');
+    label.append(el('span', '', `Boss ${pet.depth} HP left`), el('span', '', `${hp}/${maxHp}`));
+    const track = el('div', 'hp');
+    const fill = el('i');
+    fill.style.width = `${maxHp > 0 ? Math.round((hp / maxHp) * 100) : 0}%`;
+    track.append(fill);
+    bar.append(label, track);
+    container.append(bar);
+
+    const charm = pet.charm;
 
     if (!charm) {
       const empty = el('div', 'charm');
@@ -422,21 +283,20 @@
       return;
     }
 
-    const box = el('div', `charm r-${charm.r || 'common'}`);
+    const box = el('div', `charm r-${charm.rarity || 'common'}`);
     const head = el('div', 'head');
-    head.append(el('div', 'name', charm.n || 'Charm'), el('span', 'rarity', charm.r || 'common'));
+    head.append(el('div', 'name', charm.name || 'Charm'), el('span', 'rarity', charm.rarity || 'common'));
     box.append(head);
-    const abilityIds = abilitiesOf(pet);
 
-    for (const id of abilityIds) {
+    for (const id of VibePetsDuel.charmAbilitiesOf({ ability: charm.ability, secondAbility: charm.secondAbility })) {
       const ability = ABILITIES[id];
 
-      if (ability) box.append(el('div', 'ability', `${ability[0]}: ${ability[1]}`));
+      if (ability) box.append(el('div', 'ability', `${ability.name}: ${ability.rule}`));
     }
 
-    if (charm.bo && BOONS[charm.bo]) {
-      const boon = BOONS[charm.bo];
-      box.append(el('div', 'ability boon', `${boon[0]}: ${boon[1]}`));
+    if (charm.boon && BOONS[charm.boon]) {
+      const boon = BOONS[charm.boon];
+      box.append(el('div', 'ability boon', `${boon.name}: ${boon.rule}`));
     }
 
     container.append(box);
@@ -444,13 +304,18 @@
 
   function renderTurn(turn, maxHp, a, b) {
     const row = el('div', 'turn');
+    row.style.animationDelay = `${Math.min(turn.turn - 1, 6) * 45}ms`;
     row.append(el('div', 'turn-head', `Turn ${turn.turn}`));
     const grid = el('div', 'turn-grid');
 
-    for (const side of [{ name: a.n, strike: turn.a, hp: turn.hpA }, { name: b.n, strike: turn.b, hp: turn.hpB }]) {
+    for (const side of [
+      { name: a.name, strike: turn.a, hp: turn.hpA },
+      { name: b.name, strike: turn.b, hp: turn.hpB },
+    ]) {
       const strike = side.strike;
-      const line = el('div', `hit${strike.reels.some(Boolean) ? '' : ' miss'}`);
-      line.append(el('b', '', side.name), document.createTextNode(` ${strike.reels.some(Boolean) ? `HIT ${strike.damage}` : 'MISS'} `));
+      const hit = strike.reels.some(Boolean);
+      const line = el('div', `hit${hit ? '' : ' miss'}`);
+      line.append(el('b', '', side.name), document.createTextNode(` ${hit ? `HIT ${strike.damage}` : 'MISS'} `));
       line.append(el('span', 'reels', reelStrip(strike)));
 
       if (strike.note) {
@@ -468,17 +333,18 @@
   }
 
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
-  const match = decodeLink(code);
+  const match = VibePetsDuel.decodeDuelMatch(code);
 
-  if (!match || match.v !== 1 || !validPet(match.a) || !validPet(match.b) || typeof match.s !== 'string' || match.s === '') {
+  if (match === null) {
     $('empty').hidden = false;
   } else {
-    const result = simulate(match);
-    const { a, b, boss } = { a: match.a, b: match.b, boss: result.boss };
+    const result = VibePetsDuel.simulateDuel(match);
+    const a = match.a;
+    const b = match.b;
+    const boss = result.boss;
     $('duel').hidden = false;
-    document.title = `${a.n} vs ${b.n} · Vibe Pets Duel`;
+    document.title = `${a.name} vs ${b.name} · Vibe Pets Duel`;
 
-    const headline = result.winner === 'draw' ? 'Draw!' : `${result.winner === 'a' ? a.n : b.n} wins!`;
     let detail = 'First to beat the boss wins.';
 
     if (result.reason === 'damage') {
@@ -491,25 +357,46 @@
       detail = 'Dead even.';
     }
 
-    $('winner').textContent = headline;
+    $('winner').textContent = VibePetsDuel.duelHeadlineOf(result);
     $('winner-detail').textContent = detail;
-    $('boss').innerHTML = '';
-    const bossText = el('b', '', `Boss ${boss.depth}${boss.elite ? ' · ELITE' : ''} · ${boss.name}`);
-    $('boss').append(bossText, document.createTextNode(` · ${boss.maxHp} HP`));
-    $('score').textContent = `${a.n} ${result.totalA} dmg · ${b.n} ${result.totalB} dmg · ${result.turns.length} turn${result.turns.length === 1 ? '' : 's'}`;
+    $('boss').textContent = '';
+    $('boss').append(
+      el('b', '', `Boss ${boss.depth}${boss.elite ? ' · ELITE' : ''} · ${boss.name}`),
+      document.createTextNode(` · ${boss.maxHp} HP`),
+    );
+    $('score').textContent = `${a.name} ${result.totalA} dmg · ${b.name} ${result.totalB} dmg · ${result.turns.length} turn${result.turns.length === 1 ? '' : 's'}`;
 
-    $('fighter-a').innerHTML = '';
-    $('fighter-b').innerHTML = '';
-    renderFighter($('fighter-a'), a);
-    renderFighter($('fighter-b'), b);
+    $('fighter-a').textContent = '';
+    $('fighter-b').textContent = '';
+    renderFighter($('fighter-a'), a, result.hpA, boss.maxHp, result.winner === 'a');
+    renderFighter($('fighter-b'), b, result.hpB, boss.maxHp, result.winner === 'b');
 
     const log = $('log');
-    log.innerHTML = '';
+    log.textContent = '';
     log.append(el('h2', '', 'Battle log'));
 
     for (const turn of result.turns) {
       log.append(renderTurn(turn, boss.maxHp, a, b));
     }
+
+    const save = $('save-duel');
+
+    save.addEventListener('click', async () => {
+      save.disabled = true;
+      save.textContent = 'Saving...';
+
+      try {
+        await VibePetsShare.savePng($('duel-shot'), 'vibe-pets-duel.png');
+        save.textContent = 'Saved PNG';
+        setTimeout(() => {
+          save.textContent = 'Save PNG';
+          save.disabled = false;
+        }, 1600);
+      } catch {
+        save.textContent = 'Could not save';
+        save.disabled = false;
+      }
+    });
   }
 </script>
 </body>

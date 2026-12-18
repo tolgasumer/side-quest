@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { Window } from 'happy-dom'
+
+import * as core from './.build/core.mjs'
+
+const docsDir = fileURLToPath(new URL('../../docs/', import.meta.url))
+
+function sampleData() {
+  const html = readFileSync(join(docsDir, 'index.html'), 'utf8')
+  const match = html.match(/<script id="vibe-pets-data" type="application\/json">([\s\S]*?)<\/script>/)
+
+  assert.ok(match, 'index.html carries the page data')
+
+  return JSON.parse(match[1])
+}
+
+function loadPage(file, query) {
+  const html = readFileSync(join(docsDir, file), 'utf8')
+  const scripts = [...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)]
+  const markup = html
+    .replace(/<script(?: src="[^"]+")?>[\s\S]*?<\/script>/g, '')
+    .replace(/<script src="[^"]+"><\/script>/g, '')
+  const window = new Window({ url: `https://example.test/${file}${query}` })
+
+  window.document.write(markup)
+  window.document.close()
+
+  for (const [, src, inline] of scripts) {
+    if (src) {
+      window.eval(readFileSync(join(docsDir, src), 'utf8'))
+    } else if (inline.trim() !== '') {
+      window.eval(inline)
+    }
+  }
+
+  return window
+}
+
+const data = sampleData()
+const sampleMatch = core.decodeDuelMatch(data.sampleDuel)
+const sampleResult = core.simulateDuel(sampleMatch)
+
+// Duel page renders the shared game engine result.
+{
+  const window = loadPage('duel.html', `?d=${data.sampleDuel}`)
+  const doc = window.document
+
+  assert.equal(doc.getElementById('duel').hidden, false)
+  assert.equal(doc.getElementById('empty').hidden, true)
+  assert.equal(doc.getElementById('winner').textContent, core.duelHeadlineOf(sampleResult))
+  assert.match(doc.getElementById('boss').textContent, /Boss 5 · ELITE · The Paper Bag/)
+  assert.match(doc.getElementById('score').textContent, /Mochi 96 dmg · Biscuit 29 dmg · 1 turn/)
+  assert.equal(doc.querySelectorAll('.turn').length, sampleResult.turns.length)
+  assert.equal(doc.querySelectorAll('.charm .ability').length, 4)
+  assert.equal(typeof window.VibePetsShare.savePng, 'function')
+  assert.equal(doc.getElementById('save-duel').textContent, 'Save PNG')
+}
+
+// A missing duel link shows the empty state.
+{
+  const window = loadPage('duel.html', '')
+  const doc = window.document
+
+  assert.equal(doc.getElementById('duel').hidden, true)
+  assert.equal(doc.getElementById('empty').hidden, false)
+}
+
+// Card page renders the sample card and enables PNG saving.
+{
+  const window = loadPage('card.html', `?d=${data.sampleCode}`)
+  const doc = window.document
+
+  assert.equal(doc.getElementById('card').hidden, false)
+  assert.equal(doc.getElementById('card-actions').hidden, false)
+  assert.equal(doc.getElementById('empty').hidden, true)
+  assert.match(doc.getElementById('title').textContent, /Mochi the Fox · Lv\.2/)
+  assert.equal(doc.querySelectorAll('.charm .ability').length, 3)
+  assert.equal(typeof window.VibePetsShare.savePng, 'function')
+  assert.equal(doc.getElementById('save-card').textContent, 'Save PNG')
+}
+
+// A missing card link shows the empty state.
+{
+  const window = loadPage('card.html', '')
+  const doc = window.document
+
+  assert.equal(doc.getElementById('card').hidden, true)
+  assert.equal(doc.getElementById('empty').hidden, false)
+}
+
+console.log('page tests passed')

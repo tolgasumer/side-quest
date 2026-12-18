@@ -68,18 +68,18 @@ const STAGE_FG: Record<string, string> = {
   elder: '#ffd66b',
 }
 
-const RARITY_TONE: Record<string, { border: string; background: string; color: string }> = {
+const RARITY_TONE: Record<string, { border: string; background: string; color: string; glow?: string }> = {
   common: { border: 'rgba(255,255,255,.14)', background: 'rgba(255,255,255,.03)', color: '#a89bb8' },
   rare: { border: 'rgba(143,199,255,.5)', background: 'rgba(143,199,255,.07)', color: '#8fc7ff' },
   epic: { border: 'rgba(198,168,255,.5)', background: 'rgba(198,168,255,.08)', color: '#c6a8ff' },
-  mythic: { border: 'rgba(255,214,107,.6)', background: 'rgba(255,214,107,.09)', color: '#ffd66b' },
+  mythic: { border: 'rgba(255,214,107,.6)', background: 'rgba(255,214,107,.09)', color: '#ffd66b', glow: '0 0 28px rgba(255,214,107,.12)' },
 }
 
 function stageFg(stage: string): string {
   return STAGE_FG[stage] ?? '#f4eef8'
 }
 
-function rarityTone(rarity: string | undefined): { border: string; background: string; color: string } {
+function rarityTone(rarity: string | undefined): { border: string; background: string; color: string; glow?: string } {
   return RARITY_TONE[rarity ?? ''] ?? RARITY_TONE.common!
 }
 
@@ -145,7 +145,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
         const boon = boonId === null ? null : boonOf(boonId)
 
         return (
-          <div style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px' }}>
+          <div style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px', 'box-shadow': tone.glow ?? 'none' }}>
             <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
               <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
@@ -213,7 +213,9 @@ function PetBand(props: { state: PetState | null }) {
                     <span style={{ color: momentFg(moment()), 'font-weight': 700 }}>{momentTextOf(moment())}</span>
                   )}
                 </Show>
-                <span style={{ color: '#a89bb8' }}>{hitTextOf(strike().reels, strike().damage)}</span>
+                <span style={{ color: strike().reels.some(Boolean) ? '#ffd66b' : '#756a84', 'font-weight': 700, 'letter-spacing': '.02em' }}>
+                  {hitTextOf(strike().reels, strike().damage)}
+                </span>
                 <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
                 <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
                 <span style={{ color: '#a89bb8' }}>{hitStatusOf(state(), strike())}</span>

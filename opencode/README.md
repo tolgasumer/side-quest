@@ -44,6 +44,15 @@ the Claude Code plugin.
 
 ## Install
 
+From npm (after publishing the root package):
+
+```sh
+opencode plugin add vibe-pets
+```
+
+The repo root is the publishable npm package for OpenCode. It exports the
+server, TUI, GUI and RPC parts and includes the shared engine.
+
 From a checkout of this project, add the local package to the project's
 `opencode.json(c)`:
 
@@ -92,7 +101,11 @@ numbers.
 
 Duel is friendly and unranked. Duel codes carry a self-reported pet snapshot and
 are easy to edit. No accounts, no network call and no rewards. The static duel
-page replays the same fight from the result link.
+page replays the same fight from the result link. The card and duel pages can
+save a PNG in the browser.
+
+Duel rules come from the shared engine. `tools/build_docs.mjs` bundles it into
+`docs/duel-engine.js`, so the plugin and the web page use one simulation.
 
 ## Charms
 
@@ -182,5 +195,8 @@ npm run build:gui
 ```
 
 `npm test` bundles the server with small `@opencode/plugin` test stubs and checks
-edits, idle XP, boss damage, charm equip/fuse, Evolve, naps and the card. It then
-builds the GUI bundle and checks its basic setup with stub host APIs.
+edits, idle XP, boss damage, charm equip/fuse, Evolve, naps, duels and the card.
+It runs property tests with `fast-check`, builds the GUI bundle, checks its basic
+setup with stub host APIs, and runs page smoke tests with `happy-dom` for the
+card and duel pages. Static pages are bundled against the same duel engine with
+`esbuild` when docs are built (`node tools/build_docs.mjs`).

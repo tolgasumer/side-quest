@@ -200,6 +200,8 @@ The pane shows the equipped charm in its rarity color, with its abilities, boon
 and drop chance (like 1 in 4). A waiting charm pauses the next battle until you
 equip, fuse or discard it.
 
+The static card page and duel page each have a **Save PNG** button.
+
 ## Bosses
 
 Boss HP goes up with the boss number. Every boss has a face, an HP bar and a
@@ -221,7 +223,7 @@ How to play:
 1. Run `/pets duel` to get your duel code.
 2. Send the code to a friend.
 3. They run `/pets duel <code>` and get the result and a link.
-4. The link replays the same fight on the static duel page.
+4. The link replays the same fight on the static duel page, with a **Save PNG** button.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
 there are no accounts, no network call and no rewards. No pet is hurt.
@@ -230,7 +232,15 @@ there are no accounts, no network call and no rewards. No pet is hurt.
 
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
-last hit and moment, a composer pill, a pet panel, `/pets` and `/card`. Add the local package to `opencode.json(c)`:
+last hit and moment, a composer pill, a pet panel, `/pets` and `/card`.
+
+From npm (after publishing the root package):
+
+```sh
+opencode plugin add vibe-pets
+```
+
+From a checkout, add the local package to `opencode.json(c)`:
 
 ```jsonc
 {
