@@ -112,7 +112,7 @@ Lv.10 adult     ✦✦
 Lv.15 elder     ✧
 ```
 
-At **Elder Lv.15**, Evolve is unlocked:
+At **Elder Lv.15**, once no charm is waiting, Evolve is unlocked:
 
 - **Resets** level to 1, XP to 0 and form to Baby.
 - **Banks** the current level power permanently: `Evolved Power += pet power`.
@@ -125,8 +125,8 @@ lineage or second pet to raise.
 
 ## Fuse, Evolve and naps
 
-Every drop is a real choice: **Equip** it, or **Fuse** it into permanent pet power.
-Fusing clears the waiting charm and keeps your equipped charm.
+Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power, or
+discard it. Fusing clears the waiting charm and keeps your equipped charm.
 
 | Rarity | Fused power |
 |---|---:|
@@ -136,7 +136,7 @@ Fusing clears the waiting charm and keeps your equipped charm.
 | Mythic | +5 |
 
 Keepsakes add to every hit, appear in the pane and card, and survive Evolve.
-`/pets discard` still throws a drop away without a bonus.
+Discard gives no bonus.
 
 While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
 It never moves the boss. The greeting on return shows the XP earned.

@@ -112,7 +112,8 @@ an elite. The card shows the rarity chance and a one-in-N drops line.
 Fusing absorbs the waiting charm into permanent pet power. The equipped charm
 stays put, and the keepsakes add to every hit and survive Evolve.
 
-At **Elder Lv.15** the pane shows an Evolve button (or use `/pets evolve`):
+At **Elder Lv.15**, once no charm is waiting, the pane shows an Evolve button (or
+use `/pets evolve`):
 
 - Resets level to 1, XP to 0 and form to Baby.
 - Banks the current level power: `Evolved Power += pet power`.

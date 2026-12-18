@@ -189,7 +189,7 @@
       <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>Evolve unlocks here at Lv.15.</p></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>Evolve at Lv.15</h3><p>Evolve from the pane or with <code>/pets evolve</code>. Resets level to 1, XP to 0 and form to Baby; banks the current level power permanently; adds a star. Boss depth, keepsakes, charm, name and species persist.</p></div>
+      <div class="card"><h3>Evolve at Lv.15</h3><p>At Elder Lv.15, once no charm is waiting, Evolve from the pane or with <code>/pets evolve</code>. Resets level to 1, XP to 0 and form to Baby; banks the current level power permanently; adds a star. Boss depth, keepsakes, charm, name and species persist.</p></div>
       <div class="card"><h3>Naps while away</h3><p>1 XP per full hour away, capped at 8 XP. The return greeting shows the reward. No boss progress.</p></div>
     </div>
   </section>
@@ -199,13 +199,13 @@
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
     <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 rolls left</div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 8 rolls. No charm, same boss retried. The pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A boss escapes when its escape counter reaches 8; Guard and Lucky adjust that counter. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
     </div>
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · baby · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 Boss 4 · The Red Dot   ████████░░ 42/42 · 8 rolls left
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ████████░░ 42/42 · 8 rolls left
 HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 33/42 · +1 XP
 MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 ✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 6/42 · +1 XP</pre>
@@ -214,21 +214,25 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 
   <section id="moments">
     <h2>One moment per turn</h2>
-    <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
+    <p class="section-lead">Each work turn picks one banner, in this order: boss down, escape, new form, triple, finish it, rematch, big turn. A boss drop and its verdict appear after the banner; a returning owner gets a nap greeting.</p>
     <ul class="plain-list">
-      <li><b>Boss down</b> — names the next boss; elite and mythic get their own line.</li>
-      <li><b>New form</b> — Young, Adult or Elder gets its own line.</li>
+      <li><b>Boss down / elite down</b> — names the next boss; a mythic drop adds MYTHIC!</li>
+      <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 8.</li>
+      <li><b>New form</b> — Young at Lv.5, Adult at Lv.10, Elder at Lv.15.</li>
+      <li><b>Triple!</b> — three hits deal triple damage (4× with Jingle).</li>
       <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
-      <li><b>Rematch</b> — the first hit after an escape.</li>
+      <li><b>Rematch</b> — the first hit against an escaped boss.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
-      <li><b>Upgrade verdict</b> — compare the drop, plus NEW ABILITY when it differs.</li>
-      <li><b>Welcome back</b> — a nap greeting with capped offline XP.</li>
     </ul>
+    <div class="grid grid-2" style="margin-top:14px">
+      <div class="card"><h3>Drop verdict</h3><p>A waiting charm pauses the next battle. The pane compares it with the equipped charm: UPGRADE, SIDEGRADE, DOWNGRADE, SAME STATS or NEW ABILITY, plus the fuse value.</p></div>
+      <div class="card"><h3>Welcome back</h3><p>After time away the greeting shows the nap reward, such as <code>Mochi napped 4h: +4 XP.</code></p></div>
+    </div>
   </section>
 
   <section id="charms">
     <h2>Charms carry abilities</h2>
-    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are cosmetic hit symbols; every hit still deals your full power. One charm slot; fusing unwanted drops makes every drop advance the pet.</p>
+    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are cosmetic hit symbols; every hit still deals your full power. One charm slot; unwanted drops can be fused into permanent power.</p>
     <ul class="plain-list">
       <li><b>Collar · Guard</b> — a miss doesn't advance the escape counter.</li>
       <li><b>Bell · Jingle</b> — triples deal 4×.</li>
