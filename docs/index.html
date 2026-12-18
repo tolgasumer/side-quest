@@ -128,7 +128,7 @@
     <img src="icon.png" alt="">
     <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
     <nav>
-      <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a>
+      <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
       <a href="#moments">Moments</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
     </nav>
   </div>
@@ -138,7 +138,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a random charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. No classes, no pet collection, no retiring pets, no second currency.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a random charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
@@ -216,6 +216,16 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
+  <section id="duel">
+    <h2>Duel a friend</h2>
+    <p class="section-lead">Both pets fight the same boss with the same 8 roll seeds. First to beat the boss wins. If both beat it on the same turn, or neither does, more damage wins. A tie is a draw. Friendly and unranked, with no accounts and no network.</p>
+    <div class="grid grid-2">
+      <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it to a friend. They run <code>/pets duel &lt;code&gt;</code> and get a result link. The link replays the same fight in the browser.</p></div>
+      <div class="card"><h3>Same boss, same rolls</h3><p>Both pets get a fresh copy of the boss at the middle of their two boss numbers. Duel codes are self-reported — fun with friends, not a ranked ladder.</p></div>
+    </div>
+    <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link">Open a sample duel →</a></p>
+  </section>
+
   <section id="moments">
     <h2>One moment per turn</h2>
     <p class="section-lead">Each work turn picks one banner, in this order: boss down, escape, new form, triple, finish it, rematch, big turn. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
@@ -274,6 +284,8 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 /pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
+/pets duel
+/pets duel <code>
 /card
 /card --footer
 /card --link</pre>
@@ -318,7 +330,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T21:19:29.022Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NDgsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4wMDclIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},"tests":{"declared":72,"files":[{"name":"hooks.test.ts","count":12},{"name":"pets.test.ts","count":60}]},"checks":{"checkedAt":"2026-12-18T21:19:28.872Z","commit":"c9f80fa","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"72 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},{"hash":"227f852","date":"2026-12-18","subject":"Rebuild docs with plain-language copy"},{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"},{"hash":"8d4678c","date":"2026-12-18","subject":"Tighten docs copy for fusion, Evolve and turn moments"},{"hash":"289fb79","date":"2026-12-18","subject":"Add charm fusion, Evolve prestige and offline naps"},{"hash":"8f91750","date":"2026-12-18","subject":"Simplify band charm notes to CHARM plus the effect"},{"hash":"041b7f0","date":"2026-12-18","subject":"Give charms real abilities instead of just stats"},{"hash":"1dce6f7","date":"2026-12-18","subject":"Make each roll hit for full power"},{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"},{"hash":"6ce1276","date":"2026-12-14","subject":"Celebrate a triple without changing the rules"},{"hash":"18882df","date":"2026-12-14","subject":"Cut the fake reel-style mechanics"},{"hash":"6c80b34","date":"2026-12-14","subject":"Give the game a face: boss sigils, reel windows and charm trophies"},{"hash":"49b6147","date":"2026-12-13","subject":"Give the pet a name and finish the companion loop"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T22:01:30.761Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NDgsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4wMDclIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94IiwiZXYiOjEsInB3Ijo0OCwiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"cd8be6a","date":"2026-12-18","subject":"Add friendly shared-boss Duel with replay links"},"tests":{"declared":77,"files":[{"name":"hooks.test.ts","count":13},{"name":"pets.test.ts","count":64}]},"checks":{"checkedAt":"2026-12-18T22:01:30.611Z","commit":"cd8be6a","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"77 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"cd8be6a","date":"2026-12-18","subject":"Add friendly shared-boss Duel with replay links"},{"hash":"b07d3d0","date":"2026-12-18","subject":"Keep AGENTS.md to the plain-language philosophy"},{"hash":"5d11cd6","date":"2026-12-18","subject":"Add plain-language rules to AGENTS.md"},{"hash":"5cabf43","date":"2026-12-18","subject":"Rebuild docs for the expanded charm itemization"},{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},{"hash":"227f852","date":"2026-12-18","subject":"Rebuild docs with plain-language copy"},{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"},{"hash":"8d4678c","date":"2026-12-18","subject":"Tighten docs copy for fusion, Evolve and turn moments"},{"hash":"289fb79","date":"2026-12-18","subject":"Add charm fusion, Evolve prestige and offline naps"},{"hash":"8f91750","date":"2026-12-18","subject":"Simplify band charm notes to CHARM plus the effect"},{"hash":"041b7f0","date":"2026-12-18","subject":"Give charms real abilities instead of just stats"},{"hash":"1dce6f7","date":"2026-12-18","subject":"Make each roll hit for full power"},{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
@@ -378,6 +390,8 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
 
   const sample = document.getElementById('sample-card-link');
   if (sample && data.sampleCode) sample.href = 'card.html?d=' + data.sampleCode;
+  const sampleDuel = document.getElementById('sample-duel-link');
+  if (sampleDuel && data.sampleDuel) sampleDuel.href = 'duel.html?d=' + data.sampleDuel;
 </script>
 </body>
 </html>
