@@ -1,12 +1,14 @@
-import { abilityOf } from './abilities'
+import { abilityOf, boonOf } from './abilities'
 import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { fit } from './text'
-import type { CharmAbilityId, CharmStyle } from './types'
+import type { CharmAbilityId, CharmBoonId, CharmStyle } from './types'
 
 export type CharmLike = {
   name: string
   style: CharmStyle
   ability: CharmAbilityId
+  secondAbility: CharmAbilityId | null
+  boon: CharmBoonId | null
   rarity: string
   power: number
   xp: number
@@ -38,6 +40,8 @@ export function charmTrophyText(charm: CharmLike | null, width: number, ascii = 
 
   const label = `${bullet} ${charm.rarity.toUpperCase()} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
   const ability = abilityOf(charm.ability)
+  const second = charm.secondAbility === null ? null : abilityOf(charm.secondAbility)
+  const boon = charm.boon === null ? null : boonOf(charm.boon)
   const effect = charmEffectText(charm)
   const odds = charm.dropChance > 0
     ? `${chanceText(charm.dropChance)} · ${oneInText(charm.dropChance)} drops`
@@ -48,6 +52,8 @@ export function charmTrophyText(charm: CharmLike | null, width: number, ascii = 
     line(label),
     line(charm.name),
     line(`${ability.name}: ${ability.rule}`),
+    ...(second === null ? [] : [line(`${second.name}: ${second.rule}`)]),
+    ...(boon === null ? [] : [line(`${boon.name}: ${boon.rule}`)]),
     ...(effect === '' ? [] : [line(effect)]),
     ...(odds === '' ? [] : [line(odds)]),
     bottom,

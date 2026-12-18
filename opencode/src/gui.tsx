@@ -4,7 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
-import { abilityOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
+import { abilityOf, boonOf, charmAbilitiesOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -140,6 +140,8 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
     >
       {(charm: () => NonNullable<PetState['charm']>) => {
         const tone = rarityTone(charm().rarity)
+        const boonId = charm().boon
+        const boon = boonId === null ? null : boonOf(boonId)
 
         return (
           <div style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px' }}>
@@ -147,9 +149,16 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
             </div>
-            <div style={{ color: '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
-              {`${abilityOf(charm().ability).name}: ${abilityOf(charm().ability).rule}`}
-            </div>
+            {charmAbilitiesOf(charm()).map(id => (
+              <div style={{ color: '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
+                {`${abilityOf(id).name}: ${abilityOf(id).rule}`}
+              </div>
+            ))}
+            {boon === null ? null : (
+              <div style={{ color: '#ffd66b', 'font-size': '11px', 'margin-top': '3px' }}>
+                {`${boon.name}: ${boon.rule}`}
+              </div>
+            )}
             <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '2px' }}>
               {`${styleLabelOf(charm().style)} symbol · ${charm().effect}`}
             </div>

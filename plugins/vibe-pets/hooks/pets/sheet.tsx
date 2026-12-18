@@ -3,7 +3,7 @@
 /* @jsxFrag Fragment */
 import type { Elements, RenderElement } from 'claude-code'
 
-import { abilityOf } from './abilities'
+import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
 import { BOSS_LIMIT, bossGlyph } from './boss'
 import {
@@ -11,7 +11,7 @@ import {
   charmEffectText,
   charmVerdictOf,
   charmVerdictText,
-  fusePowerOf,
+  fuseValueOf,
   styleLabelOf,
   type CharmVerdict,
 } from './loot'
@@ -145,7 +145,7 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${abilityOf(drop.ability).name} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)} · fuse +${fusePowerOf(drop.rarity)}`}
+          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)} · fuse +${fuseValueOf(drop)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
@@ -252,7 +252,7 @@ function dropBox(
       <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip, fuse or discard</Text>
       <Text bold color={VERDICT_COLORS[charmVerdictOf(drop, equipped)]}>{charmVerdictText(drop, equipped)}</Text>
       <Text color={RARITY_COLORS[drop.rarity]}>{charmTrophyText(drop, columns, options.glyphs === 'ascii')}</Text>
-      <Text color="suggestion">{`Fuse for +${fusePowerOf(drop.rarity)} permanent power`}</Text>
+      <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="f" onPress={fuse}>{' Fuse '}</Button>

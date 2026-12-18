@@ -14,7 +14,7 @@ import {
   namePet,
   trainOffline,
 } from './pets/engine'
-import { fusePowerOf } from './pets/loot'
+import { fuseValueOf } from './pets/loot'
 import { canChangeSpecies, cleanPetName, petNameOf, speciesOf } from './pets/pet'
 import { greetingOf, offlineGreetingOf } from './pets/moments'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
@@ -446,7 +446,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = fuseCharm(current, nowMs())
         isDirty = true
         draw()
-        toast(`charm fused · +${fusePowerOf(drop.rarity)} power`)
+        toast(`charm fused · +${fuseValueOf(drop)} power`)
       }
 
       return {}

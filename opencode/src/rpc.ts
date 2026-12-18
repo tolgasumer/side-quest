@@ -1,6 +1,6 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { CharmAbilityId, CharmStyle, Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { CharmAbilityId, CharmBoonId, CharmStyle, Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
 import type { PetStage } from '../../plugins/vibe-pets/hooks/pets/pet'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
@@ -43,6 +43,8 @@ export type CharmView = {
   name: string
   style: CharmStyle
   ability: CharmAbilityId
+  secondAbility: CharmAbilityId | null
+  boon: CharmBoonId | null
   rarity: string
   power: number
   xp: number

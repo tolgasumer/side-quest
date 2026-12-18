@@ -1,28 +1,53 @@
-import { abilityForBase, abilityOf } from './abilities'
+import {
+  abilityForBase,
+  boonOf,
+  CHARM_ABILITY_IDS,
+  CHARM_BOON_IDS,
+  charmAbilitiesOf,
+  charmAbilityTextOf,
+} from './abilities'
 import { hashOf, rollOf } from './rng'
-import type { Charm, CharmStyle, Rarity } from './types'
-
-const PREFIX = [
-  'Rusty', 'Gleaming', 'Cracked', 'Ancient', 'Lucky', 'Vicious', 'Quiet', 'Radiant',
-  'Mossy', 'Stormy', 'Hollow', 'Bright', 'Gilded', 'Wandering',
-] as const
+import type { Charm, CharmAbilityId, CharmStyle, Rarity } from './types'
 
 const MATERIAL = [
   'Iron', 'Ember', 'Frost', 'Moss', 'Storm', 'Moon', 'Ash', 'Tide', 'Copper', 'Glass',
-  'Bone', 'Salt', 'Amber', 'Jade',
+  'Bone', 'Salt', 'Amber', 'Jade', 'Silver', 'Velvet', 'Coral', 'Opal', 'Bronze', 'Clay',
 ] as const
 
 const BASE = [
-  'Collar', 'Bell', 'Toy', 'Treat', 'Feather', 'Tag', 'Medallion', 'Bandana',
-] as const
-
-const SUFFIX = [
-  'of Haste', 'of Grit', 'of the Fox', 'of Nine Lives', 'of the Ember', 'of the Tide',
-  'of Quiet Steps', 'of the Long Night', 'of Small Mercies', 'of the Open Road',
+  'Collar', 'Harness', 'Bell', 'Rattle', 'Toy', 'Ball', 'Treat', 'Biscuit',
+  'Feather', 'Ribbon', 'Tag', 'Badge', 'Medallion', 'Clover', 'Bandana', 'Sock',
 ] as const
 
 const STYLES: readonly CharmStyle[] = ['heavy', 'precise', 'wild']
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
+
+const AFFIX_KINDS = ['power', 'xp', 'luck'] as const
+type AffixKind = (typeof AFFIX_KINDS)[number]
+type Affix = { kind: AffixKind; value: number }
+
+const AFFIX_COUNT: Record<Rarity, number> = { common: 1, rare: 2, epic: 2, mythic: 3 }
+
+const AFFIX_VALUES: Record<Rarity, Record<AffixKind, number>> = {
+  common: { power: 1, xp: 1, luck: 0.05 },
+  rare: { power: 2, xp: 1, luck: 0.05 },
+  epic: { power: 2, xp: 2, luck: 0.1 },
+  mythic: { power: 3, xp: 2, luck: 0.15 },
+}
+
+const PREFIX_WORDS: Record<AffixKind, Record<number, string>> = {
+  power: { 1: 'Sturdy', 2: 'Strong', 3: 'Mighty' },
+  xp: { 1: 'Curious', 2: 'Wise' },
+  luck: { 5: 'Keen', 10: 'Sharp', 15: 'Eagle' },
+}
+
+const SUFFIX_WORDS: Record<AffixKind, Record<number, string>> = {
+  power: { 1: 'of Grit', 2: 'of Strength', 3: 'of the Bear' },
+  xp: { 1: 'of Learning', 2: 'of Wisdom' },
+  luck: { 5: 'of the Fox', 10: 'of Nine Lives', 15: 'of the Star' },
+}
+
+const SECOND_ABILITY_SKIP = new Set(['fetch|wild', 'wild|fetch'])
 
 export function styleOf(value: unknown): CharmStyle | null {
   return typeof value === 'string' && (STYLES as readonly string[]).includes(value) ? (value as CharmStyle) : null
@@ -75,9 +100,36 @@ function rarityOf(seed: string, guaranteed: boolean, luck = 0): RarityRoll {
   return { rarity: 'common', chance: common }
 }
 
+function affixKindsOf(seed: string, count: number): AffixKind[] {
+  return AFFIX_KINDS
+    .map((kind, index) => ({ kind, index, roll: rollOf(`${seed}:affix:${index}`) }))
+    .sort((a, b) => a.roll - b.roll || a.index - b.index)
+    .slice(0, count)
+    .map(entry => entry.kind)
+}
+
+function statKeyOf(value: number): number {
+  return value < 1 ? Math.round(value * 100) : value
+}
+
+function prefixWordOf(affix: Affix): string {
+  return PREFIX_WORDS[affix.kind][statKeyOf(affix.value)] ?? ''
+}
+
+function suffixWordOf(affix: Affix): string {
+  return SUFFIX_WORDS[affix.kind][statKeyOf(affix.value)] ?? ''
+}
+
+function secondAbilityFor(ability: CharmAbilityId, seed: string): CharmAbilityId {
+  const pool = CHARM_ABILITY_IDS.filter(id => id !== ability && !SECOND_ABILITY_SKIP.has(`${ability}|${id}`))
+
+  return pick(pool, `${seed}:second-ability`)
+}
+
 /**
- * A procedural charm. The same seed always gives the same item, so a turn can be
- * replayed and the share card can carry the exact drop.
+ * A random charm. The same seed always gives the same item, so a turn can be
+ * replayed and the share card can carry the exact drop. Higher rarities add
+ * real affixes, then a second ability, then a mythic boon.
  */
 export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
   const style = pick(STYLES, `${seed}:style`)
@@ -85,69 +137,57 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
   const rarity = rolled.rarity
   const base = pick(BASE, `${seed}:base`)
   const ability = abilityForBase(base)
-  const name = `${pick(PREFIX, `${seed}:prefix`)} ${pick(MATERIAL, `${seed}:material`)} ${base} ${pick(SUFFIX, `${seed}:suffix`)}`
-  const effect = Math.floor(rollOf(`${seed}:effect`) * 3)
-  let power = 0
-  let xp = 0
-  let reelLuck = 0
-
-  if (rarity === 'common') {
-    if (effect === 0) power = 1
-    else if (effect === 1) xp = 1
-    else reelLuck = 0.05
-  } else if (rarity === 'rare') {
-    if (effect === 0) power = 2
-    else if (effect === 1) xp = 2
-    else reelLuck = 0.1
-  } else if (rarity === 'epic') {
-    if (effect === 0) {
-      power = 2
-      xp = 1
-    } else if (effect === 1) {
-      power = 2
-      reelLuck = 0.1
-    } else {
-      xp = 2
-      reelLuck = 0.1
-    }
-  } else if (effect === 0) {
-    power = 3
-    reelLuck = 0.15
-  } else if (effect === 1) {
-    power = 3
-    xp = 2
-  } else {
-    power = 2
-    xp = 2
-    reelLuck = 0.15
-  }
+  const secondAbility = rarity === 'epic' || rarity === 'mythic' ? secondAbilityFor(ability, seed) : null
+  const boon = rarity === 'mythic' ? pick(CHARM_BOON_IDS, `${seed}:boon`) : null
+  const affixes: Affix[] = affixKindsOf(seed, AFFIX_COUNT[rarity]).map(kind => ({
+    kind,
+    value: AFFIX_VALUES[rarity][kind],
+  }))
+  const first = affixes[0]
+  const second = affixes[1]
+  const usePrefix = affixes.length >= 2 || rollOf(`${seed}:affix:side`) < 0.5
+  const prefixWord = first !== undefined && usePrefix ? prefixWordOf(first) : ''
+  const suffixAffix = affixes.length >= 2 ? second : first
+  const suffixWord = (!usePrefix || affixes.length >= 2) && suffixAffix !== undefined ? suffixWordOf(suffixAffix) : ''
+  const material = pick(MATERIAL, `${seed}:material`)
+  const head = prefixWord === '' ? '' : `${prefixWord} `
+  const tail = suffixWord === '' ? '' : ` ${suffixWord}`
+  const name = `${head}${material} ${base}${tail}`
 
   return {
     id: hashOf(seed).toString(36),
     name,
     style,
     ability,
+    secondAbility,
+    boon,
     rarity,
-    power,
-    xp,
-    luck: reelLuck,
+    power: affixes.find(affix => affix.kind === 'power')?.value ?? 0,
+    xp: affixes.find(affix => affix.kind === 'xp')?.value ?? 0,
+    luck: affixes.find(affix => affix.kind === 'luck')?.value ?? 0,
     dropChance: rolled.chance,
   }
 }
 
 export type CharmStats = Pick<Charm, 'power' | 'xp' | 'luck'>
-export type CharmCompare = CharmStats & Pick<Charm, 'ability'>
+export type CharmRules = Pick<Charm, 'ability' | 'secondAbility' | 'boon'>
+export type CharmCompare = CharmStats & CharmRules
 export type CharmVerdict = 'first' | 'upgrade' | 'sidegrade' | 'downgrade' | 'same'
 
 /** Strictly better, strictly worse, or a real comparison to make. */
-export function charmVerdictOf(drop: CharmStats, equipped: CharmStats | null): CharmVerdict {
+export function charmVerdictOf(drop: CharmCompare, equipped: CharmCompare | null): CharmVerdict {
   if (equipped === null) return 'first'
 
   const power = drop.power - equipped.power
   const xp = drop.xp - equipped.xp
   const luck = Math.round((drop.luck - equipped.luck) * 100)
 
-  if (power === 0 && xp === 0 && luck === 0) return 'same'
+  if (power === 0 && xp === 0 && luck === 0) {
+    const sameRules = abilityKeyOf(drop) === abilityKeyOf(equipped) && drop.boon === equipped.boon
+
+    return sameRules ? 'same' : 'sidegrade'
+  }
+
   if (power >= 0 && xp >= 0 && luck >= 0) return 'upgrade'
   if (power <= 0 && xp <= 0 && luck <= 0) return 'downgrade'
 
@@ -158,10 +198,13 @@ function signed(value: number): string {
   return value > 0 ? `+${value}` : `${value}`
 }
 
-/** A compact verdict with only the stat changes that matter. */
+function abilityKeyOf(charm: Pick<Charm, 'ability' | 'secondAbility'>): string {
+  return [...charmAbilitiesOf(charm)].sort().join('|')
+}
+
+/** A compact comparison with the rules and only the stat changes that matter. */
 export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | null): string {
   const verdict = charmVerdictOf(drop, equipped)
-  const ability = abilityOf(drop.ability)
 
   if (verdict === 'first') return 'FIRST CHARM'
 
@@ -174,17 +217,23 @@ export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | nu
   if (xp !== 0) deltas.push(`${signed(xp)} XP`)
   if (luck !== 0) deltas.push(`${signed(luck)}% hit chance`)
 
-  const newAbility = equipped !== null && drop.ability !== equipped.ability
+  const newAbility = equipped !== null && abilityKeyOf(drop) !== abilityKeyOf(equipped)
+  const newBoon = equipped !== null && drop.boon !== equipped.boon
 
-  if (newAbility) {
-    return `NEW ABILITY · ${ability.name}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+  if (!newAbility && !newBoon) {
+    if (verdict === 'same') return 'SAME STATS'
+
+    const label = verdict === 'sidegrade' ? 'MIXED' : verdict.toUpperCase()
+
+    return `${label}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
   }
 
-  if (verdict === 'same') return 'SAME STATS'
+  const parts: string[] = []
 
-  const label = verdict === 'sidegrade' ? 'MIXED' : verdict.toUpperCase()
+  if (newAbility) parts.push(`NEW ABILITY · ${charmAbilityTextOf(drop)}`)
+  if (newBoon) parts.push(drop.boon === null ? 'NO BOON' : `BOON · ${boonOf(drop.boon).name}`)
 
-  return `${label}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+  return [...parts, ...deltas].join(' · ')
 }
 
 export function charmEffectText(charm: CharmStats, withLuck = true): string {
@@ -222,8 +271,9 @@ export function fusePowerOf(rarity: Rarity): number {
   return FUSE_POWER[rarity] ?? FUSE_POWER.common
 }
 
-export function fuseTextOf(rarity: Rarity): string {
-  return `FUSE +${fusePowerOf(rarity)} power`
+/** Bounty adds +2 fuse power on top of the rarity value. */
+export function fuseValueOf(charm: Pick<Charm, 'rarity' | 'boon'>): number {
+  return fusePowerOf(charm.rarity) + (charm.boon === 'bounty' ? 2 : 0)
 }
 
 /** A readable label for the rarity. */

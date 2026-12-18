@@ -1,6 +1,13 @@
 import { expect, test } from 'claude-code/testing'
 
-import { abilityForBase, abilityOf } from '../hooks/pets/abilities'
+import {
+  abilityForBase,
+  abilityOf,
+  boonIdOf,
+  boonOf,
+  charmAbilitiesOf,
+  charmAbilityTextOf,
+} from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
@@ -27,6 +34,7 @@ import {
   charmVerdictOf,
   charmVerdictText,
   fusePowerOf,
+  fuseValueOf,
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
@@ -57,7 +65,7 @@ import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
-import type { Action, ActionKind, Charm, CharmAbilityId, CharmStyle } from '../hooks/pets/types'
+import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle } from '../hooks/pets/types'
 
 const AT = 1_700_000_000_000
 
@@ -71,8 +79,22 @@ function charmWith(
   xp = 0,
   luck = 0,
   ability: CharmAbilityId = 'guard',
+  secondAbility: CharmAbilityId | null = null,
+  boon: CharmBoonId | null = null,
 ): Charm {
-  return { id: 'test', name: 'Test Charm', style, ability, rarity: 'rare', power, xp, luck, dropChance: 0.25 }
+  return {
+    id: 'test',
+    name: 'Test Charm',
+    style,
+    ability,
+    secondAbility,
+    boon,
+    rarity: 'rare',
+    power,
+    xp,
+    luck,
+    dropChance: 0.25,
+  }
 }
 
 function seedWithReels(prefix: string, predicate: (reels: readonly boolean[]) => boolean, pet = defaultSave(AT).pet): string {
@@ -93,6 +115,16 @@ function findSeed(prefix: string, predicate: (seed: string) => boolean): string 
   }
 
   throw new Error(`no seed for ${prefix}`)
+}
+
+function charmOfRarity(rarity: Charm['rarity']): Charm {
+  for (let index = 0; index < 1000; index += 1) {
+    const charm = charmOf(`rarity-${rarity}-${index}:charm`)
+
+    if (charm.rarity === rarity) return charm
+  }
+
+  throw new Error(`no ${rarity} charm`)
 }
 
 test('work kinds earn relative XP once per turn, capped at six', () => {
@@ -269,10 +301,16 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictOf(charmWith('heavy', 1, 1, 0.05), base)).toBe('downgrade')
   expect(charmVerdictOf(charmWith('heavy', 3, 0, 0.05), base)).toBe('sidegrade')
   expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05), base)).toBe('same')
+  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('sidegrade')
+  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'), base)).toBe('sidegrade')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% hit chance')
   expect(charmVerdictText(charmWith('heavy', 3, 0, 0.05), base)).toBe('MIXED · +1 power · -1 XP')
   expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle · +1 power')
+  expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle', 'wild'), base)).toBe('NEW ABILITY · Jingle + Wild')
+  expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'), base)).toBe('BOON · Fury')
+  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'guard', null, 'fury'), base)).toBe('BOON · Fury · +1 power')
+  expect(charmVerdictText(base, charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'))).toBe('NO BOON')
 })
 
 test('a returning owner gets a greeting, a fresh pet does not', () => {
@@ -490,15 +528,119 @@ test('the hit symbol is cosmetic and every hit deals full power', () => {
 
 test('each accessory carries one ability', () => {
   expect(abilityForBase('Collar')).toBe('guard')
+  expect(abilityForBase('Harness')).toBe('guard')
   expect(abilityForBase('Bell')).toBe('jingle')
+  expect(abilityForBase('Rattle')).toBe('jingle')
   expect(abilityForBase('Toy')).toBe('fetch')
+  expect(abilityForBase('Ball')).toBe('fetch')
   expect(abilityForBase('Treat')).toBe('snack')
+  expect(abilityForBase('Biscuit')).toBe('snack')
   expect(abilityForBase('Feather')).toBe('tease')
+  expect(abilityForBase('Ribbon')).toBe('tease')
   expect(abilityForBase('Tag')).toBe('mark')
+  expect(abilityForBase('Badge')).toBe('mark')
   expect(abilityForBase('Medallion')).toBe('lucky')
+  expect(abilityForBase('Clover')).toBe('lucky')
   expect(abilityForBase('Bandana')).toBe('wild')
+  expect(abilityForBase('Sock')).toBe('wild')
   expect(abilityOf('jingle').name).toBe('Jingle')
   expect(abilityOf('jingle').rule).toBe('triples deal 4x damage')
+  expect(boonOf('fury').name).toBe('Fury')
+  expect(boonIdOf('bounty')).toBe('bounty')
+  expect(boonIdOf('nope')).toBeNull()
+})
+
+test('rarity adds real stats, a second ability and a mythic boon', () => {
+  const common = charmOfRarity('common')
+  const rare = charmOfRarity('rare')
+  const epic = charmOfRarity('epic')
+  const mythic = charmOf('mythic-6950:charm')
+  const statCount = (charm: Charm): number =>
+    [charm.power > 0, charm.xp > 0, charm.luck > 0].filter(Boolean).length
+
+  expect(statCount(common)).toBe(1)
+  expect(statCount(rare)).toBe(2)
+  expect(statCount(epic)).toBe(2)
+  expect(statCount(mythic)).toBe(3)
+  expect(common.secondAbility).toBeNull()
+  expect(rare.secondAbility).toBeNull()
+  expect(common.boon).toBeNull()
+  expect(rare.boon).toBeNull()
+  expect(epic.secondAbility).not.toBeNull()
+  expect(epic.secondAbility).not.toBe(epic.ability)
+  expect(epic.boon).toBeNull()
+  expect(mythic.secondAbility).not.toBeNull()
+  expect(mythic.secondAbility).not.toBe(mythic.ability)
+  expect(['fury', 'giant', 'bounty']).toContain(mythic.boon)
+  expect(charmAbilitiesOf(charmWith('heavy', 0, 0, 0, 'jingle', 'wild'))).toEqual(['jingle', 'wild'])
+  expect(charmAbilityTextOf(charmWith('heavy', 0, 0, 0, 'jingle', 'wild'))).toBe('Jingle + Wild')
+
+  const names = new Set(Array.from({ length: 80 }, (_, index) => charmOf(`name-${index}:charm`).name))
+
+  expect(names.size).toBeGreaterThan(70)
+})
+
+test('a second ability also fires and both notes show', () => {
+  const pet = defaultSave(AT).pet
+  const triple = seedWithReels('jingle-wild-triple', reels => isTriple(reels))
+  const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'jingle', 'wild'), triple)
+
+  expect(attack.damage).toBe(pet.power * 4)
+  expect(attack.note).toContain('CHARM: first roll hit')
+  expect(attack.note).toContain('CHARM: triple x4')
+
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 0, 0, 0, 'guard', 'snack')
+  save.boss.hits = BOSS_LIMIT - 1
+  const miss = seedWithReels('guard-snack-miss', reels => reels.every(hit => !hit))
+  const result = applyTurn(save, [deed('edit')], miss, AT + 1)
+
+  expect(result?.strike.xp).toBe(3)
+  expect(result?.strike.note).toContain("CHARM: miss didn't count")
+  expect(result?.strike.note).toContain('CHARM: +2 XP')
+  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
+})
+
+test('jingle and lucky both trigger on the same triple', () => {
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 0, 0, 0, 'jingle', 'lucky')
+  save.boss.hits = BOSS_LIMIT - 1
+  const seed = seedWithReels('jingle-lucky-triple', reels => isTriple(reels))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.damage).toBe(save.pet.power * 4)
+  expect(result?.strike.note).toContain('CHARM: triple x4')
+  expect(result?.strike.note).toContain('CHARM: +1 roll')
+  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
+  expect(result?.save.boss.retry).toBe(false)
+})
+
+test('mythic boons change damage or fuse value', () => {
+  const pet = defaultSave(AT).pet
+  const twoHits = seedWithReels('fury-two', reels => reels.filter(Boolean).length === 2)
+  const fury = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'guard', null, 'fury'), twoHits)
+
+  expect(fury.damage).toBe(pet.power * 3)
+  expect(fury.note).toContain('BOON: two hits x3')
+
+  const triple = seedWithReels('giant-triple', reels => isTriple(reels))
+  const giant = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'jingle', null, 'giant'), triple)
+
+  expect(giant.damage).toBe(pet.power * 5)
+  expect(giant.note).toContain('CHARM: triple x4')
+  expect(giant.note).toContain('BOON: triple +1x')
+
+  const bounty = charmWith('heavy')
+  bounty.rarity = 'mythic'
+  bounty.boon = 'bounty'
+
+  expect(fuseValueOf(bounty)).toBe(7)
+
+  const save = defaultSave(AT)
+  save.pendingCharm = bounty
+  const fused = fuseCharm(save, AT + 1)
+
+  expect(fused.pet.keepsakes).toBe(7)
 })
 
 test('jingle turns a triple into four hits', () => {
@@ -633,11 +775,14 @@ test('an elite drop is never common', () => {
   }
 })
 
-test('a mythic carries the rarity chance and one-in-N line', () => {
+test('a mythic carries the rarity chance, a second ability and a one-in-N line', () => {
   const charm = charmOf('mythic-6950:charm')
 
   expect(charm.rarity).toBe('mythic')
   expect(charm.dropChance).toBe(0.00007)
+  expect(charm.secondAbility).not.toBeNull()
+  expect(charm.secondAbility).not.toBe(charm.ability)
+  expect(charm.boon).not.toBeNull()
   expect(chanceText(charm.dropChance)).toBe('0.007%')
   expect(oneInText(charm.dropChance)).toBe('1 in 14,286')
 })
@@ -697,6 +842,26 @@ test('the charm trophy frames a drop and an empty slot', () => {
   expect(charmTrophyText(null, 40, true)).toContain('EMPTY CHARM SLOT')
 })
 
+test('the trophy and card show both abilities and the mythic boon', () => {
+  const charm = charmWith('heavy', 3, 2, 0.15, 'jingle', 'wild', 'giant')
+  charm.rarity = 'mythic'
+  charm.dropChance = 0.00007
+  const trophy = charmTrophyText(charm, 56, true)
+
+  expect(trophy).toContain('Jingle: triples deal 4x damage')
+  expect(trophy).toContain('Wild: the first roll is always a hit')
+  expect(trophy).toContain('Giant: triples deal +1x damage')
+  expect(trophy.split('\n').every(line => line.length === 56)).toBe(true)
+
+  const save = defaultSave(AT)
+  save.charm = charm
+  const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+
+  expect(card).toContain('Jingle: triples deal 4x damage')
+  expect(card).toContain('Wild: the first roll is always a hit')
+  expect(card).toContain('Giant: triples deal +1x damage')
+})
+
 test('a pet name is cleaned, kept and shown on the card', () => {
   expect(cleanPetName('  Mochi  ')).toBe('Mochi')
   expect(cleanPetName('Mochi\u0007 the  Fox')).toBe('Mochi the Fox')
@@ -751,6 +916,8 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.pet.keepsakes).toBe(0)
   expect(restored.charm?.style).toBe('precise')
   expect(restored.charm?.ability).toBe('lucky')
+  expect(restored.charm?.secondAbility).toBeNull()
+  expect(restored.charm?.boon).toBeNull()
   expect(restored.pendingCharm?.name).toBe('Waiting')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)
@@ -784,6 +951,51 @@ test('a save keeps evolve and keepsake progress', () => {
   expect(restored.pet.evolutions).toBe(2)
   expect(restored.pet.evolvedPower).toBe(70)
   expect(restored.pet.keepsakes).toBe(9)
+})
+
+test('a save keeps a second ability and a mythic boon, and clears invalid ones', () => {
+  const make = (charm: Record<string, unknown>) => normalizeSave(
+    {
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4 },
+      charm,
+      pendingCharm: null,
+      boss: { depth: 1, hp: 24, maxHp: 24, elite: false },
+      createdAt: 1,
+      updatedAt: 2,
+    },
+    AT,
+  )
+
+  const restored = make({
+    name: 'Mighty Iron Bell of the Fox',
+    style: 'heavy',
+    ability: 'jingle',
+    secondAbility: 'wild',
+    rarity: 'mythic',
+    boon: 'giant',
+    power: 3,
+    xp: 2,
+    luck: 0.15,
+    dropChance: 0.00007,
+  })
+
+  expect(restored.charm?.ability).toBe('jingle')
+  expect(restored.charm?.secondAbility).toBe('wild')
+  expect(restored.charm?.boon).toBe('giant')
+
+  const cleaned = make({
+    name: 'Rare Bell',
+    style: 'heavy',
+    ability: 'jingle',
+    secondAbility: 'jingle',
+    rarity: 'epic',
+    boon: 'bounty',
+    power: 2,
+  })
+
+  expect(cleaned.charm?.secondAbility).toBeNull()
+  expect(cleaned.charm?.boon).toBeNull()
 })
 
 test('merge prefers the evolved pet and keepsake power over a raw higher level', () => {
@@ -829,8 +1041,9 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   save.pet.level = 4
   save.pet.xp = 6
   save.boss.depth = 3
-  save.charm = charmWith('wild', 2, 0, 0.1)
+  save.charm = charmWith('wild', 2, 0, 0.1, 'jingle', 'wild', 'giant')
   save.charm.name = 'Stormy Copper Bell of the Tide'
+  save.charm.rarity = 'mythic'
 
   const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
   const code = encodePostcard(card)
@@ -840,6 +1053,9 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   expect(card.bn).toBe('The Dust Bunny')
   expect(card.bg).toBe('🐇')
   expect(card.pwr).toBe(6)
+  expect(card.ch?.a).toBe('jingle')
+  expect(card.ch?.a2).toBe('wild')
+  expect(card.ch?.bo).toBe('giant')
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
   expect(decodePostcard('nope')).toBeNull()

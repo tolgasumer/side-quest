@@ -76,6 +76,7 @@
     .sample-charm span { color: var(--muted); font-size: 11px; }
     .sample-charm .ability { display: block; color: #8fc7ff; margin: 2px 0; }
     .sample-charm .rarity { color: var(--faint); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .sample-charm .ability.boon { color: var(--gold); }
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
     section { padding: 38px 0; border-top: 1px solid var(--line); }
@@ -161,9 +162,11 @@
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
         <div class="sample-charm r-mythic">
-          <div class="head"><b>Gilded Iron Collar of the Tide</b><span class="rarity">mythic</span></div>
-          <span class="ability">Guard: a miss doesn't count toward escape</span>
-          <span>sword symbol · +3 power, +15% hit chance · rarity 0.007%</span>
+          <div class="head"><b>Mighty Iron Bell of the Star</b><span class="rarity">mythic</span></div>
+          <span class="ability">Jingle: triples deal 4x damage</span>
+          <span class="ability">Wild: the first roll is always a hit</span>
+          <span class="ability boon">Giant: triples deal +1x damage</span>
+          <span>sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.007%</span>
         </div>
       </div>
     </div>
@@ -174,7 +177,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage (4x with Jingle). A triple gets a gold TRIPLE! moment.</p></div>
+      <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each. A triple gets a gold TRIPLE! moment.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. XP to next level starts at 10 and rises by 5. Forms change at levels 5, 10 and 15.</p></div>
     </div>
   </section>
@@ -219,7 +222,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
       <li><b>Boss down / elite down</b> — names the next boss; a mythic drop adds MYTHIC!</li>
       <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 8.</li>
       <li><b>New form</b> — Young at Lv.5, Adult at Lv.10, Elder at Lv.15.</li>
-      <li><b>Triple!</b> — three hits deal 3x damage (4x with Jingle).</li>
+      <li><b>Triple!</b> — three hits deal 3x damage; Jingle and Giant add +1x each.</li>
       <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
       <li><b>Rematch</b> — the first hit against an escaped boss.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
@@ -232,24 +235,31 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 
   <section id="charms">
     <h2>Charms carry abilities</h2>
-    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are only hit icons; every hit still deals your full power. One charm slot; unwanted drops can be fused into permanent power.</p>
+    <p class="section-lead">There are 16 accessories across 8 abilities. Sword, Dagger and Spark are only hit icons; every hit still deals your full power. Higher rarities add more stats, a second ability and a mythic boon. One charm slot; unwanted drops can be fused into permanent power.</p>
     <ul class="plain-list">
-      <li><b>Collar · Guard</b> — a miss doesn't count toward escape.</li>
-      <li><b>Bell · Jingle</b> — triples deal 4x damage.</li>
-      <li><b>Toy · Fetch</b> — after a miss, roll all three again once.</li>
-      <li><b>Treat · Snack</b> — a miss gives +2 XP.</li>
-      <li><b>Feather · Tease</b> — one miss gets a second chance every roll.</li>
-      <li><b>Tag · Mark</b> — a single hit deals double damage.</li>
-      <li><b>Medallion · Lucky</b> — a triple gives one extra roll before escape.</li>
-      <li><b>Bandana · Wild</b> — the first roll is always a hit.</li>
+      <li><b>Collar / Harness · Guard</b> — a miss doesn't count toward escape.</li>
+      <li><b>Bell / Rattle · Jingle</b> — triples deal 4x damage.</li>
+      <li><b>Toy / Ball · Fetch</b> — after a miss, roll all three again once.</li>
+      <li><b>Treat / Biscuit · Snack</b> — a miss gives +2 XP.</li>
+      <li><b>Feather / Ribbon · Tease</b> — one miss gets a second chance every roll.</li>
+      <li><b>Tag / Badge · Mark</b> — a single hit deals double damage.</li>
+      <li><b>Medallion / Clover · Lucky</b> — a triple gives one extra roll before escape.</li>
+      <li><b>Bandana / Sock · Wild</b> — the first roll is always a hit.</li>
+    </ul>
+    <h3 style="margin-top:18px;font-size:14px">Mythic boons</h3>
+    <ul class="plain-list">
+      <li><b>Fury</b> — two hits deal 3x damage instead of 2x.</li>
+      <li><b>Giant</b> — triples deal +1x damage.</li>
+      <li><b>Bounty</b> — fuses for +2 extra power.</li>
     </ul>
     <div class="loot-examples" style="margin-top:14px">
-      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · Jingle · dagger symbol · +2 power · rarity 25%</span></div>
-      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · Guard · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
+      <div class="charm-example"><b>Strong Copper Bell of the Fox</b><span>rare · Jingle · dagger symbol · +2 power, +5% hit chance · rarity 25%</span></div>
+      <div class="charm-example"><b>Mighty Iron Bell of the Star</b><span>mythic · Jingle + Wild · Giant boon · sword symbol · +3 power, +2 work XP, +15% hit chance · rarity 0.007%</span></div>
     </div>
-    <div class="grid grid-2" style="margin-top:14px">
+    <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +2, epic +3, mythic +5. Keepsakes (fused power) add to every hit and survive Evolve.</p></div>
-      <div class="card"><h3>Rarity</h3><p>The pane and card show the drop chance, like 1 in 14,286 for a mythic. A normal boss drop has a 0.007% chance to be mythic; an elite drop has a 0.05% chance.</p></div>
+      <div class="card"><h3>Rarity</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. A normal drop has a 0.007% chance to be mythic; an elite drop has 0.05%.</p></div>
+      <div class="card"><h3>Names mean stats</h3><p>Prefixes and suffixes match the roll: Sturdy / Strong / Mighty is power, Keen / Sharp / Eagle is hit chance, Curious / Wise is work XP. Suffixes like of Grit, of the Fox and of Learning match the same stats.</p></div>
     </div>
   </section>
 

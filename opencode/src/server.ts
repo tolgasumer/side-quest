@@ -18,7 +18,7 @@ import {
   powerOf,
   trainOffline,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
-import { charmEffectText, fusePowerOf } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { charmEffectText, fuseValueOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { greetingOf, offlineGreetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { canChangeSpecies, cleanPetName, petGlyph, petNameOf, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
@@ -82,13 +82,15 @@ const charmView = (charm: Charm | null): CharmView | null =>
         name: charm.name,
         style: charm.style,
         ability: charm.ability,
+        secondAbility: charm.secondAbility,
+        boon: charm.boon,
         rarity: charm.rarity,
         power: charm.power,
         xp: charm.xp,
         luck: charm.luck ?? 0,
         dropChance: charm.dropChance ?? 0,
         effect: charmEffectText(charm),
-        fuse: fusePowerOf(charm.rarity),
+        fuse: fuseValueOf(charm),
       }
 
 const strikeView = (strike: Strike | null): StrikeView | null =>

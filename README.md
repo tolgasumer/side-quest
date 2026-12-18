@@ -86,7 +86,7 @@ Each work turn picks **one** banner, so moments do not stack:
 - **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** — names the boss and marks the rematch.
 - **New form** — Young, Adult or Elder gets its own line.
-- **Triple!** — three hits deal 3x damage (4x with Jingle) and draw a gold moment.
+- **Triple!** — three hits deal 3x damage; Jingle and Giant add +1x each, and it draws a gold moment.
 - **Finish it** — one hit is enough to finish the boss.
 - **Rematch** — the first hit against an escaped boss.
 - **Big turn** — a 6 XP turn.
@@ -145,39 +145,57 @@ It never moves the boss. The greeting on return shows the XP earned.
 ## Charms
 
 One charm slot. Any charm can work for any pet: no class locks and no useless
-loot. Each charm is an accessory with an **ability**, a rarity, extra stats and a
-drop chance.
+loot. There are **16 accessories** across 8 abilities. Each charm rolls an
+ability, extra stats and a drop chance. Higher rarities add more:
 
-| Accessory | Ability |
+| Rarity | Abilities | Extra stats | Extra |
+|---|---|---|---|
+| Common | 1 | 1 | - |
+| Rare | 1 | 2 | - |
+| Epic | 2 | 2 | - |
+| Mythic | 2 | 3 | 1 boon |
+
+| Accessories | Ability |
 |---|---|
-| **Collar** | **Guard** — a miss doesn't count toward escape |
-| **Bell** | **Jingle** — triples deal 4x damage |
-| **Toy** | **Fetch** — after a miss, roll all three again once |
-| **Treat** | **Snack** — a miss gives +2 XP |
-| **Feather** | **Tease** — one miss gets a second chance every roll |
-| **Tag** | **Mark** — a single hit deals double damage |
-| **Medallion** | **Lucky** — a triple gives one extra roll before escape |
-| **Bandana** | **Wild** — the first roll is always a hit |
+| **Collar / Harness** | **Guard** — a miss doesn't count toward escape |
+| **Bell / Rattle** | **Jingle** — triples deal 4x damage |
+| **Toy / Ball** | **Fetch** — after a miss, roll all three again once |
+| **Treat / Biscuit** | **Snack** — a miss gives +2 XP |
+| **Feather / Ribbon** | **Tease** — one miss gets a second chance every roll |
+| **Tag / Badge** | **Mark** — a single hit deals double damage |
+| **Medallion / Clover** | **Lucky** — a triple gives one extra roll before escape |
+| **Bandana / Sock** | **Wild** — the first roll is always a hit |
+
+Mythic charms also roll one boon:
+
+| Boon | Rule |
+|---|---|
+| **Fury** | two hits deal 3x damage instead of 2x |
+| **Giant** | triples deal +1x damage |
+| **Bounty** | fuses for +2 extra power |
+
+Names match the stats. A prefix or suffix tells you what the charm adds:
+**Sturdy / Strong / Mighty** is power, **Keen / Sharp / Eagle** is hit chance,
+**Curious / Wise** is work XP, and suffixes like **of the Fox** or **of Learning**
+match the same stats. Each stat appears at most once per charm.
 
 Sword, Dagger and Spark are only hit icons: they change what you see, not your
 chance to hit. Every hit deals your **full power**; a miss deals nothing and
-three hits deal 3x damage. The ability is the main part of the charm; power,
-work XP and hit chance are extra stats.
+three hits deal 3x damage. Jingle and Giant add +1x each.
 
-Rarities are **common, rare, epic and mythic**. A normal boss drop has a
-**0.007%** chance to be mythic; an elite drop has a **0.05%** chance. This is
-the chance per drop, not per battle.
+A normal boss drop has a **0.007%** chance to be mythic; an elite drop has a
+**0.05%** chance. This is the chance per drop, not per battle.
 
 Examples:
 
 ```text
-Stormy Copper Bell of the Tide    rare    Jingle   dagger   +2 power          rarity 25%
-Gilded Iron Collar of the Tide    mythic  Guard    sword    +3 power, +15% hit chance  rarity 0.007%
+Strong Copper Bell of the Fox    rare    Jingle              dagger  +2 power, +5% hit chance                 rarity 25%
+Mighty Iron Bell of the Star     mythic  Jingle + Wild       sword   Giant boon · +3 power, +2 work XP, +15% hit chance   rarity 0.007%
 ```
 
-The pane shows the equipped charm in its rarity color, with its ability and drop
-chance (like 1 in 4). A waiting charm pauses the next battle until you equip,
-fuse or discard it.
+The pane shows the equipped charm in its rarity color, with its abilities, boon
+and drop chance (like 1 in 4). A waiting charm pauses the next battle until you
+equip, fuse or discard it.
 
 ## Bosses
 

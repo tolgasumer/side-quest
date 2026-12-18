@@ -2,6 +2,7 @@ export type PetSpecies = 'cat' | 'fox' | 'owl'
 /** The cosmetic hit symbol. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
 export type CharmAbilityId = 'guard' | 'jingle' | 'fetch' | 'snack' | 'tease' | 'mark' | 'lucky' | 'wild'
+export type CharmBoonId = 'fury' | 'giant' | 'bounty'
 export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
 
@@ -26,12 +27,16 @@ export type ToolEvent = {
   at: number
 }
 
-/** One dropped charm. The style is a cosmetic hit symbol; the rest are stats. */
+/** One dropped charm. The style only changes the hit icon; the rest are stats and rules. */
 export type Charm = {
   id: string
   name: string
   style: CharmStyle
   ability: CharmAbilityId
+  /** Epic and mythic charms carry a second ability. */
+  secondAbility: CharmAbilityId | null
+  /** Mythic charms carry one boon. */
+  boon: CharmBoonId | null
   rarity: Rarity
   power: number
   xp: number

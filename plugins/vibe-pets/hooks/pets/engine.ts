@@ -1,6 +1,7 @@
-import { strikeOf } from './battle'
+import { charmAbilitiesOf } from './abilities'
+import { appendNote, strikeOf } from './battle'
 import { BOSS_LIMIT, bossOf } from './boss'
-import { activeLuck, activePower, activeXp, charmOf, fusePowerOf } from './loot'
+import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
 import {
   EVOLVE_LEVEL,
   LEVEL_POWER,
@@ -60,10 +61,10 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   if (workXp === 0) return null
 
   const next = cloneSave(save)
-  const ability = next.charm?.ability ?? null
+  const abilities = new Set(next.charm === null ? [] : charmAbilitiesOf(next.charm))
   const preview = strikeOf(next.pet, next.charm, seed)
   const previewMiss = preview.reels.every(hit => !hit)
-  const snackXp = ability === 'snack' && previewMiss ? 2 : 0
+  const snackXp = abilities.has('snack') && previewMiss ? 2 : 0
   const xp = workXp + snackXp
 
   const gained = gainXp(next.pet, xp + activeXp(next.charm))
@@ -79,17 +80,17 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   let hits = boss.hits + 1
   let note = attack.note
 
-  if (ability === 'guard' && miss) {
+  if (abilities.has('guard') && miss) {
     hits = boss.hits
-    note = "CHARM: miss didn't count"
+    note = appendNote(note, "CHARM: miss didn't count")
   }
 
-  if (ability === 'lucky' && isTriple(attack.reels)) {
+  if (abilities.has('lucky') && isTriple(attack.reels)) {
     hits = Math.max(0, hits - 1)
-    note = 'CHARM: +1 roll'
+    note = appendNote(note, 'CHARM: +1 roll')
   }
 
-  if (ability === 'snack' && miss) note = 'CHARM: +2 XP'
+  if (abilities.has('snack') && miss) note = appendNote(note, 'CHARM: +2 XP')
 
   const escaped = !killed && hits >= BOSS_LIMIT
   const finish = !killed && !escaped && hp <= powerOf(next)
@@ -176,7 +177,7 @@ export function fuseCharm(save: PetSave, now: number): PetSave {
   if (drop === null) return save
 
   const next = cloneSave(save)
-  next.pet.keepsakes += fusePowerOf(drop.rarity)
+  next.pet.keepsakes += fuseValueOf(drop)
   next.pendingCharm = null
   next.updatedAt = now
 

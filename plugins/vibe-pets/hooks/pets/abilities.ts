@@ -1,7 +1,13 @@
-import type { CharmAbilityId } from './types'
+import type { Charm, CharmAbilityId, CharmBoonId } from './types'
 
 export type CharmAbility = {
   id: CharmAbilityId
+  name: string
+  rule: string
+}
+
+export type CharmBoon = {
+  id: CharmBoonId
   name: string
   rule: string
 }
@@ -19,15 +25,31 @@ export const ABILITIES: Record<CharmAbilityId, CharmAbility> = {
 
 export const CHARM_ABILITY_IDS = Object.keys(ABILITIES) as CharmAbilityId[]
 
+export const BOONS: Record<CharmBoonId, CharmBoon> = {
+  fury: { id: 'fury', name: 'Fury', rule: 'two hits deal 3x damage instead of 2x' },
+  giant: { id: 'giant', name: 'Giant', rule: 'triples deal +1x damage' },
+  bounty: { id: 'bounty', name: 'Bounty', rule: 'fuses for +2 extra power' },
+}
+
+export const CHARM_BOON_IDS = Object.keys(BOONS) as CharmBoonId[]
+
 const BASE_ABILITIES: Record<string, CharmAbilityId> = {
   Collar: 'guard',
+  Harness: 'guard',
   Bell: 'jingle',
+  Rattle: 'jingle',
   Toy: 'fetch',
+  Ball: 'fetch',
   Treat: 'snack',
+  Biscuit: 'snack',
   Feather: 'tease',
+  Ribbon: 'tease',
   Tag: 'mark',
+  Badge: 'mark',
   Medallion: 'lucky',
+  Clover: 'lucky',
   Bandana: 'wild',
+  Sock: 'wild',
   Charm: 'lucky',
   Whisker: 'wild',
 }
@@ -53,4 +75,29 @@ export function abilityFromName(name: string): CharmAbilityId {
 
 export function abilityOf(id: CharmAbilityId): CharmAbility {
   return ABILITIES[id]
+}
+
+export function boonIdOf(value: unknown): CharmBoonId | null {
+  return typeof value === 'string' && (CHARM_BOON_IDS as readonly string[]).includes(value)
+    ? (value as CharmBoonId)
+    : null
+}
+
+export function boonOf(id: CharmBoonId): CharmBoon {
+  return BOONS[id]
+}
+
+/** Every rule a charm carries, primary ability first. */
+export function charmAbilitiesOf(charm: Pick<Charm, 'ability' | 'secondAbility'>): CharmAbilityId[] {
+  return charm.secondAbility !== null && charm.secondAbility !== charm.ability
+    ? [charm.ability, charm.secondAbility]
+    : [charm.ability]
+}
+
+export function charmAbilityTextOf(charm: Pick<Charm, 'ability' | 'secondAbility'>): string {
+  return charmAbilitiesOf(charm).map(id => abilityOf(id).name).join(' + ')
+}
+
+export function charmBoonTextOf(charm: Pick<Charm, 'boon'>): string {
+  return charm.boon === null ? '' : boonOf(charm.boon).name
 }

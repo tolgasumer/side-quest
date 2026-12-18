@@ -1,3 +1,4 @@
+import { charmAbilitiesOf } from '../plugins/vibe-pets/hooks/pets/abilities'
 import {
   applyTurn,
   canEvolve,
@@ -25,7 +26,10 @@ const ABILITY_SCORE: Record<CharmAbilityId, number> = {
 function score(charm: Charm | null): number {
   if (charm === null) return 0
 
-  return charm.power * 10 + charm.luck * 30 + charm.xp * 4 + ABILITY_SCORE[charm.ability]
+  const abilityScore = charmAbilitiesOf(charm).reduce((total, id) => total + ABILITY_SCORE[id], 0)
+  const boonScore = charm.boon === 'giant' ? 7 : charm.boon === 'fury' ? 4 : charm.boon === 'bounty' ? 3 : 0
+
+  return charm.power * 10 + charm.luck * 30 + charm.xp * 4 + abilityScore + boonScore
 }
 
 type Session = {

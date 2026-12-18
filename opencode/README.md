@@ -16,7 +16,7 @@ the Claude Code plugin.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and move on.
 - A boss escapes after 8 counted rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one random charm with an accessory ability, a hit icon, rarity, extra stats and drop chance.
+- Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
   permanent power: common +1, rare +2, epic +3, mythic +5.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It resets level, XP
@@ -27,7 +27,7 @@ the Claude Code plugin.
 - Shows one banner per turn: boss down, escape, new form, triple, finish it,
   rematch or big turn.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
-  or NEW ABILITY when the ability is different.
+  NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
 - Greets a returning owner with the nap reward after a long break.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
@@ -78,24 +78,44 @@ the waiting charm. `/pets evolve` works at Elder Lv.15 once no charm is waiting.
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 
-## Charm abilities
+## Charms
 
-Each accessory carries one ability:
+One charm slot. There are 16 accessories across 8 abilities:
 
-| Accessory | Ability |
+| Accessories | Ability |
 |---|---|
-| Collar | Guard: a miss doesn't count toward escape |
-| Bell | Jingle: triples deal 4x damage |
-| Toy | Fetch: after a miss, roll all three again once |
-| Treat | Snack: a miss gives +2 XP |
-| Feather | Tease: one miss gets a second chance every roll |
-| Tag | Mark: a single hit deals double damage |
-| Medallion | Lucky: a triple gives one extra roll before escape |
-| Bandana | Wild: the first roll is always a hit |
+| Collar / Harness | Guard: a miss doesn't count toward escape |
+| Bell / Rattle | Jingle: triples deal 4x damage |
+| Toy / Ball | Fetch: after a miss, roll all three again once |
+| Treat / Biscuit | Snack: a miss gives +2 XP |
+| Feather / Ribbon | Tease: one miss gets a second chance every roll |
+| Tag / Badge | Mark: a single hit deals double damage |
+| Medallion / Clover | Lucky: a triple gives one extra roll before escape |
+| Bandana / Sock | Wild: the first roll is always a hit |
+
+Rarity adds more than stats:
+
+| Rarity | Abilities | Extra stats | Extra |
+|---|---|---|---|
+| Common | 1 | 1 | - |
+| Rare | 1 | 2 | - |
+| Epic | 2 | 2 | - |
+| Mythic | 2 | 3 | 1 boon |
+
+Mythic boons:
+
+| Boon | Rule |
+|---|---|
+| Fury | two hits deal 3x damage instead of 2x |
+| Giant | triples deal +1x damage |
+| Bounty | fuses for +2 extra power |
+
+Names match the stats. Strong is +power, Keen is +hit chance, Wise is +work XP,
+and suffixes like of the Fox or of Learning match the same stats. Each stat
+appears at most once per charm.
 
 Sword, Dagger and Spark are only hit icons. Every hit deals your full power; a
-miss deals nothing and three hits deal 3x damage. The ability is the main part
-of the charm; power, work XP and hit chance are extra stats.
+miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each.
 
 A normal boss drop has a **0.007%** chance to be mythic; an elite drop has a
 **0.05%** chance. The card shows the drop chance, like 1 in 14,286.

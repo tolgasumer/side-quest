@@ -1,9 +1,9 @@
-import { abilityIdOf } from './abilities'
+import { abilityIdOf, boonIdOf } from './abilities'
 import { bossGlyph } from './boss'
 import { powerOf } from './engine'
 import { chanceText, charmEffectText, styleOf } from './loot'
 import { speciesOf } from './pet'
-import type { CharmAbilityId, CharmStyle, PetSave, PetSpecies } from './types'
+import type { CharmAbilityId, CharmBoonId, CharmStyle, PetSave, PetSpecies } from './types'
 import type { Options } from './settings'
 
 /** A compact, self-contained pet card. The share link carries it. */
@@ -23,7 +23,16 @@ export type PetPostcard = {
   bn?: string
   bg?: string
   be?: boolean
-  ch?: { n: string; s: CharmStyle; a?: CharmAbilityId; r: string; e: string; d?: string }
+  ch?: {
+    n: string
+    s: CharmStyle
+    a?: CharmAbilityId
+    a2?: CharmAbilityId
+    bo?: CharmBoonId
+    r: string
+    e: string
+    d?: string
+  }
   k?: string
   p?: string
 }
@@ -165,6 +174,8 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
       n: cleanText(save.charm.name, 64),
       s: save.charm.style,
       a: save.charm.ability,
+      ...(save.charm.secondAbility === null ? {} : { a2: save.charm.secondAbility }),
+      ...(save.charm.boon === null ? {} : { bo: save.charm.boon }),
       r: save.charm.rarity,
       e: charmEffectText(save.charm),
       d: chanceText(save.charm.dropChance),
@@ -217,6 +228,8 @@ export function decodePostcard(code: string): PetPostcard | null {
   const charmRaw = typeof record.ch === 'object' && record.ch !== null ? (record.ch as Record<string, unknown>) : null
   const charmStyle = charmRaw === null ? null : styleOf(charmRaw.s)
   const charmAbility = charmRaw === null ? null : abilityIdOf(charmRaw.a)
+  const charmSecond = charmRaw === null ? null : abilityIdOf(charmRaw.a2)
+  const charmBoon = charmRaw === null ? null : boonIdOf(charmRaw.bo)
   const charmName = charmRaw === null ? '' : cleanText(charmRaw.n, 64)
   const charmChance = charmRaw === null ? '' : cleanText(charmRaw.d, 16)
   const charm: PetPostcard['ch'] =
@@ -225,6 +238,8 @@ export function decodePostcard(code: string): PetPostcard | null {
           n: charmName,
           s: charmStyle,
           ...(charmAbility === null ? {} : { a: charmAbility }),
+          ...(charmSecond !== null && charmAbility !== null && charmSecond !== charmAbility ? { a2: charmSecond } : {}),
+          ...(charmBoon === null ? {} : { bo: charmBoon }),
           r: typeof charmRaw.r === 'string' ? charmRaw.r.slice(0, 12) : 'common',
           e: cleanText(charmRaw.e, 64),
           ...(charmChance === '' ? {} : { d: charmChance }),
