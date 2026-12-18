@@ -101,10 +101,10 @@
     .make p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     a { color: var(--gold); }
-    .hidden { display: none !important; }
+    [hidden], .hidden { display: none !important; }
     @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { transform: translateY(8px); }
+      to { transform: translateY(0); }
     }
     @media (max-width: 540px) {
       body { padding: 16px; }
