@@ -70,7 +70,8 @@ The pet levels automatically:
 - XP needed for the next level starts at 10 and rises by 5 each level
 
 No level-up menu. No class choice. At Elder Lv.15, once no charm is waiting, you
-can **Evolve** from the pane or with `/pets evolve`.
+can **Evolve** from the pane or with `/pets evolve`. Each Evolve star adds
+**+10% damage forever**, and you can Evolve as many times as you like.
 
 Bosses:
 
@@ -78,7 +79,8 @@ Bosses:
 - A boss has a visible HP bar, a hits-left counter and a roll counter. When one hit is left, the band says `FINISH IT`.
 - Defeat it to earn a charm and move to the next boss. The first boss always drops rare or better.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better drop.
-- A boss **escapes after 8 counted rolls**. It leaves no charm, and you try the same boss again.
+- Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP and higher-tier charms. There is no final boss.
+- A boss **escapes after 5 counted rolls**. It leaves no charm, and you try the same boss again.
 - There is no pet death; a boss escape only means a rematch.
 
 ## Moments
@@ -125,10 +127,11 @@ At **Elder Lv.15**, once no charm is waiting, you can Evolve:
 - **Saves** the current level power for good: `Evolved Power += pet power`.
   The new Lv.1 Baby keeps the base power plus that saved power.
 - **Keeps** boss progress, keepsakes, equipped charm, name and species.
-- **Adds** one permanent star (`★`) to the glyph and card.
+- **Adds** one permanent star (`★`) to the glyph and card and **+10% damage
+  forever**. Every star stacks, with no cap.
 
-Evolve never erases a boss you worked for. There is no collection, no retiring
-pets, no breeding and no second pet to raise.
+Lv.15 is not a final form. Evolve as often as you like; there is no collection,
+no retiring pets, no breeding and no second pet to raise.
 
 ## Fuse, Evolve and naps
 
@@ -142,12 +145,13 @@ is never lost.
 | Rarity | Fused power |
 |---|---:|
 | Common | +1 |
-| Rare | +2 |
-| Epic | +3 |
-| Mythic | +5 |
+| Rare | +1 |
+| Epic | +2 |
+| Mythic | +3 |
 
-Keepsakes (the power from fused charms) add to every hit, appear in the pane and
-card, and survive Evolve. Discard gives no bonus.
+Higher-tier charms gain +1 fuse power every two tiers. Keepsakes (the power from
+fused charms) add to every hit, appear in the pane and card, and survive Evolve.
+Discard gives no bonus.
 
 While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
 It never moves the boss. The greeting on return shows the XP earned.
@@ -193,14 +197,17 @@ Sword, Dagger and Spark are only hit icons: they change what you see, not your
 chance to hit. Every hit deals your **full power**; a miss deals nothing and
 three hits deal 3x damage. Jingle and Giant add +1x each.
 
-A normal boss drop has a **0.007%** chance to be mythic; an elite drop has a
-**0.05%** chance. This is the chance per drop, not per battle.
+Each 20-boss cycle raises the **charm tier**. Higher tiers add +1 power per
+power roll and +1% hit chance per tier (capped at +25%), and their names stay
+clean. A normal boss drop has a **0.1%** chance to be mythic; an
+elite drop has **0.2%**; a cycle champion has **10%**. This is the chance per
+drop, not per battle.
 
 Examples:
 
 ```text
-Strong Copper Bell of the Fox    rare    Jingle              dagger  +2 power, +5% hit chance                 rarity 25%
-Mighty Iron Bell of the Star     mythic  Jingle + Wild       sword   Giant boon · +3 power, +2 work XP, +15% hit chance   rarity 0.007%
+Strong Copper Bell of the Fox    rare    Jingle              dagger  +2 power, +5% hit chance                 rarity 22%
+Mighty Iron Bell of the Star     mythic  Jingle + Wild       sword   Giant boon · +3 power, +2 work XP, +15% hit chance   rarity 0.1%
 ```
 
 The pane shows the equipped charm in its rarity color, with its abilities, boon
@@ -211,9 +218,11 @@ The static card page and duel page each have a **Save PNG** button.
 
 ## Bosses
 
-Boss HP goes up with the boss number. Every boss has a face, an HP bar and a
-roll counter. Every fifth boss is **elite** and gives a guaranteed rare or better
-drop. The boss name and HP are always visible in the band and pane. Defeating a
+Boss HP goes up with the boss number and the cycle. Every boss has a face, an HP
+bar and a roll counter. Every fifth boss is **elite** and gives a guaranteed rare
+or better drop. Every 20th boss is a **cycle champion** with extra HP and a
+special drop: 10% mythic, 65%+ epic, otherwise rare. After boss 20 the next cycle
+starts with higher HP and higher-tier charms. There is no final boss. Defeating a
 boss drops one charm and moves you to the next one.
 
 ## Duel

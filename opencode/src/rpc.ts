@@ -54,6 +54,7 @@ export type CharmView = {
   secondAbility: CharmAbilityId | null
   boon: CharmBoonId | null
   rarity: string
+  tier: number
   power: number
   xp: number
   luck: number
@@ -96,6 +97,8 @@ export type PetView = {
 export type BossView = {
   name: string
   depth: number
+  cycle: number
+  champion: boolean
   hp: number
   maxHp: number
   elite: boolean

@@ -20,6 +20,7 @@ const charmArb = fc.record({
   secondAbility: fc.constantFrom(null, ...ABILITY_IDS),
   boon: fc.constantFrom(null, ...BOON_IDS),
   rarity: fc.constantFrom('common', 'rare', 'epic', 'mythic'),
+  tier: fc.integer({ min: 1, max: 20 }),
   luck: fc.constantFrom(0, 0.05, 0.1, 0.15, 0.25),
 })
 const petArb = fc.record({

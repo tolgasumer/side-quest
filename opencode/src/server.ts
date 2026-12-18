@@ -4,7 +4,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
-import { BOSS_LIMIT } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { BOSS_LIMIT, cycleOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/vibe-pets/hooks/pets/duel'
 import {
@@ -89,6 +89,7 @@ const charmView = (charm: Charm | null): CharmView | null =>
         secondAbility: charm.secondAbility,
         boon: charm.boon,
         rarity: charm.rarity,
+        tier: charm.tier,
         power: charm.power,
         xp: charm.xp,
         luck: charm.luck ?? 0,
@@ -133,6 +134,8 @@ const petView = (save: PetSave): PetView => ({
 const bossView = (save: PetSave): BossView => ({
   name: save.boss.name,
   depth: save.boss.depth,
+  cycle: cycleOf(save.boss.depth),
+  champion: save.boss.champion,
   hp: save.boss.hp,
   maxHp: save.boss.maxHp,
   elite: save.boss.elite,

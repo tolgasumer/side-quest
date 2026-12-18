@@ -1,6 +1,6 @@
 import { charmAbilitiesOf } from './abilities'
 import { appendNote, strikeOf } from './battle'
-import { BOSS_LIMIT, bossOf } from './boss'
+import { BOSS_LIMIT, bossOf, cycleOf } from './boss'
 import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
 import {
   EVOLVE_LEVEL,
@@ -12,10 +12,10 @@ import {
   START_THRESHOLD,
   START_XP,
   THRESHOLD_STEP,
+  attackPowerOf,
   canChangeSpecies,
   cleanPetName,
   offlineXpOf,
-  petPowerOf,
   stageOf,
   workXpOf,
   type PetStage,
@@ -98,7 +98,14 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   if (killed) {
     next.boss = bossOf(boss.depth + 1)
-    drop = charmOf(`${seed}:charm`, boss.elite || boss.depth === 1, activeLuck(next.charm))
+    drop = charmOf(
+      `${seed}:charm`,
+      boss.elite,
+      activeLuck(next.charm),
+      cycleOf(boss.depth),
+      boss.champion,
+      boss.depth === 1,
+    )
     next.pendingCharm = drop
   } else if (escaped) {
     next.boss = { ...bossOf(boss.depth), retry: true }
@@ -303,5 +310,5 @@ export function namePet(save: PetSave, name: string, now: number): PetSave {
 }
 
 export function powerOf(save: PetSave): number {
-  return petPowerOf(save.pet) + activePower(save.charm)
+  return attackPowerOf(save.pet, activePower(save.charm))
 }

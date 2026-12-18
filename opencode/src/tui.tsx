@@ -7,7 +7,7 @@ import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hoo
 import { bossGlyph, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
@@ -116,8 +116,10 @@ function verdictFg(drop: CharmView, equipped: CharmView | null): string {
 
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
+  const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
+  const cycle = state.boss.cycle > 1 ? ` · Cycle ${state.boss.cycle}` : ''
 
-  return `${sigil} Boss ${state.boss.depth}${state.boss.elite ? ' · ELITE' : ''} · ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}`
+  return `${sigil} Boss ${state.boss.depth}${rank} · ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
 }
 
 function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -156,7 +158,7 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
                 <>
-                  <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().rarity.toUpperCase()} charm · ${drop().name}`}</text>
+                  <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity.toUpperCase()} charm · ${drop().name}`}</text>
                   <text fg={verdictFg(drop(), state().charm)}>{`${charmVerdictText(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
                 </>
@@ -204,8 +206,8 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 </text>
               </Show>
               <text fg={state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : '#a89bb8'}>
-                {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null
-                  ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'final form')
+                {`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage · ${nextStageAt(state().pet.level) === null
+                  ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'Evolve ready')
                   : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
               <Show when={state().mood}>
@@ -233,7 +235,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().drop}>
                 {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
-                    <text fg={rarityFg(drop().rarity)}>New charm</text>
+                    <text fg={rarityFg(drop().rarity)}>{`New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity} charm`}</text>
                     <text fg={verdictFg(drop(), state().charm)}>{charmVerdictText(drop(), state().charm)}</text>
                     <text fg={rarityFg(drop().rarity)}>
                       {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
@@ -321,7 +323,7 @@ export default Plugin.define({
         await refresh()
         const next = state()
         context.ui.toast.show({
-          message: next === null ? 'Evolved.' : `★ Evolved · Star ${next.pet.evolutions}.`,
+          message: next === null ? 'Evolved.' : `★ Evolved · Star ${next.pet.evolutions} · +${evolveBonusPercentOf(next.pet.evolutions)}% damage.`,
           variant: 'info',
         })
       } catch {

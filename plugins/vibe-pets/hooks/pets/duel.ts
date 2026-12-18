@@ -1,6 +1,6 @@
 import { abilityIdOf, boonIdOf, charmAbilitiesOf } from './abilities'
 import { strikeOf } from './battle'
-import { bossOf } from './boss'
+import { bossOf, cycleOf } from './boss'
 import { DUEL_BASE } from './constants'
 import { powerOf } from './engine'
 import { styleOf } from './loot'
@@ -27,6 +27,7 @@ export type DuelCharm = {
   secondAbility: CharmAbilityId | null
   boon: CharmBoonId | null
   rarity: Rarity
+  tier: number
   luck: number
 }
 
@@ -71,7 +72,7 @@ export type DuelReason = 'kill' | 'damage' | 'draw'
 
 export type DuelResult = {
   match: DuelMatch
-  boss: { name: string; depth: number; maxHp: number; elite: boolean }
+  boss: { name: string; depth: number; maxHp: number; elite: boolean; champion: boolean; cycle: number }
   turns: DuelTurn[]
   totalA: number
   totalB: number
@@ -88,6 +89,7 @@ type WireCharm = {
   a2?: string
   bo?: string
   r: string
+  t: number
   l: number
 }
 
@@ -268,6 +270,7 @@ function wireCharmOf(charm: DuelCharm): WireCharm {
     ...(charm.secondAbility === null ? {} : { a2: charm.secondAbility }),
     ...(charm.boon === null ? {} : { bo: charm.boon }),
     r: charm.rarity,
+    t: charm.tier,
     l: charm.luck,
   }
 }
@@ -305,6 +308,7 @@ function duelCharmOfWire(raw: unknown): DuelCharm | null {
     secondAbility: second !== null && second !== ability ? second : null,
     boon,
     rarity,
+    tier: whole(source.t, 1, 1, 1_000_000),
     luck: fraction(source.l, 0, 0, 0.25),
   }
 }
@@ -320,9 +324,9 @@ function duelPetOfWire(raw: unknown): DuelPet | null {
   return {
     name: cleanPetName(source.n) || PET_LOOK[species].label,
     species,
-    evolutions: whole(source.ev, 0, 0, 100_000),
-    power: whole(source.pw, 1, 1, 1_000_000),
-    depth: whole(source.dp, 1, 1, 100_000),
+    evolutions: whole(source.ev, 0, 0, 1_000_000),
+    power: whole(source.pw, 1, 1, 1_000_000_000_000),
+    depth: whole(source.dp, 1, 1, 1_000_000),
     charm: duelCharmOfWire(source.ch),
   }
 }
@@ -345,6 +349,7 @@ export function duelPetOf(save: PetSave): DuelPet {
           secondAbility: charm.secondAbility,
           boon: charm.boon,
           rarity: charm.rarity,
+          tier: charm.tier,
           luck: charm.luck,
         },
   }
@@ -403,7 +408,8 @@ function petForStrike(pet: DuelPet): Pet {
     xp: 0,
     threshold: 10,
     power: pet.power,
-    evolutions: pet.evolutions,
+    // Snapshot power already includes Evolve stars; do not apply them twice.
+    evolutions: 0,
     evolvedPower: 0,
     keepsakes: 0,
   }
@@ -420,6 +426,7 @@ function charmForStrike(charm: DuelCharm | null): Charm | null {
     secondAbility: charm.secondAbility,
     boon: charm.boon,
     rarity: charm.rarity,
+    tier: charm.tier,
     power: 0,
     xp: 0,
     luck: charm.luck,
@@ -427,14 +434,28 @@ function charmForStrike(charm: DuelCharm | null): Charm | null {
   }
 }
 
-export type DuelBoss = { name: string; depth: number; maxHp: number; elite: boolean }
+export type DuelBoss = {
+  name: string
+  depth: number
+  maxHp: number
+  elite: boolean
+  champion: boolean
+  cycle: number
+}
 
 /** Both pets fight the same boss at the middle of their two boss numbers. */
 export function duelBossOf(a: DuelPet, b: DuelPet): DuelBoss {
   const depth = Math.max(1, Math.round((a.depth + b.depth) / 2))
   const boss = bossOf(depth)
 
-  return { name: boss.name, depth: boss.depth, maxHp: boss.maxHp, elite: boss.elite }
+  return {
+    name: boss.name,
+    depth: boss.depth,
+    maxHp: boss.maxHp,
+    elite: boss.elite,
+    champion: boss.champion,
+    cycle: cycleOf(boss.depth),
+  }
 }
 
 function strikeView(strike: ReturnType<typeof strikeOf>): DuelStrike {

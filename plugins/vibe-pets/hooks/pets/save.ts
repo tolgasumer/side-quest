@@ -1,5 +1,5 @@
 import { abilityFromName, abilityIdOf, boonIdOf } from './abilities'
-import { bossOf } from './boss'
+import { BOSS_MAX_DEPTH, bossOf } from './boss'
 import { styleOf } from './loot'
 import {
   LEVEL_POWER,
@@ -57,8 +57,9 @@ function charmOf(value: unknown): Charm | null {
     secondAbility,
     boon: rarity === 'mythic' ? boonIdOf(source.boon) : null,
     rarity,
-    power: whole(source.power, 0, 0, 5),
-    xp: whole(source.xp, 0, 0, 5),
+    tier: whole(source.tier, 1, 1, 1_000_000),
+    power: whole(source.power, 0, 0, 1_000_000),
+    xp: whole(source.xp, 0, 0, 1_000_000),
     luck: fraction(source.luck, 0, 0, 0.25),
     dropChance: fraction(source.dropChance, 0, 0, 1, 6),
   }
@@ -67,31 +68,32 @@ function charmOf(value: unknown): Charm | null {
 function petOf(raw: unknown): Pet {
   const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
   const species = speciesOf(source.species) ?? 'fox'
-  const level = whole(source.level, START_LEVEL, 1, 10_000)
-  const threshold = whole(source.threshold, START_THRESHOLD + (level - 1) * THRESHOLD_STEP, 2, 10_000)
+  const level = whole(source.level, START_LEVEL, 1, 1_000_000)
+  const threshold = whole(source.threshold, START_THRESHOLD + (level - 1) * THRESHOLD_STEP, 2, 1_000_000_000)
 
   return {
     species: (PET_SPECIES as readonly string[]).includes(species) ? species : 'fox',
     name: cleanPetName(source.name),
     level,
-    xp: whole(source.xp, START_XP, 0, 1_000_000),
+    xp: whole(source.xp, START_XP, 0, 1_000_000_000),
     threshold,
-    power: whole(source.power, START_POWER + (level - 1) * LEVEL_POWER, 1, 1_000_000),
-    evolutions: whole(source.evolutions, 0, 0, 100_000),
-    evolvedPower: whole(source.evolvedPower, 0, 0, 1_000_000),
-    keepsakes: whole(source.keepsakes, 0, 0, 1_000_000),
+    power: whole(source.power, START_POWER + (level - 1) * LEVEL_POWER, 1, 1_000_000_000_000),
+    evolutions: whole(source.evolutions, 0, 0, 1_000_000),
+    evolvedPower: whole(source.evolvedPower, 0, 0, 1_000_000_000_000),
+    keepsakes: whole(source.keepsakes, 0, 0, 1_000_000_000_000),
   }
 }
 
 function bossOfSave(raw: unknown): Boss {
   const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
-  const depth = whole(source.depth, 1, 1, 100_000)
+  const depth = whole(source.depth, 1, 1, BOSS_MAX_DEPTH)
   const generated = bossOf(depth)
-  const maxHp = whole(source.maxHp, generated.maxHp, 1, 1_000_000)
+  const maxHp = whole(source.maxHp, generated.maxHp, 1, 1_000_000_000_000)
 
   return {
     name: generated.name,
     depth,
+    champion: generated.champion,
     hp: whole(source.hp, maxHp, 0, maxHp),
     maxHp,
     elite: generated.elite,

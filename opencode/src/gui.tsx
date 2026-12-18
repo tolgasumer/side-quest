@@ -8,7 +8,7 @@ import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextO
 import { bossGlyph, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -115,8 +115,10 @@ function verdictFg(drop: CharmView, equipped: CharmView | null): string {
 
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
+  const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
+  const cycle = state.boss.cycle > 1 ? ` · Cycle ${state.boss.cycle}` : ''
 
-  return `${sigil} ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}`
+  return `${sigil} ${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
 }
 
 function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -158,7 +160,9 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
           <div style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px', 'box-shadow': tone.glow ?? 'none' }}>
             <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
               <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
-              <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
+              <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>
+                {`${charm().rarity}${charm().tier > 1 ? ` · tier ${charm().tier}` : ''}`}
+              </span>
             </div>
             {charmAbilitiesOf(charm()).map(id => (
               <div style={{ color: '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
@@ -218,7 +222,7 @@ function PetBand(props: { state: PetState | null }) {
           <Show when={state().drop}>
             {(drop: () => NonNullable<PetState['drop']>) => (
               <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '7px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
-                <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()} CHARM`}</strong>
+                <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()}${drop().tier > 1 ? ` TIER ${drop().tier}` : ''} CHARM`}</strong>
                 <span style={{ color: verdictFg(drop(), state().charm), 'font-weight': 700 }}>{charmVerdictText(drop(), state().charm)}</span>
                 <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`FUSE +${drop().fuse}`}</span>
                 <span style={{ color: '#f4eef8' }}>{drop().name}</span>
@@ -292,7 +296,7 @@ function PetPanel(props: {
               </div>
             </Show>
             <div style={{ color: state().pet.evolutions > 0 ? '#ffd66b' : '#756a84', 'font-size': '11px' }}>
-              {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null ? 'final form' : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
+              {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null ? 'Evolve ready' : `next form at Lv.${nextStageAt(state().pet.level)}`} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
             </div>
             <Show when={state().mood}>
               {(mood: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px', 'font-style': 'italic' }}>{mood()}</div>}
@@ -303,7 +307,7 @@ function PetPanel(props: {
                   {`Evolve · Star ${state().pet.evolutions + 1}`}
                 </button>
                 <span style={{ color: '#756a84', 'font-size': '10px' }}>
-                  Saves this power for good, resets level and form; keeps boss, charm and keepsakes.
+                  Adds +10% damage forever. Resets level and form; keeps boss, charm and keepsakes.
                 </span>
               </div>
             </Show>
@@ -313,7 +317,7 @@ function PetPanel(props: {
                   {bossLineOf(state())}
                 </strong>
                 <span style={{ color: '#756a84', 'font-size': '10px' }}>
-                  {`boss ${state().boss.depth}${state().boss.elite ? ' · elite' : ''}`}
+                  {`Cycle ${state().boss.cycle} · boss ${state().boss.depth}${state().boss.champion ? ' · champion' : state().boss.elite ? ' · elite' : ''}`}
                 </span>
               </div>
               <div style={{ opacity: .8, 'font-size': '12px', 'margin-top': '3px' }}>
@@ -439,7 +443,7 @@ export default Plugin.define({
         const next = state()
         ctx.toast.show({
           title: 'Vibe Pets',
-          description: next === null ? 'Evolved' : `★ Evolved · Star ${next.pet.evolutions}`,
+          description: next === null ? 'Evolved' : `★ Evolved · Star ${next.pet.evolutions} · +${evolveBonusPercentOf(next.pet.evolutions)}% damage`,
           variant: 'success',
         })
       } catch {

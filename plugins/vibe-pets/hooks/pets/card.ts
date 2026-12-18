@@ -1,5 +1,5 @@
 import { abilityOf, boonOf, charmAbilitiesOf } from './abilities'
-import { bossGlyph } from './boss'
+import { bossGlyph, cycleOf } from './boss'
 import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { powerOf } from './engine'
 import { PET_STAGE, evolutionMarkOf, petNameOf, petTitleOf, stageOf } from './pet'
@@ -59,7 +59,7 @@ export function repoNameOf(cwd: string): string | null {
 function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
-  const badge = `[${charm.rarity.toUpperCase()}]`
+  const badge = `[${charm.rarity.toUpperCase()}${charm.tier > 1 ? ` T${charm.tier}` : ''}]`
   const abilityRows = charmAbilitiesOf(charm).map(id => {
     const ability = abilityOf(id)
 
@@ -104,7 +104,9 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   const aura = PET_STAGE[stageOf(pet.level)].aura
   const stars = evolutionMarkOf(pet.evolutions, true)
   const marks = `${aura}${stars}`
-  const bossLine = `${commaOf(save.boss.depth)}${save.boss.elite ? ' elite' : ''} · ${bossGlyph(save.boss.name, true)} ${asciiOf(save.boss.name)}`
+  const cycle = cycleOf(save.boss.depth)
+  const bossRank = save.boss.champion ? ' champion' : save.boss.elite ? ' elite' : ''
+  const bossLine = `${commaOf(save.boss.depth)}${bossRank} · ${bossGlyph(save.boss.name, true)} ${asciiOf(save.boss.name)}${cycle > 1 ? ` · cycle ${cycle}` : ''}`
 
   rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${marks === '' ? '' : ` ${marks}`}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))

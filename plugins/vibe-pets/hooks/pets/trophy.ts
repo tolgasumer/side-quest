@@ -10,6 +10,7 @@ export type CharmLike = {
   secondAbility: CharmAbilityId | null
   boon: CharmBoonId | null
   rarity: string
+  tier: number
   power: number
   xp: number
   luck: number
@@ -38,7 +39,8 @@ export function charmTrophyText(charm: CharmLike | null, width: number, ascii = 
     return [top, line('EMPTY CHARM SLOT'), line('Defeat a boss to find one.'), bottom].join('\n')
   }
 
-  const label = `${bullet} ${charm.rarity.toUpperCase()} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
+  const tier = charm.tier > 1 ? ` · TIER ${charm.tier}` : ''
+  const label = `${bullet} ${charm.rarity.toUpperCase()}${tier} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
   const ability = abilityOf(charm.ability)
   const second = charm.secondAbility === null ? null : abilityOf(charm.secondAbility)
   const boon = charm.boon === null ? null : boonOf(charm.boon)

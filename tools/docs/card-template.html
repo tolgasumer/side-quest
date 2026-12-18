@@ -250,7 +250,9 @@
       $('keepsake-row').hidden = false;
       $('keepsake').textContent = `+${keepsakes} power`;
     }
-    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${card.boss ?? 1}${card.be ? ' · elite' : ''}`;
+    const bossDepth = card.boss ?? 1;
+    const bossCycle = Math.floor((bossDepth - 1) / 20) + 1;
+    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${bossDepth}${card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
     $('petline').textContent = `${name} · ${stage}${stars}`;
@@ -265,7 +267,7 @@
       name.textContent = card.ch.n;
       const badge = document.createElement('span');
       badge.className = 'badge';
-      badge.textContent = card.ch.r || 'common';
+      badge.textContent = `${card.ch.r || 'common'}${card.ch.t > 1 ? ` · tier ${card.ch.t}` : ''}`;
       head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';

@@ -5,7 +5,7 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { BOSS_LIMIT, bossGlyph, hitsLeftOf } from './boss'
+import { BOSS_LIMIT, bossGlyph, cycleOf, hitsLeftOf } from './boss'
 import { petMoodOf } from './mood'
 import {
   chanceText,
@@ -77,7 +77,7 @@ function petMark(save: PetSave, options: Options): string {
 }
 
 function growthLineOf(save: PetSave): string {
-  const growth = nextStageAt(save.pet.level) === null ? 'final form' : `next form Lv.${nextStageAt(save.pet.level)}`
+  const growth = nextStageAt(save.pet.level) === null ? 'Evolve ready' : `next form Lv.${nextStageAt(save.pet.level)}`
   const powerParts: string[] = []
 
   if (save.pet.evolvedPower > 0) powerParts.push(`+${save.pet.evolvedPower} evolved`)
@@ -102,8 +102,10 @@ function reelStripOf(strike: Strike, options: Options): string {
 
 function bossLineOf(save: PetSave, options: Options): string {
   const sigil = bossGlyph(save.boss.name, options.glyphs === 'ascii')
+  const rank = save.boss.champion ? ' · CHAMPION' : save.boss.elite ? ' · ELITE' : ''
+  const cycle = cycleOf(save.boss.depth)
 
-  return `${sigil} Boss ${save.boss.depth}${save.boss.elite ? ' · ELITE' : ''} · ${save.boss.name}${save.boss.retry ? ' · REMATCH' : ''}`
+  return `${sigil} Boss ${save.boss.depth}${rank} · ${save.boss.name}${save.boss.retry ? ' · REMATCH' : ''}${cycle > 1 ? ` · Cycle ${cycle}` : ''}`
 }
 
 function hitStatusOf(strike: Strike, save: PetSave): string {
@@ -151,7 +153,7 @@ export function bandView(
       {drop === null ? null : (
         <Box flexDirection="column">
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-            {`${mark} ${rarityLabel(drop.rarity).toUpperCase()} CHARM · ${drop.name}`}
+            {`${mark} ${drop.tier > 1 ? `TIER ${drop.tier} ` : ''}${rarityLabel(drop.rarity).toUpperCase()} CHARM · ${drop.name}`}
           </Text>
           <Text color={VERDICT_COLORS[charmVerdictOf(drop, save.charm)]} wrap="truncate-end">
             {`${charmVerdictText(drop, save.charm)} · fuse +${fuseValueOf(drop)}`}
@@ -213,7 +215,7 @@ export function paneView(
         </Box>
       ) : null}
       {canEvolve(save) ? (
-        <Text dimColor>Evolve saves this power for good, resets level and form, and keeps boss, charm and keepsakes.</Text>
+        <Text dimColor>Evolve adds +10% damage forever, saves this power, resets level and form, and keeps boss, charm and keepsakes.</Text>
       ) : null}
       {!canEvolve(save) && nextStage === null && save.pendingCharm !== null ? (
         <Text dimColor>Equip, fuse or discard the waiting charm, then Evolve.</Text>

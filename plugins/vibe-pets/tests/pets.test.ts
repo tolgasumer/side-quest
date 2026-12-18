@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf, hitsLeftOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -69,6 +69,7 @@ import {
   OFFLINE_XP_CAP,
   PET_LOOK,
   cleanPetName,
+  evolveBonusPercentOf,
   evolutionMarkOf,
   nextStageAt,
   offlineXpOf,
@@ -100,6 +101,7 @@ function charmWith(
   ability: CharmAbilityId = 'guard',
   secondAbility: CharmAbilityId | null = null,
   boon: CharmBoonId | null = null,
+  tier = 1,
 ): Charm {
   return {
     id: 'test',
@@ -109,6 +111,7 @@ function charmWith(
     secondAbility,
     boon,
     rarity: 'rare',
+    tier,
     power,
     xp,
     luck,
@@ -235,7 +238,7 @@ test('the first boss always drops rare or better', () => {
   }
 })
 
-test('a boss escapes after eight rolls without a drop', () => {
+test('a boss escapes after five rolls without a drop', () => {
   const save = defaultSave(AT)
   save.boss.hits = BOSS_LIMIT - 1
   const result = applyTurn(save, [deed('edit')], 'escape', AT + 1)
@@ -398,11 +401,11 @@ test('equipping or discarding clears the pending charm', () => {
 })
 
 test('fusing a waiting charm adds permanent keepsake power', () => {
-  expect(FUSE_POWER).toEqual({ common: 1, rare: 2, epic: 3, mythic: 5 })
+  expect(FUSE_POWER).toEqual({ common: 1, rare: 1, epic: 2, mythic: 3 })
   expect(fusePowerOf('common')).toBe(1)
-  expect(fusePowerOf('rare')).toBe(2)
-  expect(fusePowerOf('epic')).toBe(3)
-  expect(fusePowerOf('mythic')).toBe(5)
+  expect(fusePowerOf('rare')).toBe(1)
+  expect(fusePowerOf('epic')).toBe(2)
+  expect(fusePowerOf('mythic')).toBe(3)
 
   const save = defaultSave(AT)
   save.charm = charmWith('precise', 2)
@@ -412,10 +415,10 @@ test('fusing a waiting charm adds permanent keepsake power', () => {
   const before = powerOf(save)
   const fused = fuseCharm(save, AT + 1)
 
-  expect(fused.pet.keepsakes).toBe(3)
+  expect(fused.pet.keepsakes).toBe(2)
   expect(fused.pendingCharm).toBeNull()
   expect(fused.charm).toEqual(save.charm)
-  expect(powerOf(fused)).toBe(before + 3)
+  expect(powerOf(fused)).toBe(before + 2)
   expect(fused.updatedAt).toBe(AT + 1)
   expect(fuseCharm(fused, AT + 2)).toBe(fused)
 })
@@ -472,7 +475,7 @@ test('evolve saves power, resets the level track and preserves the run', () => {
   expect(evolved.pet.species).toBe('owl')
   expect(evolved.charm).toEqual(save.charm)
   expect(evolved.boss).toEqual(save.boss)
-  expect(powerOf(evolved)).toBe(46)
+  expect(powerOf(evolved)).toBe(51)
   expect(evolved.updatedAt).toBe(AT + 5)
   expect(canEvolve(evolved)).toBe(false)
   expect(changeSpecies(evolved, 'cat', AT + 6).pet.species).toBe('owl')
@@ -508,7 +511,7 @@ test('each evolve adds another star and saves the new level track', () => {
   expect(save.pet.evolvedPower).toBe(70)
   expect(save.pet.evolutions).toBe(2)
   expect(save.pet.power).toBe(4)
-  expect(powerOf(save)).toBe(74)
+  expect(powerOf(save)).toBe(89)
 })
 
 test('offline training pays 1 XP per hour away, capped at 8, and leaves the boss alone', () => {
@@ -740,13 +743,13 @@ test('mythic boons change damage or fuse value', () => {
   bounty.rarity = 'mythic'
   bounty.boon = 'bounty'
 
-  expect(fuseValueOf(bounty)).toBe(7)
+  expect(fuseValueOf(bounty)).toBe(5)
 
   const save = defaultSave(AT)
   save.pendingCharm = bounty
   const fused = fuseCharm(save, AT + 1)
 
-  expect(fused.pet.keepsakes).toBe(7)
+  expect(fused.pet.keepsakes).toBe(5)
 })
 
 test('jingle turns a triple into four hits', () => {
@@ -885,12 +888,12 @@ test('a mythic carries the rarity chance, a second ability and a one-in-N line',
   const charm = charmOf('mythic-6950:charm')
 
   expect(charm.rarity).toBe('mythic')
-  expect(charm.dropChance).toBe(0.00007)
+  expect(charm.dropChance).toBe(0.001)
   expect(charm.secondAbility).not.toBeNull()
   expect(charm.secondAbility).not.toBe(charm.ability)
   expect(charm.boon).not.toBeNull()
-  expect(chanceText(charm.dropChance)).toBe('0.007%')
-  expect(oneInText(charm.dropChance)).toBe('1 in 14,286')
+  expect(chanceText(charm.dropChance)).toBe('0.1%')
+  expect(oneInText(charm.dropChance)).toBe('1 in 1,000')
 })
 
 test('pet stages and species titles are stable', () => {
@@ -1024,6 +1027,7 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.charm?.ability).toBe('lucky')
   expect(restored.charm?.secondAbility).toBeNull()
   expect(restored.charm?.boon).toBeNull()
+  expect(restored.charm?.tier).toBe(1)
   expect(restored.pendingCharm?.name).toBe('Waiting')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)
@@ -1108,15 +1112,18 @@ test('a save keeps a second ability and a mythic boon, and clears invalid ones',
     secondAbility: 'wild',
     rarity: 'mythic',
     boon: 'giant',
-    power: 3,
-    xp: 2,
-    luck: 0.15,
-    dropChance: 0.00007,
+    tier: 3,
+    power: 5,
+    xp: 3,
+    luck: 0.17,
+    dropChance: 0.001,
   })
 
   expect(restored.charm?.ability).toBe('jingle')
   expect(restored.charm?.secondAbility).toBe('wild')
   expect(restored.charm?.boon).toBe('giant')
+  expect(restored.charm?.tier).toBe(3)
+  expect(restored.charm?.power).toBe(5)
 
   const cleaned = make({
     name: 'Rare Bell',
@@ -1209,7 +1216,7 @@ test('a postcard carries evolve and keepsake progress', () => {
   expect(card.ev).toBe(2)
   expect(card.ep).toBe(70)
   expect(card.kp).toBe(7)
-  expect(card.pwr).toBe(85)
+  expect(card.pwr).toBe(102)
   expect(decodePostcard(code)).toEqual(card)
 })
 
@@ -1229,9 +1236,9 @@ test('the card and footer show evolve stars, saved power and keepsakes', () => {
   expect(card).toMatch(/PET\s+Mochi the Fox - baby \*2/)
   expect(card).toMatch(/EVOLVE\s+2 · saved \+70 power/)
   expect(card).toMatch(/KEEPSAKE\s+\+5 power/)
-  expect(card).toMatch(/POWER\s+81/)
+  expect(card).toMatch(/POWER\s+97/)
   expect(footer).toContain('Evolve 2')
-  expect(footer).toContain('P81')
+  expect(footer).toContain('P97')
 })
 
 test('the ASCII card and footer name the pet, boss and charm', () => {
@@ -1241,7 +1248,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
   save.charm = charmWith('heavy', 2, 0, 0.1)
   save.charm.name = 'Gilded Iron Collar of the Tide'
   save.charm.rarity = 'mythic'
-  save.charm.dropChance = 0.00007
+  save.charm.dropChance = 0.001
 
   const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
   const footer = footerLine(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
@@ -1251,7 +1258,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
   expect(card).toContain('The Dust Bunny')
   expect(card).toContain('[MYTHIC]')
   expect(card).toContain('sword')
-  expect(card).toContain('rarity 0.007%')
+  expect(card).toContain('rarity 0.1%')
   expect(footer).toContain('Fox Lv.4')
   expect(footer).toContain('Boss 6')
 })
@@ -1274,7 +1281,7 @@ test('a duel code round-trips a pet snapshot and rejects junk', () => {
   const match = duelMatchOf(snapshot, duelFighter('Biscuit', 12), 'seed-1')
 
   expect(snapshot.name).toBe('Mochi')
-  expect(snapshot.power).toBe(48)
+  expect(snapshot.power).toBe(53)
   expect(snapshot.evolutions).toBe(1)
   expect(snapshot.depth).toBe(6)
   expect(snapshot.charm?.secondAbility).toBe('wild')
@@ -1393,9 +1400,93 @@ test('hits left rounds up and stays safe at low power', () => {
 })
 
 test('boss HP scales by depth and every fifth boss is elite', () => {
-  expect(bossHpOf(1, false)).toBe(24)
+  expect(bossHpOf(1, false)).toBe(28)
   expect(bossHpOf(5, true)).toBeGreaterThan(bossHpOf(5, false))
   expect(bossOf(5).elite).toBe(true)
   expect(bossOf(4).elite).toBe(false)
   expect(bossOf(1).hp).toBe(bossOf(1).maxHp)
+})
+
+test('bosses run in endless cycles with a champion every twentieth boss', () => {
+  expect(cycleOf(1)).toBe(1)
+  expect(cycleOf(20)).toBe(1)
+  expect(cycleOf(21)).toBe(2)
+  expect(cycleOf(40)).toBe(2)
+  expect(cycleOf(41)).toBe(3)
+  expect(bossOf(19).champion).toBe(false)
+  expect(bossOf(20).champion).toBe(true)
+  expect(bossOf(20).elite).toBe(true)
+  expect(bossOf(40).champion).toBe(true)
+  expect(bossOf(21).champion).toBe(false)
+  expect(bossHpOf(20, true, true)).toBeGreaterThan(bossHpOf(20, true))
+  expect(bossHpOf(41, false)).toBeGreaterThan(bossHpOf(21, false))
+})
+
+test('each Evolve star multiplies all attack power by ten percent', () => {
+  const save = defaultSave(AT)
+  save.pet.power = 10
+  save.pet.keepsakes = 5
+  save.charm = charmWith('heavy', 2)
+  const base = powerOf(save)
+
+  expect(base).toBe(17)
+  expect(evolveBonusPercentOf(0)).toBe(0)
+
+  save.pet.evolutions = 2
+
+  expect(evolveBonusPercentOf(2)).toBe(20)
+  expect(powerOf(save)).toBe(Math.round(17 * 1.2))
+  expect(strikeOf(save.pet, save.charm, 'evolve-mult').damage)
+    .toBe(Math.round(17 * 1.2) * strikeOf(save.pet, save.charm, 'evolve-mult').reels.filter(Boolean).length)
+})
+
+test('charm tiers scale stats and fuse value', () => {
+  const findTierSeed = (predicate: (charm: Charm) => boolean): string => {
+    for (let index = 0; index < 500; index += 1) {
+      const seed = `tier-seed-${index}`
+
+      if (predicate(charmOf(seed, true, 0, 1))) return seed
+    }
+
+    throw new Error('no charm seed for tier test')
+  }
+  const powerSeed = findTierSeed(charm => charm.power > 0)
+  const xpSeed = findTierSeed(charm => charm.xp > 0)
+  const luckSeed = findTierSeed(charm => charm.luck > 0)
+  const powerFirst = charmOf(powerSeed, true, 0, 1)
+  const powerFifth = charmOf(powerSeed, true, 0, 5)
+  const xpFirst = charmOf(xpSeed, true, 0, 1)
+  const xpFifth = charmOf(xpSeed, true, 0, 5)
+  const luckFirst = charmOf(luckSeed, true, 0, 1)
+  const luckFifth = charmOf(luckSeed, true, 0, 5)
+
+  expect(powerFirst.tier).toBe(1)
+  expect(powerFifth.tier).toBe(5)
+  expect(powerFifth.rarity).toBe(powerFirst.rarity)
+  expect(powerFifth.ability).toBe(powerFirst.ability)
+  expect(powerFifth.secondAbility).toBe(powerFirst.secondAbility)
+  expect(powerFifth.power).toBe(powerFirst.power + 4)
+  expect(xpFifth.xp).toBe(xpFirst.xp)
+  expect(luckFifth.luck).toBe(Math.min(0.25, Number((luckFirst.luck + 0.04).toFixed(2))))
+  expect(fusePowerOf('mythic', 5)).toBe(5)
+  expect(fuseValueOf({ ...powerFifth, rarity: 'mythic', boon: 'bounty' })).toBe(7)
+})
+
+test('a duel snapshot does not apply Evolve stars twice', () => {
+  const save = defaultSave(AT)
+  save.pet.evolutions = 1
+  save.pet.evolvedPower = 35
+  save.pet.keepsakes = 4
+  save.pet.power = 6
+  save.charm = charmWith('heavy', 3, 0, 0.15, 'jingle', 'wild', 'giant')
+  save.boss.depth = 12
+
+  const snapshot = duelPetOf(save)
+  const withoutStars = { ...snapshot, evolutions: 0 }
+  const seed = 'no-double-stars'
+  const normal = simulateDuel(duelMatchOf(snapshot, duelFighter('Biscuit', 12, 12), seed))
+  const samePower = simulateDuel(duelMatchOf(withoutStars, duelFighter('Biscuit', 12, 12), seed))
+
+  expect(snapshot.power).toBe(powerOf(save))
+  expect(normal.turns[0]?.a.damage).toBe(samePower.turns[0]?.a.damage)
 })

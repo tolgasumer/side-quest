@@ -20,7 +20,7 @@ const state = {
     canEvolve: false,
     canChangeSpecies: true,
   },
-  boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
+  boss: { name: 'The Dust Bunny', depth: 1, cycle: 1, champion: false, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
   charm: null,
   drop: null,
   queuedTurn: false,

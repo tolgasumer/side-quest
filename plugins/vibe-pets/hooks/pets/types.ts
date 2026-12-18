@@ -38,6 +38,8 @@ export type Charm = {
   /** Mythic charms carry one boon. */
   boon: CharmBoonId | null
   rarity: Rarity
+  /** Boss cycle tier; higher tiers scale stats and fuse value. */
+  tier: number
   power: number
   xp: number
   /** Extra chance per roll, 0 to 0.25. */
@@ -66,10 +68,12 @@ export type Pet = {
 export type Boss = {
   name: string
   depth: number
+  /** Every 20th boss is the cycle champion. */
+  champion: boolean
   hp: number
   maxHp: number
   elite: boolean
-  /** Hits landed against this boss; it escapes at the limit. */
+  /** Rolls used against this boss; it escapes at the limit. */
   hits: number
   /** True on the first turn after an escape; the same boss is a rematch. */
   retry: boolean

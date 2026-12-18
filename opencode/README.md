@@ -14,15 +14,17 @@ the Claude Code plugin.
 - Rolls three times each work turn. Each hit deals full power; a miss deals
   nothing and three hits deal 3x damage.
 - Keeps one visible boss with an HP bar, hits-left counter and roll counter. Defeat it to drop a charm and move on. The first boss always drops rare or better.
-- A boss escapes after 8 counted rolls. No charm, same boss retried; the pet never dies.
-- Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity.
+- A boss escapes after 5 counted rolls. No charm, same boss retried; the pet never dies.
+- Makes every fifth boss an elite with a guaranteed rare or better drop. Every 20th boss is a cycle champion with extra HP and a special drop; cycles never end.
+- Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity. Each cycle raises the charm tier.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
-  permanent power: common +1, rare +2, epic +3, mythic +5. Work done while a
-  charm waits is banked and played when the charm is resolved.
+  permanent power: common +1, rare +1, epic +2, mythic +3, plus +1 every two
+  tiers. Work done while a charm waits is banked and played when the charm is
+  resolved.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It resets level, XP
-  and form, saves the current level power for good, adds a star, and keeps boss
-  progress, keepsakes, charm, name and species.
+  and form, saves the current level power for good, adds a star for +10% damage
+  forever, and keeps boss progress, keepsakes, charm, name and species. Evolve
+  can repeat with no cap.
 - Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
   progress.
 - Shows one banner per turn: boss down, escape, new form, triple, finish it,
@@ -148,17 +150,19 @@ appears at most once per charm.
 Sword, Dagger and Spark are only hit icons. Every hit deals your full power; a
 miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each.
 
-A normal boss drop has a **0.007%** chance to be mythic; an elite drop has a
-**0.05%** chance. The card shows the drop chance, like 1 in 14,286.
+Each 20-boss cycle raises charm tier: +1 power per power roll, +1% hit chance
+per tier and +1 fuse power every two tiers. A normal drop has a **0.1%** chance
+to be mythic; an elite drop has **0.2%**; a cycle champion has **10%**. The card
+shows the drop chance, like 1 in 1,000.
 
 ## Fuse, Evolve and naps
 
 | Rarity | Fuse power |
 |---|---:|
 | Common | +1 |
-| Rare | +2 |
-| Epic | +3 |
-| Mythic | +5 |
+| Rare | +1 |
+| Epic | +2 |
+| Mythic | +3 |
 
 Fusing turns the waiting charm into permanent pet power. The equipped charm
 stays in place, and keepsakes (the fused power) add to every hit and survive

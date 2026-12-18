@@ -220,7 +220,7 @@ await mkdir(project, { recursive: true })
   const game = await makeGame(shared)
   const before = await game.handlers.getState({})
 
-  assert.equal(before.drop?.fuse, 2)
+  assert.equal(before.drop?.fuse, 1)
 
   await game.handlers.fuse({})
 
@@ -228,8 +228,8 @@ await mkdir(project, { recursive: true })
 
   assert.equal(after.drop, null)
   assert.equal(after.charm, null)
-  assert.equal(after.pet.keepsakes, 2)
-  assert.equal(after.pet.power, 6)
+  assert.equal(after.pet.keepsakes, 1)
+  assert.equal(after.pet.power, 5)
 
   await game.cleanup()
 }
@@ -273,7 +273,7 @@ await mkdir(project, { recursive: true })
 
   assert.equal(after.pet.level, 1)
   assert.equal(after.pet.xp, 0)
-  assert.equal(after.pet.power, 44)
+  assert.equal(after.pet.power, 48)
   assert.equal(after.pet.evolutions, 1)
   assert.equal(after.pet.evolvedPower, 35)
   assert.equal(after.pet.keepsakes, 5)

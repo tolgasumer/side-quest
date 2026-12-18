@@ -30,6 +30,7 @@ export type PetPostcard = {
     a2?: CharmAbilityId
     bo?: CharmBoonId
     r: string
+    t?: number
     e: string
     d?: string
   }
@@ -177,6 +178,7 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
       ...(save.charm.secondAbility === null ? {} : { a2: save.charm.secondAbility }),
       ...(save.charm.boon === null ? {} : { bo: save.charm.boon }),
       r: save.charm.rarity,
+      ...(save.charm.tier > 1 ? { t: save.charm.tier } : {}),
       e: charmEffectText(save.charm),
       d: chanceText(save.charm.dropChance),
     }
@@ -241,6 +243,7 @@ export function decodePostcard(code: string): PetPostcard | null {
           ...(charmSecond !== null && charmAbility !== null && charmSecond !== charmAbility ? { a2: charmSecond } : {}),
           ...(charmBoon === null ? {} : { bo: charmBoon }),
           r: typeof charmRaw.r === 'string' ? charmRaw.r.slice(0, 12) : 'common',
+          ...(whole(charmRaw.t, 1, 1_000_000) > 1 ? { t: whole(charmRaw.t, 1, 1_000_000) } : {}),
           e: cleanText(charmRaw.e, 64),
           ...(charmChance === '' ? {} : { d: charmChance }),
         }

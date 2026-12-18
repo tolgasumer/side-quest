@@ -1,7 +1,12 @@
 import type { Boss } from './types'
 
 export const ELITE_EVERY = 5
-export const BOSS_LIMIT = 8
+export const CHAMPION_EVERY = 20
+export const BOSS_LIMIT = 5
+export const BOSS_MAX_DEPTH = 1_000_000
+export const CYCLE_HP_STEP = 0.2
+export const CYCLE_HP_CURVE = 0.006
+export const CHAMPION_HP_MULT = 1.6
 
 const NAMES = [
   'The Dust Bunny',
@@ -56,19 +61,37 @@ export function bossGlyph(name: string, ascii = false): string {
   return ascii ? look?.ascii ?? '[?]' : look?.emoji ?? '❓'
 }
 
-export function bossHpOf(depth: number, elite: boolean): number {
-  const base = 18 + depth * 6
+export function cycleOf(depth: number): number {
+  const safeDepth = Math.max(1, Math.floor(depth))
+
+  return Math.floor((safeDepth - 1) / CHAMPION_EVERY) + 1
+}
+
+export function isChampionDepth(depth: number): boolean {
+  const safeDepth = Math.max(1, Math.floor(depth))
+
+  return safeDepth % CHAMPION_EVERY === 0
+}
+
+export function bossHpOf(depth: number, elite: boolean, champion = false): number {
+  const safeDepth = Math.max(1, Math.floor(depth))
+  const cycles = cycleOf(safeDepth) - 1
+  const cycleScale = 1 + cycles * CYCLE_HP_STEP + cycles * cycles * CYCLE_HP_CURVE
+  const base = Math.round((20 + safeDepth * 8) * cycleScale)
+
+  if (champion) return Math.round(base * CHAMPION_HP_MULT)
 
   return elite ? Math.round(base * 1.35) : base
 }
 
 export function bossOf(depth: number): Boss {
-  const safeDepth = Math.max(1, Math.floor(depth))
+  const safeDepth = Math.min(BOSS_MAX_DEPTH, Math.max(1, Math.floor(depth)))
+  const champion = isChampionDepth(safeDepth)
   const elite = safeDepth % ELITE_EVERY === 0
-  const maxHp = bossHpOf(safeDepth, elite)
+  const maxHp = bossHpOf(safeDepth, elite, champion)
   const name = NAMES[(safeDepth - 1) % NAMES.length] ?? 'The Unknown Boss'
 
-  return { name, depth: safeDepth, hp: maxHp, maxHp, elite, hits: 0, retry: false }
+  return { name, depth: safeDepth, champion, hp: maxHp, maxHp, elite, hits: 0, retry: false }
 }
 
 export function bossNameOf(depth: number): string {

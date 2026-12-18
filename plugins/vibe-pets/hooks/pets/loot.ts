@@ -64,22 +64,38 @@ export function styleLabelOf(style: CharmStyle): string {
   return STYLE_LABELS[style]
 }
 
-export const MYTHIC_CHANCE = 0.00007
-export const ELITE_MYTHIC_CHANCE = 0.0005
+export const MYTHIC_CHANCE = 0.001
+export const ELITE_MYTHIC_CHANCE = 0.002
+export const FIRST_MYTHIC_CHANCE = 0.001
+export const CHAMPION_MYTHIC_CHANCE = 0.1
 
+export const MAX_CHARM_LUCK = 0.25
+
+type RarityMode = 'normal' | 'first' | 'elite' | 'champion'
 type RarityRoll = { rarity: Rarity; chance: number }
 
 function pick<T>(list: readonly T[], seed: string): T {
   return list[Math.floor(rollOf(seed) * list.length)] ?? (list[0] as T)
 }
 
-function rarityOf(seed: string, guaranteed: boolean, luck = 0): RarityRoll {
+function rarityOf(seed: string, mode: RarityMode, luck = 0): RarityRoll {
   const safeLuck = Math.min(0.25, Math.max(0, luck))
   const roll = rollOf(`${seed}:rarity`)
 
-  if (guaranteed) {
-    const mythic = ELITE_MYTHIC_CHANCE
-    const epic = 0.3 + safeLuck * 0.4
+  if (mode === 'champion') {
+    const mythic = CHAMPION_MYTHIC_CHANCE
+    const epic = 0.65 + safeLuck * 0.25
+    const rare = 1 - mythic - epic
+
+    if (roll < mythic) return { rarity: 'mythic', chance: mythic }
+    if (roll < mythic + epic) return { rarity: 'epic', chance: epic }
+
+    return { rarity: 'rare', chance: rare }
+  }
+
+  if (mode === 'first' || mode === 'elite') {
+    const mythic = mode === 'elite' ? ELITE_MYTHIC_CHANCE : FIRST_MYTHIC_CHANCE
+    const epic = (mode === 'elite' ? 0.2 : 0.15) + safeLuck * 0.4
     const rare = 1 - mythic - epic
 
     if (roll < mythic) return { rarity: 'mythic', chance: mythic }
@@ -89,8 +105,8 @@ function rarityOf(seed: string, guaranteed: boolean, luck = 0): RarityRoll {
   }
 
   const mythic = MYTHIC_CHANCE
-  const epic = 0.1 + safeLuck * 0.2
-  const rare = 0.25 + safeLuck * 0.4
+  const epic = 0.07 + safeLuck * 0.2
+  const rare = 0.22 + safeLuck * 0.4
   const common = 1 - mythic - epic - rare
 
   if (roll < mythic) return { rarity: 'mythic', chance: mythic }
@@ -129,30 +145,44 @@ function secondAbilityFor(ability: CharmAbilityId, seed: string): CharmAbilityId
 /**
  * A random charm. The same seed always gives the same item, so a turn can be
  * replayed and the share card can carry the exact drop. Higher rarities add
- * real affixes, then a second ability, then a mythic boon.
+ * real affixes, then a second ability, then a mythic boon. Higher boss cycles
+ * raise the charm tier and gently scale its stats and fuse value.
  */
-export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
+export function charmOf(
+  seed: string,
+  guaranteed = false,
+  luck = 0,
+  tier = 1,
+  champion = false,
+  first = false,
+): Charm {
+  const safeTier = Number.isFinite(tier) ? Math.max(1, Math.floor(tier)) : 1
+  const tierBonus = safeTier - 1
+  const mode: RarityMode = champion ? 'champion' : first ? 'first' : guaranteed ? 'elite' : 'normal'
   const style = pick(STYLES, `${seed}:style`)
-  const rolled = rarityOf(seed, guaranteed, luck)
+  const rolled = rarityOf(seed, mode, luck)
   const rarity = rolled.rarity
   const base = pick(BASE, `${seed}:base`)
   const ability = abilityForBase(base)
   const secondAbility = rarity === 'epic' || rarity === 'mythic' ? secondAbilityFor(ability, seed) : null
   const boon = rarity === 'mythic' ? pick(CHARM_BOON_IDS, `${seed}:boon`) : null
-  const affixes: Affix[] = affixKindsOf(seed, AFFIX_COUNT[rarity]).map(kind => ({
+  const baseAffixes: Affix[] = affixKindsOf(seed, AFFIX_COUNT[rarity]).map(kind => ({
     kind,
     value: AFFIX_VALUES[rarity][kind],
   }))
-  const first = affixes[0]
-  const second = affixes[1]
-  const usePrefix = affixes.length >= 2 || rollOf(`${seed}:affix:side`) < 0.5
-  const prefixWord = first !== undefined && usePrefix ? prefixWordOf(first) : ''
-  const suffixAffix = affixes.length >= 2 ? second : first
-  const suffixWord = (!usePrefix || affixes.length >= 2) && suffixAffix !== undefined ? suffixWordOf(suffixAffix) : ''
+  const firstAffix = baseAffixes[0]
+  const secondAffix = baseAffixes[1]
+  const usePrefix = baseAffixes.length >= 2 || rollOf(`${seed}:affix:side`) < 0.5
+  const prefixWord = firstAffix !== undefined && usePrefix ? prefixWordOf(firstAffix) : ''
+  const suffixAffix = baseAffixes.length >= 2 ? secondAffix : firstAffix
+  const suffixWord = (!usePrefix || baseAffixes.length >= 2) && suffixAffix !== undefined ? suffixWordOf(suffixAffix) : ''
   const material = pick(MATERIAL, `${seed}:material`)
   const head = prefixWord === '' ? '' : `${prefixWord} `
   const tail = suffixWord === '' ? '' : ` ${suffixWord}`
   const name = `${head}${material} ${base}${tail}`
+  const basePower = baseAffixes.find(affix => affix.kind === 'power')?.value ?? 0
+  const baseXp = baseAffixes.find(affix => affix.kind === 'xp')?.value ?? 0
+  const baseLuck = baseAffixes.find(affix => affix.kind === 'luck')?.value ?? 0
 
   return {
     id: hashOf(seed).toString(36),
@@ -162,9 +192,10 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
     secondAbility,
     boon,
     rarity,
-    power: affixes.find(affix => affix.kind === 'power')?.value ?? 0,
-    xp: affixes.find(affix => affix.kind === 'xp')?.value ?? 0,
-    luck: affixes.find(affix => affix.kind === 'luck')?.value ?? 0,
+    tier: safeTier,
+    power: basePower > 0 ? basePower + tierBonus : 0,
+    xp: baseXp,
+    luck: baseLuck > 0 ? Math.min(MAX_CHARM_LUCK, Number((baseLuck + tierBonus * 0.01).toFixed(2))) : 0,
     dropChance: rolled.chance,
   }
 }
@@ -262,18 +293,20 @@ export function activeLuck(charm: Charm | null): number {
 /** Permanent pet power gained by fusing a duplicate or unwanted charm. */
 export const FUSE_POWER: Record<Rarity, number> = {
   common: 1,
-  rare: 2,
-  epic: 3,
-  mythic: 5,
+  rare: 1,
+  epic: 2,
+  mythic: 3,
 }
 
-export function fusePowerOf(rarity: Rarity): number {
-  return FUSE_POWER[rarity] ?? FUSE_POWER.common
+export function fusePowerOf(rarity: Rarity, tier = 1): number {
+  const safeTier = Number.isFinite(tier) ? Math.max(1, Math.floor(tier)) : 1
+
+  return (FUSE_POWER[rarity] ?? FUSE_POWER.common) + Math.floor((safeTier - 1) / 2)
 }
 
-/** Bounty adds +2 fuse power on top of the rarity value. */
-export function fuseValueOf(charm: Pick<Charm, 'rarity' | 'boon'>): number {
-  return fusePowerOf(charm.rarity) + (charm.boon === 'bounty' ? 2 : 0)
+/** Bounty adds +2 fuse power on top of the rarity and tier value. */
+export function fuseValueOf(charm: Pick<Charm, 'rarity' | 'boon' | 'tier'>): number {
+  return fusePowerOf(charm.rarity, charm.tier) + (charm.boon === 'bounty' ? 2 : 0)
 }
 
 /** A readable label for the rarity. */

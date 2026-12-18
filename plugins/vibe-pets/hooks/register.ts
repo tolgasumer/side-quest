@@ -18,7 +18,7 @@ import {
   trainOffline,
 } from './pets/engine'
 import { fuseValueOf } from './pets/loot'
-import { canChangeSpecies, cleanPetName, petNameOf, speciesOf } from './pets/pet'
+import { canChangeSpecies, cleanPetName, evolveBonusPercentOf, petNameOf, speciesOf } from './pets/pet'
 import { greetingOf, offlineGreetingOf } from './pets/moments'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
@@ -510,7 +510,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = evolvePet(current, nowMs())
         isDirty = true
         draw()
-        toast(`★ evolved · star ${save.pet.evolutions}`)
+        toast(`★ evolved · star ${save.pet.evolutions} · +${evolveBonusPercentOf(save.pet.evolutions)}% damage`)
       }
 
       return {}

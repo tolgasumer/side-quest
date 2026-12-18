@@ -18,6 +18,7 @@ export const LEVEL_POWER = 2
 export const THRESHOLD_STEP = 5
 export const MAX_TURN_XP = 6
 export const EVOLVE_LEVEL = 15
+export const EVOLVE_DAMAGE_BONUS = 0.1
 export const OFFLINE_MS_PER_XP = 60 * 60 * 1000
 export const OFFLINE_XP_CAP = 8
 
@@ -31,6 +32,20 @@ export function offlineXpOf(elapsedMs: number): number {
 /** The pet's own power: this level track, banked Evolve power and fused keepsakes. */
 export function petPowerOf(pet: Pet): number {
   return pet.power + pet.evolvedPower + pet.keepsakes
+}
+
+/** Each Evolve star adds +10% to all power, forever. */
+export function evolveMultiplierOf(pet: Pick<Pet, 'evolutions'>): number {
+  return 1 + Math.max(0, pet.evolutions) * EVOLVE_DAMAGE_BONUS
+}
+
+/** One normal hit from the pet and its charm, after Evolve stars. */
+export function attackPowerOf(pet: Pet, charmPower = 0): number {
+  return Math.round((petPowerOf(pet) + charmPower) * evolveMultiplierOf(pet))
+}
+
+export function evolveBonusPercentOf(evolutions: number): number {
+  return Math.round(Math.max(0, evolutions) * EVOLVE_DAMAGE_BONUS * 100)
 }
 
 /** Distinct work kinds earn XP; repeated edits in one turn still count once. */
