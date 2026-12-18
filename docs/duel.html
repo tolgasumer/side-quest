@@ -132,6 +132,8 @@
     }
     .save-btn:hover { background: rgba(255,214,107,.18); }
     .save-btn:disabled { opacity: .55; cursor: default; }
+    .save-btn.ghost { border-color: rgba(255,255,255,.16); background: rgba(255,255,255,.04); color: var(--muted); }
+    .save-btn.ghost:hover { background: rgba(255,255,255,.08); color: var(--ink); }
     .actions span { color: var(--faint); font-size: 12px; }
     .log { margin-top: 18px; display: grid; gap: 8px; }
     .log h2 { margin: 0 0 2px; font-size: 16px; }
@@ -190,6 +192,8 @@
     </div>
     <div class="actions">
       <button type="button" class="save-btn" id="save-duel">Save PNG</button>
+      <button type="button" class="save-btn ghost" id="replay-duel">Replay log</button>
+      <button type="button" class="save-btn ghost" id="skip-duel" hidden>Skip to result</button>
       <span>Share the result card. No network needed.</span>
     </div>
     <div class="log" id="log"></div>
@@ -376,9 +380,57 @@
     log.textContent = '';
     log.append(el('h2', '', 'Battle log'));
 
-    for (const turn of result.turns) {
-      log.append(renderTurn(turn, boss.maxHp, a, b));
+    const turnNodes = result.turns.map(turn => renderTurn(turn, boss.maxHp, a, b));
+    log.append(...turnNodes);
+
+    const replay = $('replay-duel');
+    const skip = $('skip-duel');
+    let replayTimer = null;
+
+    function stopReplay() {
+      if (replayTimer !== null) {
+        clearTimeout(replayTimer);
+        replayTimer = null;
+      }
+
+      skip.hidden = true;
+      replay.disabled = false;
+      replay.textContent = 'Replay log';
     }
+
+    replay.addEventListener('click', () => {
+      if (replayTimer !== null) return;
+
+      for (const node of turnNodes) node.hidden = true;
+
+      replay.disabled = true;
+      replay.textContent = 'Playing...';
+      skip.hidden = false;
+
+      let index = 0;
+      const step = () => {
+        const node = turnNodes[index];
+
+        if (!node) {
+          for (const item of turnNodes) item.hidden = false;
+
+          stopReplay();
+          return;
+        }
+
+        node.hidden = false;
+        index += 1;
+        replayTimer = setTimeout(step, 550);
+      };
+
+      step();
+    });
+
+    skip.addEventListener('click', () => {
+      for (const node of turnNodes) node.hidden = false;
+
+      stopReplay();
+    });
 
     const save = $('save-duel');
 
