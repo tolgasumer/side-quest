@@ -1,18 +1,55 @@
 import { strikeOf } from './battle'
 import { BOSS_LIMIT, bossOf } from './boss'
-import { activeLuck, activePower, activeXp, charmOf } from './loot'
+import { activeLuck, activePower, activeXp, charmOf, fusePowerOf } from './loot'
 import {
+  EVOLVE_LEVEL,
   LEVEL_POWER,
   MAX_TURN_XP,
+  OFFLINE_MS_PER_XP,
+  START_LEVEL,
+  START_POWER,
+  START_THRESHOLD,
+  START_XP,
   THRESHOLD_STEP,
   canChangeSpecies,
   cleanPetName,
+  offlineXpOf,
+  petPowerOf,
   stageOf,
   workXpOf,
+  type PetStage,
 } from './pet'
 import { isTriple } from './reels'
 import { cloneSave } from './save'
-import type { Action, Charm, Moment, PetSave, PetSpecies, TurnResult } from './types'
+import type { Action, Charm, Moment, Pet, PetSave, PetSpecies, TurnResult } from './types'
+
+type XpGain = { leveled: boolean; formed: boolean; levels: number }
+
+/** Add XP and level until the bar is clear; crossing 5, 10 or 15 unlocks a new form. */
+function gainXp(pet: Pet, amount: number): XpGain {
+  pet.xp += amount
+
+  let leveled = false
+  let formed = false
+  let levels = 0
+
+  while (pet.xp >= pet.threshold) {
+    const previousStage = stageOf(pet.level)
+    pet.level += 1
+    pet.power += LEVEL_POWER
+    pet.xp -= pet.threshold
+    pet.threshold += THRESHOLD_STEP
+    leveled = true
+    levels += 1
+
+    if (stageOf(pet.level) !== previousStage) {
+      pet.power += 1
+      formed = true
+    }
+  }
+
+  return { leveled, formed, levels }
+}
 
 /** One meaningful turn: work XP, one boss attack, one possible charm drop. */
 export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
@@ -29,24 +66,9 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   const snackXp = ability === 'snack' && previewMiss ? 2 : 0
   const xp = workXp + snackXp
 
-  next.pet.xp += xp + activeXp(next.charm)
-
-  let leveled = false
-  let evolved = false
-
-  while (next.pet.xp >= next.pet.threshold) {
-    const previousStage = stageOf(next.pet.level)
-    next.pet.level += 1
-    next.pet.power += LEVEL_POWER
-    next.pet.xp -= next.pet.threshold
-    next.pet.threshold += THRESHOLD_STEP
-    leveled = true
-
-    if (stageOf(next.pet.level) !== previousStage) {
-      next.pet.power += 1
-      evolved = true
-    }
-  }
+  const gained = gainXp(next.pet, xp + activeXp(next.charm))
+  const leveled = gained.leveled
+  const evolved = gained.formed
 
   const attack = strikeOf(next.pet, next.charm, seed)
   const miss = attack.reels.every(hit => !hit)
@@ -70,7 +92,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   if (ability === 'snack' && miss) note = 'CHARM: +2 XP'
 
   const escaped = !killed && hits >= BOSS_LIMIT
-  const finish = !killed && !escaped && hp <= next.pet.power + activePower(next.charm)
+  const finish = !killed && !escaped && hp <= powerOf(next)
   let drop: Charm | null = null
 
   if (killed) {
@@ -138,13 +160,84 @@ export function equipCharm(save: PetSave, charm: Charm, now: number): PetSave {
   return next
 }
 
-/** Dismiss a drop without equipping it. */
+/** Dismiss a drop without equipping or fusing it. */
 export function discardCharm(save: PetSave, now: number): PetSave {
   const next = cloneSave(save)
   next.pendingCharm = null
   next.updatedAt = now
 
   return next
+}
+
+/** Fuse a waiting charm into permanent pet power and clear the drop. */
+export function fuseCharm(save: PetSave, now: number): PetSave {
+  const drop = save.pendingCharm
+
+  if (drop === null) return save
+
+  const next = cloneSave(save)
+  next.pet.keepsakes += fusePowerOf(drop.rarity)
+  next.pendingCharm = null
+  next.updatedAt = now
+
+  return next
+}
+
+/** Evolve unlocks at Elder Lv.15, once no drop is waiting. */
+export function canEvolve(save: PetSave): boolean {
+  return save.pet.level >= EVOLVE_LEVEL && save.pendingCharm === null
+}
+
+/**
+ * Evolve resets the level track, not the boss ladder. This level's power is
+ * banked, the pet starts again at Lv.1 as a Baby, and the boss depth, keepsakes,
+ * charm, name and species all persist.
+ */
+export function evolvePet(save: PetSave, now: number): PetSave {
+  if (!canEvolve(save)) return save
+
+  const next = cloneSave(save)
+  next.pet.evolvedPower += next.pet.power
+  next.pet.power = START_POWER
+  next.pet.level = START_LEVEL
+  next.pet.xp = START_XP
+  next.pet.threshold = START_THRESHOLD
+  next.pet.evolutions += 1
+  next.updatedAt = now
+
+  return next
+}
+
+export type OfflineGain = {
+  save: PetSave
+  xp: number
+  hours: number
+  leveled: boolean
+  formed: boolean
+  stage: PetStage | null
+}
+
+/** A nap pays a little capped XP for time away; it never moves the boss. */
+export function trainOffline(save: PetSave, now: number): OfflineGain {
+  const elapsed = Math.max(0, now - save.updatedAt)
+  const xp = offlineXpOf(elapsed)
+
+  if (xp === 0) {
+    return { save, xp: 0, hours: 0, leveled: false, formed: false, stage: null }
+  }
+
+  const next = cloneSave(save)
+  const gain = gainXp(next.pet, xp)
+  next.updatedAt = now
+
+  return {
+    save: next,
+    xp,
+    hours: Math.floor(elapsed / OFFLINE_MS_PER_XP),
+    leveled: gain.leveled,
+    formed: gain.formed,
+    stage: gain.formed ? stageOf(next.pet.level) : null,
+  }
 }
 
 /** Change the pet's look before the first work turn, then it is the pet's identity. */
@@ -172,5 +265,5 @@ export function namePet(save: PetSave, name: string, now: number): PetSave {
 }
 
 export function powerOf(save: PetSave): number {
-  return save.pet.power + activePower(save.charm)
+  return petPowerOf(save.pet) + activePower(save.charm)
 }

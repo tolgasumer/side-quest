@@ -17,6 +17,21 @@ export const START_POWER = 4
 export const LEVEL_POWER = 2
 export const THRESHOLD_STEP = 5
 export const MAX_TURN_XP = 6
+export const EVOLVE_LEVEL = 15
+export const OFFLINE_MS_PER_XP = 60 * 60 * 1000
+export const OFFLINE_XP_CAP = 8
+
+/** A nap pays 1 XP per full hour away, capped at 8 XP. */
+export function offlineXpOf(elapsedMs: number): number {
+  if (!Number.isFinite(elapsedMs) || elapsedMs <= 0) return 0
+
+  return Math.min(OFFLINE_XP_CAP, Math.floor(elapsedMs / OFFLINE_MS_PER_XP))
+}
+
+/** The pet's own power: this level track, banked Evolve power and fused keepsakes. */
+export function petPowerOf(pet: Pet): number {
+  return pet.power + pet.evolvedPower + pet.keepsakes
+}
 
 /** Distinct work kinds earn XP; repeated edits in one turn still count once. */
 export const WORK_XP: Record<ActionKind, number> = {
@@ -104,19 +119,28 @@ export function petTitleOf(pet: Pet): string {
 
 /** The look is chosen before the first work turn, then it is the pet's identity. */
 export function canChangeSpecies(save: PetSave): boolean {
-  return save.pet.level === 1
+  return save.pet.evolutions === 0
+    && save.pet.level === 1
     && save.pet.xp === 0
     && save.boss.depth === 1
     && save.boss.hits === 0
     && save.boss.hp === save.boss.maxHp
 }
 
-/** The species glyph with a distinct aura at every evolution. */
-export function petGlyph(species: PetSpecies, level: number): string {
+/** A permanent Evolve star. More than one shows the rank as a number. */
+export function evolutionMarkOf(evolutions: number, ascii = false): string {
+  if (evolutions <= 0) return ''
+
+  const mark = ascii ? '*' : '★'
+
+  return evolutions === 1 ? mark : `${mark}${evolutions}`
+}
+
+/** The species glyph with a distinct aura at every form and a star per Evolve. */
+export function petGlyph(species: PetSpecies, level: number, evolutions = 0): string {
   const glyph = PET_LOOK[species].glyph
   const stage = stageOf(level)
+  const base = stage === 'elder' ? `✧${glyph}✧` : `${glyph}${PET_STAGE[stage].aura}`
 
-  if (stage === 'elder') return `✧${glyph}✧`
-
-  return `${glyph}${PET_STAGE[stage].aura}`
+  return `${base}${evolutionMarkOf(evolutions)}`
 }

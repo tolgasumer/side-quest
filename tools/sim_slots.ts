@@ -1,13 +1,31 @@
-import { applyTurn, discardCharm, equipCharm } from '../plugins/vibe-pets/hooks/pets/engine'
+import {
+  applyTurn,
+  canEvolve,
+  equipCharm,
+  evolvePet,
+  fuseCharm,
+  powerOf,
+} from '../plugins/vibe-pets/hooks/pets/engine'
 import { defaultSave } from '../plugins/vibe-pets/hooks/pets/save'
-import type { ActionKind, Charm } from '../plugins/vibe-pets/hooks/pets/types'
+import type { ActionKind, Charm, CharmAbilityId } from '../plugins/vibe-pets/hooks/pets/types'
 
 const KINDS: ActionKind[] = ['commit', 'test-green', 'edit']
+
+const ABILITY_SCORE: Record<CharmAbilityId, number> = {
+  guard: 2,
+  jingle: 8,
+  fetch: 4,
+  snack: 2,
+  tease: 5,
+  mark: 5,
+  lucky: 4,
+  wild: 8,
+}
 
 function score(charm: Charm | null): number {
   if (charm === null) return 0
 
-  return charm.power * 10 + charm.luck * 30 + charm.xp * 4
+  return charm.power * 10 + charm.luck * 30 + charm.xp * 4 + ABILITY_SCORE[charm.ability]
 }
 
 type Session = {
@@ -15,6 +33,9 @@ type Session = {
   depth: number
   drops: number
   mythics: number
+  evolutions: number
+  keepsakes: number
+  power: number
 }
 
 function session(id: number, turns: number): Session {
@@ -25,8 +46,10 @@ function session(id: number, turns: number): Session {
   for (let turn = 0; turn < turns; turn += 1) {
     if (save.pendingCharm !== null) {
       const next = save.pendingCharm
-      save = score(next) >= score(save.charm) ? equipCharm(save, next, turn) : discardCharm(save, turn)
+      save = score(next) > score(save.charm) ? equipCharm(save, next, turn) : fuseCharm(save, turn)
     }
+
+    if (canEvolve(save)) save = evolvePet(save, turn)
 
     const kind = KINDS[turn % KINDS.length] ?? 'edit'
     const action = { kind, tool: 'Edit', lines: 0, at: turn, seed: `sim:${id}:${turn}` }
@@ -41,7 +64,15 @@ function session(id: number, turns: number): Session {
     }
   }
 
-  return { level: save.pet.level, depth: save.boss.depth, drops, mythics }
+  return {
+    level: save.pet.level,
+    depth: save.boss.depth,
+    drops,
+    mythics,
+    evolutions: save.pet.evolutions,
+    keepsakes: save.pet.keepsakes,
+    power: powerOf(save),
+  }
 }
 
 const runs = Number(process.argv[2] ?? 2000)
@@ -50,6 +81,9 @@ let level = 0
 let depth = 0
 let drops = 0
 let mythics = 0
+let evolutions = 0
+let keepsakes = 0
+let power = 0
 
 for (let id = 0; id < runs; id += 1) {
   const result = session(id, turns)
@@ -57,13 +91,21 @@ for (let id = 0; id < runs; id += 1) {
   depth += result.depth
   drops += result.drops
   mythics += result.mythics
+  evolutions += result.evolutions
+  keepsakes += result.keepsakes
+  power += result.power
 }
+
+const rounded = (value: number): number => Math.round((value / runs) * 10) / 10
 
 console.log(JSON.stringify({
   runs,
   turns,
-  averageLevel: Math.round((level / runs) * 10) / 10,
-  averageDepth: Math.round((depth / runs) * 10) / 10,
-  averageDrops: Math.round((drops / runs) * 10) / 10,
+  averageLevel: rounded(level),
+  averageEvolutions: rounded(evolutions),
+  averageKeepsakes: rounded(keepsakes),
+  averagePower: rounded(power),
+  averageDepth: rounded(depth),
+  averageDrops: rounded(drops),
   mythics,
 }, null, 2))

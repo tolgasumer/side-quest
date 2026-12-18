@@ -8,15 +8,19 @@ import { BOSS_LIMIT } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import {
   applyTurn,
+  canEvolve,
   changeSpecies,
   discardCharm,
   equipCharm,
+  evolvePet,
+  fuseCharm,
   namePet,
   powerOf,
+  trainOffline,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
-import { charmEffectText } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { greetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { canChangeSpecies, cleanPetName, petGlyph, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { charmEffectText, fusePowerOf } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { greetingOf, offlineGreetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
+import { canChangeSpecies, cleanPetName, petGlyph, petNameOf, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
   defaultSave,
   isFutureSave,
@@ -84,6 +88,7 @@ const charmView = (charm: Charm | null): CharmView | null =>
         luck: charm.luck ?? 0,
         dropChance: charm.dropChance ?? 0,
         effect: charmEffectText(charm),
+        fuse: fusePowerOf(charm.rarity),
       }
 
 const strikeView = (strike: Strike | null): StrikeView | null =>
@@ -107,11 +112,15 @@ const petView = (save: PetSave): PetView => ({
   species: save.pet.species,
   name: save.pet.name,
   stage: stageOf(save.pet.level),
-  glyph: petGlyph(save.pet.species, save.pet.level),
+  glyph: petGlyph(save.pet.species, save.pet.level, save.pet.evolutions),
   level: save.pet.level,
   power: powerOf(save),
   xp: save.pet.xp,
   threshold: save.pet.threshold,
+  evolutions: save.pet.evolutions,
+  evolvedPower: save.pet.evolvedPower,
+  keepsakes: save.pet.keepsakes,
+  canEvolve: canEvolve(save),
   canChangeSpecies: canChangeSpecies(save),
 })
 
@@ -232,9 +241,17 @@ export default Plugin.define({
         return
       }
 
-      save = normalizeSave(stored, now())
-      greeting = greetingOf(save, now())
+      const at = now()
+      const loaded = normalizeSave(stored, at)
+      const baseGreeting = greetingOf(loaded, at)
+      const offline = trainOffline(loaded, at)
+
+      save = offline.save
+      greeting = offline.xp > 0
+        ? offlineGreetingOf(petNameOf(save.pet), offline.xp, offline.hours, offline.stage)
+        : baseGreeting
       revision = envelope?.revision ?? 0
+      if (offline.xp > 0) isDirty = true
     }
 
     const sync = async (): Promise<void> => {
@@ -246,6 +263,18 @@ export default Plugin.define({
 
       save = mergeSaves(save, stored.save)
       revision = stored.revision
+    }
+
+    const catchUpOffline = (): void => {
+      if (save === null) return
+
+      const offline = trainOffline(save, now())
+
+      if (offline.xp === 0) return
+
+      save = offline.save
+      greeting = offlineGreetingOf(petNameOf(save.pet), offline.xp, offline.hours, offline.stage)
+      isDirty = true
     }
 
     const stateOf = (): PetState => {
@@ -372,6 +401,7 @@ export default Plugin.define({
 
     const applyIdle = async (): Promise<void> => {
       await sync()
+      catchUpOffline()
 
       if (save === null) return
 
@@ -400,10 +430,17 @@ export default Plugin.define({
     }
 
     await load()
+    if (isDirty) await persist().catch(() => undefined)
 
     const rpc = await ctx.rpc.register(VibePetsRpc, {
       getState: async () => {
         await sync()
+        catchUpOffline()
+
+        if (isDirty) {
+          await persist()
+          await emitRpc?.('changed', {})
+        }
 
         return stateOf()
       },
@@ -445,11 +482,35 @@ export default Plugin.define({
 
         return {}
       },
+      fuse: async () => {
+        const current = save ?? defaultSave(now())
+
+        if (current.pendingCharm !== null) {
+          save = fuseCharm(current, now())
+          isDirty = true
+          await persist()
+          await emitRpc?.('changed', {})
+        }
+
+        return {}
+      },
       discard: async () => {
         const current = save ?? defaultSave(now())
 
         if (current.pendingCharm !== null) {
           save = discardCharm(current, now())
+          isDirty = true
+          await persist()
+          await emitRpc?.('changed', {})
+        }
+
+        return {}
+      },
+      evolve: async () => {
+        const current = save ?? defaultSave(now())
+
+        if (canEvolve(current)) {
+          save = evolvePet(current, now())
           isDirty = true
           await persist()
           await emitRpc?.('changed', {})

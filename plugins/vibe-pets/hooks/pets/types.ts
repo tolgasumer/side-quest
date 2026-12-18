@@ -48,7 +48,14 @@ export type Pet = {
   level: number
   xp: number
   threshold: number
+  /** Power earned on the current level track. Evolve banks it and starts a fresh track. */
   power: number
+  /** Completed Evolve resets. Each one adds a permanent star. */
+  evolutions: number
+  /** Permanent power banked from earlier level tracks. */
+  evolvedPower: number
+  /** Permanent power absorbed from fused charms. */
+  keepsakes: number
 }
 
 export type Boss = {

@@ -4,8 +4,20 @@ import { abilityForBase, abilityOf } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
-import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet, powerOf } from '../hooks/pets/engine'
 import {
+  applyTurn,
+  canEvolve,
+  changeSpecies,
+  discardCharm,
+  equipCharm,
+  evolvePet,
+  fuseCharm,
+  namePet,
+  powerOf,
+  trainOffline,
+} from '../hooks/pets/engine'
+import {
+  FUSE_POWER,
   activeLuck,
   activePower,
   activeXp,
@@ -14,11 +26,32 @@ import {
   charmOf,
   charmVerdictOf,
   charmVerdictText,
+  fusePowerOf,
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
-import { RETURN_AFTER_MS, greetingOf, momentTextOf, momentToneOf } from '../hooks/pets/moments'
-import { PET_LOOK, cleanPetName, nextStageAt, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
+import {
+  RETURN_AFTER_MS,
+  greetingOf,
+  momentTextOf,
+  momentToneOf,
+  offlineGreetingOf,
+} from '../hooks/pets/moments'
+import {
+  OFFLINE_MS_PER_XP,
+  OFFLINE_XP_CAP,
+  PET_LOOK,
+  cleanPetName,
+  evolutionMarkOf,
+  nextStageAt,
+  offlineXpOf,
+  petGlyph,
+  petPowerOf,
+  petTitle,
+  petTitleOf,
+  stageOf,
+  workXpOf,
+} from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
@@ -219,7 +252,7 @@ test('moments use one line of copy', () => {
     mythic: 'Gilded Iron Collar of the Tide',
   })).toContain('MYTHIC!')
   expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
-  expect(momentTextOf({ kind: 'evolve', stage: 'adult' })).toBe('EVOLVED · ADULT')
+  expect(momentTextOf({ kind: 'evolve', stage: 'adult' })).toBe('NEW FORM · ADULT')
   expect(momentTextOf({ kind: 'triple' })).toBe('✦✦✦ TRIPLE! ✦✦✦')
   expect(momentTextOf({ kind: 'finish', hp: 2 })).toBe('FINISH IT · 2 HP left')
   expect(momentTextOf({ kind: 'rematch', boss: 'The Dust Bunny' })).toBe('REMATCH · The Dust Bunny')
@@ -265,6 +298,169 @@ test('equipping or discarding clears the pending charm', () => {
   expect(powerOf(equipped)).toBe(equipped.pet.power + 2)
 
   expect(discardCharm(save, AT + 2).pendingCharm).toBeNull()
+})
+
+test('fusing a waiting charm adds permanent keepsake power', () => {
+  expect(FUSE_POWER).toEqual({ common: 1, rare: 2, epic: 3, mythic: 5 })
+  expect(fusePowerOf('common')).toBe(1)
+  expect(fusePowerOf('rare')).toBe(2)
+  expect(fusePowerOf('epic')).toBe(3)
+  expect(fusePowerOf('mythic')).toBe(5)
+
+  const save = defaultSave(AT)
+  save.charm = charmWith('precise', 2)
+  const drop = charmWith('heavy')
+  drop.rarity = 'epic'
+  save.pendingCharm = drop
+  const before = powerOf(save)
+  const fused = fuseCharm(save, AT + 1)
+
+  expect(fused.pet.keepsakes).toBe(3)
+  expect(fused.pendingCharm).toBeNull()
+  expect(fused.charm).toEqual(save.charm)
+  expect(powerOf(fused)).toBe(before + 3)
+  expect(fused.updatedAt).toBe(AT + 1)
+  expect(fuseCharm(fused, AT + 2)).toBe(fused)
+})
+
+test('keepsakes and banked power count as full power on every hit', () => {
+  const save = defaultSave(AT)
+  save.pet.keepsakes = 3
+  save.pet.evolvedPower = 2
+  const seed = seedWithReels('keepsake-hit', reels => reels.some(Boolean))
+  const attack = strikeOf(save.pet, null, seed)
+
+  expect(petPowerOf(save.pet)).toBe(9)
+  expect(powerOf(save)).toBe(9)
+  expect(attack.damage).toBe(9 * attack.reels.filter(Boolean).length)
+})
+
+test('finish it counts keepsake and evolved power', () => {
+  const save = defaultSave(AT)
+  save.pet.keepsakes = 2
+  save.pet.evolvedPower = 1
+  save.boss.maxHp = powerOf(save) + 1
+  save.boss.hp = save.boss.maxHp
+  const seed = seedWithReels('finish-keepsake', reels => reels.filter(Boolean).length === 1)
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.moment?.kind).toBe('finish')
+  expect(result?.save.boss.hp).toBe(1)
+})
+
+test('evolve banks power, resets the level track and preserves the run', () => {
+  const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
+  save.pet.species = 'owl'
+  save.pet.level = 15
+  save.pet.xp = 12
+  save.pet.threshold = 80
+  save.pet.power = 35
+  save.pet.keepsakes = 5
+  save.charm = charmWith('precise', 2)
+  save.boss = { ...bossOf(7), hp: 10, retry: true }
+
+  expect(canEvolve(save)).toBe(true)
+
+  const evolved = evolvePet(save, AT + 5)
+
+  expect(evolved.pet.level).toBe(1)
+  expect(evolved.pet.xp).toBe(0)
+  expect(evolved.pet.threshold).toBe(10)
+  expect(evolved.pet.power).toBe(4)
+  expect(evolved.pet.evolutions).toBe(1)
+  expect(evolved.pet.evolvedPower).toBe(35)
+  expect(evolved.pet.keepsakes).toBe(5)
+  expect(evolved.pet.name).toBe('Mochi')
+  expect(evolved.pet.species).toBe('owl')
+  expect(evolved.charm).toEqual(save.charm)
+  expect(evolved.boss).toEqual(save.boss)
+  expect(powerOf(evolved)).toBe(46)
+  expect(evolved.updatedAt).toBe(AT + 5)
+  expect(canEvolve(evolved)).toBe(false)
+  expect(changeSpecies(evolved, 'cat', AT + 6).pet.species).toBe('owl')
+})
+
+test('evolve is blocked before Elder Lv.15 and while a charm is waiting', () => {
+  const low = defaultSave(AT)
+  low.pet.level = 14
+  expect(canEvolve(low)).toBe(false)
+  expect(evolvePet(low, AT + 1)).toBe(low)
+
+  const waiting = defaultSave(AT)
+  waiting.pet.level = 15
+  waiting.pet.threshold = 80
+  waiting.pendingCharm = charmWith('heavy')
+  expect(canEvolve(waiting)).toBe(false)
+  expect(evolvePet(waiting, AT + 1)).toBe(waiting)
+
+  waiting.pendingCharm = null
+  expect(canEvolve(waiting)).toBe(true)
+})
+
+test('each evolve adds another star and banks the new level track', () => {
+  let save = defaultSave(AT)
+  save.pet.level = 15
+  save.pet.threshold = 80
+  save.pet.power = 35
+  save.pet.evolvedPower = 35
+  save.pet.evolutions = 1
+
+  save = evolvePet(save, AT + 1)
+
+  expect(save.pet.evolvedPower).toBe(70)
+  expect(save.pet.evolutions).toBe(2)
+  expect(save.pet.power).toBe(4)
+  expect(powerOf(save)).toBe(74)
+})
+
+test('offline training pays 1 XP per hour away, capped at 8, and leaves the boss alone', () => {
+  expect(offlineXpOf(-1)).toBe(0)
+  expect(offlineXpOf(OFFLINE_MS_PER_XP - 1)).toBe(0)
+  expect(offlineXpOf(OFFLINE_MS_PER_XP)).toBe(1)
+  expect(offlineXpOf(OFFLINE_MS_PER_XP * 4.9)).toBe(4)
+  expect(offlineXpOf(OFFLINE_MS_PER_XP * 100)).toBe(OFFLINE_XP_CAP)
+
+  const save = defaultSave(AT)
+  save.pet.level = 2
+  save.pet.power = 6
+  save.pet.threshold = 15
+
+  const early = trainOffline(save, AT + OFFLINE_MS_PER_XP - 1)
+  expect(early.xp).toBe(0)
+  expect(early.save).toBe(save)
+
+  const short = trainOffline(save, AT + OFFLINE_MS_PER_XP * 4)
+  expect(short.xp).toBe(4)
+  expect(short.hours).toBe(4)
+  expect(short.save.pet.xp).toBe(4)
+  expect(short.save.boss).toEqual(save.boss)
+  expect(short.save.pet.level).toBe(2)
+  expect(short.save.updatedAt).toBe(AT + OFFLINE_MS_PER_XP * 4)
+
+  const capped = trainOffline(save, AT + OFFLINE_MS_PER_XP * 100)
+  expect(capped.xp).toBe(OFFLINE_XP_CAP)
+  expect(capped.save.pet.xp).toBe(OFFLINE_XP_CAP)
+})
+
+test('offline XP can level the pet, change form and greet the owner', () => {
+  const save = defaultSave(AT)
+  save.pet.level = 4
+  save.pet.xp = 24
+  save.pet.threshold = 25
+  save.pet.power = 10
+
+  const gain = trainOffline(save, AT + OFFLINE_MS_PER_XP * 2)
+
+  expect(gain.xp).toBe(2)
+  expect(gain.leveled).toBe(true)
+  expect(gain.formed).toBe(true)
+  expect(gain.stage).toBe('young')
+  expect(gain.save.pet.level).toBe(5)
+  expect(gain.save.pet.xp).toBe(1)
+  expect(gain.save.pet.power).toBe(13)
+  expect(offlineGreetingOf('Mochi', 2, 2, gain.stage)).toBe('Mochi napped 2h: +2 XP · YOUNG form.')
+  expect(offlineGreetingOf('Mochi', 8, 99, null)).toBe('Mochi napped 8h+: +8 XP.')
 })
 
 test('charm XP adds to the work XP', () => {
@@ -458,6 +654,12 @@ test('pet stages and species titles are stable', () => {
   expect(nextStageAt(1)).toBe(5)
   expect(nextStageAt(10)).toBe(15)
   expect(nextStageAt(15)).toBeNull()
+  expect(evolutionMarkOf(0)).toBe('')
+  expect(evolutionMarkOf(1)).toBe('★')
+  expect(evolutionMarkOf(2)).toBe('★2')
+  expect(evolutionMarkOf(2, true)).toBe('*2')
+  expect(petGlyph('fox', 1, 1)).toBe('🦊★')
+  expect(petGlyph('fox', 15, 2)).toBe('✧🦊✧★2')
 
   const save = changeSpecies(defaultSave(AT), 'owl', AT + 1)
   expect(save.pet.species).toBe('owl')
@@ -543,12 +745,62 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.pet.species).toBe('owl')
   expect(restored.pet.name).toBe('Mochi')
   expect(restored.pet.level).toBe(6)
+  expect(restored.pet.evolutions).toBe(0)
+  expect(restored.pet.evolvedPower).toBe(0)
+  expect(restored.pet.keepsakes).toBe(0)
   expect(restored.charm?.style).toBe('precise')
   expect(restored.charm?.ability).toBe('lucky')
   expect(restored.pendingCharm?.name).toBe('Waiting')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)
   expect(restored.boss.maxHp).toBe(30)
+})
+
+test('a save keeps evolve and keepsake progress', () => {
+  const restored = normalizeSave(
+    {
+      schemaVersion: 2,
+      pet: {
+        species: 'cat',
+        name: 'Mochi',
+        level: 2,
+        xp: 3,
+        threshold: 15,
+        power: 6,
+        evolutions: 2,
+        evolvedPower: 70,
+        keepsakes: 9,
+      },
+      charm: null,
+      pendingCharm: null,
+      boss: { depth: 5, hp: 12, maxHp: 48, elite: true },
+      createdAt: 1,
+      updatedAt: 2,
+    },
+    AT,
+  )
+
+  expect(restored.pet.evolutions).toBe(2)
+  expect(restored.pet.evolvedPower).toBe(70)
+  expect(restored.pet.keepsakes).toBe(9)
+})
+
+test('merge prefers the evolved pet and keepsake power over a raw higher level', () => {
+  const evolved = defaultSave(AT)
+  evolved.pet.level = 1
+  evolved.pet.evolutions = 1
+  evolved.pet.evolvedPower = 35
+
+  const old = defaultSave(AT)
+  old.pet.level = 14
+  old.pet.power = 32
+  old.boss.depth = 10
+
+  expect(mergeSaves(old, evolved).pet.evolutions).toBe(1)
+
+  const fused = defaultSave(AT)
+  fused.pet.keepsakes = 4
+  expect(mergeSaves(defaultSave(AT), fused).pet.keepsakes).toBe(4)
 })
 
 test('merge keeps the further pet and a newer pending charm', () => {
@@ -590,6 +842,45 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
   expect(decodePostcard('nope')).toBeNull()
+})
+
+test('a postcard carries evolve and keepsake progress', () => {
+  const save = defaultSave(AT)
+  save.pet.level = 3
+  save.pet.power = 8
+  save.pet.evolutions = 2
+  save.pet.evolvedPower = 70
+  save.pet.keepsakes = 7
+
+  const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+  const code = encodePostcard(card)
+
+  expect(card.ev).toBe(2)
+  expect(card.ep).toBe(70)
+  expect(card.kp).toBe(7)
+  expect(card.pwr).toBe(85)
+  expect(decodePostcard(code)).toEqual(card)
+})
+
+test('the card and footer show evolve stars, banked power and keepsakes', () => {
+  const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
+  save.pet.level = 1
+  save.pet.power = 4
+  save.pet.evolutions = 2
+  save.pet.evolvedPower = 70
+  save.pet.keepsakes = 5
+  save.charm = charmWith('heavy', 2)
+
+  const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+  const footer = footerLine(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+
+  expect(card).toMatch(/PET\s+Mochi the Fox - baby \*2/)
+  expect(card).toMatch(/EVOLVE\s+2 · banked \+70 power/)
+  expect(card).toMatch(/KEEPSAKE\s+\+5 power/)
+  expect(card).toMatch(/POWER\s+81/)
+  expect(footer).toContain('Evolve 2')
+  expect(footer).toContain('P81')
 })
 
 test('the ASCII card and footer name the pet, boss and charm', () => {

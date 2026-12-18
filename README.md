@@ -35,7 +35,9 @@ A band appears above the prompt with your pet, the boss and the last hit. Type
 ```text
 /pets                         open the pet pane
 /pets equip                   equip the waiting charm
+/pets fuse                    fuse the waiting charm into permanent power
 /pets discard                 discard the waiting charm
+/pets evolve                  evolve at Elder Lv.15
 /pets pet cat|fox|owl         choose the pet's look before the first turn
 /pets name Mochi              name the pet (rename anytime)
 /card                          print the pet card
@@ -61,11 +63,11 @@ edits still count as one edit, so the loop rewards meaningful work, not edit spa
 The pet levels automatically:
 
 - **+2 power** per level
-- **+1 extra power** at each evolution (levels 5, 10 and 15)
+- **+1 extra power** and a new form at levels 5, 10 and 15 (Young, Adult, Elder)
 - XP threshold starts at 10 and rises by 5 each level
-- evolves at levels 5, 10 and 15
 
-No level-up menu. No class choice.
+No level-up menu. No class choice. At Elder Lv.15 you can **Evolve** manually
+from the pane or with `/pets evolve`.
 
 Bosses:
 
@@ -83,15 +85,15 @@ Each work turn picks **one** banner, so moments do not stack:
 - **Boss down / elite down** — names the next boss.
 - **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** — names the boss and marks the rematch.
-- **Evolved** — the form change gets its own line.
+- **New form** — Young, Adult or Elder gets its own line.
 - **Triple!** — three hits deal triple damage and draw a gold moment.
 - **Finish it** - one hit is enough to finish the boss.
 - **Rematch** - the first hit against an escaped boss.
 - **Big turn** - a 6 XP turn.
 
-A returning owner gets a `Mochi missed you.` greeting after a long break. A new
+A returning owner gets a nap greeting such as `Mochi napped 4h: +4 XP.` A new
 charm gets a strict **UPGRADE / SIDEGRADE / DOWNGRADE / SAME STATS** verdict with
-only the stat changes that matter.
+only the stat changes that matter, plus `NEW ABILITY` when the ability differs.
 
 ## Pets
 
@@ -110,7 +112,34 @@ Lv.10 adult     ✦✦
 Lv.15 elder     ✧
 ```
 
-There is no collection, retirement, lineage or second pet to raise.
+At **Elder Lv.15**, Evolve is unlocked:
+
+- **Resets** level to 1, XP to 0 and form to Baby.
+- **Banks** the current level power permanently: `Evolved Power += pet power`.
+  The new Lv.1 Baby keeps the base power plus the banked power.
+- **Keeps** boss number, keepsakes, equipped charm, name and species.
+- **Adds** one permanent star (`★`) to the glyph and card.
+
+Evolve never erases a boss you worked for. There is no collection, retirement,
+lineage or second pet to raise.
+
+## Fuse, Evolve and naps
+
+Every drop is a real choice: **Equip** it, or **Fuse** it into permanent pet power.
+Fusing clears the waiting charm and keeps your equipped charm.
+
+| Rarity | Fused power |
+|---|---:|
+| Common | +1 |
+| Rare | +2 |
+| Epic | +3 |
+| Mythic | +5 |
+
+Keepsakes add to every hit, appear in the pane and card, and survive Evolve.
+`/pets discard` still throws a drop away without a bonus.
+
+While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
+It never moves the boss. The greeting on return shows the XP earned.
 
 ## Charms
 
@@ -131,7 +160,8 @@ rarity chance.
 
 Sword, Dagger and Spark are cosmetic hit symbols: they change what you see on a
 hit, not the odds. Every hit deals your **full power**; a miss deals nothing and
-three hits deal triple. The stats - power, work XP and hit chance - are the build.
+three hits deal triple. The ability headlines the charm; power, work XP and hit
+chance are the supporting stats.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
@@ -145,8 +175,8 @@ Gilded Iron Collar of the Tide    mythic  Guard    sword    +3 power, +15% hit c
 ```
 
 The pane frames the equipped charm in its rarity color, shows its ability and
-prints the chance and a one-in-N drops line. Replacing a charm is the main build
-choice; a waiting charm pauses the next battle until you equip or discard it.
+prints the chance and a one-in-N drops line. A waiting charm pauses the next
+battle until you equip, fuse or discard it.
 
 ## Bosses
 

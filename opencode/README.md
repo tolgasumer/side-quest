@@ -10,19 +10,25 @@ the Claude Code plugin.
 - Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
-  new form at evolutions 5, 10 and 15.
+  new form at levels 5, 10 and 15.
 - Rolls three times each work turn. Each hit deals full power; a miss deals
   nothing and a triple deals triple.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
 - A boss escapes after 8 rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one procedural charm with an accessory ability, a cosmetic hit symbol, rarity, stats and stored chance.
-- Keeps one charm slot. Equip or discard the waiting charm.
+- Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
+  permanent power: common +1, rare +2, epic +3, mythic +5.
+- Unlocks manual Evolve at Elder Lv.15. It resets level, XP and form, banks the
+  current level power permanently, adds a star, and keeps boss depth, keepsakes,
+  charm, name and species.
+- Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
+  progress.
 - Shows one priority moment per turn: boss down, elite down, mythic, escape,
-  evolve, triple, finish it, rematch or big turn.
+  new form, triple, finish it, rematch or big turn.
 - Compares a drop to the equipped charm with an upgrade, sidegrade or downgrade
-  verdict.
-- Greets a returning owner after a long break.
+  verdict, and a new-ability verdict when the ability differs.
+- Greets a returning owner with the nap reward after a long break.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
@@ -56,7 +62,9 @@ Then use:
 ```text
 /pets
 /pets equip
+/pets fuse
 /pets discard
+/pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
 /card
@@ -64,10 +72,11 @@ Then use:
 /card --link
 ```
 
-`/pets` opens the pane. `/pets equip` and `/pets discard` resolve the waiting
-charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
-one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
-copies the static share card URL when the Pages site is public.
+`/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` resolve
+the waiting charm. `/pets evolve` unlocks at Elder Lv.15. `/pets pet` changes
+the cosmetic pet look. `/card --footer` copies the one-line footer in the
+Desktop GUI and shows it in a TUI toast. `/card --link` copies the static share
+card URL when the Pages site is public.
 
 ## Charm abilities
 
@@ -85,11 +94,33 @@ Each accessory carries one ability:
 | Bandana | Wild: the first reel is always a hit |
 
 Sword, Dagger and Spark are cosmetic hit symbols. Every hit deals your full
-power; a miss deals nothing and three hits deal triple. The charm's power, work
-XP and hit chance are the stats.
+power; a miss deals nothing and three hits deal triple. The ability headlines
+the charm; power, work XP and hit chance are the supporting stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.
+
+## Fuse, Evolve and naps
+
+| Rarity | Fuse power |
+|---|---:|
+| Common | +1 |
+| Rare | +2 |
+| Epic | +3 |
+| Mythic | +5 |
+
+Fusing absorbs the waiting charm into permanent pet power. The equipped charm
+stays put, and the keepsakes add to every hit and survive Evolve.
+
+At **Elder Lv.15** the pane shows an Evolve button (or use `/pets evolve`):
+
+- Resets level to 1, XP to 0 and form to Baby.
+- Banks the current level power: `Evolved Power += pet power`.
+- Keeps boss depth, keepsakes, equipped charm, name and species.
+- Adds one permanent star to the glyph and card.
+
+Away from the game, the pet naps for **1 XP per full hour**, capped at **8 XP**.
+The return greeting shows the reward. Naps never advance or damage the boss.
 
 ## Scope
 

@@ -13,6 +13,12 @@ export type PetPostcard = {
   nm?: string
   lvl: number
   pwr: number
+  /** Completed Evolve resets. */
+  ev?: number
+  /** Permanent power banked from earlier level tracks. */
+  ep?: number
+  /** Permanent power fused from charms. */
+  kp?: number
   boss: number
   bn?: string
   bg?: string
@@ -145,6 +151,9 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
     sp: save.pet.species,
     lvl: save.pet.level,
     pwr: powerOf(save),
+    ...(save.pet.evolutions > 0 ? { ev: save.pet.evolutions } : {}),
+    ...(save.pet.evolvedPower > 0 ? { ep: save.pet.evolvedPower } : {}),
+    ...(save.pet.keepsakes > 0 ? { kp: save.pet.keepsakes } : {}),
     boss: save.boss.depth,
     bn: save.boss.name,
     bg: bossGlyph(save.boss.name),
@@ -228,6 +237,9 @@ export function decodePostcard(code: string): PetPostcard | null {
     ...(cleanText(record.nm, 20) === '' ? {} : { nm: cleanText(record.nm, 20) }),
     lvl: whole(record.lvl, 1),
     pwr: whole(record.pwr, 0),
+    ...(whole(record.ev, 0) > 0 ? { ev: whole(record.ev, 0) } : {}),
+    ...(whole(record.ep, 0) > 0 ? { ep: whole(record.ep, 0) } : {}),
+    ...(whole(record.kp, 0) > 0 ? { kp: whole(record.kp, 0) } : {}),
     boss: whole(record.boss, 1),
     ...(cleanText(record.bn, 40) === '' ? {} : { bn: cleanText(record.bn, 40) }),
     ...(cleanText(record.bg, 8) === '' ? {} : { bg: cleanText(record.bg, 8) }),

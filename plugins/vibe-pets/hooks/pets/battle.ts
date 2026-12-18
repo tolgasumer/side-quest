@@ -1,4 +1,5 @@
 import { activeLuck, activePower } from './loot'
+import { petPowerOf } from './pet'
 import { isTriple } from './reels'
 import { rollOf } from './rng'
 import type { Charm, Pet, Strike } from './types'
@@ -56,7 +57,7 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
   }
 
   return {
-    damage: (pet.power + activePower(charm)) * multiplier,
+    damage: (petPowerOf(pet) + activePower(charm)) * multiplier,
     reels,
     style: charm?.style ?? null,
     note,

@@ -5,7 +5,7 @@ import { strikeOf } from '../hooks/pets/battle'
 import { bossOf } from '../hooks/pets/boss'
 import { isTriple } from '../hooks/pets/reels'
 import { defaultSave } from '../hooks/pets/save'
-import { charmOf } from '../hooks/pets/loot'
+import { FUSE_POWER, charmOf } from '../hooks/pets/loot'
 import type { PetSave } from '../hooks/pets/types'
 
 type Held = { value: unknown; version: number }
@@ -203,6 +203,49 @@ test('the name command names the pet and is saved', async ($, on) => {
   expect(saveOf(world).pet.name).toBe('Mochi')
 })
 
+test('the fuse command turns a waiting charm into keepsake power and is saved', async ($, on) => {
+  const save = defaultSave(AT)
+  const pending = charmOf('fuse-hook:charm')
+  save.pendingCharm = pending
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.command.run({ command: 'pets', args: 'fuse', ...RUN })
+  await $.turn.complete(turnEnd('flush'))
+
+  const next = saveOf(world)
+
+  expect(next.pendingCharm).toBeNull()
+  expect(next.pet.keepsakes).toBe(FUSE_POWER[pending.rarity])
+  expect(next.charm).toBeNull()
+})
+
+test('the evolve command banks power and resets the level track', async ($, on) => {
+  const save = defaultSave(AT)
+  save.pet.level = 15
+  save.pet.threshold = 80
+  save.pet.power = 35
+  save.pet.keepsakes = 2
+  save.boss = bossOf(6)
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.command.run({ command: 'pets', args: 'evolve', ...RUN })
+  await $.turn.complete(turnEnd('flush'))
+
+  const next = saveOf(world)
+
+  expect(next.pet.level).toBe(1)
+  expect(next.pet.xp).toBe(0)
+  expect(next.pet.power).toBe(4)
+  expect(next.pet.evolutions).toBe(1)
+  expect(next.pet.evolvedPower).toBe(35)
+  expect(next.pet.keepsakes).toBe(2)
+  expect(next.boss.depth).toBe(6)
+})
+
 test('the band and pane carry the boss face, stage aura and charm trophy', async ($, on) => {
   const save = defaultSave(AT)
   save.pet.name = 'Mochi'
@@ -224,7 +267,7 @@ test('the band and pane carry the boss face, stage aura and charm trophy', async
 
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await pane.find({ type: 'Text', text: /Next evolution at Lv\.15/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Evolve 0 · next form Lv\.15/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: new RegExp(save.charm.name) })).toBeDefined()
 
   await pane.unmount()
@@ -254,7 +297,7 @@ test('a triple draws the celebration line', async ($, on) => {
   await band.unmount()
 })
 
-test('a returning save draws the greeting', async ($, on) => {
+test('a returning save draws the offline nap greeting and is saved', async ($, on) => {
   const save = defaultSave(AT)
   save.pet.level = 4
   const world = newWorld(save)
@@ -264,7 +307,8 @@ test('a returning save draws the greeting', async ($, on) => {
 
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await band.find({ type: 'Text', text: /Fox missed you/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /Fox napped/ })).toBeDefined()
+  expect(saveOf(world).pet.xp).toBe(8)
 
   await band.unmount()
 })

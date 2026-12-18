@@ -17,7 +17,9 @@ import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
   equip(input: Record<string, never>): Promise<unknown>
+  fuse(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
+  evolve(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
@@ -181,6 +183,9 @@ function PetBand(props: { state: PetState | null }) {
           <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '9px' }}>
             <strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>
             <span style={{ opacity: .7 }}>{`Lv.${state().pet.level} · power ${state().pet.power}`}</span>
+            <Show when={state().pet.evolutions > 0}>
+              <span style={{ color: '#ffd66b' }}>{`Evolve ${state().pet.evolutions}`}</span>
+            </Show>
             <span style={{ opacity: .85 }}>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</span>
             <span style={{ opacity: .3 }}>·</span>
             <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
@@ -215,7 +220,9 @@ function PetBand(props: { state: PetState | null }) {
 function PetPanel(props: {
   state: PetState | null
   onEquip: () => void
+  onFuse: () => void
   onDiscard: () => void
+  onEvolve: () => void
 }) {
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', gap: '6px', 'min-width': 0 }}>
@@ -237,9 +244,27 @@ function PetPanel(props: {
             <div style={{ opacity: .72, 'font-size': '12px' }}>
               {`Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}
             </div>
+            <Show when={state().pet.evolvedPower > 0 || state().pet.keepsakes > 0}>
+              <div style={{ color: '#ffd66b', 'font-size': '11px' }}>
+                {[
+                  state().pet.evolvedPower > 0 ? `Evolved +${state().pet.evolvedPower}` : '',
+                  state().pet.keepsakes > 0 ? `Keepsakes +${state().pet.keepsakes}` : '',
+                ].filter(Boolean).join(' · ')}
+              </div>
+            </Show>
             <div style={{ color: '#756a84', 'font-size': '11px' }}>
-              {nextStageAt(state().pet.level) === null ? 'Final form' : `Next evolution at Lv.${nextStageAt(state().pet.level)}`}
+              {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null ? 'final form' : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
             </div>
+            <Show when={state().pet.canEvolve}>
+              <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'flex-wrap': 'wrap' }}>
+                <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={props.onEvolve}>
+                  {`Evolve · Star ${state().pet.evolutions + 1}`}
+                </button>
+                <span style={{ color: '#756a84', 'font-size': '10px' }}>
+                  Banks this power, resets level and form; keeps boss, charm and keepsakes.
+                </span>
+              </div>
+            </Show>
             <div style={{ border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
               <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
                 <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
@@ -281,15 +306,17 @@ function PetPanel(props: {
                   <div style={{ color: rarityTone(drop().rarity).color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>New charm</div>
                   <div style={{ color: verdictFg(drop(), state().charm), 'font-size': '11px', 'font-weight': 700 }}>{charmVerdictText(drop(), state().charm)}</div>
                   <CharmCard charm={drop()} />
+                  <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>{`Fuse for +${drop().fuse} permanent power`}</div>
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '2px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
+                    <button type="button" style={buttonStyle()} onClick={props.onFuse}>{`Fuse +${drop().fuse}`}</button>
                     <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
                   </div>
                 </div>
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic. Fuse drops for permanent power; Evolve at Elder Lv.15 banks power and resets the level track, not the boss. A nap earns 1 XP per hour away, up to 8. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}
@@ -334,12 +361,44 @@ export default Plugin.define({
       }
     }
 
+    const fuse = async (): Promise<void> => {
+      try {
+        await pets.fuse({})
+        await refresh()
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not fuse the charm', variant: 'error' })
+      }
+    }
+
     const discard = async (): Promise<void> => {
       try {
         await pets.discard({})
         await refresh()
       } catch {
         ctx.toast.show({ title: 'Vibe Pets', description: 'Could not discard the charm', variant: 'error' })
+      }
+    }
+
+    const evolve = async (): Promise<void> => {
+      const current = state()
+
+      if (current !== null && !current.pet.canEvolve) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Evolve unlocks at Elder Lv.15', variant: 'default' })
+
+        return
+      }
+
+      try {
+        await pets.evolve({})
+        await refresh()
+        const next = state()
+        ctx.toast.show({
+          title: 'Vibe Pets',
+          description: next === null ? 'Evolved' : `Evolved · Star ${next.pet.evolutions}`,
+          variant: 'success',
+        })
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not evolve the pet', variant: 'error' })
       }
     }
 
@@ -418,8 +477,14 @@ export default Plugin.define({
           onEquip={() => {
             void equip()
           }}
+          onFuse={() => {
+            void fuse()
+          }}
           onDiscard={() => {
             void discard()
+          }}
+          onEvolve={() => {
+            void evolve()
           }}
         />
       ),
@@ -441,8 +506,18 @@ export default Plugin.define({
           return
         }
 
+        if (verb === 'fuse') {
+          void fuse()
+          return
+        }
+
         if (verb === 'discard') {
           void discard()
+          return
+        }
+
+        if (verb === 'evolve') {
+          void evolve()
           return
         }
 

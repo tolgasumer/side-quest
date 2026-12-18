@@ -24,7 +24,9 @@ type PanelInput = {
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
   equip(input: Record<string, never>): Promise<unknown>
+  fuse(input: Record<string, never>): Promise<unknown>
   discard(input: Record<string, never>): Promise<unknown>
+  evolve(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
@@ -142,14 +144,14 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${abilityOf(drop().ability).name} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${abilityOf(drop().ability).name} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)} · FUSE +${drop().fuse}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
-              <text fg="#ffd66b">Charm ready · /pets equip or discard</text>
+              <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
             </Show>
             <text fg={stageFg(state().pet.stage)}>
-              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
+              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}${state().pet.evolutions > 0 ? ` · Evolve ${state().pet.evolutions}` : ''} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
             </text>
           </>
         )}
@@ -175,10 +177,18 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}`}
               </text>
               <text>{`${barOfState(state())} ${state().pet.xp}/${state().pet.threshold} XP`}</text>
-              <text fg="#a89bb8">
-                {nextStageAt(state().pet.level) === null
-                  ? 'Final form'
-                  : `Next evolution at Lv.${nextStageAt(state().pet.level)}`}
+              <Show when={state().pet.evolvedPower > 0 || state().pet.keepsakes > 0}>
+                <text fg="#ffd66b">
+                  {[
+                    state().pet.evolvedPower > 0 ? `Evolved +${state().pet.evolvedPower}` : '',
+                    state().pet.keepsakes > 0 ? `Keepsakes +${state().pet.keepsakes}` : '',
+                  ].filter(Boolean).join(' · ')}
+                </text>
+              </Show>
+              <text fg={state().pet.canEvolve ? '#ffd66b' : '#a89bb8'}>
+                {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null
+                  ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'final form')
+                  : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
               <text fg={state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
               <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
@@ -207,12 +217,14 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                     <text fg={rarityFg(drop().rarity)}>
                       {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
                     </text>
-                    <text>/pets equip or /pets discard</text>
+                    <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
+                    <text>/pets equip, /pets fuse or /pets discard</text>
                   </box>
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
               <text>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</text>
+              <text>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}
@@ -253,12 +265,43 @@ export default Plugin.define({
       }
     }
 
+    const fuse = async (): Promise<void> => {
+      try {
+        await pets.fuse({})
+        await refresh()
+      } catch {
+        context.ui.toast.show({ message: 'Could not fuse the charm.', variant: 'error' })
+      }
+    }
+
     const discard = async (): Promise<void> => {
       try {
         await pets.discard({})
         await refresh()
       } catch {
         context.ui.toast.show({ message: 'Could not discard the charm.', variant: 'error' })
+      }
+    }
+
+    const evolve = async (): Promise<void> => {
+      const current = state()
+
+      if (current !== null && !current.pet.canEvolve) {
+        context.ui.toast.show({ message: 'Evolve unlocks at Elder Lv.15.', variant: 'info' })
+
+        return
+      }
+
+      try {
+        await pets.evolve({})
+        await refresh()
+        const next = state()
+        context.ui.toast.show({
+          message: next === null ? 'Evolved.' : `Evolved · Star ${next.pet.evolutions}.`,
+          variant: 'info',
+        })
+      } catch {
+        context.ui.toast.show({ message: 'Could not evolve the pet.', variant: 'error' })
       }
     }
 
@@ -332,8 +375,20 @@ export default Plugin.define({
               return
             }
 
+            if (verb === 'fuse') {
+              void fuse()
+
+              return
+            }
+
             if (verb === 'discard') {
               void discard()
+
+              return
+            }
+
+            if (verb === 'evolve') {
+              void evolve()
 
               return
             }

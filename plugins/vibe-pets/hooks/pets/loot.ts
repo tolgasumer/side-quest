@@ -208,6 +208,22 @@ export function activeLuck(charm: Charm | null): number {
   return charm?.luck ?? 0
 }
 
+/** Permanent pet power gained by fusing a duplicate or unwanted charm. */
+export const FUSE_POWER: Record<Rarity, number> = {
+  common: 1,
+  rare: 2,
+  epic: 3,
+  mythic: 5,
+}
+
+export function fusePowerOf(rarity: Rarity): number {
+  return FUSE_POWER[rarity] ?? FUSE_POWER.common
+}
+
+export function fuseTextOf(rarity: Rarity): string {
+  return `FUSE +${fusePowerOf(rarity)} power`
+}
+
 /** A readable label for the rarity. */
 export function rarityLabel(rarity: Rarity): string {
   return RARITIES.includes(rarity) ? rarity : 'common'

@@ -10,6 +10,7 @@ import {
   START_XP,
   THRESHOLD_STEP,
   cleanPetName,
+  petPowerOf,
   speciesOf,
 } from './pet'
 import type { Boss, Charm, PetSave, Pet, Rarity } from './types'
@@ -69,6 +70,9 @@ function petOf(raw: unknown): Pet {
     xp: whole(source.xp, START_XP, 0, 1_000_000),
     threshold,
     power: whole(source.power, START_POWER + (level - 1) * LEVEL_POWER, 1, 1_000_000),
+    evolutions: whole(source.evolutions, 0, 0, 100_000),
+    evolvedPower: whole(source.evolvedPower, 0, 0, 1_000_000),
+    keepsakes: whole(source.keepsakes, 0, 0, 1_000_000),
   }
 }
 
@@ -99,6 +103,9 @@ export function defaultSave(now: number): PetSave {
       xp: START_XP,
       threshold: START_THRESHOLD,
       power: START_POWER,
+      evolutions: 0,
+      evolvedPower: 0,
+      keepsakes: 0,
     },
     charm: null,
     pendingCharm: null,
@@ -127,8 +134,27 @@ export function normalizeSave(raw: unknown, now: number): PetSave {
   }
 }
 
-function progressOf(save: PetSave): number {
-  return save.pet.level * 1_000_000 + save.pet.xp
+function progressOf(save: PetSave): readonly number[] {
+  return [
+    save.pet.evolutions,
+    petPowerOf(save.pet),
+    save.boss.depth,
+    save.pet.level,
+    save.pet.xp,
+  ]
+}
+
+function isFurther(left: PetSave, right: PetSave): boolean {
+  const a = progressOf(left)
+  const b = progressOf(right)
+
+  for (let index = 0; index < a.length; index += 1) {
+    const gap = (a[index] ?? 0) - (b[index] ?? 0)
+
+    if (gap !== 0) return gap > 0
+  }
+
+  return false
 }
 
 /**
@@ -136,7 +162,7 @@ function progressOf(save: PetSave): number {
  * charm only survives when it is newer than the winning save.
  */
 export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
-  const winner = progressOf(remote) > progressOf(local) ? remote : local
+  const winner = isFurther(remote, local) ? remote : local
   const other = winner === remote ? local : remote
   const newerPending = other.updatedAt > winner.updatedAt
 

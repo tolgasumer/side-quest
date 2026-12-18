@@ -5,7 +5,21 @@ import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const tokens = { command: {}, pill: {}, panel: {} }
 const state = {
-  pet: { species: 'fox', name: '', stage: 'baby', glyph: '🦊', level: 3, power: 12, xp: 4, threshold: 10, canChangeSpecies: true },
+  pet: {
+    species: 'fox',
+    name: '',
+    stage: 'baby',
+    glyph: '🦊',
+    level: 3,
+    power: 12,
+    xp: 4,
+    threshold: 10,
+    evolutions: 0,
+    evolvedPower: 0,
+    keepsakes: 0,
+    canEvolve: false,
+    canChangeSpecies: true,
+  },
   boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
   charm: null,
   drop: null,
@@ -46,8 +60,26 @@ const ctx = {
 
         return undefined
       },
-      equip: async () => undefined,
-      discard: async () => undefined,
+      equip: async () => {
+        calls.push({ method: 'equip' })
+
+        return undefined
+      },
+      fuse: async () => {
+        calls.push({ method: 'fuse' })
+
+        return undefined
+      },
+      discard: async () => {
+        calls.push({ method: 'discard' })
+
+        return undefined
+      },
+      evolve: async () => {
+        calls.push({ method: 'evolve' })
+
+        return undefined
+      },
       card: async () => {
         calls.push({ method: 'card' })
 
@@ -152,6 +184,23 @@ pets.run('name Mochi')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'name' && call.input.name === 'Mochi'))
+
+pets.run('fuse')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'fuse'))
+
+pets.run('discard')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'discard'))
+
+state.pet.canEvolve = true
+state.pet.evolutions = 1
+pets.run('evolve')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'evolve'))
 
 card.run('')
 await new Promise(resolve => setImmediate(resolve))

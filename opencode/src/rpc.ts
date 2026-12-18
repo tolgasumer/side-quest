@@ -11,7 +11,9 @@ export const VibePetsRpc = Rpc.define({
   methods: {
     getState: { input: empty, output: object },
     equip: { input: empty, output: empty },
+    fuse: { input: empty, output: empty },
     discard: { input: empty, output: empty },
+    evolve: { input: empty, output: empty },
     pet: {
       input: {
         type: 'object',
@@ -47,6 +49,8 @@ export type CharmView = {
   luck: number
   dropChance: number
   effect: string
+  /** Permanent power gained if this charm is fused. */
+  fuse: number
 }
 
 export type StrikeView = {
@@ -72,6 +76,10 @@ export type PetView = {
   power: number
   xp: number
   threshold: number
+  evolutions: number
+  evolvedPower: number
+  keepsakes: number
+  canEvolve: boolean
   canChangeSpecies: boolean
 }
 

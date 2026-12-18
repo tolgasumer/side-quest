@@ -2,7 +2,7 @@ import { abilityOf } from './abilities'
 import { bossGlyph } from './boss'
 import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { powerOf } from './engine'
-import { PET_STAGE, petNameOf, petTitleOf, stageOf } from './pet'
+import { PET_STAGE, evolutionMarkOf, petNameOf, petTitleOf, stageOf } from './pet'
 import { CARD_WIDTH } from './constants'
 import { barOf, commaOf, fit } from './text'
 import type { Charm, PetSave } from './types'
@@ -95,10 +95,18 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   if (repoName !== '') rows.push(lineOf(`${labelOf('Project')}  ${repoName}`, width))
 
   const aura = PET_STAGE[stageOf(pet.level)].aura
+  const stars = evolutionMarkOf(pet.evolutions, true)
+  const marks = `${aura}${stars}`
   const bossLine = `${commaOf(save.boss.depth)}${save.boss.elite ? ' elite' : ''} · ${bossGlyph(save.boss.name, true)} ${asciiOf(save.boss.name)}`
 
-  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${aura === '' ? '' : ` ${aura}`}`, width))
+  rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${marks === '' ? '' : ` ${marks}`}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))
+  if (pet.evolutions > 0) {
+    rows.push(lineOf(`${labelOf('Evolve')}  ${commaOf(pet.evolutions)} · banked +${commaOf(pet.evolvedPower)} power`, width))
+  }
+  if (pet.keepsakes > 0) {
+    rows.push(lineOf(`${labelOf('Keepsake')}  +${commaOf(pet.keepsakes)} power`, width))
+  }
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
   rows.push(lineOf(`${labelOf('Boss')}  ${bossLine}`, width))
   rows.push(...charmLines(save.charm, width))
@@ -118,6 +126,7 @@ export function footerLine(save: PetSave, options: Options, repo: string | null 
     ...(repo === null || repo.trim() === '' ? [] : [asciiOf(repo.trim())]),
     `Boss ${save.boss.depth}`,
     `${pet.xp}/${pet.threshold} XP`,
+    ...(pet.evolutions > 0 ? [`Evolve ${pet.evolutions}`] : []),
   ]
 
   return pieces.join(' | ')

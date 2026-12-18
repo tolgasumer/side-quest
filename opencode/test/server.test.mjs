@@ -144,7 +144,142 @@ await mkdir(project, { recursive: true })
   const game = await makeGame(shared)
   const state = await game.handlers.getState({})
 
-  assert.equal(state.greeting, 'Mochi missed you.')
+  assert.equal(state.greeting, 'Mochi napped 8h+: +8 XP.')
+  assert.equal(state.pet.xp, 8)
+  assert.equal(state.boss.hp, 24)
+
+  await game.cleanup()
+}
+
+// Offline training is capped, runs once and never moves the boss.
+{
+  const shared = new Map()
+  const half = 60 * 60 * 1000
+  const before = Date.now() - 20 * half
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
+      charm: null,
+      pendingCharm: null,
+      boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 2, retry: false },
+      createdAt: 1,
+      updatedAt: before,
+    },
+  })
+
+  const first = await makeGame(shared)
+  const afterNap = await first.handlers.getState({})
+
+  assert.equal(afterNap.greeting, 'Fox napped 8h+: +8 XP.')
+  assert.equal(afterNap.pet.xp, 8)
+  assert.equal(afterNap.boss.hp, 20)
+  assert.equal(afterNap.boss.hits, 2)
+
+  await first.cleanup()
+
+  const second = await makeGame(shared)
+  const again = await second.handlers.getState({})
+
+  assert.equal(again.pet.xp, 8)
+  assert.equal(again.greeting, null)
+
+  await second.cleanup()
+}
+
+// Fuse turns the waiting charm into permanent power without changing the slot.
+{
+  const shared = new Map()
+  const charm = {
+    id: 'fuse-me',
+    name: 'Waiting Bell',
+    style: 'heavy',
+    ability: 'jingle',
+    rarity: 'rare',
+    power: 2,
+    xp: 0,
+    luck: 0.1,
+    dropChance: 0.25,
+  }
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4, evolutions: 0, evolvedPower: 0, keepsakes: 0 },
+      charm: null,
+      pendingCharm: charm,
+      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: Date.now(),
+    },
+  })
+
+  const game = await makeGame(shared)
+  const before = await game.handlers.getState({})
+
+  assert.equal(before.drop?.fuse, 2)
+
+  await game.handlers.fuse({})
+
+  const after = await game.handlers.getState({})
+
+  assert.equal(after.drop, null)
+  assert.equal(after.charm, null)
+  assert.equal(after.pet.keepsakes, 2)
+  assert.equal(after.pet.power, 6)
+
+  await game.cleanup()
+}
+
+// Evolve banks the level track, keeps the boss and resets the pet to Lv.1.
+{
+  const shared = new Map()
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: {
+        species: 'fox',
+        name: 'Mochi',
+        level: 15,
+        xp: 0,
+        threshold: 80,
+        power: 35,
+        evolutions: 0,
+        evolvedPower: 0,
+        keepsakes: 5,
+      },
+      charm: null,
+      pendingCharm: null,
+      boss: { name: 'The Thunder Cat', depth: 6, hp: 54, maxHp: 54, elite: false, hits: 3, retry: false },
+      createdAt: 1,
+      updatedAt: Date.now(),
+    },
+  })
+
+  const game = await makeGame(shared)
+  const before = await game.handlers.getState({})
+
+  assert.equal(before.pet.canEvolve, true)
+  assert.equal(before.pet.evolutions, 0)
+
+  await game.handlers.evolve({})
+
+  const after = await game.handlers.getState({})
+
+  assert.equal(after.pet.level, 1)
+  assert.equal(after.pet.xp, 0)
+  assert.equal(after.pet.power, 44)
+  assert.equal(after.pet.evolutions, 1)
+  assert.equal(after.pet.evolvedPower, 35)
+  assert.equal(after.pet.keepsakes, 5)
+  assert.equal(after.pet.canEvolve, false)
+  assert.equal(after.boss.depth, 6)
+  assert.equal(after.boss.hp, 54)
 
   await game.cleanup()
 }

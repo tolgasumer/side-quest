@@ -136,24 +136,26 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels and evolves. The boss has a visible HP bar. A defeated boss drops a procedural charm with one cosmetic hit symbol. No classes, no pet collection, no retirement, no second currency.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a procedural charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. No classes, no pet collection, no retirement, no second currency.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
       <div class="card">
         <div class="tag">The promise</div>
         <h3 style="font-size:22px;margin:6px 0 8px">Work is the clock. The charm is the build.</h3>
-        <p>Every meaningful work turn earns XP and hits the boss. Level-ups are automatic. The only build choice is the charm in the slot.</p>
+        <p>Every meaningful work turn earns XP and hits the boss. Level-ups are automatic. Choose the charm in the slot; unwanted drops become permanent keepsakes.</p>
         <div class="tri" style="margin-top:16px">edit 1 · failed test 1 · passing test 2 · commit 3 · big delete 3 · cap 6</div>
       </div>
 
       <div class="sample-card">
         <div class="sample-top">
-          <div class="sample-sigil adult">🦊</div>
-          <div><h2>Mochi the Fox · Lv.10</h2><div class="sample-sub"><span class="sample-stage">adult ✦✦</span> 🐇 The Dust Bunny · boss 6</div></div>
+          <div class="sample-sigil baby">🦊★</div>
+          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> 🐇 The Dust Bunny · boss 6</div></div>
         </div>
-        <div class="sample-power"><b>18</b><span>Power</span></div>
+        <div class="sample-power"><b>48</b><span>Power</span></div>
         <div class="sample-rows">
+          <div class="sample-row"><span>Evolve</span><span>1 · +35 banked</span></div>
+          <div class="sample-row"><span>Keepsakes</span><span>+4 power</span></div>
           <div class="sample-row"><span>Boss</span><span>🐇 The Dust Bunny · 6</span></div>
           <div class="sample-row"><span>Owner</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
@@ -173,7 +175,7 @@
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
       <div class="card"><div class="tag">Strike</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal triple. A triple gets a gold TRIPLE! moment.</p></div>
-      <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each evolution. Thresholds start at 10 and rise by 5. Evolutions at levels 5, 10 and 15.</p></div>
+      <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. Thresholds start at 10 and rise by 5. Forms change at levels 5, 10 and 15.</p></div>
     </div>
   </section>
 
@@ -182,9 +184,13 @@
     <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; then it is the pet's identity. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. The species is cosmetic.</p>
     <div class="classes">
       <div class="class-card"><div class="name">Baby</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
-      <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first evolution.</p></div>
-      <div class="class-card"><div class="name">Adult</div><div class="stat">Lv.10–14</div><p>The second evolution.</p></div>
-      <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>The long-run form.</p></div>
+      <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first new form.</p></div>
+      <div class="class-card"><div class="name">Adult</div><div class="stat">Lv.10–14</div><p>The second new form.</p></div>
+      <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>Evolve unlocks here at Lv.15.</p></div>
+    </div>
+    <div class="grid grid-2" style="margin-top:14px">
+      <div class="card"><h3>Evolve at Lv.15</h3><p>Evolve from the pane or with <code>/pets evolve</code>. Resets level to 1, XP to 0 and form to Baby; banks the current level power permanently; adds a star. Boss depth, keepsakes, charm, name and species persist.</p></div>
+      <div class="card"><h3>Naps while away</h3><p>1 XP per full hour away, capped at 8 XP. The return greeting shows the reward. No boss progress.</p></div>
     </div>
   </section>
 
@@ -211,17 +217,18 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
     <ul class="plain-list">
       <li><b>Boss down</b> — names the next boss; elite and mythic get their own line.</li>
+      <li><b>New form</b> — Young, Adult or Elder gets its own line.</li>
       <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
       <li><b>Rematch</b> — the first hit after an escape.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
-      <li><b>Upgrade verdict</b> — compare the drop to the equipped charm.</li>
-      <li><b>Welcome back</b> — a greeting after a long break.</li>
+      <li><b>Upgrade verdict</b> — compare the drop, plus NEW ABILITY when it differs.</li>
+      <li><b>Welcome back</b> — a nap greeting with capped offline XP.</li>
     </ul>
   </section>
 
   <section id="charms">
     <h2>Charms carry abilities</h2>
-    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are cosmetic hit symbols; every hit still deals your full power. One charm slot is the build.</p>
+    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are cosmetic hit symbols; every hit still deals your full power. One charm slot; fusing unwanted drops makes every drop advance the pet.</p>
     <ul class="plain-list">
       <li><b>Collar · Guard</b> — a miss doesn't advance the escape counter.</li>
       <li><b>Bell · Jingle</b> — triples deal 4×.</li>
@@ -237,7 +244,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
       <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · Guard · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>One slot</h3><p>Equip or discard. The equipped charm is framed in its rarity color; a waiting charm pauses the next battle until resolved.</p></div>
+      <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing absorbs it for permanent power: common +1, rare +2, epic +3, mythic +5. Keepsakes add to every hit and survive Evolve.</p></div>
       <div class="card"><h3>Rarity</h3><p>The pane and card show the rarity chance and a one-in-N drops line. A normal mythic is 0.007% of drops, or 1 in 14,286.</p></div>
     </div>
   </section>
@@ -247,7 +254,9 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     <div class="commands">
       <pre>/pets
 /pets equip
+/pets fuse
 /pets discard
+/pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
 /card

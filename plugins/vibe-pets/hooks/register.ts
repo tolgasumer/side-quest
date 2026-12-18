@@ -3,9 +3,20 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
-import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet } from './pets/engine'
-import { canChangeSpecies, cleanPetName, speciesOf } from './pets/pet'
-import { greetingOf } from './pets/moments'
+import {
+  applyTurn,
+  canEvolve,
+  changeSpecies,
+  discardCharm,
+  equipCharm,
+  evolvePet,
+  fuseCharm,
+  namePet,
+  trainOffline,
+} from './pets/engine'
+import { fusePowerOf } from './pets/loot'
+import { canChangeSpecies, cleanPetName, petNameOf, speciesOf } from './pets/pet'
+import { greetingOf, offlineGreetingOf } from './pets/moments'
 import { encodePostcard, postcardOf, shareUrlOf } from './pets/postcard'
 import { defaultSave, isFutureSave, mergeSaves, normalizeSave } from './pets/save'
 import { optionsOf, type Options } from './pets/settings'
@@ -220,9 +231,28 @@ export function register(on: On, raw: PluginOptions): void {
     }
 
     isFutureBlocked = false
-    save = normalizeSave(read.value, nowMs())
-    greeting = greetingOf(save, nowMs())
-    isDirty = false
+    const now = nowMs()
+    const loaded = normalizeSave(read.value, now)
+    const baseGreeting = greetingOf(loaded, now)
+    const offline = trainOffline(loaded, now)
+    save = offline.save
+    greeting = offline.xp > 0
+      ? offlineGreetingOf(petNameOf(save.pet), offline.xp, offline.hours, offline.stage)
+      : baseGreeting
+    isDirty = offline.xp > 0
+  }
+
+  function catchUpOffline(current: PetSave): PetSave {
+    const offline = trainOffline(current, nowMs())
+
+    if (offline.xp === 0) return current
+
+    save = offline.save
+    greeting = offlineGreetingOf(petNameOf(save.pet), offline.xp, offline.hours, offline.stage)
+    isDirty = true
+    draw()
+
+    return save
   }
 
   async function openPane(isFocused: boolean): Promise<void> {
@@ -274,7 +304,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets pane',
-          argumentHint: '[equip|discard|pet|name]',
+          argumentHint: '[equip|fuse|discard|evolve|pet|name]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -289,6 +319,7 @@ export function register(on: On, raw: PluginOptions): void {
     ])
 
     await load()
+    if (isDirty) await flush().catch(() => undefined)
 
     return next(e)
   })
@@ -308,6 +339,7 @@ export function register(on: On, raw: PluginOptions): void {
     }
 
     await load().catch(() => undefined)
+    if (isDirty) await flush().catch(() => undefined)
     draw()
 
     return next(e)
@@ -358,7 +390,7 @@ export function register(on: On, raw: PluginOptions): void {
   on('turn.complete', async ($, e, next) => {
     const result = await next(e)
 
-    const current = ensureSave()
+    const current = catchUpOffline(ensureSave())
     const seed = textOf(rawOf(e).turnId) || turnActions.at(-1)?.seed || 'turn'
 
     if (current.pendingCharm === null && turnActions.length > 0) {
@@ -405,6 +437,21 @@ export function register(on: On, raw: PluginOptions): void {
       return {}
     }
 
+    if (verb === 'fuse') {
+      if (current.pendingCharm === null) {
+        toast(`no charm is waiting`)
+      } else {
+        const drop = current.pendingCharm
+
+        save = fuseCharm(current, nowMs())
+        isDirty = true
+        draw()
+        toast(`charm fused · +${fusePowerOf(drop.rarity)} power`)
+      }
+
+      return {}
+    }
+
     if (verb === 'discard') {
       if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
@@ -413,6 +460,21 @@ export function register(on: On, raw: PluginOptions): void {
         isDirty = true
         draw()
         toast(`charm discarded`)
+      }
+
+      return {}
+    }
+
+    if (verb === 'evolve') {
+      if (current.pendingCharm !== null) {
+        toast(`resolve the waiting charm first`)
+      } else if (!canEvolve(current)) {
+        toast(`evolve unlocks at Elder Lv.15`)
+      } else {
+        save = evolvePet(current, nowMs())
+        isDirty = true
+        draw()
+        toast(`evolved · star ${save.pet.evolutions}`)
       }
 
       return {}
@@ -513,12 +575,30 @@ export function register(on: On, raw: PluginOptions): void {
         isDirty = true
         draw()
       },
+      fuse: () => {
+        const current = ensureSave()
+
+        if (current.pendingCharm === null) return
+
+        save = fuseCharm(current, nowMs())
+        isDirty = true
+        draw()
+      },
       discard: () => {
         const current = ensureSave()
 
         if (current.pendingCharm === null) return
 
         save = discardCharm(current, nowMs())
+        isDirty = true
+        draw()
+      },
+      evolve: () => {
+        const current = ensureSave()
+
+        if (!canEvolve(current)) return
+
+        save = evolvePet(current, nowMs())
         isDirty = true
         draw()
       },

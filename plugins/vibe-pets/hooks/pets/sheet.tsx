@@ -4,18 +4,19 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import { abilityOf } from './abilities'
-import { powerOf } from './engine'
+import { canEvolve, powerOf } from './engine'
 import { BOSS_LIMIT, bossGlyph } from './boss'
 import {
   chanceText,
   charmEffectText,
   charmVerdictOf,
   charmVerdictText,
+  fusePowerOf,
   styleLabelOf,
   type CharmVerdict,
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
-import { PET_STAGE_ASCII, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
+import { PET_STAGE_ASCII, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
 import { hitTextOf, reelFrame } from './reels'
 import { barOf } from './text'
 import { charmTrophyText } from './trophy'
@@ -26,7 +27,9 @@ export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
 export type PetActions = {
   equip: () => void
+  fuse: () => void
   discard: () => void
+  evolve: () => void
 }
 
 const RARITY_COLORS: Record<Charm['rarity'], string> = {
@@ -60,13 +63,25 @@ function markOf(options: Options): string {
 }
 
 function petMark(save: PetSave, options: Options): string {
-  if (options.glyphs === 'ascii') {
+  const ascii = options.glyphs === 'ascii'
+
+  if (ascii) {
     const initial = save.pet.species.slice(0, 1).toUpperCase()
 
-    return `${initial}${PET_STAGE_ASCII[stageOf(save.pet.level)]}`
+    return `${initial}${PET_STAGE_ASCII[stageOf(save.pet.level)]}${evolutionMarkOf(save.pet.evolutions, true)}`
   }
 
-  return petGlyph(save.pet.species, save.pet.level)
+  return petGlyph(save.pet.species, save.pet.level, save.pet.evolutions)
+}
+
+function growthLineOf(save: PetSave): string {
+  const growth = nextStageAt(save.pet.level) === null ? 'final form' : `next form Lv.${nextStageAt(save.pet.level)}`
+  const powerParts: string[] = []
+
+  if (save.pet.evolvedPower > 0) powerParts.push(`+${save.pet.evolvedPower} evolved`)
+  if (save.pet.keepsakes > 0) powerParts.push(`+${save.pet.keepsakes} keepsakes`)
+
+  return `Evolve ${save.pet.evolutions} · ${growth}${powerParts.length === 0 ? '' : ` · ${powerParts.join(' · ')} power`}`
 }
 
 function xpBarOf(save: PetSave, options: Options): string {
@@ -130,10 +145,10 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${abilityOf(drop.ability).name} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
+          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${abilityOf(drop.ability).name} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)} · fuse +${fusePowerOf(drop.rarity)}`}
         </Text>
       )}
-      {drop === null ? null : <Text color="warning">Charm ready · /pets equip or discard</Text>}
+      {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
       <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
@@ -162,7 +177,7 @@ export function paneView(
   drop: Charm | null,
   lastStrike: Strike | null,
 ): RenderElement {
-  const { Box, Text } = kit
+  const { Box, Text, Button } = kit
   const power = powerOf(save)
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
@@ -174,7 +189,18 @@ export function paneView(
       {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
-      <Text dimColor>{nextStage === null ? 'Final form' : `Next evolution at Lv.${nextStage}`}</Text>
+      <Text dimColor>{growthLineOf(save)}</Text>
+      {canEvolve(save) ? (
+        <Box flexDirection="row">
+          <Button plain hotkey="v" onPress={actions.evolve}>{' Evolve '}</Button>
+        </Box>
+      ) : null}
+      {canEvolve(save) ? (
+        <Text dimColor>Evolve banks this power, resets level and form, and keeps boss, charm and keepsakes.</Text>
+      ) : null}
+      {!canEvolve(save) && nextStage === null && save.pendingCharm !== null ? (
+        <Text dimColor>Resolve the waiting charm, then Evolve.</Text>
+      ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
         <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
@@ -196,11 +222,12 @@ export function paneView(
         </Text>
       )}
 
-      {dropBox(kit, options, drop, actions.equip, actions.discard, columns, save.charm)}
+      {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, columns, save.charm)}
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
         <Text dimColor>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</Text>
+        <Text dimColor>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</Text>
       </Box>
     </Box>
   )
@@ -211,6 +238,7 @@ function dropBox(
   options: Options,
   drop: Charm | null,
   equip: () => void,
+  fuse: () => void,
   discard: () => void,
   columns: number,
   equipped: Charm | null,
@@ -221,11 +249,13 @@ function dropBox(
 
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip or discard</Text>
+      <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip, fuse or discard</Text>
       <Text bold color={VERDICT_COLORS[charmVerdictOf(drop, equipped)]}>{charmVerdictText(drop, equipped)}</Text>
       <Text color={RARITY_COLORS[drop.rarity]}>{charmTrophyText(drop, columns, options.glyphs === 'ascii')}</Text>
+      <Text color="suggestion">{`Fuse for +${fusePowerOf(drop.rarity)} permanent power`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
+        <Button plain hotkey="f" onPress={fuse}>{' Fuse '}</Button>
         <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>
       </Box>
     </Box>
