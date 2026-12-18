@@ -68,6 +68,7 @@
     .charm .name { font-weight: 700; }
     .charm .badge { color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
     .charm .ability { color: #8fc7ff; font-size: 12px; margin-top: 3px; }
+    .charm .ability.boon { color: var(--gold); }
     .charm .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
     .charm.r-rare { border-color: rgba(143,199,255,.45); background: rgba(143,199,255,.06); }
     .charm.r-epic { border-color: rgba(198,168,255,.5); background: rgba(198,168,255,.07); }
@@ -155,6 +156,11 @@
     lucky: ['Lucky', 'a triple gives one extra roll before escape'],
     wild: ['Wild', 'the first roll is always a hit'],
   };
+  const BOONS = {
+    fury: ['Fury', 'two hits deal 3x damage instead of 2x'],
+    giant: ['Giant', 'triples deal +1x damage'],
+    bounty: ['Bounty', 'fuses for +2 extra power'],
+  };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
 
@@ -241,6 +247,20 @@
         const line = document.createElement('div');
         line.className = 'ability';
         line.textContent = `${ability[0]}: ${ability[1]}`;
+        charm.append(line);
+      }
+      const secondAbility = ABILITIES[card.ch.a2];
+      if (secondAbility) {
+        const line = document.createElement('div');
+        line.className = 'ability';
+        line.textContent = `${secondAbility[0]}: ${secondAbility[1]}`;
+        charm.append(line);
+      }
+      const boon = BOONS[card.ch.bo];
+      if (boon) {
+        const line = document.createElement('div');
+        line.className = 'ability boon';
+        line.textContent = `${boon[0]}: ${boon[1]}`;
         charm.append(line);
       }
       charm.append(detail);

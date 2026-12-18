@@ -77,6 +77,7 @@
     .sample-charm span { color: var(--muted); font-size: 11px; }
     .sample-charm .ability { display: block; color: #8fc7ff; margin: 2px 0; }
     .sample-charm .rarity { color: var(--faint); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .sample-charm .ability.boon { color: var(--gold); }
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
     section { padding: 38px 0; border-top: 1px solid var(--line); }
@@ -162,9 +163,11 @@
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
         <div class="sample-charm r-mythic">
-          <div class="head"><b>Gilded Iron Collar of the Tide</b><span class="rarity">mythic</span></div>
-          <span class="ability">Guard: a miss doesn't count toward escape</span>
-          <span>sword symbol · +3 power, +15% hit chance · rarity 0.007%</span>
+          <div class="head"><b>Mighty Iron Bell of the Star</b><span class="rarity">mythic</span></div>
+          <span class="ability">Jingle: triples deal 4x damage</span>
+          <span class="ability">Wild: the first roll is always a hit</span>
+          <span class="ability boon">Giant: triples deal +1x damage</span>
+          <span>sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.007%</span>
         </div>
       </div>
     </div>
@@ -175,7 +178,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage (4x with Jingle). A triple gets a gold TRIPLE! moment.</p></div>
+      <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each. A triple gets a gold TRIPLE! moment.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. XP to next level starts at 10 and rises by 5. Forms change at levels 5, 10 and 15.</p></div>
     </div>
   </section>
@@ -220,7 +223,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
       <li><b>Boss down / elite down</b> — names the next boss; a mythic drop adds MYTHIC!</li>
       <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 8.</li>
       <li><b>New form</b> — Young at Lv.5, Adult at Lv.10, Elder at Lv.15.</li>
-      <li><b>Triple!</b> — three hits deal 3x damage (4x with Jingle).</li>
+      <li><b>Triple!</b> — three hits deal 3x damage; Jingle and Giant add +1x each.</li>
       <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
       <li><b>Rematch</b> — the first hit against an escaped boss.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
@@ -233,24 +236,31 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 
   <section id="charms">
     <h2>Charms carry abilities</h2>
-    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are only hit icons; every hit still deals your full power. One charm slot; unwanted drops can be fused into permanent power.</p>
+    <p class="section-lead">There are 16 accessories across 8 abilities. Sword, Dagger and Spark are only hit icons; every hit still deals your full power. Higher rarities add more stats, a second ability and a mythic boon. One charm slot; unwanted drops can be fused into permanent power.</p>
     <ul class="plain-list">
-      <li><b>Collar · Guard</b> — a miss doesn't count toward escape.</li>
-      <li><b>Bell · Jingle</b> — triples deal 4x damage.</li>
-      <li><b>Toy · Fetch</b> — after a miss, roll all three again once.</li>
-      <li><b>Treat · Snack</b> — a miss gives +2 XP.</li>
-      <li><b>Feather · Tease</b> — one miss gets a second chance every roll.</li>
-      <li><b>Tag · Mark</b> — a single hit deals double damage.</li>
-      <li><b>Medallion · Lucky</b> — a triple gives one extra roll before escape.</li>
-      <li><b>Bandana · Wild</b> — the first roll is always a hit.</li>
+      <li><b>Collar / Harness · Guard</b> — a miss doesn't count toward escape.</li>
+      <li><b>Bell / Rattle · Jingle</b> — triples deal 4x damage.</li>
+      <li><b>Toy / Ball · Fetch</b> — after a miss, roll all three again once.</li>
+      <li><b>Treat / Biscuit · Snack</b> — a miss gives +2 XP.</li>
+      <li><b>Feather / Ribbon · Tease</b> — one miss gets a second chance every roll.</li>
+      <li><b>Tag / Badge · Mark</b> — a single hit deals double damage.</li>
+      <li><b>Medallion / Clover · Lucky</b> — a triple gives one extra roll before escape.</li>
+      <li><b>Bandana / Sock · Wild</b> — the first roll is always a hit.</li>
+    </ul>
+    <h3 style="margin-top:18px;font-size:14px">Mythic boons</h3>
+    <ul class="plain-list">
+      <li><b>Fury</b> — two hits deal 3x damage instead of 2x.</li>
+      <li><b>Giant</b> — triples deal +1x damage.</li>
+      <li><b>Bounty</b> — fuses for +2 extra power.</li>
     </ul>
     <div class="loot-examples" style="margin-top:14px">
-      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · Jingle · dagger symbol · +2 power · rarity 25%</span></div>
-      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · Guard · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
+      <div class="charm-example"><b>Strong Copper Bell of the Fox</b><span>rare · Jingle · dagger symbol · +2 power, +5% hit chance · rarity 25%</span></div>
+      <div class="charm-example"><b>Mighty Iron Bell of the Star</b><span>mythic · Jingle + Wild · Giant boon · sword symbol · +3 power, +2 work XP, +15% hit chance · rarity 0.007%</span></div>
     </div>
-    <div class="grid grid-2" style="margin-top:14px">
+    <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +2, epic +3, mythic +5. Keepsakes (fused power) add to every hit and survive Evolve.</p></div>
-      <div class="card"><h3>Rarity</h3><p>The pane and card show the drop chance, like 1 in 14,286 for a mythic. A normal boss drop has a 0.007% chance to be mythic; an elite drop has a 0.05% chance.</p></div>
+      <div class="card"><h3>Rarity</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. A normal drop has a 0.007% chance to be mythic; an elite drop has 0.05%.</p></div>
+      <div class="card"><h3>Names mean stats</h3><p>Prefixes and suffixes match the roll: Sturdy / Strong / Mighty is power, Keen / Sharp / Eagle is hit chance, Curious / Wise is work XP. Suffixes like of Grit, of the Fox and of Learning match the same stats.</p></div>
     </div>
   </section>
 
@@ -308,7 +318,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T21:01:15.860Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NDgsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6IkdpbGRlZCBJcm9uIENvbGxhciBvZiB0aGUgVGlkZSIsInMiOiJoZWF2eSIsImEiOiJndWFyZCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMDA3JSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},"tests":{"declared":66,"files":[{"name":"hooks.test.ts","count":12},{"name":"pets.test.ts","count":54}]},"checks":{"checkedAt":"2026-12-18T21:01:15.716Z","commit":"2cc9639","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"66 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"},{"hash":"8d4678c","date":"2026-12-18","subject":"Tighten docs copy for fusion, Evolve and turn moments"},{"hash":"289fb79","date":"2026-12-18","subject":"Add charm fusion, Evolve prestige and offline naps"},{"hash":"8f91750","date":"2026-12-18","subject":"Simplify band charm notes to CHARM plus the effect"},{"hash":"041b7f0","date":"2026-12-18","subject":"Give charms real abilities instead of just stats"},{"hash":"1dce6f7","date":"2026-12-18","subject":"Make each roll hit for full power"},{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"},{"hash":"6ce1276","date":"2026-12-14","subject":"Celebrate a triple without changing the rules"},{"hash":"18882df","date":"2026-12-14","subject":"Cut the fake reel-style mechanics"},{"hash":"6c80b34","date":"2026-12-14","subject":"Give the game a face: boss sigils, reel windows and charm trophies"},{"hash":"49b6147","date":"2026-12-13","subject":"Give the pet a name and finish the companion loop"},{"hash":"d35e2de","date":"2026-12-13","subject":"Tighten pet identity, evolution and boss escapes"},{"hash":"d8fd792","date":"2026-12-13","subject":"Call the reels tricks and finish the pet-theme copy"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T21:19:29.022Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NDgsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4wMDclIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},"tests":{"declared":72,"files":[{"name":"hooks.test.ts","count":12},{"name":"pets.test.ts","count":60}]},"checks":{"checkedAt":"2026-12-18T21:19:28.872Z","commit":"c9f80fa","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"72 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},{"hash":"227f852","date":"2026-12-18","subject":"Rebuild docs with plain-language copy"},{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"},{"hash":"8d4678c","date":"2026-12-18","subject":"Tighten docs copy for fusion, Evolve and turn moments"},{"hash":"289fb79","date":"2026-12-18","subject":"Add charm fusion, Evolve prestige and offline naps"},{"hash":"8f91750","date":"2026-12-18","subject":"Simplify band charm notes to CHARM plus the effect"},{"hash":"041b7f0","date":"2026-12-18","subject":"Give charms real abilities instead of just stats"},{"hash":"1dce6f7","date":"2026-12-18","subject":"Make each roll hit for full power"},{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"},{"hash":"6ce1276","date":"2026-12-14","subject":"Celebrate a triple without changing the rules"},{"hash":"18882df","date":"2026-12-14","subject":"Cut the fake reel-style mechanics"},{"hash":"6c80b34","date":"2026-12-14","subject":"Give the game a face: boss sigils, reel windows and charm trophies"},{"hash":"49b6147","date":"2026-12-13","subject":"Give the pet a name and finish the companion loop"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
