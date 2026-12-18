@@ -22,20 +22,18 @@ then share it in the places those developers already hang out.
 
 Finish these before announcing anything.
 
-- [ ] Make the GitHub repo public. It is private right now, and GitHub Pages is
-      not available for private repos on the current plan.
-- [ ] Enable GitHub Pages with GitHub Actions as the source. The workflow is
-      already in `.github/workflows/pages.yml`. After the repo is public, run it
-      once from the Actions tab or push a `docs/` change.
-- [ ] Publish the npm package: `npm publish` from the repo root. This turns on
-      `opencode plugin add vibe-pets`.
+- [x] Make the GitHub repo public.
+- [x] Enable GitHub Pages with GitHub Actions as the source and deploy `docs/`.
+- [ ] Publish the npm package: run `npm login`, then `npm publish` from the repo
+      root. This turns on `opencode plugin add vibe-pets`. The machine is not
+      logged in to npm yet.
 - [ ] Submit the plugin to the Claude Code community marketplace.
 - [ ] Record the 20 second demo clip using `demo-storyboard.md`, then add it to
       the top of `README.md` and to the GitHub release.
 - [ ] Test a fresh install in Claude Code and OpenCode on a clean session.
-- [ ] Create the GitHub release `v0.1.0` using `release-notes-v0.1.0.md`.
-- [ ] Check that `/card --link` and `/pets duel` links open on the public Pages
-      URL.
+- [x] Create the GitHub release `v0.1.0`:
+      https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
+- [x] Check that the docs, card and duel pages open on the public Pages URL.
 - [ ] Check that the support links still work (Ko-fi and GitHub Sponsors).
 
 ## Message
