@@ -2,34 +2,8 @@
 
 ## Plain language
 
-Use plain, friendly English for a global audience. Avoid fancy words and jargon when a common word works.
+Write all player-facing copy in plain, friendly English that anyone can follow, including people reading it as a second language. Prefer simple, common words over fancy words or jargon. Keep the tone warm, clear and direct.
 
-This applies to everything players read:
+This applies to UI copy, cards, docs, READMEs, notes and release text. Internal code names are exempt.
 
-- UI labels, bands, panels, buttons, notes and toasts
-- Cards and share cards
-- READMEs, living docs and examples
-- Release notes and player-facing comments
-
-Internal code names can stay as they are; this rule is about the copy people see.
-
-### Prefer
-
-- "random charm" over "procedural charm"
-- "hit icon" or "only for looks" over "cosmetic"
-- "MIXED" over "SIDEGRADE"
-- "hit chance" over "odds"
-- "saved power" over "banked power"
-- "you can Evolve" over "Evolve unlocks"
-- "equip, fuse or discard the waiting charm" over "resolve the waiting charm"
-- "XP needed for the next level" over "XP threshold"
-- "3x damage" and "4x damage" over "triples" when the number matters
-- "roll" over "reel" in player-facing text
-
-### Keep
-
-Keep short, familiar game terms: **Baby / Young / Adult / Elder**, **Sword / Dagger / Spark**, **Evolve**, **Fuse**, **Keepsakes**, **Elite**, **Mythic**, **Big turn**.
-
-### When changing copy
-
-Keep tests, READMEs, docs templates, card templates and generated docs in sync.
+When copy changes, keep tests, templates and docs in sync.
