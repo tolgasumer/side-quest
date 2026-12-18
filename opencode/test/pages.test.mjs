@@ -107,4 +107,17 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(window.getComputedStyle(doc.getElementById('card-actions')).display, 'none')
 }
 
+// Landing page shows install blocks and links straight to the samples.
+{
+  const window = loadPage('index.html', '')
+  const doc = window.document
+
+  assert.match(doc.getElementById('install-claude').textContent, /plugin marketplace add tolgasumer\/vibe-pets/)
+  assert.match(doc.getElementById('install-opencode').textContent, /opencode plugin add vibe-pets/)
+  assert.equal(doc.querySelectorAll('.copy-btn').length, 2)
+  assert.match(doc.querySelector('.cta [data-sample-card]').getAttribute('href'), /^card\.html\?d=/)
+  assert.match(doc.querySelector('.cta [data-sample-duel]').getAttribute('href'), /^duel\.html\?d=/)
+  assert.doesNotMatch(doc.body.textContent, /escape counter reaches 8/)
+}
+
 console.log('page tests passed')

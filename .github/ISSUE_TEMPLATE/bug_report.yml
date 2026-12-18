@@ -1,0 +1,51 @@
+name: Bug report
+description: Something broke, looked wrong or did not save.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Do not paste private code, tokens or full save files with personal paths. A short description is enough.
+  - type: dropdown
+    id: adapter
+    attributes:
+      label: Where did it happen?
+      options:
+        - Claude Code plugin
+        - OpenCode TUI
+        - OpenCode Desktop GUI
+        - Card page
+        - Duel page
+        - Docs page
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Vibe Pets, Claude Code or OpenCode version, and your operating system.
+      placeholder: "Vibe Pets 0.1.0, Claude Code 2.1.337, Windows 11"
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Install the plugin
+        2. Do a work turn
+        3. See the bug
+  - type: textarea
+    id: extra
+    attributes:
+      label: Extra context
+      description: Screenshots, clips or anything else that helps.

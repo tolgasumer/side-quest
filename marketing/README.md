@@ -1,0 +1,129 @@
+# Vibe Pets launch plan
+
+A small plan to get Vibe Pets in front of developers who use Claude Code and
+OpenCode. Keep it simple: make the release easy to try, show the real game,
+then share it in the places those developers already hang out.
+
+## What we are launching
+
+- **Name:** Vibe Pets
+- **One line:** Your coding work feeds a pet that fights bosses and drops loot.
+- **Who it is for:** people who use Claude Code or OpenCode, plus developers who
+  like small idle games and playful terminal tools.
+- **Price:** free, open source, MIT.
+- **Why it is different:** one pet, one charm, one boss, three rolls. Local only,
+  no model calls, no network during play, no tokens spent on the game.
+- **Links:** [GitHub](https://github.com/tolgasumer/vibe-pets) ·
+  [docs](https://tolgasumer.github.io/vibe-pets/) ·
+  [sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
+  [sample duel](https://tolgasumer.github.io/vibe-pets/duel.html)
+
+## Release gates
+
+Finish these before announcing anything.
+
+- [ ] Make the GitHub repo public. It is private right now, and GitHub Pages is
+      not available for private repos on the current plan.
+- [ ] Enable GitHub Pages with GitHub Actions as the source. The workflow is
+      already in `.github/workflows/pages.yml`. After the repo is public, run it
+      once from the Actions tab or push a `docs/` change.
+- [ ] Publish the npm package: `npm publish` from the repo root. This turns on
+      `opencode plugin add vibe-pets`.
+- [ ] Submit the plugin to the Claude Code community marketplace.
+- [ ] Record the 20 second demo clip using `demo-storyboard.md`, then add it to
+      the top of `README.md` and to the GitHub release.
+- [ ] Test a fresh install in Claude Code and OpenCode on a clean session.
+- [ ] Create the GitHub release `v0.1.0` using `release-notes-v0.1.0.md`.
+- [ ] Check that `/card --link` and `/pets duel` links open on the public Pages
+      URL.
+- [ ] Check that the support links still work (Ko-fi and GitHub Sponsors).
+
+## Message
+
+Lead with the game, not the tech.
+
+- **Short:** Your commits feed a pet. The pet fights a boss. Bosses drop charms.
+- **Proof it costs nothing:** the game makes no model calls and no network
+  requests while you play. Zero tokens.
+- **Proof there is depth:** endless 20 boss cycles, a champion every cycle,
+  charm tiers, mythic boons and repeatable Evolve with no cap.
+- **Proof it is social:** share a card or a duel replay link, and save either as
+  a PNG.
+- **Tone:** warm, plain and honest. Avoid the word "addictive" in public copy.
+
+## Channels
+
+| When | Channel | What to post | File |
+|---|---|---|---|
+| Launch day | GitHub release + Claude Code and OpenCode communities | Release notes and demo clip | `release-notes-v0.1.0.md` |
+| Launch week, day 1 | Hacker News | Show HN post and first comment | `launch-copy.md` |
+| Launch week, day 2 | Reddit: Claude and coding subs | Tailored post with clip | `launch-copy.md` |
+| Launch week, day 2 | X and Bluesky | 20 second clip and install line | `launch-copy.md` |
+| Launch week, day 3 | Reddit: incremental and terminal subs | Different angle: the loot and endless cycles | `launch-copy.md` |
+| Launch week, day 4 | Product Hunt | Clip, tagline and first comment | `launch-copy.md` |
+| Launch week, day 5 | Discords and small communities | Short note, ask mods first | `launch-copy.md` |
+| Week 2 | Awesome lists and plugin directories | Submit the repo and plugin | `launch-copy.md` |
+| Week 2 | Newsletters and creators | Short personal pitch | `launch-copy.md` |
+| Week 2 to 4 | Dev blog | Launch story and what players taught us | `launch-post.md` |
+| Ongoing | GitHub and social | Monthly update, player cards, new milestones | — |
+
+## Launch rules
+
+1. Show, do not tell. Lead with the clip or a real sample card.
+2. Write one post per community. Do not paste the same text everywhere.
+3. Reply to every comment for the first 6 hours.
+4. Ask for feedback, not stars. "What would make boss 20 more fun?" works better
+   than "please star".
+5. Never fake gameplay in the clip. Record the real band or panel.
+6. Keep no-network promises exact: no model calls and no network while you play.
+   Shared Pages links and PNG saving happen only when the player asks for them.
+
+## Ads and budget
+
+**Do not buy ads at launch.**
+
+Vibe Pets is free and MIT, with no server costs and no revenue per player. Paid
+ads for a niche developer plugin usually cost more than the value they bring in,
+and developer audiences are hard to reach with generic ads.
+
+Spend the launch budget on time, not clicks:
+
+| Stage | Budget | What to do |
+|---|---|---|
+| Launch to week 4 | $0 | Owned posts, demo clip, community replies, newsletter pitches |
+| After retention shows up | $200 to $1,000 test | One sponsored developer newsletter slot with a clear link and a good clip |
+| Later, only if people ask | Small | Keep the game free; support stays optional through Ko-fi and GitHub Sponsors |
+
+Do not put ads inside the plugin.
+
+## How to measure
+
+Vibe Pets has no in-game telemetry, and that is on purpose. Use public signals:
+
+- GitHub stars, forks, watchers and repo traffic from Insights.
+- npm downloads per week once published.
+- Comments, issues and feature requests that show people played past the first
+  boss.
+- Visits to the docs, card and duel pages from referrers.
+- Shared cards and duel links people post in public.
+
+Watch these at launch and once a week after:
+
+| Signal | Launch week target | Why it matters |
+|---|---|---|
+| GitHub stars | 100 to 300 | Reach |
+| npm downloads | 300 to 1,000 | Real installs |
+| Issues or comments with feedback | 20+ | People played it |
+| Player-shared cards or duels | 5+ | The social loop works |
+| Weekly npm downloads in week 3 | Flat or growing | Retention signal |
+
+If retention looks healthy after two to four weeks, test one paid newsletter
+slot. If it does not, fix the first 10 minutes of play before spending money.
+
+## Files in this folder
+
+- `launch-post.md` — long launch story for a dev blog or GitHub discussion.
+- `launch-copy.md` — ready posts for HN, Reddit, X, Bluesky, Product Hunt,
+  Discords and newsletters.
+- `demo-storyboard.md` — shot list and recording tips for the demo clip.
+- `release-notes-v0.1.0.md` — GitHub release body.

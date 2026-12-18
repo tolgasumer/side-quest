@@ -1,35 +1,82 @@
 # Vibe Pets
 
+[![CI](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-8ee6a8.svg)](LICENSE)
+
 A tiny work-fed pet game for Claude Code and OpenCode.
 
-Your work earns XP. The XP grows one pet. The pet fights one boss with three
-rolls, and each defeated boss drops a random charm. It is one pet, not a
-collection: one pet, one charm, one boss, three rolls. You can also duel a
-friend's pet with the same rolls. No classes, no retiring pets, no breeding, no
-second currency. No model calls and no network.
+Your commits, tests and edits earn XP. The XP grows one pet. The pet fights one
+boss with three rolls, and each defeated boss drops a random charm. Bosses run
+in endless 20-boss cycles with champions, and every Evolve star adds +10% damage
+forever. Duel a friend's pet with the same rolls, or share a card or duel replay
+link and save it as a PNG.
 
-## Requirements
+One pet, one charm, one boss, three rolls. No classes, no pet collection, no
+retiring pets, no second currency. No model calls and no network while you play.
 
-- Claude Code 2.1.299 or later.
-- A terminal wide enough to draw the band. The pet pane opens on demand.
+**Try it:** [living docs](https://tolgasumer.github.io/vibe-pets/) ·
+[sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
+[sample duel](https://tolgasumer.github.io/vibe-pets/duel.html)
 
-## Install
+## Try it in 10 seconds
+
+### Claude Code
+
+Requires Claude Code 2.1.299 or later.
 
 ```text
 /plugin marketplace add tolgasumer/vibe-pets
 /plugin install vibe-pets@vibe-pets-market
 ```
 
-Then restart the session.
+Restart the session. A band appears above the prompt with your pet, the boss and
+the last hit. Type `/pets` for the pane.
 
-## Try it from a checkout
+### OpenCode
+
+Requires OpenCode V2 2.5.1 or later.
+
+```sh
+opencode plugin add vibe-pets
+```
+
+The package ships the server, terminal TUI and Desktop GUI. See
+[OpenCode](#opencode) below.
+
+### From a checkout
 
 ```bash
 claude --plugin-dir ./plugins/vibe-pets
 ```
 
-A band appears above the prompt with your pet, the boss and the last hit. Type
-`/pets` for the pane.
+## See it in action
+
+A real desktop header band across three work turns:
+
+```text
+🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ██████████ 52/52 · 6 hits left · 5 rolls left
+HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 43/52 · +1 XP
+MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
+✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 7/52 · +1 XP
+```
+
+- **Work is the clock.** Edits, tests, commits and big deletes each count once,
+  up to 6 XP per turn. Chat and reads do nothing.
+- **Bosses stay visible.** HP bar, hits left to finish and 5 counted rolls before
+  an escape. Elites every fifth boss; a champion every twentieth. The pet never
+  dies.
+- **Loot is a real choice.** 16 accessories, 8 abilities, rarity stats, second
+  abilities and mythic boons. One slot: equip it, fuse it into permanent
+  keepsakes, or discard it.
+- **Endless by design.** 20-boss cycles with rising tiers, no final boss, and
+  repeatable Evolve at Elder Lv.15 for +10% damage forever.
+- **Share the fun.** Friendly unranked duels on the same boss and rolls, plus
+  card and duel replay links with PNG saving.
+
+## Requirements
+
+- Claude Code 2.1.299 or later, or OpenCode V2 2.5.1 or later.
+- A terminal wide enough to draw the band. The pet pane opens on demand.
 
 ## Commands
 
@@ -250,7 +297,7 @@ The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
 last hit and moment, a composer pill, a pet panel, `/pets` and `/card`.
 
-From npm (after publishing the root package):
+From npm:
 
 ```sh
 opencode plugin add vibe-pets

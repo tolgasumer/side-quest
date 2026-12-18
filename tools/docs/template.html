@@ -79,6 +79,18 @@
     .sample-charm .ability.boon { color: var(--gold); }
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
+    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
+    .btn:hover { border-color: rgba(255,214,107,.5); color: var(--gold); }
+    .btn.primary { background: var(--gold); color: #1a1320; border-color: var(--gold); }
+    .btn.primary:hover { color: #1a1320; filter: brightness(1.05); }
+    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .install-card { display: flex; flex-direction: column; gap: 10px; }
+    .install-card h3 { font-size: 17px; margin: 0; }
+    .install-card .tag { color: var(--faint); }
+    .install-code { margin: 0; padding: 12px 14px; border-radius: 11px; background: #120f18; border: 1px solid var(--line); overflow: auto; font-size: 12px; line-height: 1.7; }
+    .copy-btn { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--gold); font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+    .copy-btn:hover { border-color: rgba(255,214,107,.5); }
     section { padding: 38px 0; border-top: 1px solid var(--line); }
     section h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.03em; }
     section .section-lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
@@ -116,7 +128,7 @@
     .commit-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     footer { padding: 26px 0 44px; color: var(--faint); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
     @media (max-width: 860px) {
-      .hero-grid, .grid-3, .grid-2, .classes, .loot-examples, .commands, .status-grid { grid-template-columns: 1fr; }
+      .hero-grid, .grid-3, .grid-2, .classes, .loot-examples, .commands, .status-grid, .install-grid { grid-template-columns: 1fr; }
       header.top nav { display: none; }
     }
   </style>
@@ -127,7 +139,7 @@
     <img src="icon.png" alt="">
     <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
     <nav>
-      <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
+      <a href="#install">Install</a><a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
       <a href="#moments">Moments</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
     </nav>
   </div>
@@ -139,6 +151,11 @@
     <h1>One pet. One boss. Three rolls.</h1>
     <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15; every Evolve star adds +10% damage forever. A defeated boss drops a random charm at the current cycle tier: equip it for its ability or fuse it for permanent power. Bosses run in endless 20-boss cycles with a champion. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
     <div class="badges" id="badges"></div>
+    <div class="cta">
+      <a class="btn primary" href="#install">Install in 10 seconds</a>
+      <a class="btn" href="duel.html" data-sample-duel>See a sample duel</a>
+      <a class="btn" href="card.html" data-sample-card>Open a sample card</a>
+    </div>
 
     <div class="hero-grid">
       <div class="card">
@@ -170,6 +187,29 @@
         </div>
       </div>
     </div>
+  </section>
+
+  <section id="install">
+    <h2>Install in 10 seconds</h2>
+    <p class="section-lead">Free and open source (MIT). Runs locally in Claude Code and OpenCode with no model calls and no network while you play.</p>
+    <div class="install-grid">
+      <div class="card install-card">
+        <div class="tag">Claude Code</div>
+        <h3>Claude Code plugin</h3>
+        <pre class="install-code" id="install-claude">/plugin marketplace add tolgasumer/vibe-pets
+/plugin install vibe-pets@vibe-pets-market</pre>
+        <button class="copy-btn" type="button" data-copy="install-claude">Copy</button>
+        <p class="combat-note">Requires Claude Code 2.1.299 or later. Restart the session after install, then type <code>/pets</code> to open the pet pane.</p>
+      </div>
+      <div class="card install-card">
+        <div class="tag">OpenCode</div>
+        <h3>OpenCode plugin</h3>
+        <pre class="install-code" id="install-opencode">opencode plugin add vibe-pets</pre>
+        <button class="copy-btn" type="button" data-copy="install-opencode">Copy</button>
+        <p class="combat-note">Requires OpenCode V2 2.5.1 or later. The package ships the server, terminal TUI and Desktop GUI, all sharing the same save.</p>
+      </div>
+    </div>
+    <p class="combat-note" style="margin-top:12px">From a checkout: <code>claude --plugin-dir ./plugins/vibe-pets</code>. Full setup and commands are in the <a href="https://github.com/tolgasumer/vibe-pets#readme">README</a>.</p>
   </section>
 
   <section id="loop">
@@ -223,7 +263,7 @@ MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
       <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it to a friend. They run <code>/pets duel &lt;code&gt;</code> and get a result link. The link replays the same fight in the browser, offers a rematch and can save a PNG.</p></div>
       <div class="card"><h3>Same boss, same rolls</h3><p>Both pets get a fresh copy of the boss at the middle of their two boss numbers. Duel codes are self-reported — fun with friends, not a ranked ladder.</p></div>
     </div>
-    <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link">Open a sample duel →</a></p>
+    <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link" data-sample-duel>Open a sample duel →</a></p>
   </section>
 
   <section id="moments">
@@ -231,7 +271,7 @@ MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
     <p class="section-lead">Each work turn picks one banner, in this order: boss down, escape, new form, triple, finish it, rematch, big turn. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
     <ul class="plain-list">
       <li><b>Boss down / elite down</b> — names the next boss; a mythic drop adds MYTHIC!</li>
-      <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 8.</li>
+      <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 5.</li>
       <li><b>New form</b> — Young at Lv.5, Adult at Lv.10, Elder at Lv.15.</li>
       <li><b>Triple!</b> — three hits deal 3x damage; Jingle and Giant add +1x each.</li>
       <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
@@ -292,9 +332,11 @@ MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
       <pre>/plugin marketplace add tolgasumer/vibe-pets
 /plugin install vibe-pets@vibe-pets-market
 
+opencode plugin add vibe-pets
+
 claude --plugin-dir ./plugins/vibe-pets</pre>
     </div>
-    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-pets/blob/main/opencode/README.md">OpenCode README</a>. `/card --link` and duel links point at the Pages URL, so they only work while the Pages site is public. The card and duel pages can save a PNG in the browser.</p>
+    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-pets/blob/main/opencode/README.md">OpenCode README</a>. `/card --link` and duel links point at the public Pages site. The card and duel pages can save a PNG in the browser.</p>
   </section>
 
   <section id="status">
@@ -325,7 +367,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   <footer>
     <span>Vibe Pets · MIT</span>
     <a href="https://github.com/tolgasumer/vibe-pets">source</a>
-    <a href="card.html" id="sample-card-link">a field card</a>
+    <a href="card.html" id="sample-card-link" data-sample-card>a field card</a>
     <span>no model calls · no network · no tokens spent on play</span>
   </footer>
 </main>
@@ -390,8 +432,28 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
 
   const sample = document.getElementById('sample-card-link');
   if (sample && data.sampleCode) sample.href = 'card.html?d=' + data.sampleCode;
+  for (const link of document.querySelectorAll('[data-sample-card]')) {
+    if (data.sampleCode) link.href = 'card.html?d=' + data.sampleCode;
+  }
   const sampleDuel = document.getElementById('sample-duel-link');
   if (sampleDuel && data.sampleDuel) sampleDuel.href = 'duel.html?d=' + data.sampleDuel;
+  for (const link of document.querySelectorAll('[data-sample-duel]')) {
+    if (data.sampleDuel) link.href = 'duel.html?d=' + data.sampleDuel;
+  }
+
+  for (const button of document.querySelectorAll('.copy-btn')) {
+    button.addEventListener('click', async () => {
+      const source = document.getElementById(button.dataset.copy);
+      const text = source ? source.textContent : '';
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Select and copy';
+      }
+      setTimeout(() => { button.textContent = 'Copy'; }, 1600);
+    });
+  }
 </script>
 </body>
 </html>

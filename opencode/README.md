@@ -48,7 +48,7 @@ the Claude Code plugin.
 
 ## Install
 
-From npm (after publishing the root package):
+From npm:
 
 ```sh
 opencode plugin add vibe-pets

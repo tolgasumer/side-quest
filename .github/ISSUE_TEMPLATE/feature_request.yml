@@ -1,0 +1,36 @@
+name: Idea or feedback
+description: Share an idea, a balance note or what felt confusing.
+title: "[Idea] "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for playing. Feedback about the first few minutes, the boss cycles or charm balance is very welcome.
+  - type: dropdown
+    id: topic
+    attributes:
+      label: What is this about?
+      options:
+        - First-time experience
+        - Bosses and endless cycles
+        - Charms, fusing and Evolve
+        - Duel and sharing
+        - OpenCode adapter
+        - Claude Code plugin
+        - Docs or copy
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would make it better?
+      description: Describe the idea or the problem in your own words.
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Where were you in the game?
+      description: Optional, for example "cycle 3, about 250 turns in" or "first charm drop".
