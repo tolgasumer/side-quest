@@ -115,36 +115,38 @@ There is no collection, retirement, lineage or second pet to raise.
 ## Charms
 
 One charm slot. Charms are generic: no class lock, no dead off-class loot.
+Each charm is an accessory with an **ability**, a rarity, stats and a stored
+rarity chance.
 
-Each charm has a **hit symbol**, a rarity, a stat line and a stored rarity chance.
-
-| Hit symbol | Looks like |
+| Accessory | Ability |
 |---|---|
-| **Sword** | ⚔ |
-| **Dagger** | 🗡 |
-| **Spark** | ✦ |
+| **Collar** | **Guard** — a miss doesn't advance the escape counter |
+| **Bell** | **Jingle** — triples deal 4× |
+| **Toy** | **Fetch** — a miss rerolls all three reels once |
+| **Treat** | **Snack** — a miss gives +2 XP |
+| **Feather** | **Tease** — reroll one blank on every roll |
+| **Tag** | **Mark** — a single hit deals double |
+| **Medallion** | **Lucky** — a triple buys one extra roll before escape |
+| **Bandana** | **Wild** — the first reel is always a hit |
 
-The symbol is cosmetic: it changes what you see on a hit, not the odds. Every
-hit deals your **full power**; a miss deals nothing and three hits deal triple.
-Three hits draw a gold **TRIPLE!** moment. The stats - power, work XP and hit
-chance - are the build.
+Sword, Dagger and Spark are cosmetic hit symbols: they change what you see on a
+hit, not the odds. Every hit deals your **full power**; a miss deals nothing and
+three hits deal triple. The stats - power, work XP and hit chance - are the build.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a
 drop is mythic, not the chance per battle.
 
-Examples (the third column is the cosmetic hit symbol):
+Examples:
 
 ```text
-Gleaming Ember Collar of Grit     common  sword    +1 power          rarity 65%
-Stormy Copper Bell of the Tide    rare    dagger   +2 power          rarity 25%
-Vicious Glass Toy of Haste        epic    spark    +2 power, +1 work XP  rarity 10%
-Gilded Iron Collar of the Tide    mythic  sword    +3 power, +15% hit chance  rarity 0.007%
+Stormy Copper Bell of the Tide    rare    Jingle   dagger   +2 power          rarity 25%
+Gilded Iron Collar of the Tide    mythic  Guard    sword    +3 power, +15% hit chance  rarity 0.007%
 ```
 
-The pane frames the equipped charm in its rarity color and prints the chance and
-a one-in-N drops line. Replacing a charm is the main build choice; a waiting
-charm pauses the next battle until you equip or discard it.
+The pane frames the equipped charm in its rarity color, shows its ability and
+prints the chance and a one-in-N drops line. Replacing a charm is the main build
+choice; a waiting charm pauses the next battle until you equip or discard it.
 
 ## Bosses
 

@@ -137,7 +137,7 @@ const payload = {
       boss: 6,
       bn: 'The Dust Bunny',
       bg: '🐇',
-      ch: { n: 'Gilded Iron Collar of the Tide', s: 'heavy', r: 'mythic', e: '+3 power · +15% hit chance', d: '0.007%' },
+      ch: { n: 'Gilded Iron Collar of the Tide', s: 'heavy', a: 'guard', r: 'mythic', e: '+3 power · +15% hit chance', d: '0.007%' },
       k: 'You',
       p: 'repo',
     }),

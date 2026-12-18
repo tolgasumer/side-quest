@@ -77,6 +77,7 @@ const charmView = (charm: Charm | null): CharmView | null =>
     : {
         name: charm.name,
         style: charm.style,
+        ability: charm.ability,
         rarity: charm.rarity,
         power: charm.power,
         xp: charm.xp,
@@ -92,6 +93,7 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         damage: strike.damage,
         reels: [...strike.reels],
         style: strike.style,
+        note: strike.note,
         xp: strike.xp,
         leveled: strike.leveled,
         evolved: strike.evolved,

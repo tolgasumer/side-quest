@@ -3,6 +3,7 @@ import { Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
+import { abilityOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -131,7 +132,7 @@ function Band(props: { state: PetState | null }) {
                     )}
                   </Show>
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
+                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
                   </text>
                 </>
               )}
@@ -141,7 +142,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${abilityOf(drop().ability).name} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>
@@ -193,7 +194,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       )}
                     </Show>
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
+                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
                     </text>
                   </>
                 )}

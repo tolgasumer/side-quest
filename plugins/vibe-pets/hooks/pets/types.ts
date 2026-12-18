@@ -1,6 +1,7 @@
 export type PetSpecies = 'cat' | 'fox' | 'owl'
 /** The cosmetic hit symbol. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
+export type CharmAbilityId = 'guard' | 'jingle' | 'fetch' | 'snack' | 'tease' | 'mark' | 'lucky' | 'wild'
 export type Rarity = 'common' | 'rare' | 'epic' | 'mythic'
 export type ActionKind = 'edit' | 'delete' | 'test-green' | 'test-red' | 'commit' | 'bash'
 
@@ -30,6 +31,7 @@ export type Charm = {
   id: string
   name: string
   style: CharmStyle
+  ability: CharmAbilityId
   rarity: Rarity
   power: number
   xp: number
@@ -95,6 +97,7 @@ export type Strike = {
   damage: number
   reels: [boolean, boolean, boolean]
   style: CharmStyle | null
+  note: string | null
   xp: number
   leveled: boolean
   evolved: boolean

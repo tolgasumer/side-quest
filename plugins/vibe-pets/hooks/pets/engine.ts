@@ -18,11 +18,17 @@ import type { Action, Charm, Moment, PetSave, PetSpecies, TurnResult } from './t
 export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
   if (save.pendingCharm !== null) return null
 
-  const xp = workXpOf(actions)
+  const workXp = workXpOf(actions)
 
-  if (xp === 0) return null
+  if (workXp === 0) return null
 
   const next = cloneSave(save)
+  const ability = next.charm?.ability ?? null
+  const preview = strikeOf(next.pet, next.charm, seed)
+  const previewMiss = preview.reels.every(hit => !hit)
+  const snackXp = ability === 'snack' && previewMiss ? 2 : 0
+  const xp = workXp + snackXp
+
   next.pet.xp += xp + activeXp(next.charm)
 
   let leveled = false
@@ -43,11 +49,26 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   }
 
   const attack = strikeOf(next.pet, next.charm, seed)
+  const miss = attack.reels.every(hit => !hit)
   const boss = next.boss
   const retry = boss.retry
   const hp = Math.max(0, boss.hp - attack.damage)
-  const hits = boss.hits + 1
   const killed = hp === 0
+  let hits = boss.hits + 1
+  let note = attack.note
+
+  if (ability === 'guard' && miss) {
+    hits = boss.hits
+    note = 'GUARD'
+  }
+
+  if (ability === 'lucky' && isTriple(attack.reels)) {
+    hits = Math.max(0, hits - 1)
+    note = 'LUCKY +1'
+  }
+
+  if (ability === 'snack' && miss) note = 'SNACK +2 XP'
+
   const escaped = !killed && hits >= BOSS_LIMIT
   const finish = !killed && !escaped && hp <= next.pet.power + activePower(next.charm)
   let drop: Charm | null = null
@@ -83,8 +104,8 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
     moment = { kind: 'finish', hp }
   } else if (retry) {
     moment = { kind: 'rematch', boss: boss.name }
-  } else if (xp === MAX_TURN_XP) {
-    moment = { kind: 'full-turn', xp }
+  } else if (workXp === MAX_TURN_XP) {
+    moment = { kind: 'full-turn', xp: workXp }
   }
 
   next.updatedAt = now
@@ -93,6 +114,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
     save: next,
     strike: {
       ...attack,
+      note,
       xp,
       leveled,
       evolved,

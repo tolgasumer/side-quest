@@ -1,3 +1,4 @@
+import { abilityForBase, abilityOf } from './abilities'
 import { hashOf, rollOf } from './rng'
 import type { Charm, CharmStyle, Rarity } from './types'
 
@@ -83,6 +84,7 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
   const rolled = rarityOf(seed, guaranteed, luck)
   const rarity = rolled.rarity
   const base = pick(BASE, `${seed}:base`)
+  const ability = abilityForBase(base)
   const name = `${pick(PREFIX, `${seed}:prefix`)} ${pick(MATERIAL, `${seed}:material`)} ${base} ${pick(SUFFIX, `${seed}:suffix`)}`
   const effect = Math.floor(rollOf(`${seed}:effect`) * 3)
   let power = 0
@@ -124,6 +126,7 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
     id: hashOf(seed).toString(36),
     name,
     style,
+    ability,
     rarity,
     power,
     xp,
@@ -133,6 +136,7 @@ export function charmOf(seed: string, guaranteed = false, luck = 0): Charm {
 }
 
 export type CharmStats = Pick<Charm, 'power' | 'xp' | 'luck'>
+export type CharmCompare = CharmStats & Pick<Charm, 'ability'>
 export type CharmVerdict = 'first' | 'upgrade' | 'sidegrade' | 'downgrade' | 'same'
 
 /** Strictly better, strictly worse, or a real comparison to make. */
@@ -155,11 +159,11 @@ function signed(value: number): string {
 }
 
 /** A compact verdict with only the stat changes that matter. */
-export function charmVerdictText(drop: CharmStats, equipped: CharmStats | null): string {
+export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | null): string {
   const verdict = charmVerdictOf(drop, equipped)
+  const ability = abilityOf(drop.ability)
 
   if (verdict === 'first') return 'FIRST CHARM'
-  if (verdict === 'same') return 'SAME STATS'
 
   const deltas: string[] = []
   const power = drop.power - (equipped?.power ?? 0)
@@ -169,6 +173,14 @@ export function charmVerdictText(drop: CharmStats, equipped: CharmStats | null):
   if (power !== 0) deltas.push(`${signed(power)} power`)
   if (xp !== 0) deltas.push(`${signed(xp)} XP`)
   if (luck !== 0) deltas.push(`${signed(luck)}% odds`)
+
+  const newAbility = equipped !== null && drop.ability !== equipped.ability
+
+  if (newAbility) {
+    return `NEW ABILITY · ${ability.name}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+  }
+
+  if (verdict === 'same') return 'SAME STATS'
 
   return `${verdict.toUpperCase()}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
 }

@@ -74,6 +74,7 @@
     .sample-charm .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
     .sample-charm b { display: block; font-size: 13px; }
     .sample-charm span { color: var(--muted); font-size: 11px; }
+    .sample-charm .ability { display: block; color: #8fc7ff; margin: 2px 0; }
     .sample-charm .rarity { color: var(--faint); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
@@ -159,6 +160,7 @@
         </div>
         <div class="sample-charm r-mythic">
           <div class="head"><b>Gilded Iron Collar of the Tide</b><span class="rarity">mythic</span></div>
+          <span class="ability">Guard: a miss doesn't advance the escape counter</span>
           <span>sword symbol · +3 power, +15% hit chance · rarity 0.007%</span>
         </div>
       </div>
@@ -218,20 +220,25 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
   </section>
 
   <section id="charms">
-    <h2>One charm, three hit symbols</h2>
-    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Each hit deals your full power; a miss deals nothing and three hits deal triple. Rarity and stats change the numbers.</p>
-    <div class="grid grid-3">
-      <div class="card"><h3>Sword · ⚔</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
-      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit deals full power.</p></div>
-      <div class="card"><h3>Spark · ✦</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
-    </div>
-    <div class="loot-examples">
-      <div class="charm-example"><b>Rusty Iron Collar of Haste</b><span>common · sword symbol · +1 power · rarity 65%</span></div>
-      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
+    <h2>Charms carry abilities</h2>
+    <p class="section-lead">Each accessory has one ability. Sword, Dagger and Spark are cosmetic hit symbols; every hit still deals your full power. One charm slot is the build.</p>
+    <ul class="plain-list">
+      <li><b>Collar · Guard</b> — a miss doesn't advance the escape counter.</li>
+      <li><b>Bell · Jingle</b> — triples deal 4×.</li>
+      <li><b>Toy · Fetch</b> — a miss rerolls all three reels once.</li>
+      <li><b>Treat · Snack</b> — a miss gives +2 XP.</li>
+      <li><b>Feather · Tease</b> — reroll one blank on every roll.</li>
+      <li><b>Tag · Mark</b> — a single hit deals double.</li>
+      <li><b>Medallion · Lucky</b> — a triple buys one extra roll before escape.</li>
+      <li><b>Bandana · Wild</b> — the first reel is always a hit.</li>
+    </ul>
+    <div class="loot-examples" style="margin-top:14px">
+      <div class="charm-example"><b>Stormy Copper Bell of the Tide</b><span>rare · Jingle · dagger symbol · +2 power · rarity 25%</span></div>
+      <div class="charm-example"><b>Gilded Iron Collar of the Tide</b><span>mythic · Guard · sword symbol · +3 power, +15% hit chance · rarity 0.007%</span></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip or discard. The equipped charm is framed in its rarity color; a waiting charm pauses the next battle until resolved.</p></div>
-      <div class="card"><h3>Flex the roll</h3><p>The pane and card show the rarity chance and a one-in-N drops line. A normal mythic is 0.007% of drops, or 1 in 14,286.</p></div>
+      <div class="card"><h3>Rarity</h3><p>The pane and card show the rarity chance and a one-in-N drops line. A normal mythic is 0.007% of drops, or 1 in 14,286.</p></div>
     </div>
   </section>
 

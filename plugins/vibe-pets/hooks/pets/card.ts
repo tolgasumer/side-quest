@@ -1,3 +1,4 @@
+import { abilityOf } from './abilities'
 import { bossGlyph } from './boss'
 import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { powerOf } from './engine'
@@ -59,9 +60,11 @@ function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
   const badge = `[${charm.rarity.toUpperCase()}]`
+  const ability = abilityOf(charm.ability)
   const effect = `${styleLabelOf(charm.style)} symbol · ${charmEffectText(charm, false)}`
   const rows = [
     lineOf(`${labelOf('Charm')}  ${badge} ${asciiOf(charm.name)}`, width),
+    lineOf(`         ${asciiOf(`${ability.name}: ${ability.rule}`)}`, width),
     lineOf(`         ${asciiOf(effect)}`, width),
   ]
 

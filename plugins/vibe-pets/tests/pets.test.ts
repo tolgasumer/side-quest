@@ -1,5 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
+import { abilityForBase, abilityOf } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
@@ -23,7 +24,7 @@ import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
-import type { Action, ActionKind, Charm, CharmStyle } from '../hooks/pets/types'
+import type { Action, ActionKind, Charm, CharmAbilityId, CharmStyle } from '../hooks/pets/types'
 
 const AT = 1_700_000_000_000
 
@@ -31,8 +32,14 @@ function deed(kind: ActionKind, seed: string = kind, at: number = AT): Action {
   return { kind, tool: 'Edit', lines: 0, at, seed }
 }
 
-function charmWith(style: CharmStyle, power = 0, xp = 0, luck = 0): Charm {
-  return { id: 'test', name: 'Test Charm', style, rarity: 'rare', power, xp, luck, dropChance: 0.25 }
+function charmWith(
+  style: CharmStyle,
+  power = 0,
+  xp = 0,
+  luck = 0,
+  ability: CharmAbilityId = 'guard',
+): Charm {
+  return { id: 'test', name: 'Test Charm', style, ability, rarity: 'rare', power, xp, luck, dropChance: 0.25 }
 }
 
 function seedWithReels(prefix: string, predicate: (reels: readonly boolean[]) => boolean, pet = defaultSave(AT).pet): string {
@@ -40,6 +47,16 @@ function seedWithReels(prefix: string, predicate: (reels: readonly boolean[]) =>
     const seed = `${prefix}-${index}`
 
     if (predicate(strikeOf(pet, null, seed).reels)) return seed
+  }
+
+  throw new Error(`no seed for ${prefix}`)
+}
+
+function findSeed(prefix: string, predicate: (seed: string) => boolean): string {
+  for (let index = 0; index < 500; index += 1) {
+    const seed = `${prefix}-${index}`
+
+    if (predicate(seed)) return seed
   }
 
   throw new Error(`no seed for ${prefix}`)
@@ -220,6 +237,8 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictOf(charmWith('heavy', 3, 0, 0.05), base)).toBe('sidegrade')
   expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05), base)).toBe('same')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% odds')
+  expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle')
+  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle · +1 power')
 })
 
 test('a returning owner gets a greeting, a fresh pet does not', () => {
@@ -272,6 +291,110 @@ test('the hit symbol is cosmetic and every hit deals full power', () => {
   }
 })
 
+test('each accessory carries one ability', () => {
+  expect(abilityForBase('Collar')).toBe('guard')
+  expect(abilityForBase('Bell')).toBe('jingle')
+  expect(abilityForBase('Toy')).toBe('fetch')
+  expect(abilityForBase('Treat')).toBe('snack')
+  expect(abilityForBase('Feather')).toBe('tease')
+  expect(abilityForBase('Tag')).toBe('mark')
+  expect(abilityForBase('Medallion')).toBe('lucky')
+  expect(abilityForBase('Bandana')).toBe('wild')
+  expect(abilityOf('jingle').name).toBe('Jingle')
+  expect(abilityOf('jingle').rule).toBe('triples deal 4x')
+})
+
+test('jingle turns a triple into four hits', () => {
+  const pet = defaultSave(AT).pet
+  const seed = seedWithReels('jingle-triple', reels => isTriple(reels))
+  const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'jingle'), seed)
+
+  expect(attack.damage).toBe(pet.power * 4)
+  expect(attack.note).toBe('JINGLE x4')
+})
+
+test('mark doubles a single hit', () => {
+  const pet = defaultSave(AT).pet
+  const seed = seedWithReels('mark-single', reels => reels.filter(Boolean).length === 1)
+  const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'mark'), seed)
+
+  expect(attack.damage).toBe(pet.power * 2)
+  expect(attack.note).toBe('MARK x2')
+})
+
+test('wild makes the first reel a hit', () => {
+  const attack = strikeOf(defaultSave(AT).pet, charmWith('heavy', 0, 0, 0, 'wild'), 'wild-ability')
+
+  expect(attack.reels[0]).toBe(true)
+  expect(attack.note).toBe('WILD')
+})
+
+test('fetch rerolls a full miss', () => {
+  const pet = defaultSave(AT).pet
+  const charm = charmWith('heavy', 0, 0, 0, 'fetch')
+  const seed = findSeed('fetch', candidate => {
+    const plain = strikeOf(pet, null, candidate)
+    const fetched = strikeOf(pet, charm, candidate)
+
+    return plain.reels.every(hit => !hit) && fetched.reels.some(Boolean)
+  })
+  const attack = strikeOf(pet, charm, seed)
+
+  expect(attack.reels.some(Boolean)).toBe(true)
+  expect(attack.note).toBe('FETCH')
+})
+
+test('tease rerolls one blank', () => {
+  const pet = defaultSave(AT).pet
+  const charm = charmWith('heavy', 0, 0, 0, 'tease')
+  const seed = findSeed('tease', candidate => {
+    const plain = strikeOf(pet, null, candidate).reels.filter(Boolean).length
+    const teased = strikeOf(pet, charm, candidate).reels.filter(Boolean).length
+
+    return plain < 3 && teased > plain
+  })
+  const attack = strikeOf(pet, charm, seed)
+
+  expect(attack.reels.filter(Boolean).length).toBeGreaterThan(0)
+  expect(attack.note).toBe('TEASE')
+})
+
+test('guard stops a miss from advancing the escape counter', () => {
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 0, 0, 0, 'guard')
+  save.boss.hits = BOSS_LIMIT - 1
+  const seed = seedWithReels('guard-miss', reels => reels.every(hit => !hit))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.note).toBe('GUARD')
+  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
+  expect(result?.save.boss.retry).toBe(false)
+})
+
+test('snack gives +2 XP on a miss', () => {
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 0, 0, 0, 'snack')
+  const seed = seedWithReels('snack-miss', reels => reels.every(hit => !hit))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.damage).toBe(0)
+  expect(result?.strike.xp).toBe(3)
+  expect(result?.strike.note).toBe('SNACK +2 XP')
+  expect(result?.save.pet.xp).toBe(3)
+})
+
+test('lucky buys one extra roll after a triple', () => {
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 0, 0, 0, 'lucky')
+  save.boss.hits = BOSS_LIMIT - 1
+  const seed = seedWithReels('lucky-triple', reels => isTriple(reels))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.note).toBe('LUCKY +1')
+  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
+  expect(result?.save.boss.retry).toBe(false)
+})
+
 test('a hit symbol never changes the roll results', () => {
   const pet = defaultSave(AT).pet
 
@@ -297,6 +420,7 @@ test('charms are procedural and deterministic', () => {
 
   expect(first).toEqual(second)
   expect(['heavy', 'precise', 'wild']).toContain(first.style)
+  expect(['guard', 'jingle', 'fetch', 'snack', 'tease', 'mark', 'lucky', 'wild']).toContain(first.ability)
   expect(['common', 'rare', 'epic', 'mythic']).toContain(first.rarity)
   expect(first.dropChance).toBeGreaterThan(0)
   expect(charmEffectText(first).length).toBeGreaterThan(0)
@@ -420,6 +544,7 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.pet.name).toBe('Mochi')
   expect(restored.pet.level).toBe(6)
   expect(restored.charm?.style).toBe('precise')
+  expect(restored.charm?.ability).toBe('lucky')
   expect(restored.pendingCharm?.name).toBe('Waiting')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)

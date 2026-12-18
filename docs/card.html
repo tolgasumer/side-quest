@@ -67,6 +67,7 @@
     .charm .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
     .charm .name { font-weight: 700; }
     .charm .badge { color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+    .charm .ability { color: #8fc7ff; font-size: 12px; margin-top: 3px; }
     .charm .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
     .charm.r-rare { border-color: rgba(143,199,255,.45); background: rgba(143,199,255,.06); }
     .charm.r-epic { border-color: rgba(198,168,255,.5); background: rgba(198,168,255,.07); }
@@ -142,6 +143,16 @@
     owl: { glyph: '🦉', label: 'Owl' },
   };
   const SYMBOLS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
+  const ABILITIES = {
+    guard: ['Guard', "a miss doesn't advance the escape counter"],
+    jingle: ['Jingle', 'triples deal 4x'],
+    fetch: ['Fetch', 'a miss rerolls all three reels once'],
+    snack: ['Snack', 'a miss gives +2 XP'],
+    tease: ['Tease', 'reroll one blank on every roll'],
+    mark: ['Mark', 'a single hit deals double'],
+    lucky: ['Lucky', 'a triple buys one extra roll before escape'],
+    wild: ['Wild', 'the first reel is always a hit'],
+  };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
 
@@ -210,7 +221,15 @@
       const detail = document.createElement('div');
       detail.className = 'meta';
       detail.textContent = `${SYMBOLS[card.ch.s] || 'sword'} symbol · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
-      charm.append(head, detail);
+      charm.append(head);
+      const ability = ABILITIES[card.ch.a];
+      if (ability) {
+        const line = document.createElement('div');
+        line.className = 'ability';
+        line.textContent = `${ability[0]}: ${ability[1]}`;
+        charm.append(line);
+      }
+      charm.append(detail);
       $('charm').append(charm);
     } else {
       $('charm').textContent = 'No charm equipped.';

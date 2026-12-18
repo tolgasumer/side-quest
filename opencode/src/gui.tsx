@@ -4,6 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
+import { abilityOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -144,7 +145,10 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
               <span style={{ color: tone.color, 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase' }}>{charm().rarity}</span>
             </div>
-            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '3px' }}>
+            <div style={{ color: '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
+              {`${abilityOf(charm().ability).name}: ${abilityOf(charm().ability).rule}`}
+            </div>
+            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '2px' }}>
               {`${styleLabelOf(charm().style)} symbol · ${charm().effect}`}
             </div>
             <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
@@ -196,6 +200,7 @@ function PetBand(props: { state: PetState | null }) {
                 </Show>
                 <span style={{ color: '#a89bb8' }}>{hitTextOf(strike().reels, strike().damage)}</span>
                 <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
                 <span style={{ color: '#a89bb8' }}>{hitStatusOf(state(), strike())}</span>
                 <span style={{ color: '#756a84' }}>{`+${strike().xp} XP`}</span>
               </div>
@@ -264,6 +269,7 @@ function PetPanel(props: {
                   <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
                     <span>{`Last: ${hitTextOf(strike().reels, strike().damage)} `}</span>
                     <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                    <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
                     <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}</span>
                   </div>
                 </>

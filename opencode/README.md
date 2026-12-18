@@ -16,7 +16,7 @@ the Claude Code plugin.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
 - A boss escapes after 8 rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one procedural charm with a cosmetic hit symbol, rarity, stats and stored chance.
+- Drops one procedural charm with an accessory ability, a cosmetic hit symbol, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
 - Shows one priority moment per turn: boss down, elite down, mythic, escape,
   evolve, triple, finish it, rematch or big turn.
@@ -69,17 +69,24 @@ charm. `/pets pet` changes the cosmetic pet look. `/card --footer` copies the
 one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
 copies the static share card URL when the Pages site is public.
 
-## Hit symbols
+## Charm abilities
 
-| Hit symbol | Looks like |
+Each accessory carries one ability:
+
+| Accessory | Ability |
 |---|---|
-| Sword | ⚔ |
-| Dagger | 🗡 |
-| Spark | ✦ |
+| Collar | Guard: a miss doesn't advance the escape counter |
+| Bell | Jingle: triples deal 4× |
+| Toy | Fetch: a miss rerolls all three reels once |
+| Treat | Snack: a miss gives +2 XP |
+| Feather | Tease: reroll one blank on every roll |
+| Tag | Mark: a single hit deals double |
+| Medallion | Lucky: a triple buys one extra roll before escape |
+| Bandana | Wild: the first reel is always a hit |
 
-The symbol only changes what you see on a hit. Every hit deals your full power;
-a miss deals nothing and three hits deal triple. A three-hit turn shows a gold
-**TRIPLE!** moment. The charm's power, work XP and hit chance are the real stats.
+Sword, Dagger and Spark are cosmetic hit symbols. Every hit deals your full
+power; a miss deals nothing and three hits deal triple. The charm's power, work
+XP and hit chance are the stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.

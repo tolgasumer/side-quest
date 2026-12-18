@@ -1,3 +1,4 @@
+import { abilityFromName, abilityIdOf } from './abilities'
 import { bossOf } from './boss'
 import { styleOf } from './loot'
 import {
@@ -46,6 +47,7 @@ function charmOf(value: unknown): Charm | null {
     id: typeof source.id === 'string' ? source.id.slice(0, 32) : 'charm',
     name,
     style: styleOf(source.style) ?? 'heavy',
+    ability: abilityIdOf(source.ability) ?? abilityFromName(name),
     rarity,
     power: whole(source.power, 0, 0, 5),
     xp: whole(source.xp, 0, 0, 5),
