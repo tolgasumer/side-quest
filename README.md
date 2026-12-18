@@ -4,8 +4,9 @@ A tiny work-fed pet game for Claude Code and OpenCode.
 
 Your work earns XP. The XP grows one pet. The pet fights one boss with three
 rolls, and each defeated boss drops a random charm. It is one pet, not a
-collection: one pet, one charm, one boss, three rolls. No classes, no retiring
-pets, no breeding, no second currency. No model calls and no network.
+collection: one pet, one charm, one boss, three rolls. You can also duel a
+friend's pet with the same rolls. No classes, no retiring pets, no breeding, no
+second currency. No model calls and no network.
 
 ## Requirements
 
@@ -40,6 +41,8 @@ A band appears above the prompt with your pet, the boss and the last hit. Type
 /pets evolve                  evolve at Elder Lv.15
 /pets pet cat|fox|owl         choose the pet's look before the first turn
 /pets name Mochi              name the pet (rename anytime)
+/pets duel                    print a duel code for your pet
+/pets duel <code>             duel a friend's pet and get a result link
 /card                          print the pet card
 /card --footer                 one line for a pull request
 /card --link                   print a static share link (public Pages build)
@@ -203,6 +206,25 @@ Boss HP goes up with the boss number. Every boss has a face, an HP bar and a
 roll counter. Every fifth boss is **elite** and gives a guaranteed rare or better
 drop. The boss name and HP are always visible in the band and pane. Defeating a
 boss drops one charm and moves you to the next one.
+
+## Duel
+
+Duel a friend's pet. Both pets fight the same boss with the same 8 roll seeds.
+
+- First to beat the boss wins.
+- If both beat it on the same turn, or neither beats it after 8 turns, more total damage wins.
+- Equal totals are a draw.
+- Both pets use the boss at the middle of their two boss numbers.
+
+How to play:
+
+1. Run `/pets duel` to get your duel code.
+2. Send the code to a friend.
+3. They run `/pets duel <code>` and get the result and a link.
+4. The link replays the same fight on the static duel page.
+
+Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
+there are no accounts, no network call and no rewards. No pet is hurt.
 
 ## OpenCode
 

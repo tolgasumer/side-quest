@@ -12,7 +12,7 @@ import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
+import { VibePetsRpc, type CharmView, type DuelReply, type PetCard, type PetState } from './rpc'
 
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
@@ -23,6 +23,7 @@ type PetClient = {
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
+  duel(input: { code: string }): Promise<DuelReply>
   events: { on(name: 'changed', handler: () => void): () => void }
 }
 
@@ -437,6 +438,29 @@ export default Plugin.define({
       }
     }
 
+    const runDuel = async (code: string): Promise<void> => {
+      try {
+        const reply = await pets.duel({ code })
+
+        if (!reply.ok) {
+          ctx.toast.show({ title: 'Vibe Pets', description: reply.text, variant: 'default' })
+
+          return
+        }
+
+        const copy = reply.link ?? reply.code ?? reply.text
+
+        await ctx.system.copy(copy)
+        ctx.toast.show({
+          title: 'Vibe Pets',
+          description: reply.link === null ? 'Duel code copied' : `Duel link copied · ${reply.summary}`,
+          variant: 'success',
+        })
+      } catch {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not run the duel', variant: 'error' })
+      }
+    }
+
     const showCard = async (footerOnly: boolean, linkOnly: boolean): Promise<void> => {
       try {
         const next = await pets.card({})
@@ -509,6 +533,12 @@ export default Plugin.define({
         const words = (input ?? '').trim().split(/\s+/).filter(word => word !== '')
         const verb = (words[0] ?? '').toLowerCase()
         const word = (words[1] ?? '').toLowerCase()
+        const rest = words.slice(1).join(' ').trim()
+
+        if (verb === 'duel') {
+          void runDuel(rest)
+          return
+        }
 
         if (verb === 'equip') {
           void equip()

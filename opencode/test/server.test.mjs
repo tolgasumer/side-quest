@@ -326,6 +326,32 @@ await mkdir(project, { recursive: true })
   await game.cleanup()
 }
 
+// A duel code is created and a mirror duel resolves to a draw with a replay link.
+{
+  const game = await makeGame()
+  const intro = await game.handlers.duel({ code: '' })
+
+  assert.equal(intro.ok, true)
+  assert.ok(intro.code)
+  assert.match(intro.text, /Vibe Pets duel code/)
+  assert.equal(intro.link, null)
+
+  const out = await game.handlers.duel({ code: intro.code })
+
+  assert.equal(out.ok, true)
+  assert.match(out.text, /Draw!/)
+  assert.match(out.link, /\/duel\.html\?d=/)
+  assert.equal(out.summary, 'Draw!')
+  assert.equal(out.code, null)
+
+  const bad = await game.handlers.duel({ code: 'nope' })
+
+  assert.equal(bad.ok, false)
+  assert.equal(bad.text, 'That duel code is not valid.')
+
+  await game.cleanup()
+}
+
 // A turn with no earning action does not attack.
 {
   const game = await makeGame()

@@ -12,7 +12,7 @@ import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
+import { VibePetsRpc, type CharmView, type DuelReply, type PetCard, type PetState } from './rpc'
 
 type PanelInput = {
   readonly name: string
@@ -30,6 +30,7 @@ type PetClient = {
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
   card(input: Record<string, never>): Promise<PetCard>
+  duel(input: { code: string }): Promise<DuelReply>
   events: { on(name: 'changed', handler: () => void): () => void }
 }
 
@@ -341,6 +342,23 @@ export default Plugin.define({
       }
     }
 
+    const runDuel = async (code: string): Promise<void> => {
+      try {
+        const reply = await pets.duel({ code })
+        const message = reply.ok
+          ? (reply.link === null ? reply.text : `${reply.text}\n${reply.link}`)
+          : reply.text
+
+        context.ui.toast.show({
+          message,
+          variant: reply.ok ? 'info' : 'error',
+          duration: 15_000,
+        })
+      } catch {
+        context.ui.toast.show({ message: 'Could not run the duel.', variant: 'error' })
+      }
+    }
+
     const offChanged = pets.events.on('changed', () => {
       void refresh()
     })
@@ -368,6 +386,13 @@ export default Plugin.define({
             const words = (input ?? '').trim().split(/\s+/).filter(word => word !== '')
             const verb = (words[0] ?? '').toLowerCase()
             const word = (words[1] ?? '').toLowerCase()
+            const rest = words.slice(1).join(' ').trim()
+
+            if (verb === 'duel') {
+              void runDuel(rest)
+
+              return
+            }
 
             if (verb === 'equip') {
               void equip()

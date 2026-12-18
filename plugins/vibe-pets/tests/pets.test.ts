@@ -11,6 +11,22 @@ import {
 import { strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
+import { DUEL_BASE } from '../hooks/pets/constants'
+import {
+  DUEL_TURNS,
+  decodeDuel,
+  decodeDuelMatch,
+  duelBossOf,
+  duelCodeOf,
+  duelPetOf,
+  duelResultText,
+  encodeDuel,
+  encodeDuelMatch,
+  resolveDuel,
+  simulateDuel,
+  type DuelMatch,
+  type DuelPet,
+} from '../hooks/pets/duel'
 import {
   applyTurn,
   canEvolve,
@@ -115,6 +131,14 @@ function findSeed(prefix: string, predicate: (seed: string) => boolean): string 
   }
 
   throw new Error(`no seed for ${prefix}`)
+}
+
+function duelMatchOf(a: DuelPet, b: DuelPet, seed: string): DuelMatch {
+  return { v: 1, a, b, seed }
+}
+
+function duelFighter(name: string, power: number, depth = 1): DuelPet {
+  return { name, species: 'fox', evolutions: 0, power, depth, charm: null }
 }
 
 function charmOfRarity(rarity: Charm['rarity']): Charm {
@@ -1120,6 +1144,132 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
   expect(card).toContain('rarity 0.007%')
   expect(footer).toContain('Fox Lv.4')
   expect(footer).toContain('Boss 6')
+})
+
+test('a duel code round-trips a pet snapshot and rejects junk', () => {
+  const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
+  save.pet.level = 2
+  save.pet.power = 6
+  save.pet.evolutions = 1
+  save.pet.evolvedPower = 35
+  save.pet.keepsakes = 4
+  save.boss.depth = 6
+  save.charm = charmWith('heavy', 3, 2, 0.15, 'jingle', 'wild', 'giant')
+  save.charm.name = 'Mighty Iron Bell of the Star'
+  save.charm.rarity = 'mythic'
+
+  const snapshot = duelPetOf(save)
+  const code = encodeDuel(snapshot)
+  const match = duelMatchOf(snapshot, duelFighter('Biscuit', 12), 'seed-1')
+
+  expect(snapshot.name).toBe('Mochi')
+  expect(snapshot.power).toBe(48)
+  expect(snapshot.evolutions).toBe(1)
+  expect(snapshot.depth).toBe(6)
+  expect(snapshot.charm?.secondAbility).toBe('wild')
+  expect(snapshot.charm?.boon).toBe('giant')
+  expect(decodeDuel(code)).toEqual(snapshot)
+  expect(duelCodeOf(save)).toBe(code)
+  expect(decodeDuelMatch(encodeDuelMatch(match))).toEqual(match)
+  expect(decodeDuel('nope')).toBeNull()
+  expect(decodeDuel('')).toBeNull()
+  expect(decodeDuelMatch('nope')).toBeNull()
+})
+
+test('a duel uses the middle boss and identical pets always draw', () => {
+  const a = duelFighter('Mochi', 20, 4)
+  const b = duelFighter('Mochi', 20, 6)
+  const boss = duelBossOf(a, b)
+  const result = simulateDuel(duelMatchOf(a, a, 'mirror-duel'))
+
+  expect(boss.depth).toBe(5)
+  expect(boss.elite).toBe(true)
+  expect(boss.maxHp).toBe(bossHpOf(5, true))
+  expect(result.winner).toBe('draw')
+  expect(result.totalA).toBe(result.totalB)
+  expect(result.turns.length).toBeLessThanOrEqual(DUEL_TURNS)
+  expect(duelResultText(result)).toContain('Draw!')
+})
+
+test('a duel ends when one pet beats the boss, or on damage after 8 turns', () => {
+  const strong = duelFighter('Mochi', 100)
+  const weak = duelFighter('Fox', 1)
+  const kill = simulateDuel(duelMatchOf(strong, weak, 'duel-win-1'))
+
+  expect(kill.winner).toBe('a')
+  expect(kill.reason).toBe('kill')
+  expect(kill.hpA).toBe(0)
+  expect(kill.totalA).toBeGreaterThan(kill.totalB)
+  expect(kill.turns.length).toBeLessThanOrEqual(DUEL_TURNS)
+  expect(duelResultText(kill)).toContain('Mochi wins!')
+
+  let damage: ReturnType<typeof simulateDuel> | null = null
+
+  for (let index = 0; index < 200; index += 1) {
+    const result = simulateDuel(duelMatchOf(
+      duelFighter('Mochi', 2, 100),
+      duelFighter('Fox', 1, 100),
+      `duel-damage-${index}`,
+    ))
+
+    if (result.reason === 'damage' && result.totalA !== result.totalB) {
+      damage = result
+      break
+    }
+  }
+
+  expect(damage).not.toBeNull()
+  expect(damage?.winner).toBe('a')
+  expect(damage?.turns.length).toBe(DUEL_TURNS)
+  expect(duelResultText(damage!)).toContain('No one beat the boss. More damage wins.')
+
+  let tiebreak: ReturnType<typeof simulateDuel> | null = null
+
+  for (let index = 0; index < 200; index += 1) {
+    const result = simulateDuel(duelMatchOf(
+      duelFighter('Mochi', 30),
+      duelFighter('Fox', 24),
+      `duel-tiebreak-${index}`,
+    ))
+
+    if (result.reason === 'kill' && result.turns.length === 1 && result.turns[0]?.a.damage === 30) {
+      tiebreak = result
+      break
+    }
+  }
+
+  expect(tiebreak).not.toBeNull()
+  expect(tiebreak?.winner).toBe('a')
+  expect(tiebreak?.totalA).toBe(30)
+  expect(tiebreak?.totalB).toBe(24)
+})
+
+test('resolving a duel builds a replay link and rejects bad codes', () => {
+  const own = defaultSave(AT)
+  own.pet.name = 'Mochi'
+  const opponent = defaultSave(AT)
+  opponent.pet.name = 'Biscuit'
+  opponent.pet.power = 12
+  opponent.pet.level = 4
+  opponent.pet.threshold = 25
+  opponent.pet.xp = 0
+  opponent.boss.depth = 3
+  const opponentCode = duelCodeOf(opponent)
+  const resolved = resolveDuel(own, opponentCode, AT + 5000)
+
+  expect(resolved).not.toBeNull()
+  expect(resolved?.link.startsWith(`${DUEL_BASE}?d=`)).toBe(true)
+
+  const matchCode = resolved!.link.split('d=')[1] ?? ''
+  const decoded = decodeDuelMatch(matchCode)
+
+  expect(decoded?.a.name).toBe('Mochi')
+  expect(decoded?.b.name).toBe('Biscuit')
+  expect(decoded?.seed).toBe(resolved!.result.match.seed)
+  expect(simulateDuel(decoded!)).toEqual(resolved!.result)
+  expect(resolved!.text).toBe(duelResultText(resolved!.result))
+  expect(resolveDuel(own, 'nope', AT)).toBeNull()
 })
 
 test('boss HP scales by depth and every fifth boss is elite', () => {

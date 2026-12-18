@@ -6,6 +6,7 @@ import { Plugin } from '@opencode/plugin'
 import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
 import { BOSS_LIMIT } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
+import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/vibe-pets/hooks/pets/duel'
 import {
   applyTurn,
   canEvolve,
@@ -519,6 +520,42 @@ export default Plugin.define({
         }
 
         return {}
+      },
+      duel: async input => {
+        const code = stringOf(recordOf(input).code).trim()
+        const current = save ?? defaultSave(now())
+
+        if (code === '') {
+          const own = duelCodeOf(current)
+
+          return {
+            ok: true,
+            text: duelIntroText(own, petNameOf(current.pet)),
+            summary: 'Duel code ready',
+            code: own,
+            link: null,
+          }
+        }
+
+        const resolved = resolveDuel(current, code, now())
+
+        if (resolved === null) {
+          return {
+            ok: false,
+            text: 'That duel code is not valid.',
+            summary: 'That duel code is not valid.',
+            code: null,
+            link: null,
+          }
+        }
+
+        return {
+          ok: true,
+          text: resolved.text,
+          summary: resolved.summary,
+          code: null,
+          link: resolved.link,
+        }
       },
       card: async () => {
         await sync()

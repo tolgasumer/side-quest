@@ -3,6 +3,7 @@ import type { CommandSpec, Elements, On, PaneOpenArgs, PluginOptions, RenderSurf
 import { actionOf } from './pets/actions'
 import { cardText, footerLine, repoNameOf } from './pets/card'
 import { PANE_ID, SAVE_KEY, SHARE_BASE } from './pets/constants'
+import { duelCodeOf, duelIntroText, resolveDuel } from './pets/duel'
 import {
   applyTurn,
   canEvolve,
@@ -304,7 +305,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets pane',
-          argumentHint: '[equip|fuse|discard|evolve|pet|name]',
+          argumentHint: '[equip|fuse|discard|evolve|pet|name|duel]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -423,6 +424,20 @@ export function register(on: On, raw: PluginOptions): void {
     const words = textOf(e.args).trim().split(/\s+/).filter((word: string) => word !== '')
     const verb = (words[0] ?? '').toLowerCase()
     const current = ensureSave()
+
+    if (verb === 'duel') {
+      const code = words.slice(1).join(' ').trim()
+
+      if (code === '') {
+        const own = duelCodeOf(current)
+
+        return { text: duelIntroText(own, petNameOf(current.pet)) }
+      }
+
+      const resolved = resolveDuel(current, code, nowMs())
+
+      return { text: resolved === null ? 'That duel code is not valid.' : `${resolved.text}\n${resolved.link}` }
+    }
 
     if (verb === 'equip') {
       if (current.pendingCharm === null) {

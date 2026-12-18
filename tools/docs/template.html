@@ -127,7 +127,7 @@
     <img src="icon.png" alt="">
     <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
     <nav>
-      <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a>
+      <a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
       <a href="#moments">Moments</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
     </nav>
   </div>
@@ -137,7 +137,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a random charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. No classes, no pet collection, no retiring pets, no second currency.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a random charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
@@ -215,6 +215,16 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
+  <section id="duel">
+    <h2>Duel a friend</h2>
+    <p class="section-lead">Both pets fight the same boss with the same 8 roll seeds. First to beat the boss wins. If both beat it on the same turn, or neither does, more damage wins. A tie is a draw. Friendly and unranked, with no accounts and no network.</p>
+    <div class="grid grid-2">
+      <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it to a friend. They run <code>/pets duel &lt;code&gt;</code> and get a result link. The link replays the same fight in the browser.</p></div>
+      <div class="card"><h3>Same boss, same rolls</h3><p>Both pets get a fresh copy of the boss at the middle of their two boss numbers. Duel codes are self-reported — fun with friends, not a ranked ladder.</p></div>
+    </div>
+    <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link">Open a sample duel →</a></p>
+  </section>
+
   <section id="moments">
     <h2>One moment per turn</h2>
     <p class="section-lead">Each work turn picks one banner, in this order: boss down, escape, new form, triple, finish it, rematch, big turn. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
@@ -273,6 +283,8 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 /pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
+/pets duel
+/pets duel <code>
 /card
 /card --footer
 /card --link</pre>
@@ -377,6 +389,8 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
 
   const sample = document.getElementById('sample-card-link');
   if (sample && data.sampleCode) sample.href = 'card.html?d=' + data.sampleCode;
+  const sampleDuel = document.getElementById('sample-duel-link');
+  if (sampleDuel && data.sampleDuel) sampleDuel.href = 'duel.html?d=' + data.sampleDuel;
 </script>
 </body>
 </html>

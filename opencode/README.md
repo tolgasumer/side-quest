@@ -29,6 +29,7 @@ the Claude Code plugin.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
   NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
 - Greets a returning owner with the nap reward after a long break.
+- Lets you duel a friend's pet with `/pets duel` and `/pets duel <code>`.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
@@ -67,6 +68,8 @@ Then use:
 /pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
+/pets duel
+/pets duel <code>
 /card
 /card --footer
 /card --link
@@ -74,9 +77,22 @@ Then use:
 
 `/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` handle
 the waiting charm. `/pets evolve` works at Elder Lv.15 once no charm is waiting.
-`/pets pet` changes the pet's look (only for show). `/card --footer` copies the
-one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
-copies the static share card URL when the Pages site is public.
+`/pets pet` changes the pet's look (only for show). `/pets duel` copies your duel
+code in the Desktop GUI (or shows it in a TUI toast). `/pets duel <code>` runs
+the duel and copies the result link. `/card --footer` copies the one-line footer
+in the Desktop GUI and shows it in a TUI toast. `/card --link` copies the static
+share card URL when the Pages site is public.
+
+## Duel
+
+Both pets fight the same boss with the same 8 roll seeds. First to beat the boss
+wins. If both beat it on the same turn, or neither does, more total damage wins.
+Equal totals are a draw. Both pets use the boss at the middle of their two boss
+numbers.
+
+Duel is friendly and unranked. Duel codes carry a self-reported pet snapshot and
+are easy to edit. No accounts, no network call and no rewards. The static duel
+page replays the same fight from the result link.
 
 ## Charms
 

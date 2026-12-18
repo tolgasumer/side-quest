@@ -14,6 +14,14 @@ export const VibePetsRpc = Rpc.define({
     fuse: { input: empty, output: empty },
     discard: { input: empty, output: empty },
     evolve: { input: empty, output: empty },
+    duel: {
+      input: {
+        type: 'object',
+        properties: { code: { type: 'string' } },
+        additionalProperties: false,
+      },
+      output: object,
+    },
     pet: {
       input: {
         type: 'object',
@@ -111,4 +119,12 @@ export type PetCard = {
   footer: string
   link: string | null
   code: string | null
+}
+
+export type DuelReply = {
+  ok: boolean
+  text: string
+  summary: string
+  code: string | null
+  link: string | null
 }

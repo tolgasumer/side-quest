@@ -5,6 +5,7 @@ import { strikeOf } from '../hooks/pets/battle'
 import { bossOf } from '../hooks/pets/boss'
 import { isTriple } from '../hooks/pets/reels'
 import { defaultSave } from '../hooks/pets/save'
+import { duelCodeOf } from '../hooks/pets/duel'
 import { FUSE_POWER, charmOf } from '../hooks/pets/loot'
 import type { PetSave } from '../hooks/pets/types'
 
@@ -244,6 +245,29 @@ test('the evolve command banks power and resets the level track', async ($, on) 
   expect(next.pet.evolvedPower).toBe(35)
   expect(next.pet.keepsakes).toBe(2)
   expect(next.boss.depth).toBe(6)
+})
+
+test('the duel command prints a code and resolves a duel link', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const intro = await $.command.run({ command: 'pets', args: 'duel', ...RUN })
+
+  expect(intro.text).toContain('Vibe Pets duel code')
+  expect(intro.text).toContain('/pets duel')
+
+  const opponentCode = duelCodeOf(defaultSave(AT))
+  const out = await $.command.run({ command: 'pets', args: `duel ${opponentCode}`, ...RUN })
+
+  expect(out.text).toMatch(/DUEL ·/)
+  expect(out.text).toMatch(/Draw!|wins!/)
+  expect(out.text).toContain('duel.html?d=')
+
+  const bad = await $.command.run({ command: 'pets', args: 'duel nope', ...RUN })
+
+  expect(bad.text).toBe('That duel code is not valid.')
 })
 
 test('the band and pane carry the boss face, stage aura and charm trophy', async ($, on) => {

@@ -85,6 +85,13 @@ const ctx = {
 
         return { card: 'CARD', footer: 'FOOT', link: 'LINK', code: 'CODE' }
       },
+      duel: async input => {
+        calls.push({ method: 'duel', input })
+
+        return input.code === ''
+          ? { ok: true, text: 'duel intro', summary: 'Duel code ready', code: 'DUELCODE', link: null }
+          : { ok: true, text: 'Mochi wins!', summary: 'Mochi wins!', code: null, link: 'https://example.test/duel.html?d=x' }
+      },
       events: {
         on: (name, handler) => {
           events.set(name, handler)
@@ -201,6 +208,20 @@ pets.run('evolve')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'evolve'))
+
+pets.run('duel')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'duel' && call.input.code === ''))
+assert.ok(copied.includes('DUELCODE'))
+assert.equal(toasts.at(-1)?.description, 'Duel code copied')
+
+pets.run('duel ABCdef')
+await new Promise(resolve => setImmediate(resolve))
+
+assert.ok(calls.some(call => call.method === 'duel' && call.input.code === 'ABCdef'))
+assert.equal(copied.at(-1), 'https://example.test/duel.html?d=x')
+assert.equal(toasts.at(-1)?.description, 'Duel link copied · Mochi wins!')
 
 card.run('')
 await new Promise(resolve => setImmediate(resolve))
