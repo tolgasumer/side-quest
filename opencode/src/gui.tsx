@@ -4,7 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
-import { abilityOf, boonOf, charmAbilitiesOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
+import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -201,10 +201,19 @@ function PetBand(props: { state: PetState | null }) {
             <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
             <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
             <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</span>
-            <Show when={state().drop}>
-              <span style={{ color: '#ffd66b', 'font-weight': 700 }}>◆ charm ready</span>
-            </Show>
           </div>
+          <Show when={state().drop}>
+            {(drop: () => NonNullable<PetState['drop']>) => (
+              <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '7px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
+                <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()} CHARM`}</strong>
+                <span style={{ color: verdictFg(drop(), state().charm), 'font-weight': 700 }}>{charmVerdictText(drop(), state().charm)}</span>
+                <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`FUSE +${drop().fuse}`}</span>
+                <span style={{ color: '#f4eef8' }}>{drop().name}</span>
+                <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
+                <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
+              </div>
+            )}
+          </Show>
           <Show when={state().lastStrike}>
             {(strike: () => NonNullable<PetState['lastStrike']>) => (
               <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
@@ -218,8 +227,10 @@ function PetBand(props: { state: PetState | null }) {
                 </span>
                 <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
                 <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
-                <span style={{ color: '#a89bb8' }}>{hitStatusOf(state(), strike())}</span>
-                <span style={{ color: '#756a84' }}>{`+${strike().xp} XP`}</span>
+                <span style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ff8b9a' : state().boss.hp / state().boss.maxHp <= 0.25 ? '#ffd66b' : '#a89bb8' }}>
+                  {hitStatusOf(state(), strike())}
+                </span>
+                <span style={{ color: strike().leveled ? '#8ee6a8' : '#756a84' }}>{`+${strike().xp} XP${strike().leveled ? ' · LEVEL UP' : ''}`}</span>
               </div>
             )}
           </Show>
@@ -264,7 +275,7 @@ function PetPanel(props: {
                 ].filter(Boolean).join(' · ')}
               </div>
             </Show>
-            <div style={{ color: '#756a84', 'font-size': '11px' }}>
+            <div style={{ color: state().pet.evolutions > 0 ? '#ffd66b' : '#756a84', 'font-size': '11px' }}>
               {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null ? 'final form' : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
             </div>
             <Show when={state().pet.canEvolve}>
@@ -406,7 +417,7 @@ export default Plugin.define({
         const next = state()
         ctx.toast.show({
           title: 'Vibe Pets',
-          description: next === null ? 'Evolved' : `Evolved · Star ${next.pet.evolutions}`,
+          description: next === null ? 'Evolved' : `★ Evolved · Star ${next.pet.evolutions}`,
           variant: 'success',
         })
       } catch {

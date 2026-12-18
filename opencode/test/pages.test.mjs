@@ -58,6 +58,17 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.querySelectorAll('.charm .ability').length, 4)
   assert.equal(typeof window.VibePetsShare.savePng, 'function')
   assert.equal(doc.getElementById('save-duel').textContent, 'Save PNG')
+  assert.equal(doc.getElementById('replay-duel').textContent, 'Replay log')
+  assert.equal(doc.getElementById('replay-duel').hidden, false)
+  assert.equal(doc.getElementById('skip-duel').hidden, true)
+  assert.equal(doc.querySelectorAll('.hp').length, 2)
+  assert.equal(doc.querySelectorAll('.fighter.win').length, 1)
+
+  doc.getElementById('replay-duel').click()
+  assert.equal(doc.getElementById('skip-duel').hidden, false)
+  doc.getElementById('skip-duel').click()
+  assert.equal(doc.getElementById('skip-duel').hidden, true)
+  assert.ok([...doc.querySelectorAll('.turn')].every(turn => turn.hidden === false))
 }
 
 // A missing duel link shows the empty state.

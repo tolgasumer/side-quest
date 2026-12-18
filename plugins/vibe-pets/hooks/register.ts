@@ -489,7 +489,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = evolvePet(current, nowMs())
         isDirty = true
         draw()
-        toast(`evolved · star ${save.pet.evolutions}`)
+        toast(`★ evolved · star ${save.pet.evolutions}`)
       }
 
       return {}

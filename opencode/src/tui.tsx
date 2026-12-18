@@ -145,7 +145,11 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · FUSE +${drop().fuse} · ${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
+                <>
+                  <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().rarity.toUpperCase()} charm · ${drop().name}`}</text>
+                  <text fg={verdictFg(drop(), state().charm)}>{`${charmVerdictText(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
+                  <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
+                </>
               )}
             </Show>
             <Show when={state().drop}>
@@ -186,7 +190,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                   ].filter(Boolean).join(' · ')}
                 </text>
               </Show>
-              <text fg={state().pet.canEvolve ? '#ffd66b' : '#a89bb8'}>
+              <text fg={state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : '#a89bb8'}>
                 {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null
                   ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'final form')
                   : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
@@ -298,7 +302,7 @@ export default Plugin.define({
         await refresh()
         const next = state()
         context.ui.toast.show({
-          message: next === null ? 'Evolved.' : `Evolved · Star ${next.pet.evolutions}.`,
+          message: next === null ? 'Evolved.' : `★ Evolved · Star ${next.pet.evolutions}.`,
           variant: 'info',
         })
       } catch {

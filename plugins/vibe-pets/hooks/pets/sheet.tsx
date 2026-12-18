@@ -12,6 +12,7 @@ import {
   charmVerdictOf,
   charmVerdictText,
   fuseValueOf,
+  rarityLabel,
   styleLabelOf,
   type CharmVerdict,
 } from './loot'
@@ -144,9 +145,17 @@ export function bandView(
         {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
       </Text>
       {drop === null ? null : (
-        <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · fuse +${fuseValueOf(drop)} · ${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
-        </Text>
+        <Box flexDirection="column">
+          <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
+            {`${mark} ${rarityLabel(drop.rarity).toUpperCase()} CHARM · ${drop.name}`}
+          </Text>
+          <Text color={VERDICT_COLORS[charmVerdictOf(drop, save.charm)]} wrap="truncate-end">
+            {`${charmVerdictText(drop, save.charm)} · fuse +${fuseValueOf(drop)}`}
+          </Text>
+          <Text color="suggestion" wrap="truncate-end">
+            {`${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
+          </Text>
+        </Box>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
       <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
