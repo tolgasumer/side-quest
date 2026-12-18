@@ -291,7 +291,10 @@
 
     const box = el('div', `charm r-${charm.rarity || 'common'}`);
     const head = el('div', 'head');
-    head.append(el('div', 'name', charm.name || 'Charm'), el('span', 'rarity', charm.rarity || 'common'));
+    head.append(
+      el('div', 'name', charm.name || 'Charm'),
+      el('span', 'rarity', `${charm.rarity || 'common'}${charm.tier > 1 ? ` · tier ${charm.tier}` : ''}`),
+    );
     box.append(head);
 
     for (const id of VibePetsDuel.charmAbilitiesOf({ ability: charm.ability, secondAbility: charm.secondAbility })) {
@@ -367,7 +370,7 @@
     $('winner-detail').textContent = detail;
     $('boss').textContent = '';
     $('boss').append(
-      el('b', '', `Boss ${boss.depth}${boss.elite ? ' · ELITE' : ''} · ${boss.name}`),
+      el('b', '', `Boss ${boss.depth}${boss.champion ? ' · CHAMPION' : boss.elite ? ' · ELITE' : ''}${boss.cycle > 1 ? ` · Cycle ${boss.cycle}` : ''} · ${boss.name}`),
       document.createTextNode(` · ${boss.maxHp} HP`),
     );
     $('score').textContent = `${a.name} ${result.totalA} dmg · ${b.name} ${result.totalB} dmg · ${result.turns.length} turn${result.turns.length === 1 ? '' : 's'}`;

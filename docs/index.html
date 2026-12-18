@@ -138,7 +138,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15. A defeated boss drops a random charm: equip it for its ability or fuse it for permanent power. The boss has a visible HP bar. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15; every Evolve star adds +10% damage forever. A defeated boss drops a random charm at the current cycle tier: equip it for its ability or fuse it for permanent power. Bosses run in endless 20-boss cycles with a champion. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
     <div class="badges" id="badges"></div>
 
     <div class="hero-grid">
@@ -154,7 +154,7 @@
           <div class="sample-sigil baby">🦊</div>
           <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> 🐇 The Dust Bunny · boss 6</div></div>
         </div>
-        <div class="sample-power"><b>48</b><span>Power</span></div>
+        <div class="sample-power"><b>53</b><span>Power</span></div>
         <div class="sample-rows">
           <div class="sample-row"><span>Evolve</span><span>1 · saved +35 power</span></div>
           <div class="sample-row"><span>Keepsakes</span><span>+4 power</span></div>
@@ -167,7 +167,7 @@
           <span class="ability">Jingle: triples deal 4x damage</span>
           <span class="ability">Wild: the first roll is always a hit</span>
           <span class="ability boon">Giant: triples deal +1x damage</span>
-          <span>sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.007%</span>
+          <span>sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.1%</span>
         </div>
       </div>
     </div>
@@ -179,7 +179,7 @@
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
       <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each. A triple gets a gold TRIPLE! moment.</p></div>
-      <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. XP to next level starts at 10 and rises by 5. Forms change at levels 5, 10 and 15.</p></div>
+      <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. Forms change at levels 5, 10 and 15. Evolve at Lv.15 for +10% damage per star, forever.</p></div>
     </div>
   </section>
 
@@ -190,10 +190,10 @@
       <div class="class-card"><div class="name">Baby</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
       <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first new form.</p></div>
       <div class="class-card"><div class="name">Adult</div><div class="stat">Lv.10–14</div><p>The second new form.</p></div>
-      <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>You can Evolve here at Lv.15.</p></div>
+      <div class="class-card"><div class="name">Elder</div><div class="stat">Lv.15+</div><p>Evolve ready at Lv.15.</p></div>
     </div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>Evolve at Lv.15</h3><p>At Elder Lv.15, once no charm is waiting, Evolve from the pane or with <code>/pets evolve</code>. Resets level to 1, XP to 0 and form to Baby; saves current level power for good; adds a star. Boss progress, keepsakes, charm, name and species stay.</p></div>
+      <div class="card"><h3>Evolve at Lv.15</h3><p>At Elder Lv.15, once no charm is waiting, Evolve from the pane or with <code>/pets evolve</code>. Resets level to 1, XP to 0 and form to Baby; saves current level power for good; adds a star that gives +10% damage forever. Evolve as many times as you like. Boss progress, keepsakes, charm, name and species stay.</p></div>
       <div class="card"><h3>Naps while away</h3><p>1 XP per full hour away, capped at 8 XP. The return greeting shows the reward. No boss progress.</p></div>
     </div>
   </section>
@@ -201,18 +201,19 @@
   <section id="boss">
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar, hits left to finish and an escape counter.</p>
-    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 rolls left</div>
-    <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 8 counted rolls; Guard and Lucky change how rolls count. No charm, same boss retried. The pet never dies.</p></div>
+    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 4 rolls left</div>
+    <div class="grid grid-3" style="margin-top:14px">
+      <div class="card"><h3>It can escape</h3><p>A boss escapes after 5 counted rolls; Guard and Lucky change how rolls count. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
+      <div class="card"><h3>Endless cycles</h3><p>Every 20th boss is a cycle champion with extra HP and a special drop. Beat it and the next cycle begins with higher tiers. There is no final boss.</p></div>
     </div>
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ████████░░ 42/42 · 5 hits left · 8 rolls left
-HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 33/42 · +1 XP
-MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
-✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 6/42 · +1 XP</pre>
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ██████████ 52/52 · 6 hits left · 5 rolls left
+HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 43/52 · +1 XP
+MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
+✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 7/52 · +1 XP</pre>
     <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
@@ -264,12 +265,12 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
       <li><b>Bounty</b> — fuses for +2 extra power.</li>
     </ul>
     <div class="loot-examples" style="margin-top:14px">
-      <div class="charm-example"><b>Strong Copper Bell of the Fox</b><span>rare · Jingle · dagger symbol · +2 power, +5% hit chance · rarity 25%</span></div>
-      <div class="charm-example"><b>Mighty Iron Bell of the Star</b><span>mythic · Jingle + Wild · Giant boon · sword symbol · +3 power, +2 work XP, +15% hit chance · rarity 0.007%</span></div>
+      <div class="charm-example"><b>Strong Copper Bell of the Fox</b><span>rare · Jingle · dagger symbol · +2 power, +5% hit chance · rarity 22%</span></div>
+      <div class="charm-example"><b>Mighty Iron Bell of the Star</b><span>mythic · Jingle + Wild · Giant boon · sword symbol · +3 power, +2 work XP, +15% hit chance · rarity 0.1%</span></div>
     </div>
     <div class="grid grid-3" style="margin-top:14px">
-      <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +2, epic +3, mythic +5. Keepsakes (fused power) add to every hit and survive Evolve.</p></div>
-      <div class="card"><h3>Rarity</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. The first boss always drops rare or better. A normal drop has a 0.007% chance to be mythic; an elite drop has 0.05%.</p></div>
+      <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +1, epic +2, mythic +3, plus +1 every two tiers. Keepsakes add to every hit and survive Evolve.</p></div>
+      <div class="card"><h3>Rarity and tier</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. The first boss drops rare or better. Each cycle raises charm tier: +1 power and +1% hit chance per tier, plus +1 fuse power every two tiers. Mythic chance: 0.1% normal, 0.2% elite, 10% champion.</p></div>
       <div class="card"><h3>Names mean stats</h3><p>Prefixes and suffixes match the roll: Sturdy / Strong / Mighty is power, Keen / Sharp / Eagle is hit chance, Curious / Wise is work XP. Suffixes like of Grit, of the Fox and of Learning match the same stats.</p></div>
     </div>
   </section>
@@ -330,7 +331,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T22:47:08.469Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NDgsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4wMDclIn0sImsiOiJZb3UiLCJwIjoicmVwbyJ9","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94IiwiZXYiOjEsInB3Ijo0OCwiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"210007f","date":"2026-12-18","subject":"Add finish-line hits, banked work turns, first-drop luck, rematch and pet moods"},"tests":{"declared":83,"files":[{"name":"hooks.test.ts","count":14},{"name":"pets.test.ts","count":69}]},"checks":{"checkedAt":"2026-12-18T22:47:08.321Z","commit":"210007f","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"83 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"210007f","date":"2026-12-18","subject":"Add finish-line hits, banked work turns, first-drop luck, rematch and pet moods"},{"hash":"2580115","date":"2026-12-18","subject":"Rebuild docs with duel replay controls"},{"hash":"dc730d2","date":"2026-12-18","subject":"Add drop reveal blocks, evolve glints and duel log replay"},{"hash":"ce8a0f2","date":"2026-12-18","subject":"Rebuild docs after release polish"},{"hash":"d264b58","date":"2026-12-18","subject":"Fix page hidden states and polish release details"},{"hash":"f411b7b","date":"2026-12-18","subject":"Rebuild docs with shared duel engine and PNG sharing"},{"hash":"05d0502","date":"2026-12-18","subject":"Prepare release packaging, shared duel engine, PNG sharing and visual polish"},{"hash":"a4d1d6b","date":"2026-12-18","subject":"Fix draw note in duel result text"},{"hash":"4aac028","date":"2026-12-18","subject":"Rebuild docs with Duel and the sample replay"},{"hash":"cd8be6a","date":"2026-12-18","subject":"Add friendly shared-boss Duel with replay links"},{"hash":"b07d3d0","date":"2026-12-18","subject":"Keep AGENTS.md to the plain-language philosophy"},{"hash":"5d11cd6","date":"2026-12-18","subject":"Add plain-language rules to AGENTS.md"},{"hash":"5cabf43","date":"2026-12-18","subject":"Rebuild docs for the expanded charm itemization"},{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},{"hash":"227f852","date":"2026-12-18","subject":"Rebuild docs with plain-language copy"},{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"},{"hash":"8d4678c","date":"2026-12-18","subject":"Tighten docs copy for fusion, Evolve and turn moments"},{"hash":"289fb79","date":"2026-12-18","subject":"Add charm fusion, Evolve prestige and offline naps"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T23:28:11.668Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4xJSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"d6f8aff","date":"2026-12-19","subject":"Add endless boss cycles, charm tiers and Evolve damage"},"tests":{"declared":87,"files":[{"name":"hooks.test.ts","count":14},{"name":"pets.test.ts","count":73}]},"checks":{"checkedAt":"2026-12-18T22:47:08.321Z","commit":"210007f","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"83 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"d6f8aff","date":"2026-12-19","subject":"Add endless boss cycles, charm tiers and Evolve damage"},{"hash":"8084a7e","date":"2026-12-18","subject":"Rebuild docs for finish line, banked turns and rematch"},{"hash":"210007f","date":"2026-12-18","subject":"Add finish-line hits, banked work turns, first-drop luck, rematch and pet moods"},{"hash":"2580115","date":"2026-12-18","subject":"Rebuild docs with duel replay controls"},{"hash":"dc730d2","date":"2026-12-18","subject":"Add drop reveal blocks, evolve glints and duel log replay"},{"hash":"ce8a0f2","date":"2026-12-18","subject":"Rebuild docs after release polish"},{"hash":"d264b58","date":"2026-12-18","subject":"Fix page hidden states and polish release details"},{"hash":"f411b7b","date":"2026-12-18","subject":"Rebuild docs with shared duel engine and PNG sharing"},{"hash":"05d0502","date":"2026-12-18","subject":"Prepare release packaging, shared duel engine, PNG sharing and visual polish"},{"hash":"a4d1d6b","date":"2026-12-18","subject":"Fix draw note in duel result text"},{"hash":"4aac028","date":"2026-12-18","subject":"Rebuild docs with Duel and the sample replay"},{"hash":"cd8be6a","date":"2026-12-18","subject":"Add friendly shared-boss Duel with replay links"},{"hash":"b07d3d0","date":"2026-12-18","subject":"Keep AGENTS.md to the plain-language philosophy"},{"hash":"5d11cd6","date":"2026-12-18","subject":"Add plain-language rules to AGENTS.md"},{"hash":"5cabf43","date":"2026-12-18","subject":"Rebuild docs for the expanded charm itemization"},{"hash":"c9f80fa","date":"2026-12-18","subject":"Expand charm itemization with affixes, ability pairs and mythic boons"},{"hash":"227f852","date":"2026-12-18","subject":"Rebuild docs with plain-language copy"},{"hash":"2cc9639","date":"2026-12-18","subject":"Use plain, friendly English across the game and docs"},{"hash":"7c04ee9","date":"2026-12-18","subject":"Rebuild living docs for fusion, Evolve and naps"},{"hash":"aff3fde","date":"2026-12-18","subject":"Keep the evolved share-card sigil on one line"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
