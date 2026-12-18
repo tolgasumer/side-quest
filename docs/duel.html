@@ -192,6 +192,7 @@
     </div>
     <div class="actions">
       <button type="button" class="save-btn" id="save-duel">Save PNG</button>
+      <button type="button" class="save-btn ghost" id="rematch-duel">Rematch</button>
       <button type="button" class="save-btn ghost" id="replay-duel">Replay log</button>
       <button type="button" class="save-btn ghost" id="skip-duel" hidden>Skip to result</button>
       <span>Share the result card. No network needed.</span>
@@ -430,6 +431,13 @@
       for (const node of turnNodes) node.hidden = false;
 
       stopReplay();
+    });
+
+    $('rematch-duel').addEventListener('click', () => {
+      const seed = `rematch:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
+      const next = VibePetsDuel.encodeDuelMatch({ v: 1, a: match.a, b: match.b, seed });
+
+      location.href = `duel.html?d=${next}`;
     });
 
     const save = $('save-duel');
