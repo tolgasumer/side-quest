@@ -467,9 +467,9 @@ export function register(on: On, raw: PluginOptions): void {
 
     if (verb === 'evolve') {
       if (current.pendingCharm !== null) {
-        toast(`resolve the waiting charm first`)
+        toast(`equip, fuse or discard the waiting charm first`)
       } else if (!canEvolve(current)) {
-        toast(`evolve unlocks at Elder Lv.15`)
+        toast(`you can Evolve at Elder Lv.15`)
       } else {
         save = evolvePet(current, nowMs())
         isDirty = true

@@ -12,22 +12,22 @@ the Claude Code plugin.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
   new form at levels 5, 10 and 15.
 - Rolls three times each work turn. Each hit deals full power; a miss deals
-  nothing and a triple deals triple.
-- Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
-- A boss escapes after 8 rolls. No charm, same boss retried; the pet never dies.
+  nothing and three hits deal 3x damage.
+- Keeps one visible boss with an HP bar. Defeat it to drop a charm and move on.
+- A boss escapes after 8 counted rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
-- Drops one procedural charm with an accessory ability, a cosmetic hit symbol, rarity, stats and stored chance.
+- Drops one random charm with an accessory ability, a hit icon, rarity, extra stats and drop chance.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
   permanent power: common +1, rare +2, epic +3, mythic +5.
-- Unlocks manual Evolve at Elder Lv.15. It resets level, XP and form, banks the
-  current level power permanently, adds a star, and keeps boss depth, keepsakes,
-  charm, name and species.
+- Lets you Evolve at Elder Lv.15 once no charm is waiting. It resets level, XP
+  and form, saves the current level power for good, adds a star, and keeps boss
+  progress, keepsakes, charm, name and species.
 - Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
   progress.
-- Shows one priority moment per turn: boss down, elite down, mythic, escape,
-  new form, triple, finish it, rematch or big turn.
-- Compares a drop to the equipped charm with an upgrade, sidegrade or downgrade
-  verdict, and a new-ability verdict when the ability differs.
+- Shows one banner per turn: boss down, escape, new form, triple, finish it,
+  rematch or big turn.
+- Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
+  or NEW ABILITY when the ability is different.
 - Greets a returning owner with the nap reward after a long break.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
@@ -72,11 +72,11 @@ Then use:
 /card --link
 ```
 
-`/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` resolve
-the waiting charm. `/pets evolve` unlocks at Elder Lv.15. `/pets pet` changes
-the cosmetic pet look. `/card --footer` copies the one-line footer in the
-Desktop GUI and shows it in a TUI toast. `/card --link` copies the static share
-card URL when the Pages site is public.
+`/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` handle
+the waiting charm. `/pets evolve` works at Elder Lv.15 once no charm is waiting.
+`/pets pet` changes the pet's look (only for show). `/card --footer` copies the
+one-line footer in the Desktop GUI and shows it in a TUI toast. `/card --link`
+copies the static share card URL when the Pages site is public.
 
 ## Charm abilities
 
@@ -84,21 +84,21 @@ Each accessory carries one ability:
 
 | Accessory | Ability |
 |---|---|
-| Collar | Guard: a miss doesn't advance the escape counter |
-| Bell | Jingle: triples deal 4× |
-| Toy | Fetch: a miss rerolls all three reels once |
+| Collar | Guard: a miss doesn't count toward escape |
+| Bell | Jingle: triples deal 4x damage |
+| Toy | Fetch: after a miss, roll all three again once |
 | Treat | Snack: a miss gives +2 XP |
-| Feather | Tease: reroll one blank on every roll |
-| Tag | Mark: a single hit deals double |
-| Medallion | Lucky: a triple buys one extra roll before escape |
-| Bandana | Wild: the first reel is always a hit |
+| Feather | Tease: one miss gets a second chance every roll |
+| Tag | Mark: a single hit deals double damage |
+| Medallion | Lucky: a triple gives one extra roll before escape |
+| Bandana | Wild: the first roll is always a hit |
 
-Sword, Dagger and Spark are cosmetic hit symbols. Every hit deals your full
-power; a miss deals nothing and three hits deal triple. The ability headlines
-the charm; power, work XP and hit chance are the supporting stats.
+Sword, Dagger and Spark are only hit icons. Every hit deals your full power; a
+miss deals nothing and three hits deal 3x damage. The ability is the main part
+of the charm; power, work XP and hit chance are extra stats.
 
-A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
-an elite. The card shows the rarity chance and a one-in-N drops line.
+A normal boss drop has a **0.007%** chance to be mythic; an elite drop has a
+**0.05%** chance. The card shows the drop chance, like 1 in 14,286.
 
 ## Fuse, Evolve and naps
 
@@ -109,15 +109,16 @@ an elite. The card shows the rarity chance and a one-in-N drops line.
 | Epic | +3 |
 | Mythic | +5 |
 
-Fusing absorbs the waiting charm into permanent pet power. The equipped charm
-stays put, and the keepsakes add to every hit and survive Evolve.
+Fusing turns the waiting charm into permanent pet power. The equipped charm
+stays in place, and keepsakes (the fused power) add to every hit and survive
+Evolve.
 
 At **Elder Lv.15**, once no charm is waiting, the pane shows an Evolve button (or
 use `/pets evolve`):
 
 - Resets level to 1, XP to 0 and form to Baby.
-- Banks the current level power: `Evolved Power += pet power`.
-- Keeps boss depth, keepsakes, equipped charm, name and species.
+- Saves the current level power for good: `Evolved Power += pet power`.
+- Keeps boss progress, keepsakes, equipped charm, name and species.
 - Adds one permanent star to the glyph and card.
 
 Away from the game, the pet naps for **1 XP per full hour**, capped at **8 XP**.
@@ -144,7 +145,6 @@ npm test
 npm run build:gui
 ```
 
-`npm test` bundles the server against small `@opencode/plugin` stubs and runs a
-fake-context test for edits, idle XP, boss damage, charm pending/equip and the
-card. It then builds the GUI bundle and smoke-tests its registrations against stub
-host APIs.
+`npm test` bundles the server with small `@opencode/plugin` test stubs and checks
+edits, idle XP, boss damage, charm equip/fuse, Evolve, naps and the card. It then
+builds the GUI bundle and checks its basic setup with stub host APIs.

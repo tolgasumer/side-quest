@@ -269,7 +269,8 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictOf(charmWith('heavy', 1, 1, 0.05), base)).toBe('downgrade')
   expect(charmVerdictOf(charmWith('heavy', 3, 0, 0.05), base)).toBe('sidegrade')
   expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05), base)).toBe('same')
-  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% odds')
+  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% hit chance')
+  expect(charmVerdictText(charmWith('heavy', 3, 0, 0.05), base)).toBe('MIXED · +1 power · -1 XP')
   expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle · +1 power')
 })
@@ -323,7 +324,7 @@ test('fusing a waiting charm adds permanent keepsake power', () => {
   expect(fuseCharm(fused, AT + 2)).toBe(fused)
 })
 
-test('keepsakes and banked power count as full power on every hit', () => {
+test('keepsakes and saved power count as full power on every hit', () => {
   const save = defaultSave(AT)
   save.pet.keepsakes = 3
   save.pet.evolvedPower = 2
@@ -348,7 +349,7 @@ test('finish it counts keepsake and evolved power', () => {
   expect(result?.save.boss.hp).toBe(1)
 })
 
-test('evolve banks power, resets the level track and preserves the run', () => {
+test('evolve saves power, resets the level track and preserves the run', () => {
   const save = defaultSave(AT)
   save.pet.name = 'Mochi'
   save.pet.species = 'owl'
@@ -398,7 +399,7 @@ test('evolve is blocked before Elder Lv.15 and while a charm is waiting', () => 
   expect(canEvolve(waiting)).toBe(true)
 })
 
-test('each evolve adds another star and banks the new level track', () => {
+test('each evolve adds another star and saves the new level track', () => {
   let save = defaultSave(AT)
   save.pet.level = 15
   save.pet.threshold = 80
@@ -497,7 +498,7 @@ test('each accessory carries one ability', () => {
   expect(abilityForBase('Medallion')).toBe('lucky')
   expect(abilityForBase('Bandana')).toBe('wild')
   expect(abilityOf('jingle').name).toBe('Jingle')
-  expect(abilityOf('jingle').rule).toBe('triples deal 4x')
+  expect(abilityOf('jingle').rule).toBe('triples deal 4x damage')
 })
 
 test('jingle turns a triple into four hits', () => {
@@ -522,7 +523,7 @@ test('wild makes the first reel a hit', () => {
   const attack = strikeOf(defaultSave(AT).pet, charmWith('heavy', 0, 0, 0, 'wild'), 'wild-ability')
 
   expect(attack.reels[0]).toBe(true)
-  expect(attack.note).toBe('CHARM: first reel hit')
+  expect(attack.note).toBe('CHARM: first roll hit')
 })
 
 test('fetch rerolls a full miss', () => {
@@ -537,7 +538,7 @@ test('fetch rerolls a full miss', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.some(Boolean)).toBe(true)
-  expect(attack.note).toBe('CHARM: miss rerolled')
+  expect(attack.note).toBe('CHARM: miss rolled again')
 })
 
 test('tease rerolls one blank', () => {
@@ -552,7 +553,7 @@ test('tease rerolls one blank', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.filter(Boolean).length).toBeGreaterThan(0)
-  expect(attack.note).toBe('CHARM: blank rerolled')
+  expect(attack.note).toBe('CHARM: one miss rolled again')
 })
 
 test('guard stops a miss from advancing the escape counter', () => {
@@ -562,7 +563,7 @@ test('guard stops a miss from advancing the escape counter', () => {
   const seed = seedWithReels('guard-miss', reels => reels.every(hit => !hit))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.note).toBe('CHARM: escape held')
+  expect(result?.strike.note).toBe("CHARM: miss didn't count")
   expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
   expect(result?.save.boss.retry).toBe(false)
 })
@@ -862,7 +863,7 @@ test('a postcard carries evolve and keepsake progress', () => {
   expect(decodePostcard(code)).toEqual(card)
 })
 
-test('the card and footer show evolve stars, banked power and keepsakes', () => {
+test('the card and footer show evolve stars, saved power and keepsakes', () => {
   const save = defaultSave(AT)
   save.pet.name = 'Mochi'
   save.pet.level = 1
@@ -876,7 +877,7 @@ test('the card and footer show evolve stars, banked power and keepsakes', () => 
   const footer = footerLine(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
   expect(card).toMatch(/PET\s+Mochi the Fox - baby \*2/)
-  expect(card).toMatch(/EVOLVE\s+2 · banked \+70 power/)
+  expect(card).toMatch(/EVOLVE\s+2 · saved \+70 power/)
   expect(card).toMatch(/KEEPSAKE\s+\+5 power/)
   expect(card).toMatch(/POWER\s+81/)
   expect(footer).toContain('Evolve 2')

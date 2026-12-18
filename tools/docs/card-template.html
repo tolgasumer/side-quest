@@ -145,14 +145,14 @@
   };
   const SYMBOLS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
   const ABILITIES = {
-    guard: ['Guard', "a miss doesn't advance the escape counter"],
-    jingle: ['Jingle', 'triples deal 4x'],
-    fetch: ['Fetch', 'a miss rerolls all three reels once'],
+    guard: ['Guard', "a miss doesn't count toward escape"],
+    jingle: ['Jingle', 'triples deal 4x damage'],
+    fetch: ['Fetch', 'after a miss, roll all three again once'],
     snack: ['Snack', 'a miss gives +2 XP'],
-    tease: ['Tease', 'reroll one blank on every roll'],
-    mark: ['Mark', 'a single hit deals double'],
-    lucky: ['Lucky', 'a triple buys one extra roll before escape'],
-    wild: ['Wild', 'the first reel is always a hit'],
+    tease: ['Tease', 'one miss gets a second chance every roll'],
+    mark: ['Mark', 'a single hit deals double damage'],
+    lucky: ['Lucky', 'a triple gives one extra roll before escape'],
+    wild: ['Wild', 'the first roll is always a hit'],
   };
   const $ = id => document.getElementById(id);
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
@@ -208,7 +208,7 @@
     $('power').textContent = String(card.pwr ?? 0);
     if (evolutions > 0) {
       $('evolve-row').hidden = false;
-      $('evolve').textContent = `${evolutions} · banked +${evolvedPower} power`;
+      $('evolve').textContent = `${evolutions} · saved +${evolvedPower} power`;
     }
     if (keepsakes > 0) {
       $('keepsake-row').hidden = false;

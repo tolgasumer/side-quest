@@ -196,10 +196,10 @@ export function paneView(
         </Box>
       ) : null}
       {canEvolve(save) ? (
-        <Text dimColor>Evolve banks this power, resets level and form, and keeps boss, charm and keepsakes.</Text>
+        <Text dimColor>Evolve saves this power for good, resets level and form, and keeps boss, charm and keepsakes.</Text>
       ) : null}
       {!canEvolve(save) && nextStage === null && save.pendingCharm !== null ? (
-        <Text dimColor>Resolve the waiting charm, then Evolve.</Text>
+        <Text dimColor>Equip, fuse or discard the waiting charm, then Evolve.</Text>
       ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
@@ -226,7 +226,7 @@ export function paneView(
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
-        <Text dimColor>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</Text>
+        <Text dimColor>Each hit deals your full power; three hits deal 3x damage and a miss deals nothing. One charm slot; the hit symbol only changes the icon.</Text>
         <Text dimColor>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</Text>
       </Box>
     </Box>

@@ -7,14 +7,14 @@ export type CharmAbility = {
 }
 
 export const ABILITIES: Record<CharmAbilityId, CharmAbility> = {
-  guard: { id: 'guard', name: 'Guard', rule: "a miss doesn't advance the escape counter" },
-  jingle: { id: 'jingle', name: 'Jingle', rule: 'triples deal 4x' },
-  fetch: { id: 'fetch', name: 'Fetch', rule: 'a miss rerolls all three reels once' },
+  guard: { id: 'guard', name: 'Guard', rule: "a miss doesn't count toward escape" },
+  jingle: { id: 'jingle', name: 'Jingle', rule: 'triples deal 4x damage' },
+  fetch: { id: 'fetch', name: 'Fetch', rule: 'after a miss, roll all three again once' },
   snack: { id: 'snack', name: 'Snack', rule: 'a miss gives +2 XP' },
-  tease: { id: 'tease', name: 'Tease', rule: 'reroll one blank on every roll' },
-  mark: { id: 'mark', name: 'Mark', rule: 'a single hit deals double' },
-  lucky: { id: 'lucky', name: 'Lucky', rule: 'a triple buys one extra roll before escape' },
-  wild: { id: 'wild', name: 'Wild', rule: 'the first reel is always a hit' },
+  tease: { id: 'tease', name: 'Tease', rule: 'one miss gets a second chance every roll' },
+  mark: { id: 'mark', name: 'Mark', rule: 'a single hit deals double damage' },
+  lucky: { id: 'lucky', name: 'Lucky', rule: 'a triple gives one extra roll before escape' },
+  wild: { id: 'wild', name: 'Wild', rule: 'the first roll is always a hit' },
 }
 
 export const CHARM_ABILITY_IDS = Object.keys(ABILITIES) as CharmAbilityId[]

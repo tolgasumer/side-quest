@@ -223,7 +223,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</text>
+              <text>Each hit deals your full power; three hits deal 3x damage and a miss deals nothing. One charm slot; the hit symbol only changes the icon.</text>
               <text>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
@@ -287,7 +287,7 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && !current.pet.canEvolve) {
-        context.ui.toast.show({ message: 'Evolve unlocks at Elder Lv.15.', variant: 'info' })
+        context.ui.toast.show({ message: 'You can Evolve at Elder Lv.15.', variant: 'info' })
 
         return
       }

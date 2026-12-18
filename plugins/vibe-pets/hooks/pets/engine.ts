@@ -81,7 +81,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   if (ability === 'guard' && miss) {
     hits = boss.hits
-    note = 'CHARM: escape held'
+    note = "CHARM: miss didn't count"
   }
 
   if (ability === 'lucky' && isTriple(attack.reels)) {

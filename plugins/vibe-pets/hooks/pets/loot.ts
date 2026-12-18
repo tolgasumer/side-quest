@@ -172,7 +172,7 @@ export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | nu
 
   if (power !== 0) deltas.push(`${signed(power)} power`)
   if (xp !== 0) deltas.push(`${signed(xp)} XP`)
-  if (luck !== 0) deltas.push(`${signed(luck)}% odds`)
+  if (luck !== 0) deltas.push(`${signed(luck)}% hit chance`)
 
   const newAbility = equipped !== null && drop.ability !== equipped.ability
 
@@ -182,7 +182,9 @@ export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | nu
 
   if (verdict === 'same') return 'SAME STATS'
 
-  return `${verdict.toUpperCase()}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+  const label = verdict === 'sidegrade' ? 'MIXED' : verdict.toUpperCase()
+
+  return `${label}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
 }
 
 export function charmEffectText(charm: CharmStats, withLuck = true): string {

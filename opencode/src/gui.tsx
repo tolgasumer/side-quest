@@ -261,7 +261,7 @@ function PetPanel(props: {
                   {`Evolve · Star ${state().pet.evolutions + 1}`}
                 </button>
                 <span style={{ color: '#756a84', 'font-size': '10px' }}>
-                  Banks this power, resets level and form; keeps boss, charm and keepsakes.
+                  Saves this power for good, resets level and form; keeps boss, charm and keepsakes.
                 </span>
               </div>
             </Show>
@@ -316,7 +316,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic. Fuse drops for permanent power; Evolve at Elder Lv.15 banks power and resets the level track, not the boss. A nap earns 1 XP per hour away, up to 8. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit deals your full power; three hits deal 3x damage and a miss deals nothing. One charm slot; the hit symbol only changes the icon. Fuse drops for permanent power; Evolve at Elder Lv.15 saves power and resets your level, not the boss. A nap earns 1 XP per hour away, up to 8. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}
@@ -383,7 +383,7 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && !current.pet.canEvolve) {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Evolve unlocks at Elder Lv.15', variant: 'default' })
+        ctx.toast.show({ title: 'Vibe Pets', description: 'You can Evolve at Elder Lv.15', variant: 'default' })
 
         return
       }

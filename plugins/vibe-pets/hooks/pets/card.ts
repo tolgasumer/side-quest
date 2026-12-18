@@ -102,7 +102,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${marks === '' ? '' : ` ${marks}`}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))
   if (pet.evolutions > 0) {
-    rows.push(lineOf(`${labelOf('Evolve')}  ${commaOf(pet.evolutions)} · banked +${commaOf(pet.evolvedPower)} power`, width))
+    rows.push(lineOf(`${labelOf('Evolve')}  ${commaOf(pet.evolutions)} · saved +${commaOf(pet.evolvedPower)} power`, width))
   }
   if (pet.keepsakes > 0) {
     rows.push(lineOf(`${labelOf('Keepsake')}  +${commaOf(pet.keepsakes)} power`, width))
