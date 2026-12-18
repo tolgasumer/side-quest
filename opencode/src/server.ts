@@ -17,9 +17,12 @@ import {
   fuseCharm,
   namePet,
   powerOf,
+  queueWorkTurn,
+  resolveQueuedTurn,
   trainOffline,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText, fuseValueOf } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { petMoodOf } from '../../plugins/vibe-pets/hooks/pets/mood'
 import { greetingOf, offlineGreetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { canChangeSpecies, cleanPetName, petGlyph, petNameOf, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
 import {
@@ -280,6 +283,19 @@ export default Plugin.define({
       isDirty = true
     }
 
+    const settleCharm = (resolved: PetSave): void => {
+      const settled = resolveQueuedTurn(resolved, now())
+
+      save = settled.save
+
+      if (settled.outcome !== null) {
+        lastStrike = settled.outcome.strike
+        greeting = null
+      }
+
+      isDirty = true
+    }
+
     const stateOf = (): PetState => {
       const current = save ?? defaultSave(now())
 
@@ -289,6 +305,8 @@ export default Plugin.define({
         greeting,
         charm: charmView(current.charm),
         drop: charmView(current.pendingCharm),
+        queuedTurn: current.queuedTurn !== null,
+        mood: petMoodOf(current.pet, lastStrike, current.pendingCharm !== null),
         lastStrike: strikeView(lastStrike),
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
       }
@@ -410,17 +428,27 @@ export default Plugin.define({
 
       const current = save
 
-      if (current.pendingCharm === null && turnActions.length > 0) {
+      if (turnActions.length > 0) {
         const actions = turnActions
         turnActions = []
         const seed = actions.at(-1)?.seed ?? `idle:${now()}`
-        const outcome = applyTurn(current, actions, seed, now())
 
-        if (outcome !== null) {
-          save = outcome.save
-          lastStrike = outcome.strike
-          greeting = null
-          isDirty = true
+        if (current.pendingCharm === null) {
+          const outcome = applyTurn(current, actions, seed, now())
+
+          if (outcome !== null) {
+            save = outcome.save
+            lastStrike = outcome.strike
+            greeting = null
+            isDirty = true
+          }
+        } else {
+          const queued = queueWorkTurn(current, actions, seed, now())
+
+          if (queued !== current) {
+            save = queued
+            isDirty = true
+          }
         }
       } else {
         turnActions = []
@@ -477,8 +505,7 @@ export default Plugin.define({
         const current = save ?? defaultSave(now())
 
         if (current.pendingCharm !== null) {
-          save = equipCharm(current, current.pendingCharm, now())
-          isDirty = true
+          settleCharm(equipCharm(current, current.pendingCharm, now()))
           await persist()
           await emitRpc?.('changed', {})
         }
@@ -489,8 +516,7 @@ export default Plugin.define({
         const current = save ?? defaultSave(now())
 
         if (current.pendingCharm !== null) {
-          save = fuseCharm(current, now())
-          isDirty = true
+          settleCharm(fuseCharm(current, now()))
           await persist()
           await emitRpc?.('changed', {})
         }
@@ -501,8 +527,7 @@ export default Plugin.define({
         const current = save ?? defaultSave(now())
 
         if (current.pendingCharm !== null) {
-          save = discardCharm(current, now())
-          isDirty = true
+          settleCharm(discardCharm(current, now()))
           await persist()
           await emitRpc?.('changed', {})
         }

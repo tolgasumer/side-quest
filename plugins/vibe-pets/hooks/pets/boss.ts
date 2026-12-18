@@ -76,3 +76,10 @@ export function bossNameOf(depth: number): string {
 
   return NAMES[(safeDepth - 1) % NAMES.length] ?? 'The Unknown Boss'
 }
+
+/** How many normal hits are needed to finish the current boss. */
+export function hitsLeftOf(hp: number, power: number): number {
+  if (!Number.isFinite(hp) || hp <= 0) return 0
+
+  return Math.ceil(hp / Math.max(1, power))
+}

@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf, hitsLeftOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -37,6 +37,8 @@ import {
   fuseCharm,
   namePet,
   powerOf,
+  queueWorkTurn,
+  resolveQueuedTurn,
   trainOffline,
 } from '../hooks/pets/engine'
 import {
@@ -54,6 +56,7 @@ import {
   oneInText,
   styleOf,
 } from '../hooks/pets/loot'
+import { petMoodOf } from '../hooks/pets/mood'
 import {
   RETURN_AFTER_MS,
   greetingOf,
@@ -81,7 +84,7 @@ import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
-import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle } from '../hooks/pets/types'
+import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike } from '../hooks/pets/types'
 
 const AT = 1_700_000_000_000
 
@@ -139,6 +142,24 @@ function duelMatchOf(a: DuelPet, b: DuelPet, seed: string): DuelMatch {
 
 function duelFighter(name: string, power: number, depth = 1): DuelPet {
   return { name, species: 'fox', evolutions: 0, power, depth, charm: null }
+}
+
+function strikeFixture(overrides: Partial<Strike> = {}): Strike {
+  return {
+    damage: 4,
+    reels: [true, false, false],
+    style: null,
+    note: null,
+    xp: 1,
+    leveled: false,
+    evolved: false,
+    killed: false,
+    escaped: false,
+    drop: null,
+    bossName: 'The Dust Bunny',
+    moment: null,
+    ...overrides,
+  }
 }
 
 function charmOfRarity(rarity: Charm['rarity']): Charm {
@@ -199,6 +220,19 @@ test('a boss kill drops a charm, advances the depth and blocks the next turn', (
   expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
   expect(result?.save.boss.retry).toBe(false)
   expect(applyTurn(result!.save, [deed('edit')], 'blocked', AT + 2)).toBeNull()
+})
+
+test('the first boss always drops rare or better', () => {
+  for (let index = 0; index < 20; index += 1) {
+    const save = defaultSave(AT)
+    save.boss.hp = 1
+    const seed = seedWithReels(`first-drop-${index}`, reels => reels.some(Boolean), save.pet)
+    const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+    expect(result?.strike.killed).toBe(true)
+    expect(result?.drop).not.toBeNull()
+    expect(result?.drop?.rarity).not.toBe('common')
+  }
 })
 
 test('a boss escapes after eight rolls without a drop', () => {
@@ -524,6 +558,54 @@ test('offline XP can level the pet, change form and greet the owner', () => {
   expect(gain.save.pet.power).toBe(13)
   expect(offlineGreetingOf('Mochi', 2, 2, gain.stage)).toBe('Mochi napped 2h: +2 XP · YOUNG form.')
   expect(offlineGreetingOf('Mochi', 8, 99, null)).toBe('Mochi napped 8h+: +8 XP.')
+})
+
+test('work while a charm waits is banked and played after the charm is resolved', () => {
+  const save = defaultSave(AT)
+  save.pendingCharm = charmWith('heavy', 2)
+  const hitSeed = seedWithReels('queued-hit', reels => reels.some(Boolean))
+  const queued = queueWorkTurn(save, [deed('edit'), deed('commit')], hitSeed, AT + 1)
+
+  expect(queued.pendingCharm).not.toBeNull()
+  expect(queued.queuedTurn?.actions).toHaveLength(2)
+  expect(queued.updatedAt).toBe(AT + 1)
+
+  const more = queueWorkTurn(queued, [deed('test-green')], hitSeed, AT + 2)
+
+  expect(more.queuedTurn?.actions.map(action => action.kind)).toEqual(['edit', 'commit', 'test-green'])
+  expect(more.queuedTurn?.seed).toBe(hitSeed)
+
+  const still = resolveQueuedTurn(more, AT + 3)
+
+  expect(still.outcome).toBeNull()
+  expect(still.save).toBe(more)
+
+  const equipped = equipCharm(more, more.pendingCharm!, AT + 4)
+  const settled = resolveQueuedTurn(equipped, AT + 5)
+
+  expect(settled.outcome?.strike.xp).toBe(6)
+  expect(settled.outcome?.save.queuedTurn).toBeNull()
+  expect(settled.outcome?.save.boss.hp).toBeLessThan(bossOf(1).maxHp)
+
+  const noPending = defaultSave(AT)
+  expect(queueWorkTurn(noPending, [deed('edit')], 'no-pending', AT)).toBe(noPending)
+  expect(queueWorkTurn(save, [deed('bash')], 'rest', AT)).toBe(save)
+})
+
+test('the pet shows a short mood line after a turn', () => {
+  const pet = namePet(defaultSave(AT), 'Mochi', AT + 1).pet
+  const mythicCharm = charmWith('heavy')
+  mythicCharm.rarity = 'mythic'
+
+  expect(petMoodOf(pet, null)).toBeNull()
+  expect(petMoodOf(pet, null, true)).toBe('Mochi is waiting for your choice.')
+  expect(petMoodOf(pet, strikeFixture({ drop: mythicCharm }))).toBe('Mochi found something shiny.')
+  expect(petMoodOf(pet, strikeFixture({ killed: true }))).toBe('Mochi is very proud.')
+  expect(petMoodOf(pet, strikeFixture({ evolved: true }))).toBe('Mochi feels different now...')
+  expect(petMoodOf(pet, strikeFixture({ escaped: true }))).toBe('Mochi needs a minute.')
+  expect(petMoodOf(pet, strikeFixture({ reels: [true, true, true] }))).toBe('Mochi pounces!')
+  expect(petMoodOf(pet, strikeFixture({ reels: [false, false, false], damage: 0 }))).toBe('Mochi stares at the ceiling.')
+  expect(petMoodOf(pet, strikeFixture())).toBe('Mochi did a little wiggle.')
 })
 
 test('charm XP adds to the work XP', () => {
@@ -977,6 +1059,34 @@ test('a save keeps evolve and keepsake progress', () => {
   expect(restored.pet.keepsakes).toBe(9)
 })
 
+test('a save keeps a queued turn only while a charm is waiting', () => {
+  const base = {
+    schemaVersion: 2,
+    pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
+    charm: null,
+    pendingCharm: { name: 'Waiting Bell', style: 'heavy', rarity: 'rare' },
+    queuedTurn: {
+      actions: [
+        { kind: 'edit', tool: 'Edit', lines: 1, at: 1, seed: 'turn-1' },
+        { kind: 'commit', tool: 'Bash', lines: 0, at: 2, seed: 'turn-2' },
+        { kind: 'nope', tool: 'Edit', lines: 0, at: 3 },
+      ],
+      seed: 'queued-seed',
+      at: 3,
+    },
+    boss: { depth: 1, hp: 24, maxHp: 24, elite: false },
+    createdAt: 1,
+    updatedAt: 2,
+  }
+  const restored = normalizeSave(base, AT)
+
+  expect(restored.queuedTurn?.actions.map(action => action.kind)).toEqual(['edit', 'commit'])
+  expect(restored.queuedTurn?.seed).toBe('queued-seed')
+  expect(normalizeSave(restored, AT)).toEqual(restored)
+  expect(normalizeSave({ ...base, pendingCharm: null }, AT).queuedTurn).toBeNull()
+  expect(normalizeSave({ ...base, queuedTurn: { actions: [{ kind: 'nope' }], seed: '', at: 1 } }, AT).queuedTurn).toBeNull()
+})
+
 test('a save keeps a second ability and a mythic boon, and clears invalid ones', () => {
   const make = (charm: Record<string, unknown>) => normalizeSave(
     {
@@ -1272,6 +1382,14 @@ test('resolving a duel builds a replay link and rejects bad codes', () => {
   expect(simulateDuel(decoded!)).toEqual(resolved!.result)
   expect(resolved!.text).toBe(duelResultText(resolved!.result))
   expect(resolveDuel(own, 'nope', AT)).toBeNull()
+})
+
+test('hits left rounds up and stays safe at low power', () => {
+  expect(hitsLeftOf(42, 9)).toBe(5)
+  expect(hitsLeftOf(42, 42)).toBe(1)
+  expect(hitsLeftOf(1, 100)).toBe(1)
+  expect(hitsLeftOf(0, 4)).toBe(0)
+  expect(hitsLeftOf(10, 0)).toBe(10)
 })
 
 test('boss HP scales by depth and every fifth boss is elite', () => {

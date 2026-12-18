@@ -13,12 +13,13 @@ the Claude Code plugin.
   new form at levels 5, 10 and 15.
 - Rolls three times each work turn. Each hit deals full power; a miss deals
   nothing and three hits deal 3x damage.
-- Keeps one visible boss with an HP bar. Defeat it to drop a charm and move on.
+- Keeps one visible boss with an HP bar, hits-left counter and roll counter. Defeat it to drop a charm and move on. The first boss always drops rare or better.
 - A boss escapes after 8 counted rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
-  permanent power: common +1, rare +2, epic +3, mythic +5.
+  permanent power: common +1, rare +2, epic +3, mythic +5. Work done while a
+  charm waits is banked and played when the charm is resolved.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It resets level, XP
   and form, saves the current level power for good, adds a star, and keeps boss
   progress, keepsakes, charm, name and species.
@@ -29,7 +30,8 @@ the Claude Code plugin.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
   NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
 - Greets a returning owner with the nap reward after a long break.
-- Lets you duel a friend's pet with `/pets duel` and `/pets duel <code>`.
+- Shows a short pet mood line in the panel after turns.
+- Lets you duel a friend's pet with `/pets duel` and `/pets duel <code>`. The duel page has replay, rematch and PNG saving.
 - Lets you choose the pet look before the first work turn, then locks it.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.

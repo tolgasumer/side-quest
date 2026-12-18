@@ -4,7 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { bossGlyph, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
@@ -40,6 +40,16 @@ function barOfState(state: PetState): string {
 
 function bossBarOf(state: PetState): string {
   return barOf(state.boss.hp / state.boss.maxHp, 10, state.options.glyphs === 'ascii')
+}
+
+function hitsLeftFor(state: PetState): number {
+  return hitsLeftOf(state.boss.hp, state.pet.power)
+}
+
+function hitsTextFor(state: PetState): string {
+  const hits = hitsLeftFor(state)
+
+  return hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
 }
 
 function petMark(state: PetState): string {
@@ -140,8 +150,8 @@ function Band(props: { state: PetState | null }) {
                 </>
               )}
             </Show>
-            <text fg={state().boss.elite ? '#ffd66b' : '#a89bb8'}>
-              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
+            <text fg={state().boss.elite || hitsLeftFor(state()) === 1 ? '#ffd66b' : '#a89bb8'}>
+              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
@@ -151,6 +161,9 @@ function Band(props: { state: PetState | null }) {
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
                 </>
               )}
+            </Show>
+            <Show when={state().queuedTurn}>
+              <text fg="#ffd66b">1 work turn waiting · resolve the charm to play it</text>
             </Show>
             <Show when={state().drop}>
               <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
@@ -195,8 +208,11 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                   ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'final form')
                   : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
+              <Show when={state().mood}>
+                {(mood: () => string) => <text fg="#8fc7ff">{mood()}</text>}
+              </Show>
               <text fg={state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
-              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
+              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
               <text fg={rarityFg(state().charm?.rarity)}>
                 {charmTrophyText(state().charm, trophyWidth(), state().options.glyphs === 'ascii')}
               </text>
@@ -223,6 +239,9 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
                     </text>
                     <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
+                    <Show when={state().queuedTurn}>
+                      <text fg="#ffd66b">1 work turn waiting · resolve the charm to play it</text>
+                    </Show>
                     <text>/pets equip, /pets fuse or /pets discard</text>
                   </box>
                 )}

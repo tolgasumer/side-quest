@@ -247,6 +247,33 @@ test('the evolve command banks power and resets the level track', async ($, on) 
   expect(next.boss.depth).toBe(6)
 })
 
+test('work done while a charm waits is saved and played after equip', async ($, on) => {
+  const now = Date.now()
+  const save = defaultSave(now)
+  const pending = charmOf('queued-hook:charm')
+  save.pendingCharm = pending
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'one', new_string: 'two' })
+  await $.turn.complete(turnEnd('queue-work'))
+
+  const queued = saveOf(world)
+
+  expect(queued.queuedTurn?.actions).toHaveLength(1)
+  expect(queued.pet.xp).toBe(0)
+
+  await $.command.run({ command: 'pets', args: 'equip', ...RUN })
+  await $.turn.complete(turnEnd('flush'))
+
+  const settled = saveOf(world)
+
+  expect(settled.pendingCharm).toBeNull()
+  expect(settled.queuedTurn).toBeNull()
+  expect(settled.pet.xp).toBeGreaterThan(0)
+})
+
 test('the duel command prints a code and resolves a duel link', async ($, on) => {
   const world = newWorld()
 

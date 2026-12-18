@@ -13,6 +13,8 @@ import {
   evolvePet,
   fuseCharm,
   namePet,
+  queueWorkTurn,
+  resolveQueuedTurn,
   trainOffline,
 } from './pets/engine'
 import { fuseValueOf } from './pets/loot'
@@ -256,6 +258,17 @@ export function register(on: On, raw: PluginOptions): void {
     return save
   }
 
+  function settleCharm(next: PetSave): PetSave {
+    const settled = resolveQueuedTurn(next, nowMs())
+
+    if (settled.outcome !== null) {
+      lastStrike = settled.outcome.strike
+      greeting = null
+    }
+
+    return settled.save
+  }
+
   async function openPane(isFocused: boolean): Promise<void> {
     const bound = engine
 
@@ -394,7 +407,15 @@ export function register(on: On, raw: PluginOptions): void {
     const current = catchUpOffline(ensureSave())
     const seed = textOf(rawOf(e).turnId) || turnActions.at(-1)?.seed || 'turn'
 
-    if (current.pendingCharm === null && turnActions.length > 0) {
+    if (current.pendingCharm !== null && turnActions.length > 0) {
+      const queued = queueWorkTurn(current, turnActions, seed, nowMs())
+
+      if (queued !== current) {
+        save = queued
+        isDirty = true
+        draw()
+      }
+    } else if (current.pendingCharm === null && turnActions.length > 0) {
       const outcome = applyTurn(current, turnActions, seed, nowMs())
 
       if (outcome !== null) {
@@ -443,7 +464,7 @@ export function register(on: On, raw: PluginOptions): void {
       if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
       } else {
-        save = equipCharm(current, current.pendingCharm, nowMs())
+        save = settleCharm(equipCharm(current, current.pendingCharm, nowMs()))
         isDirty = true
         draw()
         toast(`charm equipped`)
@@ -458,7 +479,7 @@ export function register(on: On, raw: PluginOptions): void {
       } else {
         const drop = current.pendingCharm
 
-        save = fuseCharm(current, nowMs())
+        save = settleCharm(fuseCharm(current, nowMs()))
         isDirty = true
         draw()
         toast(`charm fused · +${fuseValueOf(drop)} power`)
@@ -471,7 +492,7 @@ export function register(on: On, raw: PluginOptions): void {
       if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
       } else {
-        save = discardCharm(current, nowMs())
+        save = settleCharm(discardCharm(current, nowMs()))
         isDirty = true
         draw()
         toast(`charm discarded`)
@@ -586,7 +607,7 @@ export function register(on: On, raw: PluginOptions): void {
 
         if (current.pendingCharm === null) return
 
-        save = equipCharm(current, current.pendingCharm, nowMs())
+        save = settleCharm(equipCharm(current, current.pendingCharm, nowMs()))
         isDirty = true
         draw()
       },
@@ -595,7 +616,7 @@ export function register(on: On, raw: PluginOptions): void {
 
         if (current.pendingCharm === null) return
 
-        save = fuseCharm(current, nowMs())
+        save = settleCharm(fuseCharm(current, nowMs()))
         isDirty = true
         draw()
       },
@@ -604,7 +625,7 @@ export function register(on: On, raw: PluginOptions): void {
 
         if (current.pendingCharm === null) return
 
-        save = discardCharm(current, nowMs())
+        save = settleCharm(discardCharm(current, nowMs()))
         isDirty = true
         draw()
       },

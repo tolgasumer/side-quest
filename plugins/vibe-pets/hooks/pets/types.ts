@@ -92,13 +92,22 @@ export type Moment =
   | { kind: 'rematch'; boss: string }
   | { kind: 'full-turn'; xp: number }
 
+/** One work turn saved while a charm waits for a choice. */
+export type QueuedTurn = {
+  actions: Action[]
+  seed: string
+  at: number
+}
+
 /** The whole game. The old collection save is not read or migrated. */
 export type PetSave = {
   schemaVersion: 2
   pet: Pet
   charm: Charm | null
-  /** A charm waiting for equip/discard, persisted so a restart cannot lose it. */
+  /** A charm waiting for equip/fuse/discard, persisted so a restart cannot lose it. */
   pendingCharm: Charm | null
+  /** Work done while a charm is waiting; played as soon as the charm is resolved. */
+  queuedTurn: QueuedTurn | null
   boss: Boss
   createdAt: number
   updatedAt: number

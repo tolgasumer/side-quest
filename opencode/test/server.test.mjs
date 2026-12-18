@@ -326,6 +326,59 @@ await mkdir(project, { recursive: true })
   await game.cleanup()
 }
 
+// Work done while a charm waits is queued and played when the charm is equipped.
+{
+  const shared = new Map()
+  const now = Date.now()
+  const charm = {
+    id: 'waiting-work',
+    name: 'Waiting Bell',
+    style: 'heavy',
+    ability: 'jingle',
+    rarity: 'rare',
+    power: 2,
+    xp: 0,
+    luck: 0.1,
+    dropChance: 0.25,
+  }
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
+      charm: null,
+      pendingCharm: charm,
+      queuedTurn: null,
+      boss: { name: 'The Dust Bunny', depth: 1, hp: 100, maxHp: 100, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: now,
+    },
+  })
+
+  const game = await makeGame(shared)
+
+  await game.run('queued-1', 'edit', { path: 'a.ts', oldString: 'one', newString: 'two' })
+  await game.idle()
+
+  const before = await game.handlers.getState({})
+
+  assert.equal(before.queuedTurn, true)
+  assert.equal(before.pet.xp, 0)
+  assert.equal(before.boss.hp, 100)
+
+  await game.handlers.equip({})
+
+  const after = await game.handlers.getState({})
+
+  assert.equal(after.queuedTurn, false)
+  assert.equal(after.drop, null)
+  assert.ok(after.pet.xp >= 1)
+  assert.ok(after.lastStrike !== null)
+
+  await game.cleanup()
+}
+
 // A duel code is created and a mirror duel resolves to a draw with a replay link.
 {
   const game = await makeGame()

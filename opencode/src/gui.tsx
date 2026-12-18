@@ -5,7 +5,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { bossGlyph, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
@@ -39,6 +39,16 @@ function barOfState(state: PetState): string {
 
 function bossBarOf(state: PetState): string {
   return barOf(state.boss.hp / state.boss.maxHp, 10, state.options.glyphs === 'ascii')
+}
+
+function hitsLeftIn(state: PetState): number {
+  return hitsLeftOf(state.boss.hp, state.pet.power)
+}
+
+function hitsTextOf(state: PetState): string {
+  const hits = hitsLeftIn(state)
+
+  return hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
 }
 
 function petMark(state: PetState): string {
@@ -200,6 +210,9 @@ function PetBand(props: { state: PetState | null }) {
             <span style={{ opacity: .3 }}>·</span>
             <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
             <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
+            <span style={{ color: hitsLeftIn(state()) === 1 ? '#ffd66b' : '#a89bb8', 'font-weight': hitsLeftIn(state()) === 1 ? 700 : undefined }}>
+              {hitsTextOf(state())}
+            </span>
             <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</span>
           </div>
           <Show when={state().drop}>
@@ -211,6 +224,9 @@ function PetBand(props: { state: PetState | null }) {
                 <span style={{ color: '#f4eef8' }}>{drop().name}</span>
                 <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
                 <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
+                <Show when={state().queuedTurn}>
+                  <span style={{ color: '#ffd66b', 'font-weight': 700 }}>1 work turn waiting</span>
+                </Show>
               </div>
             )}
           </Show>
@@ -278,6 +294,9 @@ function PetPanel(props: {
             <div style={{ color: state().pet.evolutions > 0 ? '#ffd66b' : '#756a84', 'font-size': '11px' }}>
               {`Evolve ${state().pet.evolutions} · ${nextStageAt(state().pet.level) === null ? 'final form' : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
             </div>
+            <Show when={state().mood}>
+              {(mood: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px', 'font-style': 'italic' }}>{mood()}</div>}
+            </Show>
             <Show when={state().pet.canEvolve}>
               <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'flex-wrap': 'wrap' }}>
                 <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={props.onEvolve}>
@@ -298,7 +317,7 @@ function PetPanel(props: {
                 </span>
               </div>
               <div style={{ opacity: .8, 'font-size': '12px', 'margin-top': '3px' }}>
-                {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
+                {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextOf(state())}`}
               </div>
               <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
                 {`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
@@ -330,6 +349,9 @@ function PetPanel(props: {
                   <div style={{ color: verdictFg(drop(), state().charm), 'font-size': '11px', 'font-weight': 700 }}>{charmVerdictText(drop(), state().charm)}</div>
                   <CharmCard charm={drop()} />
                   <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>{`Fuse for +${drop().fuse} permanent power`}</div>
+                  <Show when={state().queuedTurn}>
+                    <div style={{ color: '#ffd66b', 'font-size': '11px' }}>1 work turn waiting · resolve the charm to play it.</div>
+                  </Show>
                   <div style={{ display: 'flex', gap: '7px', 'margin-top': '2px' }}>
                     <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
                     <button type="button" style={buttonStyle()} onClick={props.onFuse}>{`Fuse +${drop().fuse}`}</button>

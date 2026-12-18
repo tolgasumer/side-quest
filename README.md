@@ -75,8 +75,8 @@ can **Evolve** from the pane or with `/pets evolve`.
 Bosses:
 
 - Every work turn rolls three times. Each hit deals the pet's full power; a miss deals nothing and three hits deal 3x damage.
-- A boss has a visible HP bar and a roll counter.
-- Defeat it to earn a charm and move to the next boss.
+- A boss has a visible HP bar, a hits-left counter and a roll counter. When one hit is left, the band says `FINISH IT`.
+- Defeat it to earn a charm and move to the next boss. The first boss always drops rare or better.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better drop.
 - A boss **escapes after 8 counted rolls**. It leaves no charm, and you try the same boss again.
 - There is no pet death; a boss escape only means a rematch.
@@ -106,6 +106,9 @@ the first work turn; after that, the look stays. Name it with `/pets name Mochi`
 to make the card and band read **Mochi the Fox**; a rename is always allowed.
 The species is only for looks; the charm is what makes your pet strong.
 
+The pane shows a short mood line after turns, such as `Mochi pounces!` or
+`Mochi stares at the ceiling.`
+
 The pet grows through four forms, each with its own mark in the band, pane and
 card:
 
@@ -131,6 +134,10 @@ pets, no breeding and no second pet to raise.
 
 Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power, or
 **Discard** it. Fusing clears the waiting charm and keeps your equipped charm.
+
+A waiting charm pauses the next battle. Work done while it waits is saved as
+`1 work turn waiting` and played as soon as you resolve the charm, so your work
+is never lost.
 
 | Rarity | Fused power |
 |---|---:|
@@ -223,7 +230,7 @@ How to play:
 1. Run `/pets duel` to get your duel code.
 2. Send the code to a friend.
 3. They run `/pets duel <code>` and get the result and a link.
-4. The link replays the same fight on the static duel page, with a **Save PNG** button.
+4. The link replays the same fight on the static duel page, with **Replay log**, **Rematch** and **Save PNG** buttons.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
 there are no accounts, no network call and no rewards. No pet is hurt.

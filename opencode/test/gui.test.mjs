@@ -23,6 +23,8 @@ const state = {
   boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12 },
   charm: null,
   drop: null,
+  queuedTurn: false,
+  mood: null,
   lastStrike: null,
   options: { keeperName: 'You', glyphs: 'emoji' },
 }

@@ -98,7 +98,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   if (killed) {
     next.boss = bossOf(boss.depth + 1)
-    drop = charmOf(`${seed}:charm`, boss.elite, activeLuck(next.charm))
+    drop = charmOf(`${seed}:charm`, boss.elite || boss.depth === 1, activeLuck(next.charm))
     next.pendingCharm = drop
   } else if (escaped) {
     next.boss = { ...bossOf(boss.depth), retry: true }
@@ -168,6 +168,43 @@ export function discardCharm(save: PetSave, now: number): PetSave {
   next.updatedAt = now
 
   return next
+}
+
+/** Bank a work turn while a charm waits for equip, fuse or discard. */
+export function queueWorkTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): PetSave {
+  if (save.pendingCharm === null || workXpOf(actions) === 0) return save
+
+  const next = cloneSave(save)
+  const existing = next.queuedTurn === null ? [] : next.queuedTurn.actions
+  const merged = [...existing, ...actions.map(action => ({ ...action }))].slice(-32)
+
+  next.queuedTurn = {
+    actions: merged,
+    seed: seed.trim() === '' ? `queued:${now}` : seed.slice(0, 120),
+    at: now,
+  }
+  next.updatedAt = now
+
+  return next
+}
+
+export type QueuedResolution = {
+  save: PetSave
+  outcome: TurnResult | null
+}
+
+/** Play a banked work turn once the waiting charm has been resolved. */
+export function resolveQueuedTurn(save: PetSave, now: number): QueuedResolution {
+  const queued = save.queuedTurn
+
+  if (queued === null || save.pendingCharm !== null) return { save, outcome: null }
+
+  const cleared = cloneSave(save)
+  cleared.queuedTurn = null
+
+  const outcome = applyTurn(cleared, queued.actions, queued.seed, now)
+
+  return { save: outcome === null ? cleared : outcome.save, outcome }
 }
 
 /** Fuse a waiting charm into permanent pet power and clear the drop. */

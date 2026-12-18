@@ -5,7 +5,8 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { BOSS_LIMIT, bossGlyph } from './boss'
+import { BOSS_LIMIT, bossGlyph, hitsLeftOf } from './boss'
+import { petMoodOf } from './mood'
 import {
   chanceText,
   charmEffectText,
@@ -126,6 +127,8 @@ export function bandView(
   const { Box, Text } = kit
   const power = powerOf(save)
   const mark = markOf(options)
+  const hits = hitsLeftOf(save.boss.hp, power)
+  const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
 
   return (
     <Box flexDirection="column">
@@ -141,9 +144,10 @@ export function bandView(
           {`${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
-      <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
-        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
+      <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
+        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
       </Text>
+      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
       {drop === null ? null : (
         <Box flexDirection="column">
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
@@ -188,6 +192,9 @@ export function paneView(
 ): RenderElement {
   const { Box, Text, Button } = kit
   const power = powerOf(save)
+  const hits = hitsLeftOf(save.boss.hp, power)
+  const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
+  const mood = petMoodOf(save.pet, lastStrike, save.pendingCharm !== null)
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
   const charmColor = save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]
@@ -199,6 +206,7 @@ export function paneView(
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
       <Text dimColor>{growthLineOf(save)}</Text>
+      {mood === null ? null : <Text color="suggestion">{mood}</Text>}
       {canEvolve(save) ? (
         <Box flexDirection="row">
           <Button plain hotkey="v" onPress={actions.evolve}>{' Evolve '}</Button>
@@ -212,7 +220,7 @@ export function paneView(
       ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
-        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
+        <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">
@@ -232,6 +240,7 @@ export function paneView(
       )}
 
       {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, columns, save.charm)}
+      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>

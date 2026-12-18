@@ -184,7 +184,7 @@
 
   <section id="pets">
     <h2>One pet, no collection</h2>
-    <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; after that, the look stays. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. The species is only for looks.</p>
+    <p class="section-lead">Choose a cat, fox or owl look with <code>/pets pet</code> before the first work turn; after that, the look stays. Name it with <code>/pets name Mochi</code> and the card, band and pane read <b>Mochi the Fox</b>. The species is only for looks. The pane also shows a short pet mood line after turns.</p>
     <div class="classes">
       <div class="class-card"><div class="name">Baby</div><div class="stat">Lv.1–4</div><p>The starting form.</p></div>
       <div class="class-card"><div class="name">Young</div><div class="stat">Lv.5–9</div><p>The first new form.</p></div>
@@ -199,7 +199,7 @@
 
   <section id="boss">
     <h2>A visible boss</h2>
-    <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
+    <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar, hits left to finish and an escape counter.</p>
     <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 rolls left</div>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>It can escape</h3><p>A boss escapes after 8 counted rolls; Guard and Lucky change how rolls count. No charm, same boss retried. The pet never dies.</p></div>
@@ -208,7 +208,7 @@
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ████████░░ 42/42 · 8 rolls left
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ████████░░ 42/42 · 5 hits left · 8 rolls left
 HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 33/42 · +1 XP
 MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
 ✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 6/42 · +1 XP</pre>
@@ -219,7 +219,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     <h2>Duel a friend</h2>
     <p class="section-lead">Both pets fight the same boss with the same 8 roll seeds. First to beat the boss wins. If both beat it on the same turn, or neither does, more damage wins. A tie is a draw. Friendly and unranked, with no accounts and no network.</p>
     <div class="grid grid-2">
-      <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it to a friend. They run <code>/pets duel &lt;code&gt;</code> and get a result link. The link replays the same fight in the browser and can save a PNG.</p></div>
+      <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it to a friend. They run <code>/pets duel &lt;code&gt;</code> and get a result link. The link replays the same fight in the browser, offers a rematch and can save a PNG.</p></div>
       <div class="card"><h3>Same boss, same rolls</h3><p>Both pets get a fresh copy of the boss at the middle of their two boss numbers. Duel codes are self-reported — fun with friends, not a ranked ladder.</p></div>
     </div>
     <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link">Open a sample duel →</a></p>
@@ -238,7 +238,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
       <li><b>Big turn</b> — a 6 XP turn.</li>
     </ul>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>Charm check</h3><p>A waiting charm pauses the next battle. The pane compares it with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS or NEW ABILITY, plus the fuse value.</p></div>
+      <div class="card"><h3>Charm check</h3><p>A waiting charm pauses the next battle. Work done while it waits is saved and played once you choose. The pane compares it with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS or NEW ABILITY, plus the fuse value.</p></div>
       <div class="card"><h3>Welcome back</h3><p>After time away the greeting shows the nap reward, such as <code>Mochi napped 4h: +4 XP.</code></p></div>
     </div>
   </section>
@@ -268,7 +268,7 @@ MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
     </div>
     <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +2, epic +3, mythic +5. Keepsakes (fused power) add to every hit and survive Evolve.</p></div>
-      <div class="card"><h3>Rarity</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. A normal drop has a 0.007% chance to be mythic; an elite drop has 0.05%.</p></div>
+      <div class="card"><h3>Rarity</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. The first boss always drops rare or better. A normal drop has a 0.007% chance to be mythic; an elite drop has 0.05%.</p></div>
       <div class="card"><h3>Names mean stats</h3><p>Prefixes and suffixes match the roll: Sturdy / Strong / Mighty is power, Keen / Sharp / Eagle is hit chance, Curious / Wise is work XP. Suffixes like of Grit, of the Fox and of Learning match the same stats.</p></div>
     </div>
   </section>

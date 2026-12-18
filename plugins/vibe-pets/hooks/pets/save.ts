@@ -12,8 +12,9 @@ import {
   cleanPetName,
   petPowerOf,
   speciesOf,
+  workXpOf,
 } from './pet'
-import type { Boss, Charm, PetSave, Pet, Rarity } from './types'
+import type { Action, ActionKind, Boss, Charm, PetSave, Pet, QueuedTurn, Rarity } from './types'
 
 export const SCHEMA_VERSION = 2
 
@@ -99,6 +100,44 @@ function bossOfSave(raw: unknown): Boss {
   }
 }
 
+const ACTION_KINDS: readonly ActionKind[] = ['edit', 'delete', 'test-green', 'test-red', 'commit', 'bash']
+
+function queuedTurnOf(raw: unknown): QueuedTurn | null {
+  if (typeof raw !== 'object' || raw === null) return null
+
+  const source = raw as Record<string, unknown>
+  const list = Array.isArray(source.actions) ? source.actions.slice(0, 32) : []
+  const actions: Action[] = []
+
+  for (const entry of list) {
+    if (typeof entry !== 'object' || entry === null) continue
+
+    const item = entry as Record<string, unknown>
+    const kind = typeof item.kind === 'string' && (ACTION_KINDS as readonly string[]).includes(item.kind)
+      ? (item.kind as ActionKind)
+      : null
+
+    if (kind === null) continue
+
+    actions.push({
+      kind,
+      tool: typeof item.tool === 'string' ? item.tool.slice(0, 40) : 'Edit',
+      lines: whole(item.lines, 0, 0, 1_000_000),
+      at: whole(item.at, 0, 0, Number.MAX_SAFE_INTEGER),
+      seed: typeof item.seed === 'string' ? item.seed.slice(0, 120) : 'queued',
+    })
+  }
+
+  if (actions.length === 0 || workXpOf(actions) === 0) return null
+
+  const at = whole(source.at, 0, 0, Number.MAX_SAFE_INTEGER)
+  const seed = typeof source.seed === 'string' && source.seed.trim() !== ''
+    ? source.seed.slice(0, 120)
+    : `queued:${at}`
+
+  return { actions, seed, at }
+}
+
 export function defaultSave(now: number): PetSave {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -115,6 +154,7 @@ export function defaultSave(now: number): PetSave {
     },
     charm: null,
     pendingCharm: null,
+    queuedTurn: null,
     boss: bossOf(1),
     createdAt: now,
     updatedAt: now,
@@ -129,11 +169,14 @@ export function normalizeSave(raw: unknown, now: number): PetSave {
 
   if (source.schemaVersion !== SCHEMA_VERSION) return defaultSave(now)
 
+  const pendingCharm = charmOf(source.pendingCharm)
+
   return {
     schemaVersion: SCHEMA_VERSION,
     pet: petOf(source.pet),
     charm: charmOf(source.charm),
-    pendingCharm: charmOf(source.pendingCharm),
+    pendingCharm,
+    queuedTurn: pendingCharm === null ? null : queuedTurnOf(source.queuedTurn),
     boss: bossOfSave(source.boss),
     createdAt: whole(source.createdAt, now),
     updatedAt: whole(source.updatedAt, now),
@@ -177,6 +220,7 @@ export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
     pet: { ...winner.pet },
     charm: winner.charm === null ? null : { ...winner.charm },
     pendingCharm: winner.pendingCharm ?? (newerPending ? other.pendingCharm : null),
+    queuedTurn: winner.queuedTurn ?? (newerPending && winner.pendingCharm !== null ? other.queuedTurn : null),
     boss: { ...winner.boss },
     createdAt: Math.min(winner.createdAt, other.createdAt),
     updatedAt: Math.max(winner.updatedAt, other.updatedAt),
@@ -189,6 +233,12 @@ export function cloneSave(save: PetSave): PetSave {
     pet: { ...save.pet },
     charm: save.charm === null ? null : { ...save.charm },
     pendingCharm: save.pendingCharm === null ? null : { ...save.pendingCharm },
+    queuedTurn: save.queuedTurn === null
+      ? null
+      : {
+          ...save.queuedTurn,
+          actions: save.queuedTurn.actions.map(action => ({ ...action })),
+        },
     boss: { ...save.boss },
   }
 }
