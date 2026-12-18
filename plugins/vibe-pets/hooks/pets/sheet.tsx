@@ -145,7 +145,7 @@ export function bandView(
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · ${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)} · fuse +${fuseValueOf(drop)}`}
+          {`${mark} ${charmVerdictText(drop, save.charm)} · ${drop.name} · fuse +${fuseValueOf(drop)} · ${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
         </Text>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}

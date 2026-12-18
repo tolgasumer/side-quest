@@ -90,6 +90,8 @@ const sampleResult = core.simulateDuel(sampleMatch)
 
   assert.equal(doc.getElementById('card').hidden, true)
   assert.equal(doc.getElementById('empty').hidden, false)
+  assert.equal(doc.getElementById('card-actions').hidden, true)
+  assert.equal(window.getComputedStyle(doc.getElementById('card-actions')).display, 'none')
 }
 
 console.log('page tests passed')

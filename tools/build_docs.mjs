@@ -48,6 +48,7 @@ async function bundleClient(entryName, outfile, globalName) {
     platform: 'browser',
     target: ['es2020'],
     minify: true,
+    legalComments: 'eof',
     nodePaths: [path.join(repo, 'opencode', 'node_modules')],
   })
 }

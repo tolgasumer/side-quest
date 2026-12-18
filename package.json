@@ -3,6 +3,22 @@
   "version": "0.1.0",
   "description": "Vibe Pets for OpenCode: one work-fed pet, one visible boss, one charm slot and friendly duels.",
   "license": "MIT",
+  "homepage": "https://tolgasumer.github.io/vibe-pets/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tolgasumer/vibe-pets.git"
+  },
+  "bugs": {
+    "url": "https://github.com/tolgasumer/vibe-pets/issues"
+  },
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "claude-code",
+    "terminal-game",
+    "idle-game",
+    "pet-game"
+  ],
   "type": "module",
   "exports": {
     ".": "./opencode/src/server.ts",

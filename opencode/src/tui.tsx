@@ -145,7 +145,7 @@ function Band(props: { state: PetState | null }) {
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
-                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · ${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)} · FUSE +${drop().fuse}`}</text>
+                <text fg="#ffd66b">{`New charm · ${charmVerdictText(drop(), state().charm)} · ${drop().name} · FUSE +${drop().fuse} · ${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().rarity} ${chanceText(drop().dropChance)}`}</text>
               )}
             </Show>
             <Show when={state().drop}>

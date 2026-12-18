@@ -150,10 +150,10 @@
     .make p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     .footer { color: var(--faint); font-size: 12px; margin-top: 18px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-    .hidden { display: none !important; }
+    [hidden], .hidden { display: none !important; }
     @keyframes rise {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
+      from { transform: translateY(8px); }
+      to { transform: translateY(0); }
     }
     @media (max-width: 700px) {
       body { padding: 16px; }
