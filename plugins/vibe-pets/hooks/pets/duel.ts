@@ -545,11 +545,13 @@ export function duelResultText(result: DuelResult): string {
   const { match, boss } = result
   const turns = result.turns.length
   const bothDown = result.hpA === 0 && result.hpB === 0
-  const note = result.reason === 'damage'
-    ? 'No one beat the boss. More damage wins.'
-    : bothDown
-      ? 'Both beat the boss on the same turn. More damage wins.'
-      : null
+  const note = result.winner === 'draw'
+    ? 'Dead even.'
+    : result.reason === 'damage'
+      ? 'No one beat the boss. More damage wins.'
+      : bothDown
+        ? 'Both beat the boss on the same turn. More damage wins.'
+        : null
 
   return [
     `DUEL · ${match.a.name} vs ${match.b.name}`,

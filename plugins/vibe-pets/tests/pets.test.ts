@@ -1190,6 +1190,8 @@ test('a duel uses the middle boss and identical pets always draw', () => {
   expect(result.totalA).toBe(result.totalB)
   expect(result.turns.length).toBeLessThanOrEqual(DUEL_TURNS)
   expect(duelResultText(result)).toContain('Draw!')
+  expect(duelResultText(result)).toContain('Dead even.')
+  expect(duelResultText(result)).not.toContain('More damage wins.')
 })
 
 test('a duel ends when one pet beats the boss, or on damage after 8 turns', () => {
