@@ -15,7 +15,7 @@ import {
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
 import { PET_STAGE_ASCII, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
-import { reelFrame } from './reels'
+import { hitTextOf, reelFrame } from './reels'
 import { barOf } from './text'
 import { charmTrophyText } from './trophy'
 import type { Options } from './settings'
@@ -121,11 +121,11 @@ export function bandView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
-          {`HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
+          {`${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite ? 'warning' : undefined} wrap="truncate-end">
-        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}
+        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
       </Text>
       {drop === null ? null : (
         <Text color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
@@ -176,7 +176,7 @@ export function paneView(
       <Text dimColor>{nextStage === null ? 'Final form' : `Next evolution at Lv.${nextStage}`}</Text>
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
-        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} hits left`}</Text>
+        <Text>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
       </Box>
 
       <Box marginTop={1} flexDirection="column">
@@ -191,7 +191,7 @@ export function paneView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
-          {`Last: HIT ${lastStrike.damage} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
+          {`Last: ${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
         </Text>
       )}
 
@@ -199,7 +199,7 @@ export function paneView(
 
       <Box marginTop={1} flexDirection="column">
         <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
-        <Text dimColor>Each hit adds +1 damage. One charm slot; the hit symbol is cosmetic, the stats are the build.</Text>
+        <Text dimColor>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</Text>
       </Box>
     </Box>
   )

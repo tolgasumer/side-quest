@@ -171,7 +171,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Strike</div><h3>One boss hit</h3><p>Each meaningful turn deals power plus the hits. Three hits get a gold TRIPLE! moment; it is a celebration, not extra damage.</p></div>
+      <div class="card"><div class="tag">Strike</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal triple. A triple gets a gold TRIPLE! moment.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each evolution. Thresholds start at 10 and rise by 5. Evolutions at levels 5, 10 and 15.</p></div>
     </div>
   </section>
@@ -190,18 +190,19 @@
   <section id="boss">
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
-    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 hits left</div>
+    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 rolls left</div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 12 hits. No charm, same boss retried. The pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A boss escapes after 8 rolls. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
     </div>
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · young · Lv.7 · power 16   ██████░░░░ 24/40 XP · 🐇 Boss 3 · The Dust Bunny   ████░░░░ 18/42 · 5 hits left
-HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
-    <pre class="combat">✦✦✦ TRIPLE! ✦✦✦ · HIT 11 · 🎰[⚔│⚔│⚔] · The Dust Bunny 31/42 · +2 XP</pre>
-    <p class="combat-note">Desktop header band. The TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
+    <pre class="combat">🦊 Mochi the Fox · baby · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 Boss 4 · The Red Dot   ████████░░ 42/42 · 8 rolls left
+HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 33/42 · +1 XP
+MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
+✦✦✦ TRIPLE! ✦✦✦ · HIT 27 · 🎰[⚔│⚔│⚔] · The Red Dot 6/42 · +1 XP</pre>
+    <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
   <section id="moments">
@@ -209,7 +210,7 @@ HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
     <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
     <ul class="plain-list">
       <li><b>Boss down</b> — names the next boss; elite and mythic get their own line.</li>
-      <li><b>Finish it</b> — the next hit is guaranteed to kill.</li>
+      <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
       <li><b>Rematch</b> — the first hit after an escape.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
       <li><b>Upgrade verdict</b> — compare the drop to the equipped charm.</li>
@@ -219,10 +220,10 @@ HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
 
   <section id="charms">
     <h2>One charm, three hit symbols</h2>
-    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Every hit adds +1 damage; rarity and stats change the numbers.</p>
+    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Each hit deals your full power; a miss deals nothing and three hits deal triple. Rarity and stats change the numbers.</p>
     <div class="grid grid-3">
       <div class="card"><h3>Sword · ⚔</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
-      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit adds the same damage.</p></div>
+      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit deals full power.</p></div>
       <div class="card"><h3>Spark · ✦</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
     </div>
     <div class="loot-examples">
@@ -287,7 +288,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-14T13:38:19.135Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjEwLCJwd3IiOjE4LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6IkdpbGRlZCBJcm9uIENvbGxhciBvZiB0aGUgVGlkZSIsInMiOiJoZWF2eSIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMDA3JSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":true,"lastCommit":{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},"tests":{"declared":43,"files":[{"name":"hooks.test.ts","count":10},{"name":"pets.test.ts","count":33}]},"checks":{"checkedAt":"2026-12-14T13:38:18.987Z","commit":"39040d7","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"43 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"},{"hash":"6ce1276","date":"2026-12-14","subject":"Celebrate a triple without changing the rules"},{"hash":"18882df","date":"2026-12-14","subject":"Cut the fake reel-style mechanics"},{"hash":"6c80b34","date":"2026-12-14","subject":"Give the game a face: boss sigils, reel windows and charm trophies"},{"hash":"49b6147","date":"2026-12-13","subject":"Give the pet a name and finish the companion loop"},{"hash":"d35e2de","date":"2026-12-13","subject":"Tighten pet identity, evolution and boss escapes"},{"hash":"d8fd792","date":"2026-12-13","subject":"Call the reels tricks and finish the pet-theme copy"},{"hash":"02509e5","date":"2026-12-13","subject":"Refresh the Vibe Pets docs boss sample"},{"hash":"7c62644","date":"2026-12-13","subject":"Build the Vibe Pets docs and pet card"},{"hash":"4036a1d","date":"2026-12-13","subject":"Rename back to Vibe Pets and fit the pet theme"},{"hash":"6d1332c","date":"2026-12-13","subject":"Build the pet-and-boss docs and field card"},{"hash":"7c75ba5","date":"2026-12-13","subject":"Rebuild the game around a work-fed pet and boss"},{"hash":"79d60f9","date":"2026-12-13","subject":"Record the class-rule docs build"},{"hash":"babf5ec","date":"2026-12-13","subject":"Give each class its own reel rule"},{"hash":"7150689","date":"2026-12-13","subject":"Record the no-triangle docs build"},{"hash":"b1e1bd3","date":"2026-12-13","subject":"Cut the class triangle"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-18T19:16:47.553Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjEwLCJwd3IiOjE4LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6IkdpbGRlZCBJcm9uIENvbGxhciBvZiB0aGUgVGlkZSIsInMiOiJoZWF2eSIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMDA3JSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":true,"lastCommit":{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},"tests":{"declared":43,"files":[{"name":"hooks.test.ts","count":10},{"name":"pets.test.ts","count":33}]},"checks":{"checkedAt":"2026-12-18T19:16:47.379Z","commit":"0cadd6a","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"43 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets and /card"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI and Desktop GUI"}]},"commits":[{"hash":"0cadd6a","date":"2026-12-14","subject":"Show the combat band in the docs and trim the page"},{"hash":"39040d7","date":"2026-12-14","subject":"Show the last hit in the Desktop header band"},{"hash":"23d53a9","date":"2026-12-14","subject":"Say rolls instead of reels in the copy"},{"hash":"0dae650","date":"2026-12-14","subject":"Use familiar names across the game"},{"hash":"f743f7a","date":"2026-12-14","subject":"Add a visible Desktop header band and a loading pill"},{"hash":"b6c43ce","date":"2026-12-14","subject":"Add the moment layer to the work loop"},{"hash":"6ce1276","date":"2026-12-14","subject":"Celebrate a triple without changing the rules"},{"hash":"18882df","date":"2026-12-14","subject":"Cut the fake reel-style mechanics"},{"hash":"6c80b34","date":"2026-12-14","subject":"Give the game a face: boss sigils, reel windows and charm trophies"},{"hash":"49b6147","date":"2026-12-13","subject":"Give the pet a name and finish the companion loop"},{"hash":"d35e2de","date":"2026-12-13","subject":"Tighten pet identity, evolution and boss escapes"},{"hash":"d8fd792","date":"2026-12-13","subject":"Call the reels tricks and finish the pet-theme copy"},{"hash":"02509e5","date":"2026-12-13","subject":"Refresh the Vibe Pets docs boss sample"},{"hash":"7c62644","date":"2026-12-13","subject":"Build the Vibe Pets docs and pet card"},{"hash":"4036a1d","date":"2026-12-13","subject":"Rename back to Vibe Pets and fit the pet theme"},{"hash":"6d1332c","date":"2026-12-13","subject":"Build the pet-and-boss docs and field card"},{"hash":"7c75ba5","date":"2026-12-13","subject":"Rebuild the game around a work-fed pet and boss"},{"hash":"79d60f9","date":"2026-12-13","subject":"Record the class-rule docs build"},{"hash":"babf5ec","date":"2026-12-13","subject":"Give each class its own reel rule"},{"hash":"7150689","date":"2026-12-13","subject":"Record the no-triangle docs build"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;

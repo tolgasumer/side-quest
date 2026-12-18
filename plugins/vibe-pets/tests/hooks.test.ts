@@ -108,11 +108,22 @@ const saveOf = (world: World): PetSave => world.saved.get('save-v2')?.value as P
 
 test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
   const world = newWorld()
+  const pet = defaultSave(AT).pet
+  let seed = 'turn-1'
+
+  for (let index = 0; index < 200; index += 1) {
+    const candidate = `turn-hit-${index}`
+
+    if (strikeOf(pet, null, candidate).reels.some(Boolean)) {
+      seed = candidate
+      break
+    }
+  }
 
   stubsOf(on, world)
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
   await $.tool.call({ tool: 'Edit', file_path: 'src/a.ts', old_string: 'one', new_string: 'two' })
-  await $.turn.complete(turnEnd('turn-1'))
+  await $.turn.complete(turnEnd(seed))
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 

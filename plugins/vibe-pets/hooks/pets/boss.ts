@@ -1,7 +1,7 @@
 import type { Boss } from './types'
 
 export const ELITE_EVERY = 5
-export const BOSS_LIMIT = 12
+export const BOSS_LIMIT = 8
 
 const NAMES = [
   'The Dust Bunny',

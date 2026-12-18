@@ -8,7 +8,7 @@ import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, oneInText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type CharmView, type PetCard, type PetState } from './rpc'
@@ -181,7 +181,7 @@ function PetBand(props: { state: PetState | null }) {
             <span style={{ opacity: .3 }}>·</span>
             <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
             <span style={{ opacity: .85 }}>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}</span>
-            <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</span>
+            <span style={{ opacity: .55 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</span>
             <Show when={state().drop}>
               <span style={{ color: '#ffd66b', 'font-weight': 700 }}>◆ charm ready</span>
             </Show>
@@ -194,7 +194,7 @@ function PetBand(props: { state: PetState | null }) {
                     <span style={{ color: momentFg(moment()), 'font-weight': 700 }}>{momentTextOf(moment())}</span>
                   )}
                 </Show>
-                <span style={{ color: '#a89bb8' }}>{`HIT ${strike().damage}`}</span>
+                <span style={{ color: '#a89bb8' }}>{hitTextOf(strike().reels, strike().damage)}</span>
                 <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
                 <span style={{ color: '#a89bb8' }}>{hitStatusOf(state(), strike())}</span>
                 <span style={{ color: '#756a84' }}>{`+${strike().xp} XP`}</span>
@@ -248,7 +248,7 @@ function PetPanel(props: {
                 {`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp}`}
               </div>
               <div style={{ color: '#756a84', 'font-size': '10px', 'margin-top': '2px' }}>
-                {`${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
+                {`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
               </div>
             </div>
             <div style={{ color: '#756a84', 'font-size': '9px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
@@ -262,7 +262,7 @@ function PetPanel(props: {
                     )}
                   </Show>
                   <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
-                    <span>{`Last: HIT ${strike().damage} `}</span>
+                    <span>{`Last: ${hitTextOf(strike().reels, strike().damage)} `}</span>
                     <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
                     <span>{` · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}</span>
                   </div>
@@ -283,7 +283,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ opacity: .5, 'font-size': '11px', 'line-height': 1.45 }}>
-              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit adds +1 damage. One charm slot; the hit symbol is cosmetic, the stats are the build. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
+              {'Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3. Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic. /pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}
             </div>
           </>
         )}

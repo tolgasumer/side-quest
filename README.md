@@ -69,11 +69,11 @@ No level-up menu. No class choice.
 
 Bosses:
 
-- Every work turn deals one hit from the pet.
+- Every work turn rolls three times. Each hit deals the pet's full power; a miss deals nothing and a triple deals triple.
 - A boss has a visible HP bar and an escape counter.
 - Defeat it to earn a charm and move to the next boss.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better.
-- A boss **escapes after 12 hits**. It leaves no charm, and the same boss is retried.
+- A boss **escapes after 8 rolls**. It leaves no charm, and the same boss is retried.
 - There is no pet death. The escape is the soft fail.
 
 ## Moments
@@ -84,8 +84,8 @@ Each work turn picks **one** banner, so moments do not stack:
 - **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** — names the boss and marks the rematch.
 - **Evolved** — the form change gets its own line.
-- **Triple!** — a gold celebration for three hits.
-- **Finish it** — the next hit is guaranteed to land the kill.
+- **Triple!** — three hits deal triple damage and draw a gold moment.
+- **Finish it** - one hit is enough to finish the boss.
 - **Rematch** - the first hit against an escaped boss.
 - **Big turn** - a 6 XP turn.
 
@@ -125,9 +125,9 @@ Each charm has a **hit symbol**, a rarity, a stat line and a stored rarity chanc
 | **Spark** | ✦ |
 
 The symbol is cosmetic: it changes what you see on a hit, not the odds. Every
-hit adds **+1 damage**. Three hits draw a gold **TRIPLE!** moment; it is a
-celebration, not a separate rule, so the damage is the same +3. The stats —
-power, work XP and hit chance — are the build.
+hit deals your **full power**; a miss deals nothing and three hits deal triple.
+Three hits draw a gold **TRIPLE!** moment. The stats - power, work XP and hit
+chance - are the build.
 
 Rarities are **common, rare, epic and mythic**. A normal mythic is a **0.007%**
 rarity chance; an elite boosts it to **0.05%**. That number is the chance that a

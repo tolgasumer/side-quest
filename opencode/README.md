@@ -11,8 +11,10 @@ the Claude Code plugin.
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
   new form at evolutions 5, 10 and 15.
+- Rolls three times each work turn. Each hit deals full power; a miss deals
+  nothing and a triple deals triple.
 - Keeps one visible boss with an HP bar. Defeat it to drop a charm and advance.
-- A boss escapes after 12 hits. No charm, same boss retried; the pet never dies.
+- A boss escapes after 8 rolls. No charm, same boss retried; the pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop.
 - Drops one procedural charm with a cosmetic hit symbol, rarity, stats and stored chance.
 - Keeps one charm slot. Equip or discard the waiting charm.
@@ -75,9 +77,9 @@ copies the static share card URL when the Pages site is public.
 | Dagger | 🗡 |
 | Spark | ✦ |
 
-The symbol only changes what you see on a hit. Every hit adds **+1 damage**; a
-three-hit turn shows a gold **TRIPLE!** moment, but it is cosmetic and adds no
-extra damage. The charm's power, work XP and hit chance are the real stats.
+The symbol only changes what you see on a hit. Every hit deals your full power;
+a miss deals nothing and three hits deal triple. A three-hit turn shows a gold
+**TRIPLE!** moment. The charm's power, work XP and hit chance are the real stats.
 
 A mythic charm is a **0.007%** rarity chance from a normal boss and **0.05%** from
 an elite. The card shows the rarity chance and a one-in-N drops line.

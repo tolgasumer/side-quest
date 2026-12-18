@@ -1,7 +1,7 @@
 import { expect, test } from 'claude-code/testing'
 
 import { strikeOf } from '../hooks/pets/battle'
-import { bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { applyTurn, changeSpecies, discardCharm, equipCharm, namePet, powerOf } from '../hooks/pets/engine'
 import {
@@ -19,7 +19,7 @@ import {
 import { RETURN_AFTER_MS, greetingOf, momentTextOf, momentToneOf } from '../hooks/pets/moments'
 import { PET_LOOK, cleanPetName, nextStageAt, petGlyph, petTitle, petTitleOf, stageOf, workXpOf } from '../hooks/pets/pet'
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
-import { isTriple, reelFrame } from '../hooks/pets/reels'
+import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
@@ -33,6 +33,16 @@ function deed(kind: ActionKind, seed: string = kind, at: number = AT): Action {
 
 function charmWith(style: CharmStyle, power = 0, xp = 0, luck = 0): Charm {
   return { id: 'test', name: 'Test Charm', style, rarity: 'rare', power, xp, luck, dropChance: 0.25 }
+}
+
+function seedWithReels(prefix: string, predicate: (reels: readonly boolean[]) => boolean, pet = defaultSave(AT).pet): string {
+  for (let index = 0; index < 500; index += 1) {
+    const seed = `${prefix}-${index}`
+
+    if (predicate(strikeOf(pet, null, seed).reels)) return seed
+  }
+
+  throw new Error(`no seed for ${prefix}`)
 }
 
 test('work kinds earn relative XP once per turn, capped at six', () => {
@@ -51,7 +61,8 @@ test('work kinds earn relative XP once per turn, capped at six', () => {
 test('a work turn adds XP and attacks the boss', () => {
   const save = defaultSave(AT)
   save.pet.xp = 9
-  const result = applyTurn(save, [deed('commit')], 'turn-1', AT + 1)
+  const seed = seedWithReels('turn', reels => reels.some(Boolean))
+  const result = applyTurn(save, [deed('commit')], seed, AT + 1)
 
   expect(result).not.toBeNull()
   expect(result?.strike.xp).toBe(3)
@@ -71,7 +82,8 @@ test('a resting turn does nothing', () => {
 test('a boss kill drops a charm, advances the depth and blocks the next turn', () => {
   const save = defaultSave(AT)
   save.boss.hp = 1
-  const result = applyTurn(save, [deed('edit')], 'kill', AT + 1)
+  const seed = seedWithReels('kill', reels => reels.some(Boolean))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
   expect(result?.strike.killed).toBe(true)
   expect(result?.strike.moment?.kind).toBe('boss-down')
@@ -83,9 +95,9 @@ test('a boss kill drops a charm, advances the depth and blocks the next turn', (
   expect(applyTurn(result!.save, [deed('edit')], 'blocked', AT + 2)).toBeNull()
 })
 
-test('a boss escapes after twelve hits without a drop', () => {
+test('a boss escapes after eight rolls without a drop', () => {
   const save = defaultSave(AT)
-  save.boss.hits = 11
+  save.boss.hits = BOSS_LIMIT - 1
   const result = applyTurn(save, [deed('edit')], 'escape', AT + 1)
 
   expect(result?.strike.killed).toBe(false)
@@ -105,6 +117,8 @@ test('an evolution adds a bonus power step', () => {
   save.pet.threshold = 25
   save.pet.xp = 24
   save.pet.power = 10
+  save.boss.maxHp = 1_000
+  save.boss.hp = 1_000
   const result = applyTurn(save, [deed('edit')], 'evolve', AT + 1)
 
   expect(result?.save.pet.level).toBe(5)
@@ -128,16 +142,11 @@ test('the first turn against an escaped boss is a rematch', () => {
   expect(result?.save.boss.retry).toBe(false)
 })
 
-test('an alive boss in range of the next hit gets the finish moment', () => {
+test('an alive boss in range of one hit gets the finish moment', () => {
   const save = defaultSave(AT)
   save.boss.maxHp = save.pet.power + 1
   save.boss.hp = save.boss.maxHp
-  let seed = ''
-
-  for (let index = 0; index < 200 && seed === ''; index += 1) {
-    if (strikeOf(save.pet, null, `finish-${index}`).reels.every(hit => !hit)) seed = `finish-${index}`
-  }
-
+  const seed = seedWithReels('finish', reels => reels.filter(Boolean).length === 1)
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
   expect(result?.strike.moment?.kind).toBe('finish')
@@ -248,7 +257,7 @@ test('charm XP adds to the work XP', () => {
   expect(result?.save.pet.xp).toBe(3)
 })
 
-test('the hit symbol is cosmetic and every hit adds one damage', () => {
+test('the hit symbol is cosmetic and every hit deals full power', () => {
   const pet = defaultSave(AT).pet
   const seed = 'skin-seed'
   const plain = strikeOf(pet, null, seed)
@@ -259,7 +268,7 @@ test('the hit symbol is cosmetic and every hit adds one damage', () => {
     expect(attack.style).toBe(style)
     expect(attack.reels).toEqual(plain.reels)
     expect(attack.damage).toBe(plain.damage)
-    expect(attack.damage).toBe(pet.power + attack.reels.filter(Boolean).length)
+    expect(attack.damage).toBe(pet.power * attack.reels.filter(Boolean).length)
   }
 })
 
@@ -341,9 +350,11 @@ test('every boss has a face in emoji and ascii', () => {
 test('the rolls draw as one slot window', () => {
   expect(reelFrame('heavy', [true, false, true])).toBe('[⚔│·│⚔]')
   expect(reelFrame(null, [true, false, false], true)).toBe('[*|.|.]')
+  expect(hitTextOf([true, false, false], 9)).toBe('HIT 9')
+  expect(hitTextOf([false, false, false], 0)).toBe('MISS')
 })
 
-test('a triple is a celebration, not a damage rule', () => {
+test('three hits make a triple', () => {
   expect(isTriple([true, true, true])).toBe(true)
   expect(isTriple([true, true, false])).toBe(false)
   expect(isTriple([false, false, false])).toBe(false)

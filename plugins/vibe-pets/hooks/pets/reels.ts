@@ -9,9 +9,14 @@ const MARKS: Record<CharmStyle, { emoji: string; ascii: string }> = {
 const PLAIN = { emoji: '✦', ascii: '*' } as const
 const BLANK = { emoji: '·', ascii: '.' } as const
 
-/** Three hits. A triple is a celebration, not a separate damage rule. */
+/** Three hits: each hit is a full strike, so a triple is a jackpot. */
 export function isTriple(reels: readonly boolean[]): boolean {
   return reels.length === 3 && reels.every(Boolean)
+}
+
+/** The one-line hit readout: MISS for a blank roll, otherwise the damage. */
+export function hitTextOf(reels: readonly boolean[], damage: number): string {
+  return reels.some(Boolean) ? `HIT ${damage}` : 'MISS'
 }
 
 function markOf(style: CharmStyle | null, ascii: boolean): string {

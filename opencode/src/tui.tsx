@@ -7,7 +7,7 @@ import { bossGlyph } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -131,13 +131,13 @@ function Band(props: { state: PetState | null }) {
                     )}
                   </Show>
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                    {`HIT ${strike().damage} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
+                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
                   </text>
                 </>
               )}
             </Show>
             <text fg={state().boss.elite ? '#ffd66b' : '#a89bb8'}>
-              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}
+              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
@@ -180,7 +180,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                   : `Next evolution at Lv.${nextStageAt(state().pet.level)}`}
               </text>
               <text fg={state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
-              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} hits left`}</text>
+              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
               <text fg={rarityFg(state().charm?.rarity)}>
                 {charmTrophyText(state().charm, trophyWidth(), state().options.glyphs === 'ascii')}
               </text>
@@ -193,7 +193,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       )}
                     </Show>
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                      {`Last: HIT ${strike().damage} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
+                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
                     </text>
                   </>
                 )}
@@ -211,7 +211,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 )}
               </Show>
               <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>Each hit adds +1 damage. One charm slot; the hit symbol is cosmetic, the stats are the build.</text>
+              <text>Each hit deals your full power; three hits triple it and a miss deals nothing. One charm slot; the hit symbol is cosmetic.</text>
               <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
             </>
           )}

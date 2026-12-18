@@ -170,7 +170,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Strike</div><h3>One boss hit</h3><p>Each meaningful turn deals power plus the hits. Three hits get a gold TRIPLE! moment; it is a celebration, not extra damage.</p></div>
+      <div class="card"><div class="tag">Strike</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal triple. A triple gets a gold TRIPLE! moment.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each evolution. Thresholds start at 10 and rise by 5. Evolutions at levels 5, 10 and 15.</p></div>
     </div>
   </section>
@@ -189,18 +189,19 @@
   <section id="boss">
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar and an escape counter.</p>
-    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 hits left</div>
+    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 7 rolls left</div>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 12 hits. No charm, same boss retried. The pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A boss escapes after 8 rolls. No charm, same boss retried. The pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
     </div>
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · young · Lv.7 · power 16   ██████░░░░ 24/40 XP · 🐇 Boss 3 · The Dust Bunny   ████░░░░ 18/42 · 5 hits left
-HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
-    <pre class="combat">✦✦✦ TRIPLE! ✦✦✦ · HIT 11 · 🎰[⚔│⚔│⚔] · The Dust Bunny 31/42 · +2 XP</pre>
-    <p class="combat-note">Desktop header band. The TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
+    <pre class="combat">🦊 Mochi the Fox · baby · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 Boss 4 · The Red Dot   ████████░░ 42/42 · 8 rolls left
+HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 33/42 · +1 XP
+MISS · 🎰[·│·│·] · The Red Dot 33/42 · +1 XP
+✦✦✦ TRIPLE! ✦✦✦ · HIT 27 · 🎰[⚔│⚔│⚔] · The Red Dot 6/42 · +1 XP</pre>
+    <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
   </section>
 
   <section id="moments">
@@ -208,7 +209,7 @@ HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
     <p class="section-lead">The rarest event wins, so banners never stack. The loop gets a voice without extra rules.</p>
     <ul class="plain-list">
       <li><b>Boss down</b> — names the next boss; elite and mythic get their own line.</li>
-      <li><b>Finish it</b> — the next hit is guaranteed to kill.</li>
+      <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
       <li><b>Rematch</b> — the first hit after an escape.</li>
       <li><b>Big turn</b> — a 6 XP turn.</li>
       <li><b>Upgrade verdict</b> — compare the drop to the equipped charm.</li>
@@ -218,10 +219,10 @@ HIT 9 · 🎰[⚔│·│⚔] · The Dust Bunny 33/42 · +2 XP</pre>
 
   <section id="charms">
     <h2>One charm, three hit symbols</h2>
-    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Every hit adds +1 damage; rarity and stats change the numbers.</p>
+    <p class="section-lead">Charms are generic: no class lock, no dead off-class loot. The symbol changes what you see on a hit, not the odds. Each hit deals your full power; a miss deals nothing and three hits deal triple. Rarity and stats change the numbers.</p>
     <div class="grid grid-3">
       <div class="card"><h3>Sword · ⚔</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
-      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit adds the same damage.</p></div>
+      <div class="card"><h3>Dagger · 🗡</h3><p>Cosmetic only. Every hit deals full power.</p></div>
       <div class="card"><h3>Spark · ✦</h3><p>Cosmetic only. The rolls use the same odds.</p></div>
     </div>
     <div class="loot-examples">
