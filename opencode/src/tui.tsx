@@ -4,13 +4,13 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossGlyph, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { chanceText, charmVerdictOf, charmVerdictText, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { chanceText, charmChangeOf, charmVerdictOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
-import { charmTrophyText } from '../../plugins/vibe-pets/hooks/pets/trophy'
+import { charmDetailText, charmSummaryText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type CharmView, type DuelReply, type PetCard, type PetState } from './rpc'
 
@@ -129,6 +129,14 @@ function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']
   return `${strike.bossName} ${state.boss.hp}/${state.boss.maxHp}`
 }
 
+function dropChangeLine(drop: NonNullable<PetState['drop']>, equipped: CharmView | null): string {
+  const change = charmChangeOf(drop, equipped)
+  const parts = [change.deltaText, change.abilityChange, change.boonChange]
+    .filter((part): part is string => part !== null && part !== '')
+
+  return `${change.label}${parts.length === 0 ? '' : ` · ${parts.join(' · ')}`}`
+}
+
 function Band(props: { state: PetState | null }) {
   return (
     <box flexDirection="column">
@@ -147,19 +155,19 @@ function Band(props: { state: PetState | null }) {
                     )}
                   </Show>
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL ${state().pet.level}` : ''}`}
+                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`}${strike().killed || strike().escaped ? '' : ` · ${hitStatusOf(state(), strike())}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}
                   </text>
                 </>
               )}
             </Show>
-            <text fg={state().boss.elite || hitsLeftFor(state()) === 1 ? '#ffd66b' : '#a89bb8'}>
+            <text fg={state().boss.champion || state().boss.elite || hitsLeftFor(state()) === 1 ? '#ffd66b' : '#a89bb8'}>
               {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
                 <>
                   <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity.toUpperCase()} charm · ${drop().name}`}</text>
-                  <text fg={verdictFg(drop(), state().charm)}>{`${charmVerdictText(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
+                  <text fg={verdictFg(drop(), state().charm)}>{`${dropChangeLine(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
                 </>
               )}
@@ -170,8 +178,11 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().drop}>
               <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
             </Show>
+            <Show when={state().pet.canEvolve}>
+              <text fg="#ffd66b">{'★ Evolve ready · +10% damage forever · /pets evolve'}</text>
+            </Show>
             <text fg={stageFg(state().pet.stage)}>
-              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}${state().pet.evolutions > 0 ? ` · Evolve ${state().pet.evolutions}` : ''} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
+              {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}${state().pet.evolutions > 0 ? ` · Evolve ${state().pet.evolutions} (+${evolveBonusPercentOf(state().pet.evolutions)}% damage)` : ''} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
             </text>
           </>
         )}
@@ -181,7 +192,7 @@ function Band(props: { state: PetState | null }) {
 }
 
 function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
-  const trophyWidth = (): number => Math.min(48, Math.max(24, props.panel.width - 2))
+  const milestoneOf = (state: PetState): string | null => bossMilestoneOf(state.boss.depth, state.boss.champion)
 
   return (
     <Show when={props.panel.name === 'vibe-pets.guide'}>
@@ -206,17 +217,22 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 </text>
               </Show>
               <text fg={state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : '#a89bb8'}>
-                {`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage · ${nextStageAt(state().pet.level) === null
-                  ? (state().pet.canEvolve ? 'ready: /pets evolve' : 'Evolve ready')
-                  : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
+                {`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage · ${state().pet.canEvolve
+                  ? 'ready: /pets evolve (+10% forever)'
+                  : nextStageAt(state().pet.level) === null
+                    ? 'resolve the charm, then Evolve'
+                    : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
               <Show when={state().mood}>
                 {(mood: () => string) => <text fg="#8fc7ff">{mood()}</text>}
               </Show>
-              <text fg={state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
+              <text fg={state().boss.champion || state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
               <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
+              <Show when={milestoneOf(state())}>
+                {(line: () => string) => <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{line()}</text>}
+              </Show>
               <text fg={rarityFg(state().charm?.rarity)}>
-                {charmTrophyText(state().charm, trophyWidth(), state().options.glyphs === 'ascii')}
+                {charmSummaryText(state().charm, state().options.glyphs === 'ascii')}
               </text>
               <Show when={state().lastStrike}>
                 {(strike: () => NonNullable<PetState['lastStrike']>) => (
@@ -227,7 +243,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       )}
                     </Show>
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`} · ${hitStatusOf(state(), strike())} · +${strike().xp} XP`}
+                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`}${strike().killed || strike().escaped ? '' : ` · ${hitStatusOf(state(), strike())}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}
                     </text>
                   </>
                 )}
@@ -235,23 +251,23 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().drop}>
                 {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
-                    <text fg={rarityFg(drop().rarity)}>{`New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity} charm`}</text>
-                    <text fg={verdictFg(drop(), state().charm)}>{charmVerdictText(drop(), state().charm)}</text>
-                    <text fg={rarityFg(drop().rarity)}>
-                      {charmTrophyText(drop(), trophyWidth(), state().options.glyphs === 'ascii')}
-                    </text>
+                    <text fg={rarityFg(drop().rarity)}>{`New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity} charm · ${drop().name}`}</text>
+                    <text fg={verdictFg(drop(), state().charm)}>{dropChangeLine(drop(), state().charm)}</text>
                     <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
+                    <text>{'/pets equip, /pets fuse or /pets discard'}</text>
+                    <text fg={rarityFg(drop().rarity)}>
+                      {charmDetailText(drop(), state().options.glyphs === 'ascii')}
+                    </text>
                     <Show when={state().queuedTurn}>
                       <text fg="#ffd66b">1 work turn waiting · resolve the charm to play it</text>
                     </Show>
-                    <text>/pets equip, /pets fuse or /pets discard</text>
                   </box>
                 )}
               </Show>
-              <text>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</text>
-              <text>Each hit deals your full power; three hits deal 3x damage and a miss deals nothing. One charm slot; the hit symbol only changes the icon.</text>
-              <text>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</text>
-              <text>{'/pets name <name> names the pet. /pets pet cat|fox|owl picks the look before the first turn.'}</text>
+              <Show when={state().drop === null}>
+                <text>Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6).</text>
+                <text>{'One slot · fuse for permanent power · Evolve at Lv.15 (+10% forever) · naps +1 XP/hour'}</text>
+              </Show>
             </>
           )}
         </Show>

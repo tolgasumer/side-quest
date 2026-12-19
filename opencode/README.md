@@ -31,6 +31,10 @@ the Claude Code plugin.
   rematch or big turn.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
   NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
+  Shows only the stat moves, and keeps the Equip, Fuse and Discard keys above the
+  card so they stay visible in small windows.
+- Calls out `★ Evolve ready` in the band and pill, and shows a line when the
+  next boss is the cycle champion.
 - Greets a returning owner with the nap reward after a long break.
 - Shows a short pet mood line in the panel after turns.
 - Lets you duel a friend's pet with `/pets duel` and `/pets duel <code>`. The duel page has replay, rematch and PNG saving.

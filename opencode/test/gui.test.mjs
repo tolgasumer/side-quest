@@ -210,6 +210,8 @@ pets.run('evolve')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'evolve'))
+assert.match(pills[0].show().label, /★ Evolve ready/)
+assert.equal(pills[0].show().tone, 'warning')
 
 pets.run('duel')
 await new Promise(resolve => setImmediate(resolve))

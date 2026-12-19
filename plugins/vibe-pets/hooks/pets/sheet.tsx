@@ -5,23 +5,22 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { BOSS_LIMIT, bossGlyph, cycleOf, hitsLeftOf } from './boss'
+import { BOSS_LIMIT, bossGlyph, bossMilestoneOf, cycleOf, hitsLeftOf } from './boss'
 import { petMoodOf } from './mood'
 import {
   chanceText,
+  charmChangeOf,
   charmEffectText,
-  charmVerdictOf,
-  charmVerdictText,
   fuseValueOf,
   rarityLabel,
   styleLabelOf,
   type CharmVerdict,
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
-import { PET_STAGE_ASCII, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
+import { PET_STAGE_ASCII, evolveBonusPercentOf, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
 import { hitTextOf, reelFrame } from './reels'
 import { barOf } from './text'
-import { charmTrophyText } from './trophy'
+import { charmDetailText, charmSummaryText } from './trophy'
 import type { Options } from './settings'
 import type { Charm, PetSave, Strike } from './types'
 
@@ -58,10 +57,6 @@ const STAGE_COLORS: Record<PetStage, string | undefined> = {
 
 function stageColorOf(save: PetSave): string | undefined {
   return STAGE_COLORS[stageOf(save.pet.level)]
-}
-
-function markOf(options: Options): string {
-  return options.glyphs === 'ascii' ? '*' : '✦'
 }
 
 function petMark(save: PetSave, options: Options): string {
@@ -128,9 +123,11 @@ export function bandView(
 ): RenderElement {
   const { Box, Text } = kit
   const power = powerOf(save)
-  const mark = markOf(options)
   const hits = hitsLeftOf(save.boss.hp, power)
   const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
+  const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
+  const change = drop === null ? null : charmChangeOf(drop, save.charm)
+  const tierText = drop !== null && drop.tier > 1 ? ` TIER ${drop.tier}` : ''
 
   return (
     <Box flexDirection="column">
@@ -143,20 +140,20 @@ export function bandView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
-          {`${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
+          {`${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`}${lastStrike.killed || lastStrike.escaped ? '' : ` · ${hitStatusOf(lastStrike, save)}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL UP · Lv.${save.pet.level}` : ''}`}
         </Text>
       )}
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
         {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
       </Text>
       {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
-      {drop === null ? null : (
+      {drop === null || change === null ? null : (
         <Box flexDirection="column">
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-            {`${mark} ${drop.tier > 1 ? `TIER ${drop.tier} ` : ''}${rarityLabel(drop.rarity).toUpperCase()} CHARM · ${drop.name}`}
+            {`NEW ${rarityLabel(drop.rarity).toUpperCase()}${tierText} CHARM · ${drop.name}`}
           </Text>
-          <Text color={VERDICT_COLORS[charmVerdictOf(drop, save.charm)]} wrap="truncate-end">
-            {`${charmVerdictText(drop, save.charm)} · fuse +${fuseValueOf(drop)}`}
+          <Text color={VERDICT_COLORS[change.verdict]} wrap="truncate-end">
+            {`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}${change.abilityChange === null ? '' : ` · ${change.abilityChange}`}${change.boonChange === null ? '' : ` · ${change.boonChange}`} · fuse +${fuseValueOf(drop)}`}
           </Text>
           <Text color="suggestion" wrap="truncate-end">
             {`${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
@@ -164,7 +161,10 @@ export function bandView(
         </Box>
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
-      <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
+      {canEvolve(save) ? (
+        <Text bold color="warning" wrap="truncate-end">★ Evolve ready · +10% damage forever · /pets evolve</Text>
+      ) : null}
+      <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power}${save.pet.evolutions > 0 ? ` · Evolve ${save.pet.evolutions} (+${evolvePct}% damage)` : ''} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
   )
 }
@@ -187,7 +187,7 @@ export function paneView(
   save: PetSave,
   options: Options,
   actions: PetActions,
-  columns: number,
+  _columns: number,
   greeting: string | null,
   drop: Charm | null,
   lastStrike: Strike | null,
@@ -200,34 +200,38 @@ export function paneView(
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
   const charmColor = save.charm === null ? undefined : RARITY_COLORS[save.charm.rarity]
+  const ready = canEvolve(save)
+  const milestone = bossMilestoneOf(save.boss.depth, save.boss.champion)
+  const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
 
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
       {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
-      <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
+      <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP${save.pet.evolutions > 0 ? ` · +${evolvePct}% damage` : ''}`}</Text>
       <Text dimColor>{growthLineOf(save)}</Text>
       {mood === null ? null : <Text color="suggestion">{mood}</Text>}
-      {canEvolve(save) ? (
+      {ready ? (
         <Box flexDirection="row">
           <Button plain hotkey="v" onPress={actions.evolve}>{' Evolve '}</Button>
+          <Text color="warning">{'  ★ +10% damage forever · keeps boss and charm'}</Text>
         </Box>
       ) : null}
-      {canEvolve(save) ? (
-        <Text dimColor>Evolve adds +10% damage forever, saves this power, resets level and form, and keeps boss, charm and keepsakes.</Text>
-      ) : null}
-      {!canEvolve(save) && nextStage === null && save.pendingCharm !== null ? (
-        <Text dimColor>Equip, fuse or discard the waiting charm, then Evolve.</Text>
+      {!ready && nextStage === null && save.pendingCharm !== null ? (
+        <Text dimColor>Resolve the waiting charm, then Evolve.</Text>
       ) : null}
       <Box marginTop={1} flexDirection="column">
-        <Text bold color={save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
+        <Text bold color={save.boss.champion ? 'warning' : save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
         <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
+        {milestone === null ? null : (
+          <Text color={save.boss.champion ? 'warning' : 'suggestion'}>{milestone}</Text>
+        )}
       </Box>
 
       <Box marginTop={1} flexDirection="column">
         <Text bold color={charmColor}>Equipped</Text>
-        <Text color={charmColor}>{charmTrophyText(save.charm, columns, ascii)}</Text>
+        <Text color={charmColor}>{charmSummaryText(save.charm, ascii)}</Text>
       </Box>
 
       {lastStrike?.moment ? (
@@ -237,18 +241,19 @@ export function paneView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
-          {`Last: ${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`} · ${hitStatusOf(lastStrike, save)} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL ${save.pet.level}` : ''}`}
+          {`Last: ${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`}${lastStrike.killed || lastStrike.escaped ? '' : ` · ${hitStatusOf(lastStrike, save)}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL UP · Lv.${save.pet.level}` : ''}`}
         </Text>
       )}
 
-      {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, columns, save.charm)}
+      {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, save.charm)}
       {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
 
-      <Box marginTop={1} flexDirection="column">
-        <Text dimColor>Work earns XP: edits 1 · failed tests 1 · passing tests 2 · commits and big deletes 3.</Text>
-        <Text dimColor>Each hit deals your full power; three hits deal 3x damage and a miss deals nothing. One charm slot; the hit symbol only changes the icon.</Text>
-        <Text dimColor>Fuse a drop for permanent power or evolve at Elder Lv.15. A nap earns 1 XP per hour away, up to 8.</Text>
-      </Box>
+      {drop === null && !ready ? (
+        <Box marginTop={1} flexDirection="column">
+          <Text dimColor>Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6).</Text>
+          <Text dimColor>{`One slot · fuse for permanent power · Evolve at Lv.15 (+10% forever) · naps +1 XP/hour`}</Text>
+        </Box>
+      ) : null}
     </Box>
   )
 }
@@ -260,24 +265,31 @@ function dropBox(
   equip: () => void,
   fuse: () => void,
   discard: () => void,
-  columns: number,
   equipped: Charm | null,
 ): RenderElement | null {
   const { Box, Text, Button } = kit
 
   if (drop === null) return null
 
+  const ascii = options.glyphs === 'ascii'
+  const tone = RARITY_COLORS[drop.rarity]
+  const change = charmChangeOf(drop, equipped)
+  const tierText = drop.tier > 1 ? ` · TIER ${drop.tier}` : ''
+  const changeLine = [change.deltaText, change.abilityChange, change.boonChange]
+    .filter((part): part is string => part !== null && part !== '')
+    .join(' · ')
+
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text bold color={RARITY_COLORS[drop.rarity]}>New charm · equip, fuse or discard</Text>
-      <Text bold color={VERDICT_COLORS[charmVerdictOf(drop, equipped)]}>{charmVerdictText(drop, equipped)}</Text>
-      <Text color={RARITY_COLORS[drop.rarity]}>{charmTrophyText(drop, columns, options.glyphs === 'ascii')}</Text>
+      <Text bold color={tone}>{`NEW ${rarityLabel(drop.rarity).toUpperCase()}${tierText} CHARM · ${drop.name}`}</Text>
+      <Text bold color={VERDICT_COLORS[change.verdict]}>{`${change.label}${changeLine === '' ? '' : ` · ${changeLine}`}`}</Text>
       <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
-        <Button plain hotkey="f" onPress={fuse}>{' Fuse '}</Button>
+        <Button plain hotkey="f" onPress={fuse}>{` Fuse +${fuseValueOf(drop)} `}</Button>
         <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>
       </Box>
+      <Text color={tone}>{charmDetailText(drop, ascii)}</Text>
     </Box>
   )
 }

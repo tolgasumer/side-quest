@@ -159,6 +159,48 @@ test('a saved pending charm survives a restart and is drawn in the band', async 
   await ui.unmount()
 })
 
+test('the band calls out Evolve ready and the pane points to the champion', async ($, on) => {
+  const save = defaultSave(AT)
+  save.pet.level = 15
+  save.pet.threshold = 80
+  save.pet.power = 34
+  save.boss = bossOf(19)
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await band.find({ type: 'Text', text: /★ Evolve ready/ })).toBeDefined()
+
+  await band.unmount()
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await pane.find({ type: 'Text', text: /Next boss is the Cycle 1 champion/ })).toBeDefined()
+
+  await pane.unmount()
+})
+
+test('a waiting charm shows its compare and fuse value in the pane', async ($, on) => {
+  const save = defaultSave(AT)
+  save.charm = charmOf('equipped-hook')
+  save.pendingCharm = charmOf('pending-hook')
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await pane.find({ type: 'Text', text: /NEW .*CHARM/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Fuse for \+/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /FIRST CHARM|UPGRADE|MIXED|DOWNGRADE|SAME STATS/ })).toBeDefined()
+
+  await pane.unmount()
+})
+
 test('the pets and card commands register, and the pane draws the pet', async ($, on) => {
   const world = newWorld()
 

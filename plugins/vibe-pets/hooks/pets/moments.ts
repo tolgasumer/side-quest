@@ -23,11 +23,12 @@ export function offlineGreetingOf(petName: string, xp: number, hours: number, st
 /** The one banner a turn earns. Keep this the only place that formats it. */
 export function momentTextOf(moment: Moment): string {
   if (moment.kind === 'boss-down') {
-    const head = moment.elite ? 'ELITE DOWN' : 'BOSS DOWN'
+    const head = moment.champion ? 'CHAMPION DOWN' : moment.elite ? 'ELITE DOWN' : 'BOSS DOWN'
+    const tail = moment.champion ? `Cycle ${moment.cycle + 1} begins` : `next: ${moment.nextBoss}`
 
     return moment.mythic === null
-      ? `${head} · ${moment.boss} · next: ${moment.nextBoss}`
-      : `${head} · MYTHIC! ${moment.mythic} · next: ${moment.nextBoss}`
+      ? `${head} · ${moment.boss} · ${tail}`
+      : `${head} · MYTHIC! ${moment.mythic} · ${tail}`
   }
 
   if (moment.kind === 'escape') return `BOSS ESCAPED · ${moment.boss} · rematch`

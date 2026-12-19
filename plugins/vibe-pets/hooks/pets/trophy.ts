@@ -21,6 +21,41 @@ export type CharmLike = {
  * A small framed charm block. Works in the pane, the OpenCode TUI and any
  * monospaced surface; the caller decides what color the block is drawn in.
  */
+/** Rules and stats only, for a card that already has a heading with name and rarity. */
+export function charmDetailLines(charm: CharmLike, ascii = false): string[] {
+  const ability = abilityOf(charm.ability)
+  const second = charm.secondAbility === null ? null : abilityOf(charm.secondAbility)
+  const boon = charm.boon === null ? null : boonOf(charm.boon)
+  const effect = charmEffectText(charm)
+
+  return [
+    `${ability.name}: ${ability.rule}`,
+    ...(second === null ? [] : [`${second.name}: ${second.rule}`]),
+    ...(boon === null ? [] : [`${boon.name}: ${boon.rule}`]),
+    ...(effect === '' ? [] : [`${styleLabelOf(charm.style)} symbol · ${effect}`]),
+  ]
+}
+
+/** A short list for tight panes: no frame and no drop odds, easy to scan. */
+export function charmSummaryLines(charm: CharmLike | null, ascii = false): string[] {
+  const bullet = ascii ? '*' : '◆'
+
+  if (charm === null) return [`${bullet} EMPTY CHARM SLOT`, 'Defeat a boss to find one.']
+
+  const tier = charm.tier > 1 ? ` · TIER ${charm.tier}` : ''
+  const label = `${bullet} ${charm.rarity.toUpperCase()}${tier} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
+
+  return [label, charm.name, ...charmDetailLines(charm, ascii)]
+}
+
+export function charmSummaryText(charm: CharmLike | null, ascii = false): string {
+  return charmSummaryLines(charm, ascii).join('\n')
+}
+
+export function charmDetailText(charm: CharmLike, ascii = false): string {
+  return charmDetailLines(charm, ascii).join('\n')
+}
+
 export function charmTrophyText(charm: CharmLike | null, width: number, ascii = false): string {
   const size = Math.max(24, Math.min(56, Math.floor(width)))
   const inner = size - 4

@@ -86,6 +86,9 @@ export type Moment =
       boss: string
       nextBoss: string
       elite: boolean
+      champion: boolean
+      /** The cycle of the boss that just fell; the next cycle starts at cycle + 1. */
+      cycle: number
       depth: number
       mythic: string | null
     }

@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossMilestoneOf, bossOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -47,8 +47,10 @@ import {
   activePower,
   activeXp,
   chanceText,
+  charmChangeOf,
   charmEffectText,
   charmOf,
+  charmStatDeltasOf,
   charmVerdictOf,
   charmVerdictText,
   fusePowerOf,
@@ -83,7 +85,7 @@ import {
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
-import { charmTrophyText } from '../hooks/pets/trophy'
+import { charmDetailText, charmSummaryText, charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
 import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike } from '../hooks/pets/types'
 
@@ -333,6 +335,8 @@ test('moments use one line of copy', () => {
     boss: 'The Dust Bunny',
     nextBoss: 'The Sock Goblin',
     elite: false,
+    champion: false,
+    cycle: 1,
     depth: 2,
     mythic: null,
   })).toBe('BOSS DOWN · The Dust Bunny · next: The Sock Goblin')
@@ -341,9 +345,31 @@ test('moments use one line of copy', () => {
     boss: 'The Paper Bag',
     nextBoss: 'The Thunder Cat',
     elite: true,
+    champion: false,
+    cycle: 1,
     depth: 6,
     mythic: 'Gilded Iron Collar of the Tide',
-  })).toContain('MYTHIC!')
+  })).toBe('ELITE DOWN · MYTHIC! Gilded Iron Collar of the Tide · next: The Thunder Cat')
+  expect(momentTextOf({
+    kind: 'boss-down',
+    boss: 'The Last Treat',
+    nextBoss: 'The Dust Bunny',
+    elite: true,
+    champion: true,
+    cycle: 1,
+    depth: 21,
+    mythic: null,
+  })).toBe('CHAMPION DOWN · The Last Treat · Cycle 2 begins')
+  expect(momentTextOf({
+    kind: 'boss-down',
+    boss: 'The Last Treat',
+    nextBoss: 'The Dust Bunny',
+    elite: true,
+    champion: true,
+    cycle: 2,
+    depth: 41,
+    mythic: 'Mighty Iron Bell of the Star',
+  })).toBe('CHAMPION DOWN · MYTHIC! Mighty Iron Bell of the Star · Cycle 3 begins')
   expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
   expect(momentTextOf({ kind: 'evolve', stage: 'adult' })).toBe('NEW FORM · ADULT')
   expect(momentTextOf({ kind: 'triple' })).toBe('✦✦✦ TRIPLE! ✦✦✦')
@@ -372,6 +398,31 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'), base)).toBe('BOON · Fury')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'guard', null, 'fury'), base)).toBe('BOON · Fury · +1 power')
   expect(charmVerdictText(base, charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'))).toBe('NO BOON')
+})
+
+test('the charm change breaks a compare into verdict, stat moves and rule moves', () => {
+  const base = charmWith('heavy', 2, 1, 0.05)
+  const drop = charmWith('heavy', 3, 0, 0.1, 'jingle', null, 'fury')
+  const change = charmChangeOf(drop, base)
+
+  expect(change.verdict).toBe('sidegrade')
+  expect(change.label).toBe('MIXED')
+  expect(change.deltas).toEqual([
+    { kind: 'power', value: 1, text: '+1 power' },
+    { kind: 'xp', value: -1, text: '-1 XP' },
+    { kind: 'luck', value: 5, text: '+5% hit chance' },
+  ])
+  expect(change.deltaText).toBe('+1 power · -1 XP · +5% hit chance')
+  expect(change.abilityChange).toBe('NEW ABILITY · Jingle')
+  expect(change.boonChange).toBe('BOON · Fury')
+  expect(charmStatDeltasOf(drop, null)).toEqual([])
+
+  const first = charmChangeOf(base, null)
+
+  expect(first.label).toBe('FIRST CHARM')
+  expect(first.deltas).toEqual([])
+  expect(first.abilityChange).toBeNull()
+  expect(first.boonChange).toBeNull()
 })
 
 test('a returning owner gets a greeting, a fresh pet does not', () => {
@@ -921,6 +972,14 @@ test('pet stages and species titles are stable', () => {
   expect(PET_LOOK.owl.glyph).toBe('🦉')
 })
 
+test('the pane points to the champion and the next cycle', () => {
+  expect(bossMilestoneOf(18)).toBeNull()
+  expect(bossMilestoneOf(19)).toBe('Next boss is the Cycle 1 champion')
+  expect(bossMilestoneOf(20, true)).toBe('Champion drop · 10% mythic · clear for Cycle 2')
+  expect(bossMilestoneOf(39)).toBe('Next boss is the Cycle 2 champion')
+  expect(bossMilestoneOf(40, true)).toBe('Champion drop · 10% mythic · clear for Cycle 3')
+})
+
 test('every boss has a face in emoji and ascii', () => {
   expect(bossGlyph('The Dust Bunny')).toBe('🐇')
   expect(bossGlyph('The Dust Bunny', true)).toBe('(\\/)')
@@ -939,6 +998,20 @@ test('three hits make a triple', () => {
   expect(isTriple([true, true, true])).toBe(true)
   expect(isTriple([true, true, false])).toBe(false)
   expect(isTriple([false, false, false])).toBe(false)
+})
+
+test('the charm summary stays short and the detail text skips name and rarity', () => {
+  const charm = charmWith('heavy', 2, 0, 0.1, 'jingle', 'wild', 'fury')
+  const summary = charmSummaryText(charm, true)
+  const detail = charmDetailText(charm, true)
+
+  expect(summary).toContain('* RARE · SWORD SYMBOL')
+  expect(summary).toContain('Test Charm')
+  expect(summary).toContain('sword symbol · +2 power · +10% hit chance')
+  expect(detail).not.toContain('Test Charm')
+  expect(detail).not.toContain('RARE')
+  expect(detail).toContain('sword symbol · +2 power · +10% hit chance')
+  expect(charmSummaryText(null, true)).toContain('EMPTY CHARM SLOT')
 })
 
 test('the charm trophy frames a drop and an empty slot', () => {

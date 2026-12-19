@@ -94,6 +94,17 @@ export function bossOf(depth: number): Boss {
   return { name, depth: safeDepth, champion, hp: maxHp, maxHp, elite, hits: 0, retry: false }
 }
 
+/** A plain next-goal line for a champion, or for the boss right before one. */
+export function bossMilestoneOf(depth: number, champion = false): string | null {
+  const safeDepth = Math.max(1, Math.floor(depth))
+  const cycle = cycleOf(safeDepth)
+
+  if (champion) return `Champion drop · 10% mythic · clear for Cycle ${cycle + 1}`
+  if ((safeDepth + 1) % CHAMPION_EVERY === 0) return `Next boss is the Cycle ${cycle} champion`
+
+  return null
+}
+
 export function bossNameOf(depth: number): string {
   const safeDepth = Math.max(1, Math.floor(depth))
 

@@ -121,6 +121,8 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       boss: boss.name,
       nextBoss: next.boss.name,
       elite: boss.elite,
+      champion: boss.champion,
+      cycle: cycleOf(boss.depth),
       depth: next.boss.depth,
       mythic: drop?.rarity === 'mythic' ? drop.name : null,
     }

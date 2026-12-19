@@ -267,6 +267,62 @@ export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | nu
   return [...parts, ...deltas].join(' · ')
 }
 
+export type StatDelta = {
+  kind: 'power' | 'xp' | 'luck'
+  value: number
+  text: string
+}
+
+export type CharmChange = {
+  verdict: CharmVerdict
+  label: string
+  deltas: StatDelta[]
+  deltaText: string
+  abilityChange: string | null
+  boonChange: string | null
+}
+
+const VERDICT_LABELS: Record<CharmVerdict, string> = {
+  first: 'FIRST CHARM',
+  upgrade: 'UPGRADE',
+  sidegrade: 'MIXED',
+  downgrade: 'DOWNGRADE',
+  same: 'SAME STATS',
+}
+
+/** Only the stats that move, so a compare line stays short. */
+export function charmStatDeltasOf(drop: CharmCompare, equipped: CharmCompare | null): StatDelta[] {
+  if (equipped === null) return []
+
+  const deltas: StatDelta[] = []
+  const power = drop.power - equipped.power
+  const xp = drop.xp - equipped.xp
+  const luck = Math.round((drop.luck - equipped.luck) * 100)
+
+  if (power !== 0) deltas.push({ kind: 'power', value: power, text: `${signed(power)} power` })
+  if (xp !== 0) deltas.push({ kind: 'xp', value: xp, text: `${signed(xp)} XP` })
+  if (luck !== 0) deltas.push({ kind: 'luck', value: luck, text: `${signed(luck)}% hit chance` })
+
+  return deltas
+}
+
+/** A structured compare for panes and cards: verdict, stat moves and rule changes. */
+export function charmChangeOf(drop: CharmCompare, equipped: CharmCompare | null): CharmChange {
+  const verdict = charmVerdictOf(drop, equipped)
+  const deltas = charmStatDeltasOf(drop, equipped)
+  const abilityChanged = equipped !== null && abilityKeyOf(drop) !== abilityKeyOf(equipped)
+  const boonChanged = equipped !== null && drop.boon !== equipped.boon
+
+  return {
+    verdict,
+    label: VERDICT_LABELS[verdict],
+    deltas,
+    deltaText: deltas.map(delta => delta.text).join(' · '),
+    abilityChange: abilityChanged ? `NEW ABILITY · ${charmAbilityTextOf(drop)}` : null,
+    boonChange: boonChanged ? (drop.boon === null ? 'NO BOON' : `BOON · ${boonOf(drop.boon).name}`) : null,
+  }
+}
+
 export function charmEffectText(charm: CharmStats, withLuck = true): string {
   const parts: string[] = []
   const luck = charm.luck ?? 0

@@ -139,8 +139,8 @@ Bosses:
 
 Each work turn picks **one** banner, so moments do not stack:
 
-- **Boss down / elite down** — names the next boss.
-- **Mythic!** — a mythic drop adds `MYTHIC!` to the boss-down line.
+- **Boss down / elite down / champion down** - names the next boss, or `Cycle N begins` for a cycle champion.
+- **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** — names the boss and marks the rematch.
 - **New form** — Young, Adult or Elder gets its own line.
 - **Triple!** — three hits deal 3x damage; Jingle and Giant add +1x each, and it draws a gold moment.
@@ -150,8 +150,13 @@ Each work turn picks **one** banner, so moments do not stack:
 
 A returning owner gets a nap greeting such as `Mochi napped 4h: +4 XP.` A new
 charm gets a simple comparison: **UPGRADE / MIXED / DOWNGRADE / SAME STATS**,
-with only the stat changes that matter, plus **NEW ABILITY** when the ability is
-different.
+with only the stat moves (such as `+1 power` or `-5% hit chance`), plus **NEW
+ABILITY** or a boon note when the rules change. The pane puts the Equip, Fuse
+and Discard keys above the card so they stay visible in smaller windows, and
+shows a line when the next boss is a cycle champion.
+
+When Evolve is ready, the band and panel show `★ Evolve ready · +10% damage
+forever`.
 
 ## Pets
 
