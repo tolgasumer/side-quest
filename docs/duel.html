@@ -101,7 +101,8 @@
     .fighter:nth-of-type(2) { animation-delay: .06s; }
     .fighter.win { border-color: rgba(255,214,107,.5); box-shadow: 0 0 34px rgba(255,214,107,.1); }
     .fighter .top { display: flex; gap: 10px; align-items: center; }
-    .glyph { font-size: 34px; line-height: 1; flex: 0 0 auto; }
+    .glyph { width: 48px; height: 48px; display: grid; place-items: center; font-size: 34px; line-height: 1; flex: 0 0 auto; }
+    .glyph img { width: 46px; height: 46px; display: block; image-rendering: pixelated; }
     .fighter h2 { margin: 0; font-size: 20px; letter-spacing: -.02em; overflow-wrap: anywhere; }
     .tag { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
     .power { display: flex; align-items: baseline; gap: 7px; margin: 14px 0 8px; }
@@ -261,7 +262,15 @@
     if (won) container.classList.add('win');
 
     const top = el('div', 'top');
-    top.append(el('div', 'glyph', info.glyph));
+    const glyph = el('div', 'glyph');
+    const sprite = document.createElement('img');
+    sprite.src = `pets/${pet.species}-${pet.stage || 'baby'}.png`;
+    sprite.alt = info.label;
+    sprite.addEventListener('error', () => {
+      glyph.textContent = info.glyph;
+    }, { once: true });
+    glyph.append(sprite);
+    top.append(glyph);
     const heading = el('div');
     heading.append(el('h2', '', pet.name), el('div', 'tag', `${info.label}${starsOf(pet)}`));
     top.append(heading);
