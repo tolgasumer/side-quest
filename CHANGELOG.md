@@ -56,6 +56,10 @@ First public release.
 
 ### Fixed
 
+- The band now paints on a fresh session as soon as the saved pet finishes
+  loading.
+- Equipping, fusing, discarding, evolving, naming and pane actions save right
+  away instead of waiting for the next work turn.
 - Fusion no longer dominates every drop by raw stats alone.
 - Boss fights no longer collapse into one-hit wins during long play.
 - Repeating boss names now lead to visible cycle champions and new tiers.

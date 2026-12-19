@@ -118,6 +118,10 @@ export function register(on: On, raw: PluginOptions): void {
     engine?.invalidate()
   }
 
+  function persist(): void {
+    void flush().catch(() => undefined)
+  }
+
   function resetTransient(): void {
     turnActions = []
     lastStrike = null
@@ -189,6 +193,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = mergeSaves(save ?? target, normalizeSave(read.value, nowMs()))
         isDirty = true
         draw()
+        persist()
       } catch {
         isStoreUnreadable = true
 
@@ -334,6 +339,9 @@ export function register(on: On, raw: PluginOptions): void {
 
     await load()
     if (isDirty) await flush().catch(() => undefined)
+    // Redraw once the saved pet is in memory so a fast session start still
+    // paints the band above the prompt.
+    draw()
 
     return next(e)
   })
@@ -414,6 +422,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = queued
         isDirty = true
         draw()
+        persist()
       }
     } else if (current.pendingCharm === null && turnActions.length > 0) {
       const outcome = applyTurn(current, turnActions, seed, nowMs())
@@ -424,6 +433,7 @@ export function register(on: On, raw: PluginOptions): void {
         greeting = null
         isDirty = true
         draw()
+        persist()
       }
     }
 
@@ -467,6 +477,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(equipCharm(current, current.pendingCharm, nowMs()))
         isDirty = true
         draw()
+        persist()
         toast(`charm equipped`)
       }
 
@@ -482,6 +493,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(fuseCharm(current, nowMs()))
         isDirty = true
         draw()
+        persist()
         toast(`charm fused · +${fuseValueOf(drop)} power`)
       }
 
@@ -495,6 +507,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(discardCharm(current, nowMs()))
         isDirty = true
         draw()
+        persist()
         toast(`charm discarded`)
       }
 
@@ -510,6 +523,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = evolvePet(current, nowMs())
         isDirty = true
         draw()
+        persist()
         toast(`★ evolved · star ${save.pet.evolutions} · +${evolveBonusPercentOf(save.pet.evolutions)}% damage`)
       }
 
@@ -527,6 +541,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = changeSpecies(current, species, nowMs())
         isDirty = true
         draw()
+        persist()
         toast(`${species} chosen`)
       }
 
@@ -542,6 +557,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = namePet(current, name, nowMs())
         isDirty = true
         draw()
+        persist()
         toast(`now called ${name}`)
       }
 
@@ -610,6 +626,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(equipCharm(current, current.pendingCharm, nowMs()))
         isDirty = true
         draw()
+        persist()
       },
       fuse: () => {
         const current = ensureSave()
@@ -619,6 +636,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(fuseCharm(current, nowMs()))
         isDirty = true
         draw()
+        persist()
       },
       discard: () => {
         const current = ensureSave()
@@ -628,6 +646,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = settleCharm(discardCharm(current, nowMs()))
         isDirty = true
         draw()
+        persist()
       },
       evolve: () => {
         const current = ensureSave()
@@ -637,6 +656,7 @@ export function register(on: On, raw: PluginOptions): void {
         save = evolvePet(current, nowMs())
         isDirty = true
         draw()
+        persist()
       },
     }
 

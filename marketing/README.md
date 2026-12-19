@@ -25,8 +25,17 @@ Live now:
 - Public repo: https://github.com/tolgasumer/vibe-pets
 - Docs, card and duel pages: https://tolgasumer.github.io/vibe-pets/
 - Release `v0.1.0`: https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
-- Demo clip: `assets/demo.gif` (in the README and release) and
-  `assets/demo.mp4` (attached to the release)
+- Demo clip: a real Claude Code capture in `assets/demo.gif` (in the README and
+  release) and `assets/demo.mp4` (attached to the release and played on the docs
+  landing page)
+- Claude Code marketplace install was tested from the public repo:
+  `/plugin marketplace add tolgasumer/vibe-pets` then
+  `/plugin install vibe-pets@vibe-pets-market` installs and enables version
+  0.1.0
+- Real Claude Code TUI session tested end to end (band, docked pane, `e`/`f`
+  pane actions, `/card`). This found and fixed two bugs: the band now redraws
+  once a saved pet loads on a fresh start, and command/pane actions save right
+  away.
 - GitHub Discussions is on, issue forms and PR template are in place, and
   `.github/FUNDING.yml` points at GitHub Sponsors and Ko-fi
 - Plugin folder has its own `README.md` and passes `plugin validate --strict`
@@ -41,10 +50,10 @@ Manual gates left (need your account):
    `tolgasumer/vibe-pets`, plugin path `plugins/vibe-pets` and branch `main`.
    Then validate and submit for review. The portal accepts the directory terms
    for you, so this needs your account.
-3. **Fresh install check** in Claude Code and OpenCode once npm is live.
-4. **Optional:** re-record the clip inside a live Claude Code or OpenCode window
-   using the shot list in `demo-storyboard.md`. The current clip is animated from
-   real engine turns, not a screen capture of the host.
+3. **Fresh install check** in OpenCode once npm is live.
+4. **Optional:** record a shorter social cut from the clip, or re-record with a
+   live model session instead of the scripted local endpoint. The shot list in
+   `demo-storyboard.md` still applies.
 
 ## Release gates
 
@@ -56,9 +65,11 @@ Finish these before announcing anything.
       root. This turns on `opencode plugin add vibe-pets`. The machine is not
       logged in to npm yet.
 - [ ] Submit the plugin to Anthropic's plugin directory (see the steps above).
-- [x] Produce the 30 second demo clip, add it to the README and attach it to the
-      GitHub release.
-- [ ] Test a fresh install in Claude Code and OpenCode on a clean session.
+- [x] Record the 38 second demo clip in a real Claude Code window, add it to the
+      README and attach it to the GitHub release.
+- [x] Test the Claude Code marketplace install from the public repo.
+- [x] Test the plugin end to end in a real Claude Code TUI session.
+- [ ] Test a fresh install in OpenCode once npm is live.
 - [x] Create the GitHub release `v0.1.0`:
       https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
 - [x] Check that the docs, card and duel pages open on the public Pages URL.
@@ -153,32 +164,23 @@ slot. If it does not, fix the first 10 minutes of play before spending money.
 
 ## Demo clip
 
-The current clip is in `assets/`:
+The current clip is in `assets/` and mirrored for the docs page:
 
-- `assets/demo.gif` — 960×540, 15 fps, 30 seconds, about 2.6 MB. Embedded at the
+- `assets/demo.gif` — 960×540, 15 fps, 38 seconds, about 1.7 MB. Embedded at the
   top of `README.md`.
-- `assets/demo.mp4` — 1280×720, 30 fps, about 0.8 MB. Attached to the release.
+- `assets/demo.mp4` — 1280×720, 30 fps, about 1.5 MB. Attached to the release and
+  played on the docs landing page.
+- `docs/demo.mp4` and `docs/demo-poster.png` — landing page video and poster.
 
-It is built from real engine turns, not a mockup: `tools/demo_capture.ts` plays a
-seeded game session through the shared pet engine (triple, finish line, mythic
-first drop, equip, Fury hit, second boss kill, common drop fused, third boss
-down, `/card`) and saves `tools/demo-trace.json`. `tools/render_demo.py` draws
-that trace as the terminal and pet pane and calls ffmpeg.
+It is a real capture of **Claude Code v2.1.337** with Vibe Pets loaded, not an
+animation. The TUI, band, docked pane, `e`/`f` pane actions, `/card` output,
+hooks and the real game engine all ran live in a ConPTY terminal.
 
-Regenerate with:
-
-```sh
-./opencode/node_modules/.bin/esbuild tools/demo_capture.ts --bundle --platform=node --format=esm --outfile=tools/.demo_capture.mjs
-node tools/.demo_capture.mjs tools/demo-trace.json
-python tools/render_demo.py --out assets
-cp assets/demo.mp4 docs/demo.mp4
-python tools/render_demo.py --at 9.9 --png docs/demo-poster.png
-```
-
-The docs landing page plays `docs/demo.mp4` with `docs/demo-poster.png` as its
-poster. The clip is a terminal animation of real game turns, not a screen recording of
-Claude Code. If you later record a live host window, follow
-`demo-storyboard.md` and replace the files in `assets/`.
+To keep the clip repeatable and free of model cost, the demo repo's prompts and
+tool calls came from a local scripted Anthropic-compatible endpoint. Claude Code
+still executed the real tools (npm test, git commit, Read, Edit, Write) against
+the demo repo. No model tokens were spent. The full flow and setup notes are in
+`demo-storyboard.md`.
 
 ## Files in this folder
 

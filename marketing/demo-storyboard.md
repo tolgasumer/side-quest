@@ -5,27 +5,58 @@ should make a developer think "I want that in my terminal".
 
 ## Current clip (ready)
 
-The repo already ships a 30 second clip in `assets/`:
+The repo ships a 38 second clip captured from a real Claude Code session:
 
-- `assets/demo.gif` — README and release body.
-- `assets/demo.mp4` — release asset and social posts.
+- `assets/demo.gif` — 960×540, 15 fps, about 1.7 MB. README and release body.
+- `assets/demo.mp4` — 1280×720, 30 fps, about 1.5 MB. Release asset, social
+  posts and docs landing page (`docs/demo.mp4`).
+- `docs/demo-poster.png` — poster frame at the epic drop reveal.
 
-It shows a real seeded game session from the shared engine: a triple, a finish
-line, a mythic first drop, `/pets equip`, a Fury triple-style hit, a second boss
-kill, a common drop fused for keepsakes, a third boss kill and `/card`. Each
-frame is drawn by `tools/render_demo.py` from `tools/demo-trace.json`, which
-`tools/demo_capture.ts` writes from real engine turns.
+What happens in the clip:
 
-It is an animation of real game turns, not a screen recording of Claude Code or
-the OpenCode window. The shot list below is the upgrade path if you want a
-capture from a live host window. Replace the two files in `assets/` when you
-do.
+1. Prompt: fix the failing test, run tests and commit. A triple lands, the
+   pet earns 6 XP and takes a chunk off The Dust Bunny.
+2. Prompt: add a farewell helper and test, then commit. The Dust Bunny falls,
+   the pet hits Level 2, and a bonus roll drops the **epic** `Strong Copper Ball
+   of Wisdom`.
+3. `/pets` opens the docked pane. Press `e` to equip it. The pane refreshes with
+   the equipped epic charm (Fetch + Guard, +2 power, +2 work XP, 15% hit).
+4. Four more prompts (README, shout helper + test, CHANGELOG, usage doc)
+   fight The Sock Goblin. It falls to a 20 damage hit, the pet hits Level 3 and
+   a common `Velvet Clover of Learning` drops.
+5. `/pets` opens the pane again, `f` fuses the common drop, and the pane shows
+   `+1 keepsakes power` (power 10 → 11).
+6. `/card` prints the real card: Lv.3, power 11, the epic charm, +1 keepsake and
+   boss 3.
 
-## Optional live capture
+How it was captured, plainly:
 
-Record the real Claude Code band or the OpenCode Desktop panel. Do not animate a
-fake UI. If the clip needs a little editing, cut dead time between work turns;
-do not change what the game shows.
+- **Real host and plugin:** Claude Code v2.1.337 fullscreen TUI on Windows in a
+  120×36 ConPTY terminal with Vibe Pets loaded from the source folder, dark
+  theme. The TUI, band, docked pane, keyboard pane actions, slash commands,
+  hooks and game engine all ran for real.
+- **Scripted model endpoint for a repeatable demo:** A local
+  Anthropic-compatible HTTP endpoint returned scripted assistant messages with
+  real `tool_use` calls (`Bash` for `npm test` and `git commit`, plus `Read`,
+  `Edit` and `Write`). Claude Code executed those tools for real against a tiny
+  Node demo repo (a failing greet test, then small helpers, docs and commits).
+  No model tokens were spent and the session can be replayed without an API key.
+- **Capture and render:** ConPTY output was fed to `pyte`. Screen snapshots were
+  rendered with PIL in Cascadia Mono on a 1280×720 window with a thin frame,
+  then encoded with ffmpeg (H.264 MP4 and palette GIF).
+- **Fixes found by testing on Claude:** The band now redraws as soon as a saved
+  pet loads on a fresh start, and equip/fuse/evolve/name commands and pane
+  actions save immediately instead of waiting for the next work turn.
+
+The screenshot page https://tolgasumer.github.io/vibe-pets/#demo plays the
+MP4 with the drop-reveal poster.
+
+## Optional extra recordings
+
+The shot list below is still useful for a shorter social cut or a clip driven
+by a live model session. Do not animate a fake UI; show the real Claude Code
+band or the OpenCode Desktop panel. If the clip needs editing, cut dead time
+between work turns; do not change what the game shows.
 
 ## Before you record
 
