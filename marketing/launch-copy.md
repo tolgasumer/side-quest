@@ -346,7 +346,7 @@ It turns real work turns in Claude Code and OpenCode into XP and boss hits, with
 random charm drops, endless boss cycles and friendly duels. It makes no model
 calls and no network requests during play, so it costs zero tokens.
 
-20 second clip: [clip link]
+38 second clip: [clip link]
 Source and install: https://github.com/tolgasumer/vibe-pets
 Docs and samples: https://tolgasumer.github.io/vibe-pets/
 

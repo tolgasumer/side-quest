@@ -2,6 +2,8 @@
 
 ![Vibe Pets demo](https://raw.githubusercontent.com/tolgasumer/vibe-pets/main/assets/demo.gif)
 
+*38 second clip captured in Claude Code v2.1.337 with Vibe Pets loaded.*
+
 Your coding work feeds a pet that fights bosses and drops loot.
 
 Vibe Pets is a tiny game for Claude Code and OpenCode. Edits, tests, commits and

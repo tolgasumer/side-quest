@@ -100,7 +100,7 @@ Lead with the game, not the tech.
 | Launch day | GitHub release + Claude Code and OpenCode communities | Release notes and demo clip | `release-notes-v0.1.0.md` |
 | Launch week, day 1 | Hacker News | Show HN post and first comment | `launch-copy.md` |
 | Launch week, day 2 | Reddit: Claude and coding subs | Tailored post with clip | `launch-copy.md` |
-| Launch week, day 2 | X and Bluesky | 20 second clip and install line | `launch-copy.md` |
+| Launch week, day 2 | X and Bluesky | 38 second clip and install line | `launch-copy.md` |
 | Launch week, day 3 | Reddit: incremental and terminal subs | Different angle: the loot and endless cycles | `launch-copy.md` |
 | Launch week, day 4 | Product Hunt | Clip, tagline and first comment | `launch-copy.md` |
 | Launch week, day 5 | Discords and small communities | Short note, ask mods first | `launch-copy.md` |
