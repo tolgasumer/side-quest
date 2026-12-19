@@ -169,7 +169,7 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.equal(pills.length, 1)
 assert.equal(pills[0].id, 'band')
-assert.equal(pills[0].show().label, '🦊 Fox Lv.3 · ███░░░░░ 4/10 XP')
+assert.equal(pills[0].show().label, '🦊 Fox · Lv.3')
 assert.equal(pills[0].show().tone, undefined)
 
 assert.equal(panels.length, 1)
@@ -210,7 +210,7 @@ pets.run('evolve')
 await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'evolve'))
-assert.match(pills[0].show().label, /★ Evolve ready/)
+assert.match(pills[0].show().label, /★ Evolve/)
 assert.equal(pills[0].show().tone, 'warning')
 
 pets.run('duel')

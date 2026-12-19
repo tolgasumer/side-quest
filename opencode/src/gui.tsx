@@ -11,7 +11,6 @@ import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/m
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
-import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
 
@@ -101,10 +100,6 @@ function bossHpColor(boss: PetState['boss']): string {
   if (boss.elite) return '#ffb072'
 
   return '#ff8b9a'
-}
-
-function barOfState(state: PetState): string {
-  return barOf(state.pet.xp / state.pet.threshold, 8, state.options.glyphs === 'ascii')
 }
 
 function hitsLeftIn(state: PetState): number {
@@ -703,9 +698,16 @@ export default Plugin.define({
 
         if (current === null) return { label: '🐾 Vibe Pets', title: 'Vibe Pets', run: open }
 
+        const name = current.pet.name === '' ? petTitleOf(current) : current.pet.name
+        const cue = current.drop !== null ? ' · charm ready' : current.pet.canEvolve ? ' · ★ Evolve' : ''
+
         return {
-          label: `${petMark(current)} ${petTitleOf(current)} Lv.${current.pet.level} · ${barOfState(current)} ${current.pet.xp}/${current.pet.threshold} XP${current.pet.canEvolve ? ' · ★ Evolve ready' : ''}`,
-          title: current.pet.canEvolve ? 'Vibe Pets · Evolve ready' : 'Vibe Pets',
+          label: `${petMark(current)} ${name} · Lv.${current.pet.level}${cue}`,
+          title: current.drop !== null
+            ? `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level} · charm ready`
+            : current.pet.canEvolve
+              ? `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level} · Evolve ready`
+              : `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level}`,
           tone: current.drop !== null || current.pet.canEvolve ? ('warning' as const) : undefined,
           run: open,
         }
