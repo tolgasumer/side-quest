@@ -148,7 +148,7 @@
     <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
     <nav>
       <a href="#install">Install</a><a href="#demo">Demo</a><a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
-      <a href="#moments">Moments</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
+      <a href="#moments">Results</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
     </nav>
   </div>
 </header>
@@ -157,7 +157,7 @@
   <section class="hero" style="border:0">
     <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
     <h1>One pet. One boss. Three rolls.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one boss hit per meaningful turn. The pet levels, grows through forms and can Evolve at Elder Lv.15; every Evolve star adds +10% damage forever. A defeated boss drops a random charm at the current cycle tier: equip it for its ability or fuse it for permanent power. Bosses run in endless 20-boss cycles with a champion. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
+    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one full boss fight per meaningful turn. Each fight rolls three reels at a time until the boss drops or escapes; a win drops a random charm at the current cycle tier. Equip it for its ability or fuse it for permanent power. The pet levels, grows through forms and can Evolve at Elder Lv.15; every Evolve star adds +10% damage forever. Bosses run in endless 20-boss cycles with a champion. Duel a friend's pet with the same rolls. No classes, no pet collection, no retiring pets, no second currency.</p>
     <div class="badges" id="badges"></div>
     <div class="cta">
       <a class="btn primary" href="#install">Install in 10 seconds</a>
@@ -170,7 +170,7 @@
       <div class="card">
         <div class="tag">The idea</div>
         <h3 style="font-size:22px;margin:6px 0 8px">Work is the clock. The charm is the build.</h3>
-        <p>Every meaningful work turn earns XP and hits the boss. Level-ups are automatic. Choose the charm in the slot; unwanted drops become permanent keepsakes.</p>
+        <p>Every meaningful work turn earns XP and plays one whole boss fight until the boss drops or escapes. Level-ups are automatic. Choose the charm in the slot; unwanted drops become permanent keepsakes.</p>
         <div class="tri" style="margin-top:16px">edit 1 · failed test 1 · passing test 2 · commit 3 · big delete 3 · cap 6</div>
       </div>
 
@@ -232,7 +232,7 @@
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
     <div class="grid grid-3">
       <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Hit</div><h3>Three rolls</h3><p>Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each. A triple gets a gold TRIPLE! moment.</p></div>
+      <div class="card"><div class="tag">Fight</div><h3>A fight every turn</h3><p>Each work turn auto-plays the whole boss fight in three-reel rolls, win or escape. Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each, and a triple draws a gold TRIPLE! cue.</p></div>
       <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. Forms change at levels 5, 10 and 15. Evolve at Lv.15 for +10% damage per star, forever.</p></div>
     </div>
   </section>
@@ -254,21 +254,23 @@
 
   <section id="boss">
     <h2>A visible boss</h2>
-    <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar, hits left to finish and an escape counter.</p>
-    <div class="tri">THE DUST BUNNY<br>██████████░░░░░░  42 / 100 · 4 rolls left</div>
+    <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, an HP bar, hits left to finish and a 5-roll fight budget.</p>
+    <div class="tri">THE DUST BUNNY<br>████████████████  52 / 52 · 5 hits left · 5 rolls left</div>
     <div class="grid grid-3" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A boss escapes after 5 counted rolls; Guard and Lucky change how rolls count. No charm, same boss retried. The pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A fight gives up to 5 counted rolls. If the boss is still standing after the fifth, it escapes and leaves no charm. Guard misses and Lucky triples don't advance the count, so they can extend a fight. Same full-health boss retried; the pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
       <div class="card"><h3>Endless cycles</h3><p>Every 20th boss is a cycle champion with extra HP and a special drop. Beat it and the next cycle begins with higher tiers. There is no final boss.</p></div>
     </div>
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 9   ███░░░░░░░ 9/20 XP · 🔴 The Red Dot   ██████████ 52/52 · 6 hits left · 5 rolls left
-HIT 9 · 🎰[⚔│·│⚔] · The Red Dot 43/52 · +1 XP
-MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
-✦✦✦ TRIPLE! ✦✦✦ · HIT 36 · 🎰[⚔│⚔│⚔] · CHARM: triple x4 · The Red Dot 7/52 · +1 XP</pre>
-    <p class="combat-note">Same fight, three work turns. Desktop header band; the TUI and Claude Code show the same lines above the prompt. Combat appears after a work turn; chat and reads do nothing.</p>
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 9/20 XP · 🔴 The Red Dot   ██████████ 52/52 · 5 hits left · 5 rolls left
+BOSS DOWN · The Red Dot · next: The Paper Bag
+2 rolls · 66 dmg · last 🎰[⚔│⚔│⚔] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
+
+BOSS ESCAPED · The Paper Bag · rematch
+5 rolls · 33 dmg · last 🎰[·│·│·] · +1 XP</pre>
+    <p class="combat-note">One win, then an escape on the next turn: every work turn plays one whole fight and ends with one of these results. Desktop header band; the TUI and Claude Code show the same lines above the prompt, and the GUI panel lists each roll as a chip. Chat and reads do nothing.</p>
   </section>
 
   <section id="duel">
@@ -282,17 +284,13 @@ MISS · 🎰[·│·│·] · The Red Dot 43/52 · +1 XP
   </section>
 
   <section id="moments">
-    <h2>One moment per turn</h2>
-    <p class="section-lead">Each work turn picks one banner, in this order: boss down, escape, new form, triple, finish it, rematch, big turn. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
+    <h2>One banner per fight</h2>
+    <p class="section-lead">Every fight ends with one result banner: the boss went down or it escaped. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
     <ul class="plain-list">
       <li><b>Boss down / elite down / champion down</b> - names the next boss, or the next cycle for a champion; a mythic drop adds MYTHIC!</li>
-      <li><b>Escape</b> — names the boss and marks the rematch when the escape counter reaches 5.</li>
-      <li><b>New form</b> — Young at Lv.5, Adult at Lv.10, Elder at Lv.15.</li>
-      <li><b>Triple!</b> — three hits deal 3x damage; Jingle and Giant add +1x each.</li>
-      <li><b>Finish it</b> — one hit is enough to finish the boss.</li>
-      <li><b>Rematch</b> — the first hit against an escaped boss.</li>
-      <li><b>Big turn</b> — a 6 XP turn.</li>
+      <li><b>Escape</b> - names the boss and marks the rematch after 5 counted rolls.</li>
     </ul>
+    <p class="section-lead" style="margin-top:12px">The fight line carries the rest of the story: <code>N rolls · X dmg</code>, the final roll's reels, <code>+XP</code>, <code>LEVEL UP · Lv.N</code>, <code>NEW FORM</code> when a level-up reaches Young, Adult or Elder, a gold <code>✦✦✦ TRIPLE! ✦✦✦</code> cue when any roll in the fight was a triple, and charm notes deduped across the fight. The Desktop GUI pet panel also lists every roll in the fight as a small chip with the final roll highlighted.</p>
     <div class="grid grid-2" style="margin-top:14px">
       <div class="card"><h3>Charm check</h3><p>A waiting charm pauses the next battle. Work done while it waits is saved and played once you choose. The pane compares it with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS or FIRST CHARM, with the stat moves and rule changes, plus the fuse value and the Equip, Fuse and Discard keys above the card.</p></div>
       <div class="card"><h3>Welcome back</h3><p>After time away the greeting shows the nap reward, such as <code>Mochi napped 4h: +4 XP.</code></p></div>
@@ -387,7 +385,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-19T11:44:00.249Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4xJSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"b405fbd","date":"2026-12-19","subject":"Add pixel pet sprites, cycle accents and GUI feedback animations"},"tests":{"declared":93,"files":[{"name":"hooks.test.ts","count":16},{"name":"pets.test.ts","count":77}]},"checks":{"checkedAt":"2026-12-19T11:44:00.103Z","commit":"b405fbd","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"93 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"b405fbd","date":"2026-12-19","subject":"Add pixel pet sprites, cycle accents and GUI feedback animations"},{"hash":"58df698","date":"2026-12-19","subject":"Rebuild docs for clearer game feedback"},{"hash":"64efde1","date":"2026-12-19","subject":"Improve game feedback: pane fit, drop compare, Evolve cues and champion moments"},{"hash":"893e9ee","date":"2026-12-19","subject":"Point launch copy at the real Claude Code clip"},{"hash":"ab7bf00","date":"2026-12-19","subject":"Rebuild docs with the real Claude Code demo"},{"hash":"94a6c8a","date":"2026-12-19","subject":"Fix Claude Code redraw and saves; capture real Claude demo clip"},{"hash":"48974bd","date":"2026-12-19","subject":"Rebuild docs with demo video and poster"},{"hash":"c4977cc","date":"2026-12-19","subject":"Feature the demo video on the docs landing page"},{"hash":"52bbe02","date":"2026-12-19","subject":"Rebuild docs with preview meta tags and checks"},{"hash":"b064735","date":"2026-12-19","subject":"Add demo clip, plugin README, funding config and page previews"},{"hash":"083160a","date":"2026-12-19","subject":"Update launch checklist after public release"},{"hash":"0dc7346","date":"2026-12-19","subject":"Rebuild docs with install blocks and checks"},{"hash":"5e2d8e6","date":"2026-12-19","subject":"Add launch kit, README quick start and landing install blocks"},{"hash":"e2b8ff9","date":"2026-12-19","subject":"Record checks for endless cycles docs"},{"hash":"f4dddc7","date":"2026-12-19","subject":"Rebuild docs for endless cycles, tiers and Evolve damage"},{"hash":"d6f8aff","date":"2026-12-19","subject":"Add endless boss cycles, charm tiers and Evolve damage"},{"hash":"8084a7e","date":"2026-12-18","subject":"Rebuild docs for finish line, banked turns and rematch"},{"hash":"210007f","date":"2026-12-18","subject":"Add finish-line hits, banked work turns, first-drop luck, rematch and pet moods"},{"hash":"2580115","date":"2026-12-18","subject":"Rebuild docs with duel replay controls"},{"hash":"dc730d2","date":"2026-12-18","subject":"Add drop reveal blocks, evolve glints and duel log replay"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-19T12:12:09.954Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBEdXN0IEJ1bm55IiwiYmciOiLwn5CHIiwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4xJSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three rolls; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"3dc6282","date":"2026-12-19","subject":"Make every work turn play a full boss fight"},"tests":{"declared":96,"files":[{"name":"hooks.test.ts","count":16},{"name":"pets.test.ts","count":80}]},"checks":{"checkedAt":"2026-12-19T12:12:09.805Z","commit":"3dc6282","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"96 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"3dc6282","date":"2026-12-19","subject":"Make every work turn play a full boss fight"},{"hash":"ea2e9ca","date":"2026-12-19","subject":"Make the OpenCode composer pill compact so it is not a second band"},{"hash":"20f42e0","date":"2026-12-19","subject":"Rebuild docs with pixel pet sprites and checks"},{"hash":"b405fbd","date":"2026-12-19","subject":"Add pixel pet sprites, cycle accents and GUI feedback animations"},{"hash":"58df698","date":"2026-12-19","subject":"Rebuild docs for clearer game feedback"},{"hash":"64efde1","date":"2026-12-19","subject":"Improve game feedback: pane fit, drop compare, Evolve cues and champion moments"},{"hash":"893e9ee","date":"2026-12-19","subject":"Point launch copy at the real Claude Code clip"},{"hash":"ab7bf00","date":"2026-12-19","subject":"Rebuild docs with the real Claude Code demo"},{"hash":"94a6c8a","date":"2026-12-19","subject":"Fix Claude Code redraw and saves; capture real Claude demo clip"},{"hash":"48974bd","date":"2026-12-19","subject":"Rebuild docs with demo video and poster"},{"hash":"c4977cc","date":"2026-12-19","subject":"Feature the demo video on the docs landing page"},{"hash":"52bbe02","date":"2026-12-19","subject":"Rebuild docs with preview meta tags and checks"},{"hash":"b064735","date":"2026-12-19","subject":"Add demo clip, plugin README, funding config and page previews"},{"hash":"083160a","date":"2026-12-19","subject":"Update launch checklist after public release"},{"hash":"0dc7346","date":"2026-12-19","subject":"Rebuild docs with install blocks and checks"},{"hash":"5e2d8e6","date":"2026-12-19","subject":"Add launch kit, README quick start and landing install blocks"},{"hash":"e2b8ff9","date":"2026-12-19","subject":"Record checks for endless cycles docs"},{"hash":"f4dddc7","date":"2026-12-19","subject":"Rebuild docs for endless cycles, tiers and Evolve damage"},{"hash":"d6f8aff","date":"2026-12-19","subject":"Add endless boss cycles, charm tiers and Evolve damage"},{"hash":"8084a7e","date":"2026-12-18","subject":"Rebuild docs for finish line, banked turns and rematch"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
