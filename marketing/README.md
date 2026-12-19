@@ -171,9 +171,12 @@ Regenerate with:
 ./opencode/node_modules/.bin/esbuild tools/demo_capture.ts --bundle --platform=node --format=esm --outfile=tools/.demo_capture.mjs
 node tools/.demo_capture.mjs tools/demo-trace.json
 python tools/render_demo.py --out assets
+cp assets/demo.mp4 docs/demo.mp4
+python tools/render_demo.py --at 9.9 --png docs/demo-poster.png
 ```
 
-The clip is a terminal animation of real game turns, not a screen recording of
+The docs landing page plays `docs/demo.mp4` with `docs/demo-poster.png` as its
+poster. The clip is a terminal animation of real game turns, not a screen recording of
 Claude Code. If you later record a live host window, follow
 `demo-storyboard.md` and replace the files in `assets/`.
 

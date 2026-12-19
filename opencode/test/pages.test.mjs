@@ -117,6 +117,8 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.querySelectorAll('.copy-btn').length, 2)
   assert.match(doc.querySelector('.cta [data-sample-card]').getAttribute('href'), /^card\.html\?d=/)
   assert.match(doc.querySelector('.cta [data-sample-duel]').getAttribute('href'), /^duel\.html\?d=/)
+  assert.equal(doc.querySelector('#demo video').getAttribute('src'), 'demo.mp4')
+  assert.equal(doc.querySelector('#demo video').getAttribute('poster'), 'demo-poster.png')
   assert.doesNotMatch(doc.body.textContent, /escape counter reaches 8/)
 }
 
