@@ -169,7 +169,9 @@ The pane shows a short mood line after turns, such as `Mochi pounces!` or
 `Mochi stares at the ceiling.`
 
 The pet grows through four forms, each with its own mark in the band, pane and
-card:
+card. In the Desktop GUI and on the card and duel pages it also has a pixel
+sprite for each form; terminal surfaces keep the emoji glyph, or plain letters
+in `ascii` mode.
 
 ```text
 Lv.1  baby

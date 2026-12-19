@@ -189,6 +189,7 @@ const payload = {
       a: {
         n: 'Mochi',
         sp: 'fox',
+        st: 'baby',
         ev: 1,
         pw: 53,
         dp: 6,
@@ -205,6 +206,7 @@ const payload = {
       b: {
         n: 'Biscuit',
         sp: 'cat',
+        st: 'baby',
         ev: 0,
         pw: 29,
         dp: 4,

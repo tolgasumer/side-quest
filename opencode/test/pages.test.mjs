@@ -65,6 +65,7 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('skip-duel').hidden, true)
   assert.equal(doc.querySelectorAll('.hp').length, 2)
   assert.equal(doc.querySelectorAll('.fighter.win').length, 1)
+  assert.equal(doc.querySelector('#fighter-a .glyph img').getAttribute('src'), 'pets/fox-baby.png')
 
   doc.getElementById('replay-duel').click()
   assert.equal(doc.getElementById('skip-duel').hidden, false)
@@ -94,6 +95,7 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.querySelectorAll('.charm .ability').length, 3)
   assert.equal(typeof window.VibePetsShare.savePng, 'function')
   assert.equal(doc.getElementById('save-card').textContent, 'Save PNG')
+  assert.equal(doc.querySelector('#sigil img').getAttribute('src'), 'pets/fox-baby.png')
 }
 
 // A missing card link shows the empty state.

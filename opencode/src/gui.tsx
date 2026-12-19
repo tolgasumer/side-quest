@@ -10,6 +10,7 @@ import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict }
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
@@ -40,16 +41,27 @@ const GUI_CSS = `
 @keyframes vp-drop-in { 0% { transform: translateY(6px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 @keyframes vp-glow { 0%, 100% { box-shadow: 0 0 16px rgba(255,214,107,.10); } 50% { box-shadow: 0 0 30px rgba(255,214,107,.26); } }
 @keyframes vp-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
+@keyframes vp-reel { 0% { transform: translateY(3px) scale(.92); opacity: .2; } 55% { transform: translateY(-1px) scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes vp-level-up { 0% { transform: translateY(4px) scale(.88); opacity: 0; } 60% { transform: translateY(-2px) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes vp-hit-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes vp-splash { 0% { transform: scale(.96) translateY(4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
+@keyframes vp-pet-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
 .vp-band-moment { animation: vp-pop .28s ease-out; }
 .vp-drop-in { animation: vp-drop-in .32s ease-out; }
 .vp-mythic { animation: vp-glow 2.4s ease-in-out infinite; }
 .vp-evolve-ready { animation: vp-pulse 1.6s ease-in-out infinite; }
+.vp-reel { display: inline-block; animation: vp-reel .36s ease-out; }
+.vp-level-up { display: inline-block; color: #8ee6a8; font-weight: 800; animation: vp-level-up .45s cubic-bezier(.2,.8,.2,1); }
+.vp-hit-flash { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; border: 2px solid rgba(255,214,107,.65); box-shadow: 0 0 22px rgba(255,214,107,.22); animation: vp-hit-flash .55s ease-out forwards; }
+.vp-champion-down { border: 1px solid rgba(255,214,107,.55) !important; background: linear-gradient(120deg, rgba(255,214,107,.18), rgba(198,168,255,.10)) !important; padding: 2px 7px; border-radius: 7px; }
+.vp-splash { display: flex; flex-direction: column; gap: 2px; border-radius: 12px; padding: 10px 12px; border: 1px solid rgba(255,214,107,.55); background: linear-gradient(135deg, rgba(255,214,107,.16), rgba(198,168,255,.08)); animation: vp-splash .45s ease-out; }
 .vp-champion { box-shadow: 0 0 0 1px rgba(255,214,107,.16), 0 0 22px rgba(255,214,107,.10); }
 .vp-meter { display: inline-flex; height: 7px; border-radius: 999px; background: rgba(255,255,255,.10); overflow: hidden; vertical-align: middle; flex: 0 0 auto; }
 .vp-meter > i { display: block; height: 100%; border-radius: 999px; transition: width .35s cubic-bezier(.2,.7,.2,1), background .35s ease; }
 .vp-bar-row { display: inline-flex; align-items: center; gap: 6px; }
+.vp-pet-sprite { image-rendering: pixelated; display: block; animation: vp-pet-idle 3.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-reel, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
   .vp-meter > i { transition: none !important; }
 }
 `
@@ -62,6 +74,26 @@ function Meter(props: { value: number; color: string; width?: number }) {
       <i style={{ width: `${pct}%`, background: props.color }} />
     </span>
   )
+}
+
+const CYCLE_ACCENTS = ['#8fc7ff', '#8ee6a8', '#ffd66b', '#c6a8ff', '#ff9db5', '#ffb072']
+
+function cycleAccentOf(cycle: number): string {
+  const index = (Math.max(1, Math.floor(cycle)) - 1) % CYCLE_ACCENTS.length
+
+  return CYCLE_ACCENTS[index] ?? '#ffd66b'
+}
+
+type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
+
+function championDownOf(state: PetState): BossDownMoment | null {
+  const moment = state.lastStrike?.moment ?? null
+
+  return moment !== null && moment.kind === 'boss-down' && moment.champion ? moment : null
+}
+
+function bannerMomentOf(state: PetState): Moment | null {
+  return championDownOf(state) === null ? state.lastStrike?.moment ?? null : null
 }
 
 function bossHpColor(boss: PetState['boss']): string {
@@ -152,9 +184,9 @@ function strikeStatusPart(state: PetState, strike: NonNullable<PetState['lastStr
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
-  const cycle = state.boss.cycle > 1 ? ` · Cycle ${state.boss.cycle}` : ''
+  const crown = state.boss.champion ? '👑 ' : ''
 
-  return `${sigil} ${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
+  return `${crown}${sigil} ${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
@@ -243,7 +275,15 @@ function PetBand(props: { state: PetState | null }) {
             overflow: 'hidden',
           }}>
             <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '9px' }}>
-              <strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>
+              <Show
+                when={state().options.glyphs !== 'ascii'}
+                fallback={<strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>}
+              >
+                <strong style={{ display: 'inline-flex', 'align-items': 'center', gap: '5px', color: stageFg(state().pet.stage) }}>
+                  <img class="vp-pet-sprite" src={petSpriteDataUrl(state().pet.species, state().pet.stage)} width="22" height="22" alt="" />
+                  {petTitleOf(state())}
+                </strong>
+              </Show>
               <span style={{ opacity: .72 }}>{`Lv.${state().pet.level} · power ${state().pet.power}`}</span>
               <Show when={state().pet.evolutions > 0}>
                 <span style={{ color: '#ffd66b' }}>{`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}%`}</span>
@@ -257,6 +297,9 @@ function PetBand(props: { state: PetState | null }) {
               </span>
               <span style={{ opacity: .3 }}>·</span>
               <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
+              <span style={{ color: cycleAccentOf(state().boss.cycle), border: `1px solid ${cycleAccentOf(state().boss.cycle)}55`, 'border-radius': '999px', padding: '0 6px', 'font-size': '10px', 'letter-spacing': '.06em', 'font-weight': 700, opacity: .9 }}>
+                {`Cycle ${state().boss.cycle}`}
+              </span>
               <span class="vp-bar-row" style={{ opacity: .9 }}>
                 <Meter value={state().boss.hp / state().boss.maxHp} color={bossHpColor(state().boss)} width={68} />
                 <span>{`${state().boss.hp}/${state().boss.maxHp}`}</span>
@@ -288,22 +331,36 @@ function PetBand(props: { state: PetState | null }) {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
-                  <Show when={strike().moment}>
-                    {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
-                      <span class="vp-band-moment" style={{ color: momentFg(moment()), 'font-weight': 700 }}>{momentTextOf(moment())}</span>
+                  <Show when={strike().moment} keyed>
+                    {(moment: Moment) => (
+                      <span
+                        class={`vp-band-moment${moment.kind === 'boss-down' && moment.champion ? ' vp-champion-down' : ''}`}
+                        style={{ color: momentFg(moment), 'font-weight': 700 }}
+                      >
+                        {momentTextOf(moment)}
+                      </span>
                     )}
                   </Show>
                   <span style={{ color: strike().reels.some(Boolean) ? '#ffd66b' : FAINT, 'font-weight': 700, 'letter-spacing': '.02em' }}>
                     {hitTextOf(strike().reels, strike().damage)}
                   </span>
-                  <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                  <Show when={strike()} keyed>
+                    {(current: NonNullable<PetState['lastStrike']>) => (
+                      <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
+                        {reelStripOf(state(), current)}
+                      </span>
+                    )}
+                  </Show>
                   <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
                   <Show when={!strike().killed && !strike().escaped}>
                     <span style={{ color: state().boss.hp / state().boss.maxHp <= 0.25 ? '#ffd66b' : '#a89bb8' }}>
                       {hitStatusOf(state(), strike())}
                     </span>
                   </Show>
-                  <span style={{ color: strike().leveled ? '#8ee6a8' : FAINT }}>{`+${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}</span>
+                  <span style={{ color: FAINT }}>{`+${strike().xp} XP`}</span>
+                  <Show when={strike().leveled ? state().pet.level : null} keyed>
+                    {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
+                  </Show>
                 </div>
               )}
             </Show>
@@ -328,12 +385,21 @@ function PetPanel(props: {
       <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Vibe Pets.</span>}>
         {(state: () => PetState) => (
           <>
+            <div style={{ height: '3px', margin: '-14px -14px 2px', 'border-radius': '12px 12px 0 0', background: `linear-gradient(90deg, ${cycleAccentOf(state().boss.cycle)}, transparent 72%)`, opacity: .85 }} />
             <Show when={state().greeting}>
               {(greeting: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px' }}>{greeting()}</div>}
             </Show>
-            <div style={{ display: 'flex', 'align-items': 'center', gap: '7px', 'min-width': 0 }}>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'min-width': 0 }}>
+              <div style={{ width: '44px', height: '44px', 'border-radius': '12px', border: `1px solid ${stageFg(state().pet.stage)}55`, background: 'rgba(255,255,255,.035)', display: 'grid', 'place-items': 'center', flex: '0 0 auto' }}>
+                <Show
+                  when={state().options.glyphs !== 'ascii'}
+                  fallback={<span style={{ color: stageFg(state().pet.stage), 'font-size': '20px' }}>{petMark(state())}</span>}
+                >
+                  <img class="vp-pet-sprite" src={petSpriteDataUrl(state().pet.species, state().pet.stage)} width="36" height="36" alt="" />
+                </Show>
+              </div>
               <strong style={{ color: stageFg(state().pet.stage), 'font-size': '14px', overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
-                {`${petMark(state())} ${petTitleOf(state())}`}
+                {petTitleOf(state())}
               </strong>
               <span style={{ color: stageFg(state().pet.stage), border: `1px solid ${stageFg(state().pet.stage)}`, 'border-radius': '999px', padding: '1px 6px', 'font-size': '10px', 'letter-spacing': '.08em', 'text-transform': 'uppercase' }}>
                 {state().pet.stage}
@@ -364,7 +430,7 @@ function PetPanel(props: {
             </Show>
             <Show when={state().pet.canEvolve}>
               <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'flex-wrap': 'wrap' }}>
-                <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={props.onEvolve}>
+                <button type="button" class="vp-evolve-ready" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={props.onEvolve}>
                   {`Evolve · Star ${state().pet.evolutions + 1}`}
                 </button>
                 <span style={{ color: FAINT, 'font-size': '11px' }}>
@@ -372,12 +438,15 @@ function PetPanel(props: {
                 </span>
               </div>
             </Show>
-            <div class={state().boss.champion ? 'vp-champion' : undefined} style={{ border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.champion ? 'rgba(255,214,107,.08)' : state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
+            <div class={state().boss.champion ? 'vp-champion' : undefined} style={{ position: 'relative', border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.champion ? 'rgba(255,214,107,.08)' : state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
+              <Show when={`${state().boss.hp}:${state().boss.depth}`} keyed>
+                {() => <span class="vp-hit-flash" />}
+              </Show>
               <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
                 <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
                   {bossLineOf(state())}
                 </strong>
-                <span style={{ color: FAINT, 'font-size': '10px', 'white-space': 'nowrap' }}>
+                <span style={{ color: cycleAccentOf(state().boss.cycle), 'font-size': '10px', 'font-weight': 700, 'white-space': 'nowrap' }}>
                   {`Cycle ${state().boss.cycle} · boss ${state().boss.depth}`}
                 </span>
               </div>
@@ -392,21 +461,47 @@ function PetPanel(props: {
                 {(line: () => string) => <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>{line()}</div>}
               </Show>
             </div>
+            <Show when={championDownOf(state())} keyed>
+              {(moment: BossDownMoment) => (
+                <div class="vp-splash">
+                  <div style={{ color: '#ffd66b', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'font-weight': 700 }}>
+                    Cycle champion down
+                  </div>
+                  <div style={{ color: '#fff6d6', 'font-size': '14px', 'font-weight': 800 }}>
+                    {`${moment.boss} fell · Cycle ${moment.cycle + 1} begins`}
+                  </div>
+                  <div style={{ color: '#f4eef8', 'font-size': '11px' }}>
+                    {`Charms are now tier ${moment.cycle + 1}${moment.mythic === null ? '' : ` · MYTHIC! ${moment.mythic}`}`}
+                  </div>
+                </div>
+              )}
+            </Show>
             <div style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
             <CharmCard charm={state().charm} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
-                  <Show when={strike().moment}>
-                    {(moment: () => NonNullable<NonNullable<PetState['lastStrike']>['moment']>) => (
-                      <div class="vp-band-moment" style={{ color: momentFg(moment()), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>{momentTextOf(moment())}</div>
+                  <Show when={bannerMomentOf(state())} keyed>
+                    {(moment: Moment) => (
+                      <div class="vp-band-moment" style={{ color: momentFg(moment), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>
+                        {momentTextOf(moment)}
+                      </div>
                     )}
                   </Show>
                   <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
                     <span>{`Last: ${hitTextOf(strike().reels, strike().damage)} `}</span>
-                    <span style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>{reelStripOf(state(), strike())}</span>
+                    <Show when={strike()} keyed>
+                      {(current: NonNullable<PetState['lastStrike']>) => (
+                        <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
+                          {reelStripOf(state(), current)}
+                        </span>
+                      )}
+                    </Show>
                     <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
-                    <span>{`${strikeStatusPart(state(), strike())} · +${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}</span>
+                    <span>{`${strikeStatusPart(state(), strike())} · +${strike().xp} XP`}</span>
+                    <Show when={strike().leveled ? state().pet.level : null} keyed>
+                      {(level: number) => <span class="vp-level-up">{` · LEVEL UP · Lv.${level}`}</span>}
+                    </Show>
                   </div>
                 </>
               )}

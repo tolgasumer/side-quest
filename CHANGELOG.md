@@ -6,7 +6,29 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- Pixel pet sprites for cat, fox and owl across all four forms in the Desktop
+  GUI, card, duel and docs pages; terminal surfaces keep their emoji or ASCII
+  glyphs.
+- Cycle and champion visuals: per-cycle accent color and chip, crown on champion
+  bosses, a champion-down splash card, and a cycle milestone line in the pane
+  and panel.
+- Desktop GUI feedback: live HP and XP meters, hit flash, reel pop, level-up
+  pop, drop slide-in, mythic glow and an Evolve-ready pulse, with
+  reduced-motion support.
+- Champion kills get their own moment: `CHAMPION DOWN · boss · Cycle N begins`.
+- Structured charm compare helpers and compact charm summaries for tight panes.
+- A GUI render smoke test and pixel sprite tests.
+
+### Changed
+
+- Pane and TUI keep the Equip, Fuse and Discard keys above the compact charm
+  card and hide the long help copy while a drop is waiting.
+- Drop lines stop repeating the boss-down word already shown in the moment
+  banner; labels use `NEW <RARITY> CHARM` and `LEVEL UP · Lv.N`.
+- Evolve-ready cues appear in the bands and pill, and panes show the next
+  champion goal.
 
 ## [0.1.0] - 2026-12-19
 

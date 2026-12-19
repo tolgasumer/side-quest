@@ -53,6 +53,7 @@
       font-size: 40px; background: rgba(255,255,255,.04); border: 1px solid var(--line);
       flex: 0 0 auto;
     }
+    .sigil img { width: 68%; height: 68%; display: block; image-rendering: pixelated; }
     .title { min-width: 0; }
     .title h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
@@ -241,8 +242,15 @@
     $('card').hidden = false;
     $('card-actions').hidden = false;
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
-    $('sigil').textContent = pet.glyph;
     $('sigil').className = `sigil ${stage}`;
+    $('sigil').textContent = '';
+    const sprite = document.createElement('img');
+    sprite.src = `pets/${card.sp}-${stage}.png`;
+    sprite.alt = pet.label;
+    sprite.addEventListener('error', () => {
+      $('sigil').textContent = pet.glyph;
+    }, { once: true });
+    $('sigil').append(sprite);
     $('title').textContent = `${title} · Lv.${card.lvl}`;
     $('stage').textContent = `${stage}${aura}${stars}`;
     $('subtext').textContent = `${pet.label} · ${symbol}`;
@@ -257,7 +265,9 @@
     }
     const bossDepth = card.boss ?? 1;
     const bossCycle = Math.floor((bossDepth - 1) / 20) + 1;
-    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${bossDepth}${card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
+    const champion = bossDepth % 20 === 0;
+    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${bossDepth}${champion ? ' · champion' : card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
+    if (champion) $('boss').style.color = 'var(--gold)';
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
     $('petline').textContent = `${name} · ${stage}${stars}`;

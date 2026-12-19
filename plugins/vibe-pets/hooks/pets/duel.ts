@@ -4,7 +4,7 @@ import { bossOf, cycleOf } from './boss'
 import { DUEL_BASE } from './constants'
 import { powerOf } from './engine'
 import { styleOf } from './loot'
-import { PET_LOOK, cleanPetName, petNameOf, speciesOf } from './pet'
+import { PET_LOOK, cleanPetName, petNameOf, speciesOf, stageOf, type PetStage } from './pet'
 import { hashOf } from './rng'
 import type {
   Charm,
@@ -34,6 +34,8 @@ export type DuelCharm = {
 export type DuelPet = {
   name: string
   species: PetSpecies
+  /** The form when the code was made; old codes leave it out. */
+  stage?: PetStage
   evolutions: number
   /** Total power, including the equipped charm. */
   power: number
@@ -96,6 +98,7 @@ type WireCharm = {
 type WirePet = {
   n: string
   sp: string
+  st?: string
   ev: number
   pw: number
   dp: number
@@ -111,6 +114,7 @@ type WireMatch = {
 
 const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_'
 const RARITIES: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
+const STAGES: readonly PetStage[] = ['baby', 'young', 'adult', 'elder']
 const MAX_TEXT = 64
 
 function cleanText(value: unknown, max = MAX_TEXT): string {
@@ -279,6 +283,7 @@ function wirePetOf(pet: DuelPet): WirePet {
   return {
     n: pet.name,
     sp: pet.species,
+    ...(pet.stage === undefined ? {} : { st: pet.stage }),
     ev: pet.evolutions,
     pw: pet.power,
     dp: pet.depth,
@@ -321,9 +326,14 @@ function duelPetOfWire(raw: unknown): DuelPet | null {
 
   if (species === null) return null
 
+  const stage = typeof source.st === 'string' && (STAGES as readonly string[]).includes(source.st)
+    ? (source.st as PetStage)
+    : undefined
+
   return {
     name: cleanPetName(source.n) || PET_LOOK[species].label,
     species,
+    ...(stage === undefined ? {} : { stage }),
     evolutions: whole(source.ev, 0, 0, 1_000_000),
     power: whole(source.pw, 1, 1, 1_000_000_000_000),
     depth: whole(source.dp, 1, 1, 1_000_000),
@@ -337,6 +347,7 @@ export function duelPetOf(save: PetSave): DuelPet {
   return {
     name: petNameOf(save.pet),
     species: save.pet.species,
+    stage: stageOf(save.pet.level),
     evolutions: save.pet.evolutions,
     power: powerOf(save),
     depth: save.boss.depth,

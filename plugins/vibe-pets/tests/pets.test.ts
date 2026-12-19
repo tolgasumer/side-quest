@@ -85,6 +85,7 @@ import {
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
+import { PET_SPRITE_STAGES, petSpriteDataUrl, petSpriteFileOf } from '../hooks/pets/sprites'
 import { charmDetailText, charmSummaryText, charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
 import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike } from '../hooks/pets/types'
@@ -947,6 +948,24 @@ test('a mythic carries the rarity chance, a second ability and a one-in-N line',
   expect(oneInText(charm.dropChance)).toBe('1 in 1,000')
 })
 
+test('every species and stage has its own pixel sprite', () => {
+  const seen = new Set<string>()
+
+  for (const species of ['cat', 'fox', 'owl'] as const) {
+    for (const stage of PET_SPRITE_STAGES) {
+      const url = petSpriteDataUrl(species, stage)
+
+      expect(url.startsWith('data:image/svg+xml;base64,')).toBe(true)
+      expect(url.length).toBeGreaterThan(400)
+      expect(petSpriteFileOf(species, stage)).toBe(`pets/${species}-${stage}.png`)
+      seen.add(url)
+    }
+  }
+
+  expect(PET_SPRITE_STAGES).toEqual(['baby', 'young', 'adult', 'elder'])
+  expect(seen.size).toBe(12)
+})
+
 test('pet stages and species titles are stable', () => {
   expect(stageOf(1)).toBe('baby')
   expect(stageOf(5)).toBe('young')
@@ -1354,6 +1373,7 @@ test('a duel code round-trips a pet snapshot and rejects junk', () => {
   const match = duelMatchOf(snapshot, duelFighter('Biscuit', 12), 'seed-1')
 
   expect(snapshot.name).toBe('Mochi')
+  expect(snapshot.stage).toBe('baby')
   expect(snapshot.power).toBe(53)
   expect(snapshot.evolutions).toBe(1)
   expect(snapshot.depth).toBe(6)

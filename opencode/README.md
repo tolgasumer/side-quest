@@ -43,7 +43,12 @@ the Claude Code plugin.
   pane, pill and card.
 - Shows a one-line band and a pet panel in the TUI.
 - Ships the Desktop GUI: a compact header band with the pet, boss, last hit and
-  moment, a composer pill, the pet panel, `/pets` and `/card`.
+  moment, a composer pill, the pet panel, `/pets` and `/card`. The GUI and the
+  card and duel pages draw pixel pet sprites for each species and stage; the
+  terminal surfaces keep their emoji glyphs.
+- Gives the GUI smooth feedback: live HP and XP meters, a pop on hits and new
+  moments, a slide-in drop compare, a mythic glow, an Evolve-ready pulse, a
+  champion-down splash card, a cycle accent stripe and reduced-motion support.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.
