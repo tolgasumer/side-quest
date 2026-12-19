@@ -5,3 +5,4 @@ node_modules/
 plugins/*/.claude-plugin/types/
 
 plugins/vibe-guild/
+__pycache__/

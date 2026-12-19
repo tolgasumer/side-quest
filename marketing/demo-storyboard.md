@@ -1,7 +1,27 @@
 # Demo clip storyboard
 
-Goal: one 20 to 25 second clip that shows the real game loop without any
-talking. It should make a developer think "I want that in my terminal".
+Goal: one short clip that shows the real game loop without any talking. It
+should make a developer think "I want that in my terminal".
+
+## Current clip (ready)
+
+The repo already ships a 30 second clip in `assets/`:
+
+- `assets/demo.gif` — README and release body.
+- `assets/demo.mp4` — release asset and social posts.
+
+It shows a real seeded game session from the shared engine: a triple, a finish
+line, a mythic first drop, `/pets equip`, a Fury triple-style hit, a second boss
+kill, a common drop fused for keepsakes, a third boss kill and `/card`. Each
+frame is drawn by `tools/render_demo.py` from `tools/demo-trace.json`, which
+`tools/demo_capture.ts` writes from real engine turns.
+
+It is an animation of real game turns, not a screen recording of Claude Code or
+the OpenCode window. The shot list below is the upgrade path if you want a
+capture from a live host window. Replace the two files in `assets/` when you
+do.
+
+## Optional live capture
 
 Record the real Claude Code band or the OpenCode Desktop panel. Do not animate a
 fake UI. If the clip needs a little editing, cut dead time between work turns;

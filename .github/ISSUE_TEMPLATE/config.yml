@@ -1,5 +1,8 @@
 blank_issues_enabled: true
 contact_links:
+  - name: Ideas and questions on GitHub Discussions
+    url: https://github.com/tolgasumer/vibe-pets/discussions
+    about: Share your pet, a duel or a launch idea with other players.
   - name: Docs and live samples
     url: https://tolgasumer.github.io/vibe-pets/
     about: Read the loop, boss cycles, charms and commands, or try a sample card and duel.

@@ -18,6 +18,34 @@ then share it in the places those developers already hang out.
   [sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
   [sample duel](https://tolgasumer.github.io/vibe-pets/duel.html)
 
+## Launch status (2026-12-19)
+
+Live now:
+
+- Public repo: https://github.com/tolgasumer/vibe-pets
+- Docs, card and duel pages: https://tolgasumer.github.io/vibe-pets/
+- Release `v0.1.0`: https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
+- Demo clip: `assets/demo.gif` (in the README and release) and
+  `assets/demo.mp4` (attached to the release)
+- GitHub Discussions is on, issue forms and PR template are in place, and
+  `.github/FUNDING.yml` points at GitHub Sponsors and Ko-fi
+- Plugin folder has its own `README.md` and passes `plugin validate --strict`
+
+Manual gates left (need your account):
+
+1. **Publish npm.** Run `npm login`, then `npm publish` from the repo root. This
+   turns on `opencode plugin add vibe-pets`. The machine is not logged in yet.
+2. **Submit to Anthropic's plugin directory.** Open
+   https://claude.ai/directory/manage with a paid Claude plan and a connected
+   GitHub account, pick **Plugin bundle**, enter repository
+   `tolgasumer/vibe-pets`, plugin path `plugins/vibe-pets` and branch `main`.
+   Then validate and submit for review. The portal accepts the directory terms
+   for you, so this needs your account.
+3. **Fresh install check** in Claude Code and OpenCode once npm is live.
+4. **Optional:** re-record the clip inside a live Claude Code or OpenCode window
+   using the shot list in `demo-storyboard.md`. The current clip is animated from
+   real engine turns, not a screen capture of the host.
+
 ## Release gates
 
 Finish these before announcing anything.
@@ -27,14 +55,19 @@ Finish these before announcing anything.
 - [ ] Publish the npm package: run `npm login`, then `npm publish` from the repo
       root. This turns on `opencode plugin add vibe-pets`. The machine is not
       logged in to npm yet.
-- [ ] Submit the plugin to the Claude Code community marketplace.
-- [ ] Record the 20 second demo clip using `demo-storyboard.md`, then add it to
-      the top of `README.md` and to the GitHub release.
+- [ ] Submit the plugin to Anthropic's plugin directory (see the steps above).
+- [x] Produce the 30 second demo clip, add it to the README and attach it to the
+      GitHub release.
 - [ ] Test a fresh install in Claude Code and OpenCode on a clean session.
 - [x] Create the GitHub release `v0.1.0`:
       https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
 - [x] Check that the docs, card and duel pages open on the public Pages URL.
-- [ ] Check that the support links still work (Ko-fi and GitHub Sponsors).
+- [x] Add clickable previews for the docs, card and duel pages (Open Graph and
+      card meta tags).
+- [x] Add the plugin folder README and validate the plugin folder with strict
+      checks for the directory submission.
+- [ ] Check that the support links still work in a browser (GitHub Sponsors is
+      live; Ko-fi blocks scripted checks, so open it once by hand).
 
 ## Message
 
@@ -117,6 +150,32 @@ Watch these at launch and once a week after:
 
 If retention looks healthy after two to four weeks, test one paid newsletter
 slot. If it does not, fix the first 10 minutes of play before spending money.
+
+## Demo clip
+
+The current clip is in `assets/`:
+
+- `assets/demo.gif` — 960×540, 15 fps, 30 seconds, about 2.6 MB. Embedded at the
+  top of `README.md`.
+- `assets/demo.mp4` — 1280×720, 30 fps, about 0.8 MB. Attached to the release.
+
+It is built from real engine turns, not a mockup: `tools/demo_capture.ts` plays a
+seeded game session through the shared pet engine (triple, finish line, mythic
+first drop, equip, Fury hit, second boss kill, common drop fused, third boss
+down, `/card`) and saves `tools/demo-trace.json`. `tools/render_demo.py` draws
+that trace as the terminal and pet pane and calls ffmpeg.
+
+Regenerate with:
+
+```sh
+./opencode/node_modules/.bin/esbuild tools/demo_capture.ts --bundle --platform=node --format=esm --outfile=tools/.demo_capture.mjs
+node tools/.demo_capture.mjs tools/demo-trace.json
+python tools/render_demo.py --out assets
+```
+
+The clip is a terminal animation of real game turns, not a screen recording of
+Claude Code. If you later record a live host window, follow
+`demo-storyboard.md` and replace the files in `assets/`.
 
 ## Files in this folder
 

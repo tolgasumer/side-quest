@@ -3,6 +3,11 @@
 [![CI](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8ee6a8.svg)](LICENSE)
 
+![Vibe Pets demo: work turns feed Mochi, a boss drops a mythic charm, and the card prints](assets/demo.gif)
+
+*30 second demo, animated from real Vibe Pets game turns. A higher quality clip
+is in [`assets/demo.mp4`](assets/demo.mp4).*
+
 A tiny work-fed pet game for Claude Code and OpenCode.
 
 Your commits, tests and edits earn XP. The XP grows one pet. The pet fights one
