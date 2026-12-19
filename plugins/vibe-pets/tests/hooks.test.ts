@@ -128,16 +128,18 @@ test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /HIT/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /rolls? · \d+ dmg/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /🎰/ })).toBeDefined()
-  expect(await ui.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /Boss \d/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Fox · baby/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /drawn by Claude Code/ })).toBeDefined()
 
   const save = saveOf(world)
 
   expect(save.pet.xp).toBe(1)
-  expect(save.boss.hp).toBeLessThan(save.boss.maxHp)
+  expect(save.boss.hp).toBe(save.boss.maxHp)
+  expect(save.boss.hits).toBe(0)
+  expect(save.pendingCharm !== null || save.boss.retry).toBe(true)
 
   await ui.unmount()
 })
@@ -311,9 +313,11 @@ test('work done while a charm waits is saved and played after equip', async ($, 
 
   const settled = saveOf(world)
 
-  expect(settled.pendingCharm).toBeNull()
   expect(settled.queuedTurn).toBeNull()
   expect(settled.pet.xp).toBeGreaterThan(0)
+  expect(settled.pendingCharm?.id).not.toBe(pending.id)
+  expect(settled.boss.hp).toBe(settled.boss.maxHp)
+  expect(settled.boss.hits).toBe(0)
 })
 
 test('the duel command prints a code and resolves a duel link', async ($, on) => {

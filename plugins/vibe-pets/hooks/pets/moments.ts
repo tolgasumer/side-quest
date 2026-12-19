@@ -31,21 +31,13 @@ export function momentTextOf(moment: Moment): string {
       : `${head} · MYTHIC! ${moment.mythic} · ${tail}`
   }
 
-  if (moment.kind === 'escape') return `BOSS ESCAPED · ${moment.boss} · rematch`
-  if (moment.kind === 'evolve') return `NEW FORM · ${moment.stage.toUpperCase()}`
-  if (moment.kind === 'triple') return '✦✦✦ TRIPLE! ✦✦✦'
-  if (moment.kind === 'finish') return `FINISH IT · ${moment.hp} HP left`
-  if (moment.kind === 'rematch') return `REMATCH · ${moment.boss}`
-
-  return `BIG TURN · +${moment.xp} XP`
+  return `BOSS ESCAPED · ${moment.boss} · rematch`
 }
 
 export type MomentTone = 'success' | 'warning' | 'suggestion' | undefined
 
 export function momentToneOf(moment: Moment): MomentTone {
   if (moment.kind === 'boss-down') return moment.elite || moment.mythic !== null ? 'warning' : 'success'
-  if (moment.kind === 'full-turn') return 'success'
-  if (moment.kind === 'finish' || moment.kind === 'rematch') return 'suggestion'
 
   return 'warning'
 }

@@ -160,9 +160,11 @@ console.log(JSON.stringify({
   averageCycle: rounded(cycle, runs),
   averageDrops: rounded(drops, runs),
   averageBossTurns: rounded(bossTurns, Math.max(1, kills)),
+  winShare: `${Math.round((kills / Math.max(1, kills + escapes)) * 1000) / 10}%`,
+  wins: rounded(kills, runs),
+  escapes: rounded(escapes, runs),
+  evolvedRuns: `${Math.round((evolvedRuns / Math.max(1, runs)) * 100)}%`,
   firstEvolveTurn: evolvedRuns === 0 ? null : rounded(firstEvolve, evolvedRuns),
   equipShare: kills === 0 ? null : `${Math.round((equips / Math.max(1, drops)) * 100)}%`,
-  escapes: rounded(escapes, runs),
-  escapeShare: kills === 0 ? null : `${Math.round((escapes / Math.max(1, kills)) * 1000) / 10}%`,
   mythics,
 }, null, 2))

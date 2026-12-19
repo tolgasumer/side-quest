@@ -86,12 +86,26 @@ await mkdir(project, { recursive: true })
   const state = await game.handlers.getState({})
 
   assert.ok(state.pet.xp > 0)
-  assert.ok(state.boss.hp < state.boss.maxHp)
+  assert.equal(state.boss.hp, state.boss.maxHp)
+  assert.equal(state.boss.hits, 0)
   assert.ok(state.lastStrike !== null)
   assert.equal(state.lastStrike.reels.length, 3)
   assert.ok(Number.isFinite(state.lastStrike.damage))
+  assert.ok(state.lastStrike.rounds.length >= 1)
+  assert.equal(state.lastStrike.rolls, state.lastStrike.rounds.length)
+  assert.ok(state.lastStrike.killed !== state.lastStrike.escaped)
+  assert.equal(state.lastStrike.moment?.kind, state.lastStrike.killed ? 'boss-down' : 'escape')
+  assert.equal(state.lastStrike.form, null)
+
+  if (state.lastStrike.killed) {
+    assert.equal(state.boss.depth, 2)
+    assert.ok(state.drop !== null)
+  } else {
+    assert.equal(state.boss.retry, true)
+    assert.equal(state.drop, null)
+  }
+
   assert.equal(state.greeting, null)
-  assert.ok(state.lastStrike.moment === null || typeof state.lastStrike.moment.kind === 'string')
   assert.ok(game.events.some(event => event.name === 'changed'))
 
   const stored = game.storage.get('save-v2')
@@ -372,9 +386,13 @@ await mkdir(project, { recursive: true })
   const after = await game.handlers.getState({})
 
   assert.equal(after.queuedTurn, false)
-  assert.equal(after.drop, null)
+  assert.notEqual(after.drop?.name, 'Waiting Bell')
   assert.ok(after.pet.xp >= 1)
   assert.ok(after.lastStrike !== null)
+  assert.ok(after.lastStrike.rounds.length >= 1)
+  assert.ok(after.lastStrike.killed !== after.lastStrike.escaped)
+  assert.equal(after.boss.hp, after.boss.maxHp)
+  assert.equal(after.boss.hits, 0)
 
   await game.cleanup()
 }

@@ -2,8 +2,9 @@
 
 A tiny work-fed pet game for Claude Code.
 
-Your edits, tests, commits and big deletes earn XP and land one boss hit per
-work turn. Defeated bosses drop random charms. You have one charm slot: equip
+Your edits, tests, commits and big deletes earn XP and play one whole boss
+fight per work turn. The fight rolls three reels at a time until the boss drops
+or escapes. Defeated bosses drop random charms. You have one charm slot: equip
 the drop, fuse it into permanent power, or discard it. Bosses run in endless
 20-boss cycles with a champion every twentieth boss. At Elder Lv.15 you can
 Evolve for +10% damage forever, as many times as you like.
@@ -19,7 +20,7 @@ retiring pets, no second currency.
 ```
 
 Restart the session and type `/pets` to open the pet pane. The band above the
-prompt shows your pet, the current boss and the last hit.
+prompt shows your pet, the current boss and the last fight.
 
 ## Commands
 

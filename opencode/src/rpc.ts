@@ -64,6 +64,13 @@ export type CharmView = {
   fuse: number
 }
 
+export type StrikeRoundView = {
+  damage: number
+  reels: boolean[]
+  note: string | null
+  hp: number
+}
+
 export type StrikeView = {
   damage: number
   reels: boolean[]
@@ -72,9 +79,14 @@ export type StrikeView = {
   xp: number
   leveled: boolean
   evolved: boolean
+  form: PetStage | null
   killed: boolean
   escaped: boolean
   bossName: string
+  bossStartHp: number
+  bossMaxHp: number
+  rolls: number
+  rounds: StrikeRoundView[]
   moment: Moment | null
 }
 

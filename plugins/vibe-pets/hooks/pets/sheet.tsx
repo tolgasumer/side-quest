@@ -6,6 +6,7 @@ import type { Elements, RenderElement } from 'claude-code'
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
 import { BOSS_LIMIT, bossGlyph, bossMilestoneOf, cycleOf, hitsLeftOf } from './boss'
+import { fightLineTextOf } from './fight'
 import { petMoodOf } from './mood'
 import {
   chanceText,
@@ -18,7 +19,6 @@ import {
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
-import { hitTextOf, reelFrame } from './reels'
 import { barOf } from './text'
 import { charmDetailText, charmSummaryText } from './trophy'
 import type { Options } from './settings'
@@ -89,10 +89,8 @@ function bossBarOf(save: PetSave, options: Options): string {
   return barOf(save.boss.hp / save.boss.maxHp, 10, options.glyphs === 'ascii')
 }
 
-function reelStripOf(strike: Strike, options: Options): string {
-  const frame = reelFrame(strike.style, strike.reels, options.glyphs === 'ascii')
-
-  return options.glyphs === 'ascii' ? frame : `🎰${frame}`
+function fightLineOf(strike: Strike, options: Options, level: number, prefix = ''): string {
+  return fightLineTextOf(strike, { ascii: options.glyphs === 'ascii', level, prefix })
 }
 
 function bossLineOf(save: PetSave, options: Options): string {
@@ -103,14 +101,7 @@ function bossLineOf(save: PetSave, options: Options): string {
   return `${sigil} Boss ${save.boss.depth}${rank} · ${save.boss.name}${save.boss.retry ? ' · REMATCH' : ''}${cycle > 1 ? ` · Cycle ${cycle}` : ''}`
 }
 
-function hitStatusOf(strike: Strike, save: PetSave): string {
-  if (strike.killed) return 'BOSS DOWN'
-  if (strike.escaped) return 'BOSS ESCAPED'
-
-  return `${strike.bossName} ${save.boss.hp}/${save.boss.maxHp}`
-}
-
-/** The band above the prompt: the pet, the boss, the last hit, and any choice waiting. */
+/** The band above the prompt: the pet, the boss, the last fight, and any choice waiting. */
 export function bandView(
   kit: Kit,
   save: PetSave,
@@ -140,7 +131,7 @@ export function bandView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined} wrap="truncate-end">
-          {`${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`}${lastStrike.killed || lastStrike.escaped ? '' : ` · ${hitStatusOf(lastStrike, save)}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL UP · Lv.${save.pet.level}` : ''}`}
+          {fightLineOf(lastStrike, options, save.pet.level)}
         </Text>
       )}
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
@@ -241,7 +232,7 @@ export function paneView(
       ) : null}
       {lastStrike === null ? null : (
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
-          {`Last: ${hitTextOf(lastStrike.reels, lastStrike.damage)} · ${reelStripOf(lastStrike, options)}${lastStrike.note === null ? '' : ` · ${lastStrike.note}`}${lastStrike.killed || lastStrike.escaped ? '' : ` · ${hitStatusOf(lastStrike, save)}`} · +${lastStrike.xp} XP${lastStrike.leveled ? ` · LEVEL UP · Lv.${save.pet.level}` : ''}`}
+          {fightLineOf(lastStrike, options, save.pet.level, 'Last: ')}
         </Text>
       )}
 

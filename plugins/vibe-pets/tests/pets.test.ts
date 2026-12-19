@@ -42,6 +42,12 @@ import {
   trainOffline,
 } from '../hooks/pets/engine'
 import {
+  fightHighlightsOf,
+  fightLineTextOf,
+  fightNotesOf,
+  fightSummaryOf,
+} from '../hooks/pets/fight'
+import {
   FUSE_POWER,
   activeLuck,
   activePower,
@@ -159,13 +165,39 @@ function strikeFixture(overrides: Partial<Strike> = {}): Strike {
     xp: 1,
     leveled: false,
     evolved: false,
+    form: null,
     killed: false,
     escaped: false,
     drop: null,
     bossName: 'The Dust Bunny',
+    bossStartHp: 28,
+    bossMaxHp: 28,
+    rolls: 1,
+    rounds: [{ damage: 4, reels: [true, false, false], note: null, hp: 24 }],
     moment: null,
     ...overrides,
   }
+}
+
+/** Find a seed whose first roll matches, and whose second roll also matches. */
+function findTwoRoundSeed(
+  prefix: string,
+  first: (reels: readonly boolean[]) => boolean,
+  second: (reels: readonly boolean[]) => boolean,
+  pet = defaultSave(AT).pet,
+): string {
+  for (let index = 0; index < 2_000; index += 1) {
+    const seed = `${prefix}-${index}`
+
+    if (
+      first(strikeOf(pet, null, seed).reels)
+      && second(strikeOf(pet, null, `${seed}:round:1`).reels)
+    ) {
+      return seed
+    }
+  }
+
+  throw new Error(`no two-round seed for ${prefix}`)
 }
 
 function charmOfRarity(rarity: Charm['rarity']): Charm {
@@ -191,7 +223,7 @@ test('work kinds earn relative XP once per turn, capped at six', () => {
   expect(workXpOf([deed('commit'), deed('delete'), deed('test-green')])).toBe(6)
 })
 
-test('a work turn adds XP and attacks the boss', () => {
+test('a work turn adds XP and plays a whole fight', () => {
   const save = defaultSave(AT)
   save.pet.xp = 9
   const seed = seedWithReels('turn', reels => reels.some(Boolean))
@@ -200,12 +232,111 @@ test('a work turn adds XP and attacks the boss', () => {
   expect(result).not.toBeNull()
   expect(result?.strike.xp).toBe(3)
   expect(result?.strike.damage).toBeGreaterThan(0)
-  expect(result?.save.boss.hp).toBeLessThan(result!.save.boss.maxHp)
+  expect(result?.strike.killed !== result?.strike.escaped).toBe(true)
+  expect(result?.strike.rounds.length).toBe(result?.strike.rolls)
+  expect(result?.strike.rounds.length).toBeGreaterThanOrEqual(1)
+  expect(result?.strike.rounds.length).toBeLessThanOrEqual(BOSS_LIMIT)
+  expect(result?.strike.rounds.reduce((sum, round) => sum + round.damage, 0)).toBe(result?.strike.damage)
+  expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
+  expect(result?.save.boss.hits).toBe(0)
   expect(result?.save.pet.level).toBe(2)
   expect(result?.save.pet.power).toBe(6)
   expect(result?.save.pet.xp).toBe(2)
   expect(result?.save.pet.threshold).toBe(15)
   expect(result?.strike.leveled).toBe(true)
+})
+
+test('a fight plays round after round until the killing roll, then stops', () => {
+  const save = defaultSave(AT)
+  save.pet.power = 100
+  save.boss = { ...bossOf(1), maxHp: 150, hp: 150 }
+  const seed = findTwoRoundSeed(
+    'two-round-kill',
+    reels => reels.filter(Boolean).length === 1,
+    reels => reels.some(Boolean),
+  )
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.killed).toBe(true)
+  expect(result?.strike.rounds).toHaveLength(2)
+  expect(result?.strike.rounds[0]).toEqual({ damage: 100, reels: strikeOf(save.pet, null, seed).reels, note: null, hp: 50 })
+  expect(result?.strike.rounds[1]?.damage).toBeGreaterThanOrEqual(100)
+  expect(result?.strike.rounds[1]?.hp).toBe(0)
+  expect(result?.strike.damage).toBe((result?.strike.rounds[0]?.damage ?? 0) + (result?.strike.rounds[1]?.damage ?? 0))
+  expect(result?.strike.reels).toEqual(result?.strike.rounds[1]?.reels)
+  expect(result?.strike.rolls).toBe(2)
+  expect(result?.strike.bossStartHp).toBe(150)
+  expect(result?.strike.bossMaxHp).toBe(150)
+  expect(result?.strike.moment?.kind).toBe('boss-down')
+  expect(result?.drop).not.toBeNull()
+  expect(result?.save.boss.depth).toBe(2)
+  expect(result?.save.boss.hits).toBe(0)
+})
+
+test('a fresh fight escapes on the fifth counted roll and leaves the boss at full health', () => {
+  const save = defaultSave(AT)
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
+  let seed = ''
+
+  for (let index = 0; index < 500 && seed === ''; index += 1) {
+    const candidate = `fresh-escape-${index}`
+    const first = strikeOf(save.pet, null, candidate).reels
+
+    if (first.every(hit => !hit) && strikeOf(save.pet, null, `${candidate}:round:1`).reels.some(Boolean)) {
+      seed = candidate
+    }
+  }
+
+  expect(seed).not.toBe('')
+
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.killed).toBe(false)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.rounds).toHaveLength(BOSS_LIMIT)
+  expect(result?.strike.rounds.every(round => round.hp > 0)).toBe(true)
+  expect(result?.strike.rounds[0]?.damage).toBe(0)
+  expect(result?.strike.damage).toBe(result?.strike.rounds.reduce((sum, round) => sum + round.damage, 0))
+  expect(result?.strike.moment).toEqual({ kind: 'escape', boss: 'The Dust Bunny' })
+  expect(result?.drop).toBeNull()
+  expect(result?.save.pendingCharm).toBeNull()
+  expect(result?.save.boss.depth).toBe(1)
+  expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
+  expect(result?.save.boss.hits).toBe(0)
+  expect(result?.save.boss.retry).toBe(true)
+})
+
+test('every fight ends in a win or an escape, never a half-damaged boss', () => {
+  for (let index = 0; index < 40; index += 1) {
+    const save = defaultSave(AT)
+
+    save.boss = { ...bossOf(1 + (index % 4)), maxHp: 200, hp: 200 }
+
+    const result = applyTurn(save, [deed('edit')], `whole-fight-${index}`, AT + index)
+
+    expect(result).not.toBeNull()
+    expect(result!.strike.killed !== result!.strike.escaped).toBe(true)
+    expect(result!.save.boss.hp).toBe(result!.save.boss.maxHp)
+    expect(result!.save.boss.hits).toBe(0)
+    expect(result!.strike.rounds.length).toBeGreaterThanOrEqual(1)
+    expect(result!.strike.rounds.length).toBeLessThanOrEqual(BOSS_LIMIT)
+    expect(result!.strike.rolls).toBe(result!.strike.rounds.length)
+
+    if (result!.strike.killed) {
+      expect(result!.strike.rounds.at(-1)?.hp).toBe(0)
+      expect(result!.save.boss.depth).toBe(save.boss.depth + 1)
+      expect(result!.drop).not.toBeNull()
+      expect(result!.save.pendingCharm).toEqual(result!.drop)
+      expect(result!.strike.moment?.kind).toBe('boss-down')
+    } else {
+      expect(result!.strike.rounds.at(-1)?.hp).toBeGreaterThan(0)
+      expect(result!.save.boss.depth).toBe(save.boss.depth)
+      expect(result!.save.boss.retry).toBe(true)
+      expect(result!.drop).toBeNull()
+      expect(result!.save.pendingCharm).toBeNull()
+      expect(result!.strike.moment?.kind).toBe('escape')
+    }
+  }
 })
 
 test('a resting turn does nothing', () => {
@@ -257,7 +388,7 @@ test('a boss escapes after five rolls without a drop', () => {
   expect(result?.save.boss.retry).toBe(true)
 })
 
-test('an evolution adds a bonus power step', () => {
+test('an evolution adds a bonus power step and reports the new form', () => {
   const save = defaultSave(AT)
   save.pet.level = 4
   save.pet.threshold = 25
@@ -270,52 +401,63 @@ test('an evolution adds a bonus power step', () => {
   expect(result?.save.pet.level).toBe(5)
   expect(result?.save.pet.power).toBe(13)
   expect(result?.strike.evolved).toBe(true)
-  expect(result?.strike.moment?.kind).toBe('evolve')
+  expect(result?.strike.form).toBe('young')
+  expect(result?.strike.killed).toBe(false)
+  expect(result?.strike.moment?.kind).toBe('escape')
+  expect(fightHighlightsOf(result!.strike)).toContainEqual({ kind: 'form', text: 'NEW FORM · YOUNG' })
 })
 
-test('the first turn against an escaped boss is a rematch', () => {
+test('an escaped boss stays a rematch after another escape', () => {
   const save = defaultSave(AT)
-  save.boss = { ...bossOf(3), retry: true }
-  let seed = ''
+  save.boss = { ...bossOf(3), retry: true, maxHp: 1_000, hp: 1_000 }
+  const result = applyTurn(save, [deed('edit')], 'rematch-escape', AT + 1)
 
-  for (let index = 0; index < 200 && seed === ''; index += 1) {
-    if (!isTriple(strikeOf(save.pet, null, `rematch-${index}`).reels)) seed = `rematch-${index}`
-  }
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.moment?.kind).toBe('escape')
+  expect(result?.save.boss.depth).toBe(3)
+  expect(result?.save.boss.retry).toBe(true)
+  expect(result?.save.boss.hp).toBe(bossOf(3).maxHp)
+  expect(result?.save.boss.hp).toBe(result?.save.boss.maxHp)
+})
 
+test('keepsake and evolved power count in every roll of a fight', () => {
+  const save = defaultSave(AT)
+  save.pet.keepsakes = 2
+  save.pet.evolvedPower = 1
+  const seed = findTwoRoundSeed(
+    'fight-power',
+    reels => reels.filter(Boolean).length === 2,
+    reels => reels.some(Boolean),
+  )
+  const firstHit = 2 * powerOf(save)
+
+  save.boss = { ...bossOf(1), maxHp: firstHit + 1, hp: firstHit + 1 }
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.moment?.kind).toBe('rematch')
-  expect(result?.save.boss.retry).toBe(false)
+  expect(result?.strike.rounds[0]).toEqual({ damage: firstHit, reels: strikeOf(save.pet, null, seed).reels, note: null, hp: 1 })
+  expect(result?.strike.rounds[1]?.damage).toBe(powerOf(save) * strikeOf(save.pet, null, `${seed}:round:1`).reels.filter(Boolean).length)
+  expect(result?.strike.rounds[1]?.hp).toBe(0)
+  expect(result?.strike.rounds).toHaveLength(2)
+  expect(result?.strike.killed).toBe(true)
+  expect(result?.strike.moment?.kind).toBe('boss-down')
+  expect(result?.save.boss.depth).toBe(2)
+  expect(result?.drop).not.toBeNull()
 })
 
-test('an alive boss in range of one hit gets the finish moment', () => {
-  const save = defaultSave(AT)
-  save.boss.maxHp = save.pet.power + 1
-  save.boss.hp = save.boss.maxHp
-  const seed = seedWithReels('finish', reels => reels.filter(Boolean).length === 1)
-  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
-
-  expect(result?.strike.moment?.kind).toBe('finish')
-  expect(result?.save.boss.hp).toBe(1)
-})
-
-test('a six-XP turn gets the full-turn moment', () => {
+test('a six-XP turn is still one fight and the summary reports it', () => {
   const save = defaultSave(AT)
   save.boss.maxHp = 1_000
   save.boss.hp = 1_000
-  let seed = ''
 
-  for (let index = 0; index < 200 && seed === ''; index += 1) {
-    if (!isTriple(strikeOf(save.pet, null, `full-${index}`).reels)) seed = `full-${index}`
-  }
-
-  const result = applyTurn(save, [deed('edit'), deed('test-green'), deed('commit')], seed, AT + 1)
+  const result = applyTurn(save, [deed('edit'), deed('test-green'), deed('commit')], 'full-turn', AT + 1)
 
   expect(result?.strike.xp).toBe(6)
-  expect(result?.strike.moment?.kind).toBe('full-turn')
+  expect(result?.strike.rounds.length).toBeLessThanOrEqual(BOSS_LIMIT)
+  expect(result?.strike.escaped).toBe(true)
+  expect(fightLineTextOf(result!.strike, { ascii: true, level: 1 })).toContain('+6 XP')
 })
 
-test('a triple gets the triple moment', () => {
+test('a triple in a fight earns the TRIPLE! highlight', () => {
   const save = defaultSave(AT)
   save.boss.maxHp = 1_000
   save.boss.hp = 1_000
@@ -327,7 +469,28 @@ test('a triple gets the triple moment', () => {
 
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.moment?.kind).toBe('triple')
+  expect(result?.strike.rounds[0]?.reels).toEqual([true, true, true])
+  expect(result?.strike.killed).toBe(false)
+  expect(fightHighlightsOf(result!.strike).some(highlight => highlight.kind === 'triple' && highlight.text.includes('✦✦✦ TRIPLE!'))).toBe(true)
+  expect(fightSummaryOf(result!.strike)).toMatch(/^\d+ rolls? · \d+ dmg$/)
+  expect(fightLineTextOf(result!.strike, { ascii: false, level: 1 })).toContain('✦✦✦ TRIPLE!')
+})
+
+test('fight notes dedupe repeated charm rules and keep their order', () => {
+  const strike = strikeFixture({
+    damage: 8,
+    rounds: [
+      { damage: 4, reels: [true, false, false], note: 'CHARM: first roll hit', hp: 24 },
+      { damage: 0, reels: [false, false, false], note: 'CHARM: miss rolled again', hp: 24 },
+      { damage: 4, reels: [true, false, false], note: 'CHARM: first roll hit', hp: 20 },
+    ],
+    reels: [true, false, false],
+  })
+
+  expect(fightNotesOf(strike)).toBe('CHARM: first roll hit ×2 · CHARM: miss rolled again')
+  expect(fightSummaryOf(strike)).toBe('3 rolls · 8 dmg')
+  expect(fightLineTextOf(strike, { ascii: true, level: 2, prefix: 'Last: ' }))
+    .toBe('Last: 3 rolls · 8 dmg · last [*|.|.] · +1 XP · CHARM: first roll hit ×2 · CHARM: miss rolled again')
 })
 
 test('moments use one line of copy', () => {
@@ -372,13 +535,17 @@ test('moments use one line of copy', () => {
     mythic: 'Mighty Iron Bell of the Star',
   })).toBe('CHAMPION DOWN · MYTHIC! Mighty Iron Bell of the Star · Cycle 3 begins')
   expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
-  expect(momentTextOf({ kind: 'evolve', stage: 'adult' })).toBe('NEW FORM · ADULT')
-  expect(momentTextOf({ kind: 'triple' })).toBe('✦✦✦ TRIPLE! ✦✦✦')
-  expect(momentTextOf({ kind: 'finish', hp: 2 })).toBe('FINISH IT · 2 HP left')
-  expect(momentTextOf({ kind: 'rematch', boss: 'The Dust Bunny' })).toBe('REMATCH · The Dust Bunny')
-  expect(momentTextOf({ kind: 'full-turn', xp: 6 })).toBe('BIG TURN · +6 XP')
-  expect(momentToneOf({ kind: 'triple' })).toBe('warning')
-  expect(momentToneOf({ kind: 'full-turn', xp: 6 })).toBe('success')
+  expect(momentToneOf({
+    kind: 'boss-down',
+    boss: 'The Dust Bunny',
+    nextBoss: 'The Sock Goblin',
+    elite: false,
+    champion: false,
+    cycle: 1,
+    depth: 2,
+    mythic: null,
+  })).toBe('success')
+  expect(momentToneOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('warning')
 })
 
 test('the charm verdict is strict about upgrades and sidegrades', () => {
@@ -485,19 +652,6 @@ test('keepsakes and saved power count as full power on every hit', () => {
   expect(petPowerOf(save.pet)).toBe(9)
   expect(powerOf(save)).toBe(9)
   expect(attack.damage).toBe(9 * attack.reels.filter(Boolean).length)
-})
-
-test('finish it counts keepsake and evolved power', () => {
-  const save = defaultSave(AT)
-  save.pet.keepsakes = 2
-  save.pet.evolvedPower = 1
-  save.boss.maxHp = powerOf(save) + 1
-  save.boss.hp = save.boss.maxHp
-  const seed = seedWithReels('finish-keepsake', reels => reels.filter(Boolean).length === 1)
-  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
-
-  expect(result?.strike.moment?.kind).toBe('finish')
-  expect(result?.save.boss.hp).toBe(1)
 })
 
 test('evolve saves power, resets the level track and preserves the run', () => {
@@ -640,7 +794,9 @@ test('work while a charm waits is banked and played after the charm is resolved'
 
   expect(settled.outcome?.strike.xp).toBe(6)
   expect(settled.outcome?.save.queuedTurn).toBeNull()
-  expect(settled.outcome?.save.boss.hp).toBeLessThan(bossOf(1).maxHp)
+  expect(settled.outcome?.strike.rounds.length).toBeGreaterThanOrEqual(1)
+  expect(settled.outcome?.save.boss.hp).toBe(settled.outcome?.save.boss.maxHp)
+  expect(settled.outcome?.save.boss.hits).toBe(0)
 
   const noPending = defaultSave(AT)
   expect(queueWorkTurn(noPending, [deed('edit')], 'no-pending', AT)).toBe(noPending)
@@ -656,8 +812,11 @@ test('the pet shows a short mood line after a turn', () => {
   expect(petMoodOf(pet, null, true)).toBe('Mochi is waiting for your choice.')
   expect(petMoodOf(pet, strikeFixture({ drop: mythicCharm }))).toBe('Mochi found something shiny.')
   expect(petMoodOf(pet, strikeFixture({ killed: true }))).toBe('Mochi is very proud.')
+  expect(petMoodOf(pet, strikeFixture({ killed: true, reels: [true, true, true], rounds: [{ damage: 12, reels: [true, true, true], note: null, hp: 0 }] }))).toBe('Mochi pounces!')
   expect(petMoodOf(pet, strikeFixture({ evolved: true }))).toBe('Mochi feels different now...')
+  expect(petMoodOf(pet, strikeFixture({ evolved: true, killed: true }))).toBe('Mochi feels different now...')
   expect(petMoodOf(pet, strikeFixture({ escaped: true }))).toBe('Mochi needs a minute.')
+  expect(petMoodOf(pet, strikeFixture({ escaped: true, damage: 0, reels: [false, false, false], rounds: [{ damage: 0, reels: [false, false, false], note: null, hp: 28 }] }))).toBe('Mochi stares at the ceiling.')
   expect(petMoodOf(pet, strikeFixture({ reels: [true, true, true] }))).toBe('Mochi pounces!')
   expect(petMoodOf(pet, strikeFixture({ reels: [false, false, false], damage: 0 }))).toBe('Mochi stares at the ceiling.')
   expect(petMoodOf(pet, strikeFixture())).toBe('Mochi did a little wiggle.')
@@ -668,7 +827,7 @@ test('charm XP adds to the work XP', () => {
   save.charm = charmWith('precise', 0, 2)
   const result = applyTurn(save, [deed('edit')], 'charm-xp', AT + 1)
 
-  expect(result?.strike.xp).toBe(1)
+  expect(result?.strike.xp).toBe(3)
   expect(result?.save.pet.xp).toBe(3)
 })
 
@@ -752,28 +911,36 @@ test('a second ability also fires and both notes show', () => {
 
   const save = defaultSave(AT)
   save.charm = charmWith('heavy', 0, 0, 0, 'guard', 'snack')
-  save.boss.hits = BOSS_LIMIT - 1
+  save.pet.threshold = 10_000
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
   const miss = seedWithReels('guard-snack-miss', reels => reels.every(hit => !hit))
   const result = applyTurn(save, [deed('edit')], miss, AT + 1)
+  const misses = result!.strike.rounds.filter(round => round.reels.every(hit => !hit)).length
 
-  expect(result?.strike.xp).toBe(3)
+  expect(misses).toBeGreaterThanOrEqual(1)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.xp).toBe(1 + misses * 2)
   expect(result?.strike.note).toContain("CHARM: miss didn't count")
   expect(result?.strike.note).toContain('CHARM: +2 XP')
-  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
+  expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
+  expect(result?.save.pet.xp).toBe(result?.strike.xp)
 })
 
 test('jingle and lucky both trigger on the same triple', () => {
   const save = defaultSave(AT)
   save.charm = charmWith('heavy', 0, 0, 0, 'jingle', 'lucky')
-  save.boss.hits = BOSS_LIMIT - 1
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
   const seed = seedWithReels('jingle-lucky-triple', reels => isTriple(reels))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.damage).toBe(save.pet.power * 4)
+  expect(result?.strike.rounds[0]?.damage).toBe(save.pet.power * 4)
+  expect(result?.strike.rounds[0]?.note).toContain('CHARM: triple x4')
+  expect(result?.strike.rounds[0]?.note).toContain('CHARM: +1 roll')
   expect(result?.strike.note).toContain('CHARM: triple x4')
   expect(result?.strike.note).toContain('CHARM: +1 roll')
-  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
-  expect(result?.save.boss.retry).toBe(false)
+  expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.save.boss.retry).toBe(true)
 })
 
 test('mythic boons change damage or fuse value', () => {
@@ -859,40 +1026,52 @@ test('tease rerolls one blank', () => {
   expect(attack.note).toBe('CHARM: one miss rolled again')
 })
 
-test('guard stops a miss from advancing the escape counter', () => {
+test('guard stops a miss from advancing the escape counter and extends the fight', () => {
   const save = defaultSave(AT)
   save.charm = charmWith('heavy', 0, 0, 0, 'guard')
-  save.boss.hits = BOSS_LIMIT - 1
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
   const seed = seedWithReels('guard-miss', reels => reels.every(hit => !hit))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.note).toBe("CHARM: miss didn't count")
-  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
-  expect(result?.save.boss.retry).toBe(false)
+  expect(result?.strike.rounds[0]?.reels.every(hit => !hit)).toBe(true)
+  expect(result?.strike.rounds[0]?.note).toContain("CHARM: miss didn't count")
+  expect(result?.strike.note).toContain("CHARM: miss didn't count")
+  expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.save.boss.retry).toBe(true)
+  expect(result?.save.boss.hits).toBe(0)
 })
 
-test('snack gives +2 XP on a miss', () => {
+test('snack gives +2 XP for every miss in the fight', () => {
   const save = defaultSave(AT)
   save.charm = charmWith('heavy', 0, 0, 0, 'snack')
+  save.pet.threshold = 10_000
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
   const seed = seedWithReels('snack-miss', reels => reels.every(hit => !hit))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+  const misses = result!.strike.rounds.filter(round => round.reels.every(hit => !hit)).length
 
-  expect(result?.strike.damage).toBe(0)
-  expect(result?.strike.xp).toBe(3)
-  expect(result?.strike.note).toBe('CHARM: +2 XP')
-  expect(result?.save.pet.xp).toBe(3)
+  expect(misses).toBeGreaterThanOrEqual(1)
+  expect(result?.strike.rounds[0]?.damage).toBe(0)
+  expect(result?.strike.xp).toBe(1 + misses * 2)
+  expect(result?.strike.note).toContain('CHARM: +2 XP')
+  expect(result?.save.pet.xp).toBe(result?.strike.xp)
 })
 
 test('lucky buys one extra roll after a triple', () => {
   const save = defaultSave(AT)
   save.charm = charmWith('heavy', 0, 0, 0, 'lucky')
-  save.boss.hits = BOSS_LIMIT - 1
+  save.boss = { ...bossOf(1), maxHp: 10_000, hp: 10_000 }
   const seed = seedWithReels('lucky-triple', reels => isTriple(reels))
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
-  expect(result?.strike.note).toBe('CHARM: +1 roll')
-  expect(result?.save.boss.hits).toBe(BOSS_LIMIT - 1)
-  expect(result?.save.boss.retry).toBe(false)
+  expect(result?.strike.rounds[0]?.reels).toEqual([true, true, true])
+  expect(result?.strike.rounds[0]?.note).toBe('CHARM: +1 roll')
+  expect(result?.strike.note).toContain('CHARM: +1 roll')
+  expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.save.boss.hits).toBe(0)
+  expect(result?.save.boss.retry).toBe(true)
 })
 
 test('a hit symbol never changes the roll results', () => {

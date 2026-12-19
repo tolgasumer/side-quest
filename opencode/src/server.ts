@@ -109,9 +109,19 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         xp: strike.xp,
         leveled: strike.leveled,
         evolved: strike.evolved,
+        form: strike.form,
         killed: strike.killed,
         escaped: strike.escaped,
         bossName: strike.bossName,
+        bossStartHp: strike.bossStartHp,
+        bossMaxHp: strike.bossMaxHp,
+        rolls: strike.rolls,
+        rounds: strike.rounds.map(round => ({
+          damage: round.damage,
+          reels: [...round.reels],
+          note: round.note,
+          hp: round.hp,
+        })),
         moment: strike.moment,
       }
 

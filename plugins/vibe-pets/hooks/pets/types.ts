@@ -1,3 +1,5 @@
+import type { PetStage } from './pet'
+
 export type PetSpecies = 'cat' | 'fox' | 'owl'
 /** The cosmetic hit symbol. It changes the hit mark, not the odds. */
 export type CharmStyle = 'heavy' | 'precise' | 'wild'
@@ -79,7 +81,10 @@ export type Boss = {
   retry: boolean
 }
 
-/** One earned moment, chosen once per turn so banners never stack. */
+/**
+ * The banner a whole fight earns: the boss went down or it escaped. Extra cues
+ * such as a new form or a triple share the fight line instead of replacing it.
+ */
 export type Moment =
   | {
       kind: 'boss-down'
@@ -93,11 +98,6 @@ export type Moment =
       mythic: string | null
     }
   | { kind: 'escape'; boss: string }
-  | { kind: 'evolve'; stage: string }
-  | { kind: 'triple' }
-  | { kind: 'finish'; hp: number }
-  | { kind: 'rematch'; boss: string }
-  | { kind: 'full-turn'; xp: number }
 
 /** One work turn saved while a charm waits for a choice. */
 export type QueuedTurn = {
@@ -120,19 +120,38 @@ export type PetSave = {
   updatedAt: number
 }
 
-/** One work turn resolved against the boss. */
-export type Strike = {
+/** One three-reel roll inside a work turn's fight. */
+export type StrikeRound = {
   damage: number
   reels: [boolean, boolean, boolean]
+  note: string | null
+  /** Boss HP left after this roll. */
+  hp: number
+}
+
+/** One work turn: a whole boss fight played out in full, win or escape. */
+export type Strike = {
+  /** Total damage across every roll in the fight. */
+  damage: number
+  /** Reels of the final roll, for compact one-line views. */
+  reels: [boolean, boolean, boolean]
   style: CharmStyle | null
+  /** Notes from the whole fight, deduped so repeated charm rules stay short. */
   note: string | null
   xp: number
   leveled: boolean
   evolved: boolean
+  /** The new form reached this turn, when evolved is true. */
+  form: PetStage | null
   killed: boolean
   escaped: boolean
   drop: Charm | null
   bossName: string
+  /** Boss HP when the fight started and its full health bar. */
+  bossStartHp: number
+  bossMaxHp: number
+  rolls: number
+  rounds: StrikeRound[]
   moment: Moment | null
 }
 

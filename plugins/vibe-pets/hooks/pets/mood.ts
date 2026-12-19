@@ -1,3 +1,4 @@
+import { fightTripleCountOf } from './fight'
 import { petNameOf } from './pet'
 import { isTriple } from './reels'
 import type { Pet, Strike } from './types'
@@ -8,9 +9,13 @@ export function petMoodOf(pet: Pet, lastStrike: Strike | null, hasPendingCharm =
 
   if (lastStrike === null) return hasPendingCharm ? `${name} is waiting for your choice.` : null
   if (lastStrike.drop?.rarity === 'mythic') return `${name} found something shiny.`
-  if (lastStrike.killed || lastStrike.moment?.kind === 'boss-down') return `${name} is very proud.`
   if (lastStrike.evolved) return `${name} feels different now...`
-  if (lastStrike.escaped) return `${name} needs a minute.`
+  if (lastStrike.killed || lastStrike.moment?.kind === 'boss-down') {
+    return fightTripleCountOf(lastStrike) > 0 ? `${name} pounces!` : `${name} is very proud.`
+  }
+  if (lastStrike.escaped) {
+    return lastStrike.damage === 0 ? `${name} stares at the ceiling.` : `${name} needs a minute.`
+  }
   if (isTriple(lastStrike.reels)) return `${name} pounces!`
   if (!lastStrike.reels.some(Boolean)) return `${name} stares at the ceiling.`
 

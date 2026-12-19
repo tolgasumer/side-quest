@@ -6,10 +6,11 @@ import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { hitTextOf } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
@@ -50,6 +51,7 @@ const GUI_CSS = `
 .vp-mythic { animation: vp-glow 2.4s ease-in-out infinite; }
 .vp-evolve-ready { animation: vp-pulse 1.6s ease-in-out infinite; }
 .vp-reel { display: inline-block; animation: vp-reel .36s ease-out; }
+.vp-round { animation: vp-pop .24s ease-out both; }
 .vp-level-up { display: inline-block; color: #8ee6a8; font-weight: 800; animation: vp-level-up .45s cubic-bezier(.2,.8,.2,1); }
 .vp-hit-flash { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; border: 2px solid rgba(255,214,107,.65); box-shadow: 0 0 22px rgba(255,214,107,.22); animation: vp-hit-flash .55s ease-out forwards; }
 .vp-champion-down { border: 1px solid rgba(255,214,107,.55) !important; background: linear-gradient(120deg, rgba(255,214,107,.18), rgba(198,168,255,.10)) !important; padding: 2px 7px; border-radius: 7px; }
@@ -60,7 +62,7 @@ const GUI_CSS = `
 .vp-bar-row { display: inline-flex; align-items: center; gap: 6px; }
 .vp-pet-sprite { image-rendering: pixelated; display: block; animation: vp-pet-idle 3.4s ease-in-out infinite; }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-reel, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-reel, .vp-round, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
   .vp-meter > i { transition: none !important; }
 }
 `
@@ -126,10 +128,8 @@ function petTitleOf(state: PetState): string {
   return state.pet.name === '' ? label : `${state.pet.name} the ${label}`
 }
 
-function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  const frame = reelFrame(strike.style, strike.reels, state.options.glyphs === 'ascii')
-
-  return state.options.glyphs === 'ascii' ? frame : `🎰${frame}`
+function finalReelOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
+  return reelStripTextOf(strike.style, strike.rounds.at(-1)?.reels ?? strike.reels, state.options.glyphs === 'ascii')
 }
 
 const STAGE_FG: Record<string, string> = {
@@ -172,23 +172,12 @@ function verdictFg(verdict: CharmVerdict): string {
   return '#a89bb8'
 }
 
-function strikeStatusPart(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  return strike.killed || strike.escaped ? '' : ` · ${hitStatusOf(state, strike)}`
-}
-
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
   const crown = state.boss.champion ? '👑 ' : ''
 
   return `${crown}${sigil} ${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
-}
-
-function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  if (strike.killed) return 'BOSS DOWN'
-  if (strike.escaped) return 'BOSS ESCAPED'
-
-  return `${strike.bossName} ${state.boss.hp}/${state.boss.maxHp}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -336,25 +325,25 @@ function PetBand(props: { state: PetState | null }) {
                       </span>
                     )}
                   </Show>
-                  <span style={{ color: strike().reels.some(Boolean) ? '#ffd66b' : FAINT, 'font-weight': 700, 'letter-spacing': '.02em' }}>
-                    {hitTextOf(strike().reels, strike().damage)}
-                  </span>
+                  <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{fightSummaryOf(strike())}</span>
                   <Show when={strike()} keyed>
                     {(current: NonNullable<PetState['lastStrike']>) => (
                       <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
-                        {reelStripOf(state(), current)}
+                        {`last ${finalReelOf(state(), current)}`}
                       </span>
                     )}
                   </Show>
-                  <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
-                  <Show when={!strike().killed && !strike().escaped}>
-                    <span style={{ color: state().boss.hp / state().boss.maxHp <= 0.25 ? '#ffd66b' : '#a89bb8' }}>
-                      {hitStatusOf(state(), strike())}
+                  {fightHighlightsOf(strike()).map(highlight => (
+                    <span style={{ color: highlight.kind === 'triple' ? '#ffd66b' : '#8ee6a8', 'font-weight': 800 }}>
+                      {highlight.text}
                     </span>
-                  </Show>
+                  ))}
                   <span style={{ color: FAINT }}>{`+${strike().xp} XP`}</span>
                   <Show when={strike().leveled ? state().pet.level : null} keyed>
                     {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
+                  </Show>
+                  <Show when={fightNotesOf(strike())}>
+                    {(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}
                   </Show>
                 </div>
               )}
@@ -483,21 +472,59 @@ function PetPanel(props: {
                       </div>
                     )}
                   </Show>
-                  <div style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8', 'font-size': '12px' }}>
-                    <span>{`Last: ${hitTextOf(strike().reels, strike().damage)} `}</span>
+                  <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'baseline', gap: '4px 7px', 'font-size': '12px' }}>
+                    <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
                     <Show when={strike()} keyed>
                       {(current: NonNullable<PetState['lastStrike']>) => (
                         <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
-                          {reelStripOf(state(), current)}
+                          {`last ${finalReelOf(state(), current)}`}
                         </span>
                       )}
                     </Show>
-                    <Show when={strike().note}>{(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}</Show>
-                    <span>{`${strikeStatusPart(state(), strike())} · +${strike().xp} XP`}</span>
+                    {fightHighlightsOf(strike()).map(highlight => (
+                      <span style={{ color: highlight.kind === 'triple' ? '#ffd66b' : '#8ee6a8', 'font-weight': 800 }}>
+                        {highlight.text}
+                      </span>
+                    ))}
+                    <span style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8' }}>{`+${strike().xp} XP`}</span>
                     <Show when={strike().leveled ? state().pet.level : null} keyed>
-                      {(level: number) => <span class="vp-level-up">{` · LEVEL UP · Lv.${level}`}</span>}
+                      {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
                     </Show>
                   </div>
+                  <Show when={strike().rounds.length > 0}>
+                    <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '4px 6px', 'font-size': '10px' }}>
+                      {strike().rounds.map((round: NonNullable<PetState['lastStrike']>['rounds'][number], index: number) => {
+                        const last = index === strike().rounds.length - 1
+
+                        return (
+                          <span
+                            class="vp-round"
+                            style={{
+                              display: 'inline-flex',
+                              'align-items': 'center',
+                              gap: '4px',
+                              border: last ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)',
+                              'border-radius': '7px',
+                              padding: '1px 5px',
+                              background: last ? 'rgba(255,214,107,.06)' : 'rgba(255,255,255,.025)',
+                              'animation-delay': `${Math.min(index, 8) * 45}ms`,
+                            }}
+                          >
+                            <span style={{ color: FAINT }}>{`R${index + 1}`}</span>
+                            <span style={{ color: '#ffd66b', 'letter-spacing': '.04em' }}>
+                              {reelStripTextOf(strike().style, round.reels, state().options.glyphs === 'ascii')}
+                            </span>
+                            <span style={{ color: round.damage > 0 ? '#ffd66b' : FAINT, 'font-weight': 700 }}>
+                              {hitTextOf(round.reels, round.damage)}
+                            </span>
+                          </span>
+                        )
+                      })}
+                    </div>
+                  </Show>
+                  <Show when={fightNotesOf(strike())}>
+                    {(note: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '11px', 'font-weight': 700 }}>{note()}</div>}
+                  </Show>
                 </>
               )}
             </Show>

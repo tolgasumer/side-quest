@@ -122,7 +122,28 @@ await refresh({
   boss: { ...state.boss, depth: 20, cycle: 1, champion: true },
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'mythic', tier: 2, power: 3, xp: 1, luck: 0.1, dropChance: 0.001, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 4 },
   drop: null,
-  lastStrike: { damage: 30, reels: [true, true, true], style: 'heavy', note: 'CHARM: triple x4', xp: 6, leveled: true, evolved: false, killed: true, escaped: false, bossName: 'The Last Treat', moment: { kind: 'boss-down', boss: 'The Last Treat', nextBoss: 'The Dust Bunny', elite: true, champion: true, cycle: 1, depth: 21, mythic: null } },
+  lastStrike: {
+    damage: 50,
+    reels: [true, true, true],
+    style: 'heavy',
+    note: 'CHARM: triple x4',
+    xp: 6,
+    leveled: true,
+    evolved: false,
+    form: null,
+    killed: true,
+    escaped: false,
+    bossName: 'The Last Treat',
+    bossStartHp: 50,
+    bossMaxHp: 50,
+    rolls: 3,
+    rounds: [
+      { damage: 8, reels: [true, false, false], note: null, hp: 42 },
+      { damage: 10, reels: [true, true, false], note: null, hp: 32 },
+      { damage: 32, reels: [true, true, true], note: 'CHARM: triple x4', hp: 0 },
+    ],
+    moment: { kind: 'boss-down', boss: 'The Last Treat', nextBoss: 'The Dust Bunny', elite: true, champion: true, cycle: 1, depth: 21, mythic: null },
+  },
 })
 assert.ok(panelHost.querySelector('.vp-mythic'))
 assert.ok(panelHost.querySelector('.vp-champion'))
@@ -130,9 +151,15 @@ assert.ok(panelHost.querySelector('.vp-evolve-ready'))
 assert.ok(panelHost.querySelector('.vp-splash'))
 assert.match(panelHost.querySelector('.vp-splash').textContent, /Cycle 2 begins/)
 assert.match(panelHost.querySelector('.vp-splash').textContent, /tier 2/)
+assert.match(panelHost.textContent, /Last: 3 rolls · 50 dmg/)
+assert.match(panelHost.textContent, /✦✦✦ TRIPLE! ✦✦✦/)
+assert.equal(panelHost.querySelectorAll('.vp-round').length, 3)
+assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /R3.*HIT 32/)
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
+assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Last Treat · Cycle 2 begins/)
+assert.match(slotHost.textContent, /3 rolls · 50 dmg/)
 assert.match(slotHost.querySelector('.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
 
 // ASCII option falls back to the glyph and hides sprite images.

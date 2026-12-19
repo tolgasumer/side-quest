@@ -5,10 +5,10 @@ import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { fightLineTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, charmVerdictOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { hitTextOf, reelFrame } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
 import { charmDetailText, charmSummaryText } from '../../plugins/vibe-pets/hooks/pets/trophy'
 import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
@@ -66,10 +66,12 @@ function petTitleOf(state: PetState): string {
   return state.pet.name === '' ? label : `${state.pet.name} the ${label}`
 }
 
-function reelStripOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  const frame = reelFrame(strike.style, strike.reels, state.options.glyphs === 'ascii')
-
-  return state.options.glyphs === 'ascii' ? frame : `🎰${frame}`
+function fightLineOf(state: PetState, strike: NonNullable<PetState['lastStrike']>, prefix = ''): string {
+  return fightLineTextOf(strike, {
+    ascii: state.options.glyphs === 'ascii',
+    level: state.pet.level,
+    prefix,
+  })
 }
 
 const STAGE_FG: Record<string, string> = {
@@ -122,13 +124,6 @@ function bossLineOf(state: PetState): string {
   return `${sigil} Boss ${state.boss.depth}${rank} · ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
 }
 
-function hitStatusOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  if (strike.killed) return 'BOSS DOWN'
-  if (strike.escaped) return 'BOSS ESCAPED'
-
-  return `${strike.bossName} ${state.boss.hp}/${state.boss.maxHp}`
-}
-
 function dropChangeLine(drop: NonNullable<PetState['drop']>, equipped: CharmView | null): string {
   const change = charmChangeOf(drop, equipped)
   const parts = [change.deltaText, change.abilityChange, change.boonChange]
@@ -155,7 +150,7 @@ function Band(props: { state: PetState | null }) {
                     )}
                   </Show>
                   <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#f4eef8'}>
-                    {`${hitTextOf(strike().reels, strike().damage)} ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`}${strike().killed || strike().escaped ? '' : ` · ${hitStatusOf(state(), strike())}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}
+                    {fightLineOf(state(), strike())}
                   </text>
                 </>
               )}
@@ -243,7 +238,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       )}
                     </Show>
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
-                      {`Last: ${hitTextOf(strike().reels, strike().damage)} · ${reelStripOf(state(), strike())}${strike().note === null ? '' : ` · ${strike().note}`}${strike().killed || strike().escaped ? '' : ` · ${hitStatusOf(state(), strike())}`} · +${strike().xp} XP${strike().leveled ? ` · LEVEL UP · Lv.${state().pet.level}` : ''}`}
+                      {fightLineOf(state(), strike(), 'Last: ')}
                     </text>
                   </>
                 )}

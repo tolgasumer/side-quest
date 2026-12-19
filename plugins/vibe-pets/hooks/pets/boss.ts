@@ -3,6 +3,8 @@ import type { Boss } from './types'
 export const ELITE_EVERY = 5
 export const CHAMPION_EVERY = 20
 export const BOSS_LIMIT = 5
+/** Hard safety cap on one auto-played fight, even with Guard and Lucky rolls. */
+export const FIGHT_ROLL_CAP = 40
 export const BOSS_MAX_DEPTH = 1_000_000
 export const CYCLE_HP_STEP = 0.2
 export const CYCLE_HP_CURVE = 0.006

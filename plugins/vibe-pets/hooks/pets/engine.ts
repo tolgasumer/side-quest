@@ -1,11 +1,11 @@
 import { charmAbilitiesOf } from './abilities'
 import { appendNote, strikeOf } from './battle'
-import { BOSS_LIMIT, bossOf, cycleOf } from './boss'
+import { BOSS_LIMIT, FIGHT_ROLL_CAP, bossOf, cycleOf } from './boss'
+import { roundNotesTextOf } from './fight'
 import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
 import {
   EVOLVE_LEVEL,
   LEVEL_POWER,
-  MAX_TURN_XP,
   OFFLINE_MS_PER_XP,
   START_LEVEL,
   START_POWER,
@@ -22,7 +22,7 @@ import {
 } from './pet'
 import { isTriple } from './reels'
 import { cloneSave } from './save'
-import type { Action, Charm, Moment, Pet, PetSave, PetSpecies, TurnResult } from './types'
+import type { Action, Boss, Charm, Moment, Pet, PetSave, PetSpecies, StrikeRound, TurnResult } from './types'
 
 type XpGain = { leveled: boolean; formed: boolean; levels: number }
 
@@ -52,7 +52,75 @@ function gainXp(pet: Pet, amount: number): XpGain {
   return { leveled, formed, levels }
 }
 
-/** One meaningful turn: work XP, one boss attack, one possible charm drop. */
+type FightResult = {
+  rounds: StrikeRound[]
+  damage: number
+  killed: boolean
+  escaped: boolean
+  misses: number
+}
+
+/**
+ * Auto-play one entire boss encounter. Rolls come in threes until the boss
+ * drops or its counted-roll limit is reached. Guard misses and Lucky triples
+ * do not advance the counter, and the hard cap keeps a fight finite.
+ */
+function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string): FightResult {
+  const abilities = new Set(charm === null ? [] : charmAbilitiesOf(charm))
+  const rounds: StrikeRound[] = []
+  let hp = boss.hp
+  let counted = Math.min(Math.max(0, boss.hits), BOSS_LIMIT - 1)
+  let damage = 0
+  let misses = 0
+  let killed = false
+  let index = 0
+
+  while (!killed && rounds.length < FIGHT_ROLL_CAP) {
+    const rollSeed = index === 0 ? seed : `${seed}:round:${index}`
+    const attack = strikeOf(pet, charm, rollSeed)
+    const miss = attack.reels.every(hit => !hit)
+    const triple = isTriple(attack.reels)
+    let note = attack.note
+    let nextCounted = counted + 1
+
+    if (abilities.has('guard') && miss) {
+      nextCounted = counted
+      note = appendNote(note, "CHARM: miss didn't count")
+    }
+
+    if (abilities.has('lucky') && triple) {
+      nextCounted = counted
+      note = appendNote(note, 'CHARM: +1 roll')
+    }
+
+    if (abilities.has('snack') && miss) note = appendNote(note, 'CHARM: +2 XP')
+
+    counted = nextCounted
+    damage += attack.damage
+    if (miss) misses += 1
+    hp = Math.max(0, hp - attack.damage)
+
+    rounds.push({
+      damage: attack.damage,
+      reels: attack.reels,
+      note,
+      hp,
+    })
+
+    if (hp === 0) {
+      killed = true
+      break
+    }
+
+    if (counted >= BOSS_LIMIT) break
+
+    index += 1
+  }
+
+  return { rounds, damage, killed, escaped: !killed, misses }
+}
+
+/** One meaningful turn: work XP, one full boss fight and one possible charm drop. */
 export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
   if (save.pendingCharm !== null) return null
 
@@ -62,38 +130,17 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   const next = cloneSave(save)
   const abilities = new Set(next.charm === null ? [] : charmAbilitiesOf(next.charm))
-  const preview = strikeOf(next.pet, next.charm, seed)
-  const previewMiss = preview.reels.every(hit => !hit)
-  const snackXp = abilities.has('snack') && previewMiss ? 2 : 0
-  const xp = workXp + snackXp
-
-  const gained = gainXp(next.pet, xp + activeXp(next.charm))
-  const leveled = gained.leveled
-  const evolved = gained.formed
-
-  const attack = strikeOf(next.pet, next.charm, seed)
-  const miss = attack.reels.every(hit => !hit)
+  const baseXp = workXp + activeXp(next.charm)
+  const firstGain = gainXp(next.pet, baseXp)
   const boss = next.boss
-  const retry = boss.retry
-  const hp = Math.max(0, boss.hp - attack.damage)
-  const killed = hp === 0
-  let hits = boss.hits + 1
-  let note = attack.note
-
-  if (abilities.has('guard') && miss) {
-    hits = boss.hits
-    note = appendNote(note, "CHARM: miss didn't count")
-  }
-
-  if (abilities.has('lucky') && isTriple(attack.reels)) {
-    hits = Math.max(0, hits - 1)
-    note = appendNote(note, 'CHARM: +1 roll')
-  }
-
-  if (abilities.has('snack') && miss) note = appendNote(note, 'CHARM: +2 XP')
-
-  const escaped = !killed && hits >= BOSS_LIMIT
-  const finish = !killed && !escaped && hp <= powerOf(next)
+  const fight = playFight(next.pet, next.charm, boss, seed)
+  const snackXp = abilities.has('snack') ? fight.misses * 2 : 0
+  const snackGain = snackXp > 0 ? gainXp(next.pet, snackXp) : null
+  const xp = baseXp + snackXp
+  const leveled = firstGain.leveled || snackGain?.leveled === true
+  const evolved = firstGain.formed || snackGain?.formed === true
+  const killed = fight.killed
+  const escaped = fight.escaped
   let drop: Charm | null = null
 
   if (killed) {
@@ -107,53 +154,45 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       boss.depth === 1,
     )
     next.pendingCharm = drop
-  } else if (escaped) {
-    next.boss = { ...bossOf(boss.depth), retry: true }
   } else {
-    next.boss = { ...boss, hp, hits, retry: false }
+    next.boss = { ...bossOf(boss.depth), retry: true }
   }
 
-  let moment: Moment | null = null
+  const moment: Moment = killed
+    ? {
+        kind: 'boss-down',
+        boss: boss.name,
+        nextBoss: next.boss.name,
+        elite: boss.elite,
+        champion: boss.champion,
+        cycle: cycleOf(boss.depth),
+        depth: next.boss.depth,
+        mythic: drop?.rarity === 'mythic' ? drop.name : null,
+      }
+    : { kind: 'escape', boss: boss.name }
 
-  if (killed) {
-    moment = {
-      kind: 'boss-down',
-      boss: boss.name,
-      nextBoss: next.boss.name,
-      elite: boss.elite,
-      champion: boss.champion,
-      cycle: cycleOf(boss.depth),
-      depth: next.boss.depth,
-      mythic: drop?.rarity === 'mythic' ? drop.name : null,
-    }
-  } else if (escaped) {
-    moment = { kind: 'escape', boss: boss.name }
-  } else if (evolved) {
-    moment = { kind: 'evolve', stage: stageOf(next.pet.level) }
-  } else if (isTriple(attack.reels)) {
-    moment = { kind: 'triple' }
-  } else if (finish) {
-    moment = { kind: 'finish', hp }
-  } else if (retry) {
-    moment = { kind: 'rematch', boss: boss.name }
-  } else if (workXp === MAX_TURN_XP) {
-    moment = { kind: 'full-turn', xp: workXp }
-  }
-
+  const last = fight.rounds.at(-1)
   next.updatedAt = now
 
   return {
     save: next,
     strike: {
-      ...attack,
-      note,
+      damage: fight.damage,
+      reels: last === undefined ? [false, false, false] : last.reels,
+      style: next.charm?.style ?? null,
+      note: roundNotesTextOf(fight.rounds),
       xp,
       leveled,
       evolved,
+      form: evolved ? stageOf(next.pet.level) : null,
       killed,
       escaped,
       drop,
       bossName: boss.name,
+      bossStartHp: boss.hp,
+      bossMaxHp: boss.maxHp,
+      rolls: fight.rounds.length,
+      rounds: fight.rounds,
       moment,
     },
     drop,

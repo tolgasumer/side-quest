@@ -6,15 +6,21 @@ the Claude Code plugin.
 ## What it does
 
 - Watches OpenCode `bash`, `edit`, `write`, `patch` and `multiedit` calls.
-- Turns meaningful work into XP and one boss hit per turn.
+- Turns meaningful work into XP and one full boss fight per turn.
 - Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
   new form at levels 5, 10 and 15.
-- Rolls three times each work turn. Each hit deals full power; a miss deals
-  nothing and three hits deal 3x damage.
-- Keeps one visible boss with an HP bar, hits-left counter and roll counter. Defeat it to drop a charm and move on. The first boss always drops rare or better.
-- A boss escapes after 5 counted rolls. No charm, same boss retried; the pet never dies.
+- Plays each fight as a series of three-reel rolls until the boss drops or
+  escapes. Each hit deals full power; a miss deals nothing and three hits deal
+  3x damage.
+- Keeps one visible boss with an HP bar, hits-left counter and 5-roll fight
+  budget. Defeat it to drop a charm and move on. The first boss always drops
+  rare or better. Every turn ends with a win or an escape, never a half-damaged
+  boss.
+- If the boss survives 5 counted rolls it escapes. No charm, same full-health
+  boss retried; Guard misses and Lucky triples do not advance the count, and a
+  hard cap keeps every fight finite. The pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop. Every 20th boss is a cycle champion with extra HP and a special drop; cycles never end.
 - Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity. Each cycle raises the charm tier.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
@@ -27,8 +33,9 @@ the Claude Code plugin.
   can repeat with no cap.
 - Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
   progress.
-- Shows one banner per turn: boss down, escape, new form, triple, finish it,
-  rematch or big turn.
+- Shows one result banner per fight: boss/elite/champion down or escape. The
+  fight line beside it carries `N rolls · X dmg`, the final roll's reels, XP,
+  `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue and deduped charm notes.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
   NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
   Shows only the stat moves, and keeps the Equip, Fuse and Discard keys above the
@@ -42,14 +49,15 @@ the Claude Code plugin.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
 - Shows a one-line band and a pet panel in the TUI.
-- Ships the Desktop GUI: a compact header band with the pet, boss, last hit and
-  moment, a compact composer pill (pet name, level and any charm or Evolve cue),
-  the pet panel, `/pets` and `/card`. The GUI and the card and duel pages draw
-  pixel pet sprites for each species and stage; the terminal surfaces keep their
-  emoji glyphs.
-- Gives the GUI smooth feedback: live HP and XP meters, a pop on hits and new
-  moments, a slide-in drop compare, a mythic glow, an Evolve-ready pulse, a
-  champion-down splash card, a cycle accent stripe and reduced-motion support.
+- Ships the Desktop GUI: a compact header band with the pet, boss, last fight
+  and result banner, a compact composer pill (pet name, level and any charm or
+  Evolve cue), the pet panel, `/pets` and `/card`. The GUI and the card and duel
+  pages draw pixel pet sprites for each species and stage; the terminal surfaces
+  keep their emoji glyphs.
+- Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line
+  and each roll chip, per-roll fight chips with the final roll highlighted, a
+  slide-in drop compare, a mythic glow, an Evolve-ready pulse, a champion-down
+  splash card, a cycle accent stripe and reduced-motion support.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.

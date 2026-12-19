@@ -8,6 +8,16 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Added
 
+- One full boss fight per work turn: after XP is added, the engine auto-plays
+  three-reel rolls until the boss drops or escapes, with a hard safety cap.
+  Every work turn ends in a win or an escape, so no half-damaged boss carries
+  between turns and an escape leaves a full-health rematch.
+- Fight summaries now carry rounds played, total damage, the final roll's reels,
+  `NEW FORM` and `TRIPLE!` cues on top of the result banner, and deduped charm
+  notes. The Desktop GUI panel lists every roll as a small chip, with the final
+  roll highlighted and staggered in.
+- A balance simulation report for the new cadence: win share, evolved runs and
+  first Evolve turn alongside level, depth, cycle, power and loot stats.
 - Pixel pet sprites for cat, fox and owl across all four forms in the Desktop
   GUI, card, duel and docs pages; terminal surfaces keep their emoji or ASCII
   glyphs.
@@ -23,6 +33,14 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Changed
 
+- Result banners are now just the fight outcome: boss/elite/champion down or
+  escape. Level-up, new-form, triple and big-turn feedback lives on the fight
+  line instead of replacing the banner.
+- Snack gives +2 XP for every missed roll in a fight. Guard misses and Lucky
+  triples do not advance the 5-roll escape count, so both can extend a fight
+  within the same work turn.
+- The Desktop composer pill is a compact pet name, level and charm/Evolve cue
+  instead of a second band.
 - Pane and TUI keep the Equip, Fuse and Discard keys above the compact charm
   card and hide the long help copy while a drop is waiting.
 - Drop lines stop repeating the boss-down word already shown in the moment
