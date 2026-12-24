@@ -1,7 +1,12 @@
 #!/usr/bin/env python3
-"""Build the pet and boss sprite files from the Tiny Creatures CC0 pack.
+"""Build the pet and boss sprite files for the docs and GUI.
 
-Reads the 16x16 PNG tiles in tools/tiny-creatures/Tiles and writes:
+Sources:
+- Cat, owl and boss tiles: Tiny Creatures by Clint Bellanger (CC0), stored in
+  tools/tiny-creatures/Tiles.
+- Fox tiles: adapted from HDST's Fox (CC0) and stored in tools/hdst-fox/tiles.
+
+Outputs:
 - docs/pets/*.png at 12x nearest-neighbour size for the docs, card and duel pages
 - plugins/vibe-pets/hooks/pets/sprites.ts with compact SVG data URLs for the GUI
 
@@ -20,6 +25,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = ROOT / 'tools' / 'tiny-creatures' / 'Tiles'
+FOX_DIR = ROOT / 'tools' / 'hdst-fox' / 'tiles'
 SPRITES_TS = ROOT / 'plugins' / 'vibe-pets' / 'hooks' / 'pets' / 'sprites.ts'
 DOCS_PETS = ROOT / 'docs' / 'pets'
 SPECIES = ('cat', 'fox', 'owl')
@@ -30,7 +36,6 @@ PNG_SCALE = 12
 # Original Tiny Creatures tile numbers (tile_XXXX.png in the pack).
 PET_TILES = {
     'cat': {'baby': 24, 'young': 94, 'adult': 158, 'elder': 157},
-    'fox': {'baby': 105, 'young': 106, 'adult': 107, 'elder': 130},
     'owl': {'baby': 138, 'young': 132, 'adult': 131, 'elder': 118},
 }
 
@@ -53,6 +58,23 @@ def load_tile(tile_no: int) -> Image.Image:
         raise SystemExit(f'Unexpected tile size for {path}: {image.size}')
 
     return image
+
+
+def load_pet(species: str, stage: str) -> Image.Image:
+    if species == 'fox':
+        path = FOX_DIR / f'fox-{stage}.png'
+
+        if not path.exists():
+            raise SystemExit(f'Missing fox tile: {path}')
+
+        image = Image.open(path).convert('RGBA')
+
+        if image.size != (TILE_SIZE, TILE_SIZE):
+            raise SystemExit(f'Unexpected tile size for {path}: {image.size}')
+
+        return image
+
+    return load_tile(PET_TILES[species][stage])
 
 
 def png_image(tile: Image.Image, scale: int = PNG_SCALE) -> Image.Image:
@@ -108,19 +130,19 @@ def preview(path: str) -> None:
     rows = len(SPECIES) + (len(BOSS_TILES) + 4) // 5
     sheet = Image.new('RGB', (cell * 5 + pad * 6, cell * rows + pad * (rows + 1)), (23, 19, 31))
 
-    def paste(tile_no: int, col: int, row: int) -> None:
-        image = png_image(load_tile(tile_no), 9).resize((cell, cell), Image.Resampling.NEAREST)
+    def paste(tile: Image.Image, col: int, row: int) -> None:
+        image = png_image(tile, 9).resize((cell, cell), Image.Resampling.NEAREST)
         x = pad + col * (cell + pad)
         y = pad + row * (cell + pad)
         sheet.paste(image, (x, y), image)
 
     for row, species in enumerate(SPECIES):
         for col, stage in enumerate(STAGES):
-            paste(PET_TILES[species][stage], col, row)
+            paste(load_pet(species, stage), col, row)
 
     for index, tile_no in enumerate(BOSS_TILES):
         row, col = divmod(index, 5)
-        paste(tile_no, col, len(SPECIES) + row)
+        paste(load_tile(tile_no), col, len(SPECIES) + row)
 
     sheet.save(path)
     print('wrote', path)
@@ -132,7 +154,7 @@ def build() -> None:
 
     for species in SPECIES:
         for stage in STAGES:
-            tile = load_tile(PET_TILES[species][stage])
+            tile = load_pet(species, stage)
             png_image(tile).save(DOCS_PETS / f'{species}-{stage}.png')
             pet_entries.append((species, stage, data_url_of(tile)))
 

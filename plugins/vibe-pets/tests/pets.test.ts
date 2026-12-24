@@ -1310,7 +1310,7 @@ test('every boss in the cycle has its own name, intro and glyph', () => {
     'The Sleepy Zombie', 'The Grumpy Mushroom', 'The Stone Hand', 'The Watching Eye',
     'The Blanket Ghost', 'The Rattlebones', 'The Flame Skull', 'The Hungry Plant',
     'The Hedge Wizard', 'The Pocket Demon', 'The Garden Snake', 'The Sleepy Ogre',
-    'The Snow Puff', 'The Moss Troll', 'The Hearth Fire', 'The Bubble Wave',
+    'The Snow Golem', 'The Moss Troll', 'The Hearth Fire', 'The Bubble Wave',
     'The Pebble Titan', 'The Violet Gazer', 'The Garden Dragon', 'The Bone King',
   ]
   const emojis = names.map(name => bossGlyph(name))

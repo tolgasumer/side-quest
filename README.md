@@ -180,8 +180,8 @@ triple win or `Mochi needs a minute.` after an escape.
 
 The pet grows through four forms, each with its own mark in the band, pane and
 card. In the Desktop GUI and on the card and duel pages it also has a 16×16 pixel
-sprite from the Tiny Creatures pack for each form; terminal surfaces keep the
-emoji glyph, or plain letters in `ascii` mode.
+sprite for each form; terminal surfaces keep the emoji glyph, or plain letters
+in `ascii` mode.
 
 ```text
 Lv.1  baby
@@ -361,4 +361,4 @@ You can also link GitHub Sponsors on the repo page:
 
 ## License
 
-MIT for the code and docs. The pixel sprites come from Tiny Creatures by Clint Bellanger, released under CC0 1.0 (public domain); see [`tools/tiny-creatures/License.txt`](tools/tiny-creatures/License.txt).
+MIT for the code and docs. The cat, owl and boss sprites come from Tiny Creatures by Clint Bellanger (CC0), and the fox line is adapted from Fox by HDST (CC0). Both are public domain; see [`tools/tiny-creatures/License.txt`](tools/tiny-creatures/License.txt) and [`tools/hdst-fox/readme.txt`](tools/hdst-fox/readme.txt).
