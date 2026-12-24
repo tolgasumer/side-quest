@@ -49,46 +49,110 @@
     .brand b { display: block; font-family: var(--display); font-size: 18px; letter-spacing: .01em; }
     .brand span { display: block; color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     .card {
-      background: linear-gradient(160deg, var(--panel), var(--panel-2));
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 24px 70px rgba(0,0,0,.32);
+      --cycle: 255, 214, 107;
+      position: relative; overflow: hidden; isolation: isolate;
+      background:
+        radial-gradient(circle at 100% 0%, rgba(var(--cycle), .11), transparent 34%),
+        radial-gradient(circle at 0% 100%, rgba(143,199,255,.05), transparent 32%),
+        linear-gradient(160deg, #221a2f, #18121f 58%, #1c1627);
+      border: 1px solid rgba(var(--cycle), .42);
+      border-radius: 22px;
+      padding: 24px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.035);
       animation: rise .45s ease both;
     }
-    .top { display: flex; gap: 16px; align-items: center; }
+    .card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .3;
+      background:
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(255,255,255,.035) 31px 32px),
+        repeating-linear-gradient(90deg, transparent 0 31px, rgba(255,255,255,.025) 31px 32px);
+    }
+    .card > :not(.foil):not(.ribbon) { position: relative; z-index: 1; }
+    .card.cycle-1 { --cycle: 255, 214, 107; }
+    .card.cycle-2 { --cycle: 143, 199, 255; }
+    .card.cycle-3 { --cycle: 198, 168, 255; }
+    .card.cycle-4 { --cycle: 255, 139, 154; }
+    .card.cycle-5 { --cycle: 142, 230, 168; }
+    .foil {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0;
+      background:
+        linear-gradient(125deg, transparent 0 17%, rgba(255,214,107,.15) 23%, rgba(255,255,255,.06) 27%, transparent 33%),
+        linear-gradient(125deg, transparent 0 63%, rgba(198,168,255,.11) 69%, rgba(255,214,107,.12) 74%, transparent 80%);
+    }
+    .card.r-mythic .foil { opacity: 1; }
+    .card.r-mythic { border-color: rgba(255,214,107,.62); box-shadow: 0 24px 74px rgba(0,0,0,.4), 0 0 46px rgba(255,214,107,.09), inset 0 0 0 1px rgba(255,214,107,.14); }
+    .card.r-epic { border-color: rgba(198,168,255,.5); }
+    .card.r-rare { border-color: rgba(143,199,255,.45); }
+    .ribbon {
+      position: absolute; top: 19px; right: -46px; z-index: 3; width: 176px; padding: 5px 0;
+      transform: rotate(38deg); text-align: center;
+      font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      color: #1f1526; background: linear-gradient(90deg, #ffd66b, #ffb85c);
+      box-shadow: 0 4px 14px rgba(0,0,0,.35);
+    }
+    .card.r-rare .ribbon { background: linear-gradient(90deg, #8fc7ff, #b8a8ff); }
+    .card.r-epic .ribbon { background: linear-gradient(90deg, #c6a8ff, #ff9bd2); }
+    .card.r-mythic .ribbon { background: linear-gradient(90deg, #ffe38f, #ffb65c 50%, #ffd66b); }
+    .top { display: flex; gap: 16px; align-items: center; padding-right: 34px; }
     .sigil {
-      width: 82px; height: 82px; border-radius: 20px; display: grid; place-items: center;
-      font-size: 40px; background: rgba(255,255,255,.04); border: 1px solid var(--line);
+      width: 90px; height: 90px; border-radius: 22px; display: grid; place-items: center;
+      font-size: 40px; background: radial-gradient(circle at 50% 35%, rgba(255,255,255,.10), rgba(255,255,255,.03)); border: 1px solid var(--line);
       flex: 0 0 auto;
     }
-    .sigil img { width: 68%; height: 68%; display: block; image-rendering: pixelated; }
-    #boss img { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; margin-right: 3px; image-rendering: pixelated; }
+    .sigil img { width: 76%; height: 76%; display: block; image-rendering: pixelated; filter: drop-shadow(0 5px 10px rgba(0,0,0,.35)); }
     .title { min-width: 0; }
-    .title h1 { margin: 0; font-family: var(--display); font-size: 32px; letter-spacing: .005em; line-height: 1.1; }
+    .title h1 { margin: 0; font-family: var(--display); font-size: 34px; letter-spacing: .005em; line-height: 1.1; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .stage-badge { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
+    .stage-badge.young { color: #8ee6a8; border-color: rgba(142,230,168,.35); }
+    .stage-badge.adult { color: #8fc7ff; border-color: rgba(143,199,255,.4); }
+    .stage-badge.elder { color: var(--gold); border-color: rgba(255,214,107,.45); }
     .sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 0 1px rgba(142,230,168,.08), 0 0 26px rgba(142,230,168,.12); }
     .sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 0 1px rgba(143,199,255,.08), 0 0 26px rgba(143,199,255,.16); }
     .sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 0 1px rgba(255,214,107,.1), 0 0 30px rgba(255,214,107,.2); }
-    .rule { height: 1px; background: var(--line); margin: 18px 0; }
+    .rule { height: 1px; background: var(--line); margin: 18px 0 16px; }
+    .power-band { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .power { display: flex; align-items: baseline; gap: 9px; }
-    .power b { font-family: var(--display); font-size: 50px; letter-spacing: .01em; color: var(--gold); font-variant-numeric: tabular-nums; }
+    .power b { font-family: var(--display); font-size: 54px; letter-spacing: .01em; line-height: .95; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 26px rgba(255,214,107,.18); }
     .power span { color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
-    .rows { display: grid; gap: 8px; margin-top: 14px; }
+    .medals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: flex-end; color: var(--faint); font-size: 10px; }
+    .medal { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.035); color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+    .medal b { font-family: var(--display); font-size: 16px; letter-spacing: .02em; color: var(--gold); }
+    .medal.flame b { color: #ff9d7a; }
+    .medal.violet b { color: #c6a8ff; }
+    .medal.foil { border-color: rgba(255,214,107,.4); background: rgba(255,214,107,.07); }
+    .medal-sep { color: var(--faint); }
+    .rows { display: grid; gap: 7px; margin-top: 14px; }
     .row { display: flex; justify-content: space-between; gap: 16px; font-size: 13px; }
     .row span:first-child { color: var(--faint); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
     .row span:last-child { text-align: right; }
-    .charm { margin-top: 14px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
-    .charm .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
-    .charm .name { font-weight: 700; }
-    .charm .badge { color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
-    .charm .ability { color: #8fc7ff; font-size: 12px; margin-top: 3px; }
+    .boss-tile {
+      display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 10px 12px;
+      border-radius: 14px; border: 1px solid rgba(var(--cycle), .28);
+      background: linear-gradient(120deg, rgba(var(--cycle), .08), rgba(255,255,255,.02));
+    }
+    .boss-portrait {
+      width: 58px; height: 58px; flex: 0 0 auto; display: grid; place-items: center;
+      border-radius: 12px; border: 1px solid rgba(255,255,255,.12);
+      background: radial-gradient(circle at 50% 38%, rgba(255,255,255,.10), rgba(0,0,0,.18));
+      font-size: 30px;
+    }
+    .boss-portrait img { width: 50px; height: 50px; display: block; image-rendering: pixelated; filter: drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
+    .boss-copy { min-width: 0; }
+    .boss-kicker { color: rgb(var(--cycle)); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+    .boss-name { font-family: var(--display); font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+    .boss-tile.champion { border-color: rgba(255,214,107,.5); box-shadow: 0 0 24px rgba(255,214,107,.1); }
+    .boss-tile.champion .boss-kicker { color: var(--gold); }
+    .charm { margin-top: 14px; padding: 13px 15px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-left: 3px solid var(--faint); }
+    .charm .head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+    .charm .name { font-family: var(--display); font-size: 18px; line-height: 1.25; }
+    .charm .badge { flex: 0 0 auto; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; }
+    .charm .ability { color: #8fc7ff; font-size: 12px; margin-top: 4px; }
     .charm .ability.boon { color: var(--gold); }
-    .charm .meta { color: var(--muted); font-size: 12px; margin-top: 2px; }
-    .charm.r-rare { border-color: rgba(143,199,255,.45); background: rgba(143,199,255,.06); }
-    .charm.r-epic { border-color: rgba(198,168,255,.5); background: rgba(198,168,255,.07); }
-    .charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
+    .charm .meta { color: var(--muted); font-size: 12px; margin-top: 6px; }
+    .charm.r-rare { border-color: rgba(143,199,255,.45); border-left-color: #8fc7ff; background: linear-gradient(120deg, rgba(143,199,255,.09), rgba(143,199,255,.02)); }
+    .charm.r-epic { border-color: rgba(198,168,255,.5); border-left-color: #c6a8ff; background: linear-gradient(120deg, rgba(198,168,255,.1), rgba(198,168,255,.03)); }
+    .charm.r-mythic { border-color: rgba(255,214,107,.55); border-left-color: var(--gold); background: linear-gradient(120deg, rgba(255,214,107,.13), rgba(255,214,107,.04) 45%, rgba(198,168,255,.1)); box-shadow: 0 10px 30px rgba(255,214,107,.09), inset 0 0 0 1px rgba(255,214,107,.08); }
     .charm.r-rare .badge { color: #8fc7ff; }
     .charm.r-epic .badge { color: #c6a8ff; }
     .charm.r-mythic .badge { color: var(--gold); }
@@ -109,10 +173,10 @@
     .save-btn:disabled { opacity: .55; cursor: default; }
     .actions span { color: var(--faint); font-size: 12px; }
     .empty { text-align: center; padding: 30px 10px; }
-    .empty h1 { font-size: 26px; margin: 0 0 6px; }
+    .empty h1 { font-family: var(--display); font-size: 28px; margin: 0 0 6px; }
     .empty p { color: var(--muted); margin: 0; }
     .make { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
-    .make h2 { margin: 0 0 4px; font-size: 14px; }
+    .make h2 { margin: 0 0 4px; font-family: var(--display); font-size: 16px; letter-spacing: .01em; }
     .make p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     a { color: var(--gold); }
@@ -123,8 +187,14 @@
     }
     @media (max-width: 540px) {
       body { padding: 16px; }
-      .title h1 { font-size: 24px; }
-      .sigil { width: 64px; height: 64px; font-size: 30px; }
+      .card { padding: 20px 16px; }
+      .title h1 { font-size: 25px; }
+      .top { padding-right: 22px; gap: 12px; }
+      .sigil { width: 68px; height: 68px; font-size: 30px; border-radius: 18px; }
+      .power b { font-size: 48px; }
+      .medals { justify-content: flex-start; }
+      .medal-sep { display: none; }
+      .ribbon { top: 16px; right: -50px; font-size: 10px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -138,7 +208,9 @@
     <div><b>Vibe Pets</b><span>a field card</span></div>
   </div>
 
-  <section class="card" id="card" hidden>
+  <section class="card cycle-1" id="card" hidden>
+    <div class="foil" aria-hidden="true"></div>
+    <div class="ribbon" id="ribbon" hidden><span id="ribbon-text"></span></div>
     <div class="top">
       <div class="sigil" id="sigil">🦊</div>
       <div class="title">
@@ -147,14 +219,22 @@
       </div>
     </div>
     <div class="rule"></div>
-    <div class="power"><b id="power">0</b><span>Power</span></div>
+    <div class="power-band">
+      <div class="power"><b id="power">0</b><span>Power</span></div>
+      <div class="medals" id="record" hidden></div>
+    </div>
     <div class="rows">
       <div class="row" id="evolve-row" hidden><span>Evolve</span><span id="evolve">0</span></div>
       <div class="row" id="keepsake-row" hidden><span>Keepsakes</span><span id="keepsake">+0 power</span></div>
-      <div class="row"><span>Boss</span><span id="boss">0</span></div>
-      <div class="row" id="record-row" hidden><span>Record</span><span id="record"></span></div>
       <div class="row"><span>Owner</span><span id="keeper">You</span></div>
       <div class="row"><span>Project</span><span id="project">—</span></div>
+    </div>
+    <div class="boss-tile" id="boss">
+      <div class="boss-portrait" id="boss-portrait"></div>
+      <div class="boss-copy">
+        <div class="boss-kicker" id="boss-kicker">Boss 1</div>
+        <div class="boss-name" id="boss-name">A boss</div>
+      </div>
     </div>
     <div class="charm" id="charm"></div>
     <div class="footer"><span id="petline">Vibe Pets</span><span>the link carries the card; the plugin never calls the network</span></div>
@@ -250,8 +330,15 @@
     const name = typeof card.nm === 'string' && card.nm !== '' ? card.nm : pet.label;
     const title = name === pet.label ? name : `${name} the ${pet.label}`;
     const symbol = card.ch && card.ch.s ? `${SYMBOLS[card.ch.s] || 'sword'} symbol` : 'no charm';
+    const rarity = card.ch && typeof card.ch.r === 'string' ? card.ch.r : '';
+    const ribbonLabel = { rare: 'Rare charm', epic: 'Epic charm', mythic: 'Mythic charm' }[rarity];
     $('card').hidden = false;
     $('card-actions').hidden = false;
+    if (rarity) $('card').classList.add(`r-${rarity}`);
+    if (ribbonLabel) {
+      $('ribbon').hidden = false;
+      $('ribbon-text').textContent = ribbonLabel;
+    }
     document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
     $('sigil').className = `sigil ${stage}`;
     $('sigil').textContent = '';
@@ -263,6 +350,7 @@
     }, { once: true });
     $('sigil').append(sprite);
     $('title').textContent = `${title} · Lv.${card.lvl}`;
+    $('stage').className = `stage-badge ${stage}`;
     $('stage').textContent = `${stage}${aura}${stars}`;
     $('subtext').textContent = `${pet.label} · ${symbol}`;
     $('power').textContent = String(card.pwr ?? 0);
@@ -279,38 +367,60 @@
       const best = Number.isFinite(card.rec.b) ? Math.max(0, Math.floor(card.rec.b)) : 0;
       const champs = Number.isFinite(card.rec.c) ? Math.max(0, Math.floor(card.rec.c)) : 0;
       const mythics = Number.isFinite(card.rec.m) ? Math.max(0, Math.floor(card.rec.m)) : 0;
-      const parts = [];
-      if (wins > 0) parts.push(`${wins} win${wins === 1 ? '' : 's'}`);
-      if (best >= 2) parts.push(`best streak ${best}`);
-      if (champs > 0) parts.push(`${champs} champion${champs === 1 ? '' : 's'}`);
-      if (mythics > 0) parts.push(`${mythics} mythic${mythics === 1 ? '' : 's'}`);
-      if (parts.length > 0) {
-        $('record-row').hidden = false;
-        $('record').textContent = parts.join(' · ');
+      const chips = [];
+      if (wins > 0) chips.push({ value: wins, label: wins === 1 ? 'win' : 'wins', tone: 'gold' });
+      if (best >= 2) chips.push({ value: best, label: 'best streak', tone: 'flame' });
+      if (champs > 0) chips.push({ value: champs, label: champs === 1 ? 'champion' : 'champions', tone: 'violet' });
+      if (mythics > 0) chips.push({ value: mythics, label: mythics === 1 ? 'mythic' : 'mythics', tone: 'foil' });
+      const record = $('record');
+      if (chips.length > 0) {
+        record.hidden = false;
+        record.textContent = '';
+        for (const chip of chips) {
+          if (record.childNodes.length > 0) {
+            const separator = document.createElement('span');
+            separator.className = 'medal-sep';
+            separator.setAttribute('aria-hidden', 'true');
+            separator.textContent = ' · ';
+            record.append(separator);
+          }
+          const medal = document.createElement('span');
+          medal.className = `medal ${chip.tone}`;
+          const value = document.createElement('b');
+          value.textContent = String(chip.value);
+          const label = document.createElement('span');
+          label.textContent = chip.label;
+          medal.append(value, document.createTextNode(' '), label);
+          record.append(medal);
+        }
       }
     }
     const bossDepth = card.boss ?? 1;
     const bossCycle = Math.floor((bossDepth - 1) / 20) + 1;
     const champion = bossDepth % 20 === 0;
-    const bossLine = `${card.bn || 'Boss'} · boss ${bossDepth}${champion ? ' · champion' : card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
-    $('boss').textContent = '';
-    const bossSprite = document.createElement('img');
+    const bossTile = $('boss');
     const bossNumber = String(((Math.max(1, Math.floor(bossDepth)) - 1) % 20) + 1).padStart(2, '0');
+    $('card').classList.add(`cycle-${((bossCycle - 1) % 5) + 1}`);
+    bossTile.classList.toggle('champion', champion);
+    $('boss-kicker').textContent = `${bossCycle > 1 ? `Cycle ${bossCycle} · ` : ''}Boss ${bossDepth}${champion ? ' · Champion' : card.be ? ' · Elite' : ''}`;
+    $('boss-name').textContent = card.bn || 'A boss';
+    $('boss-portrait').textContent = '';
+    const bossSprite = document.createElement('img');
     bossSprite.src = `pets/boss-${bossNumber}.png`;
     bossSprite.alt = '';
     bossSprite.addEventListener('error', () => {
-      bossSprite.remove();
-      $('boss').prepend(`${card.bg || '•'} `);
+      $('boss-portrait').textContent = card.bg || '•';
     }, { once: true });
-    $('boss').append(bossSprite, document.createTextNode(bossLine));
-    if (champion) $('boss').style.color = 'var(--gold)';
+    $('boss-portrait').append(bossSprite);
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
     $('petline').textContent = `${name} · ${stage}${stars}`;
 
+    const charmBox = $('charm');
+    charmBox.textContent = '';
+
     if (card.ch && typeof card.ch.n === 'string' && card.ch.n !== '') {
-      const charm = document.createElement('div');
-      charm.className = `charm r-${card.ch.r || 'common'}`;
+      charmBox.classList.add(`r-${card.ch.r || 'common'}`);
       const head = document.createElement('div');
       head.className = 'head';
       const name = document.createElement('div');
@@ -323,32 +433,31 @@
       const detail = document.createElement('div');
       detail.className = 'meta';
       detail.textContent = `${SYMBOLS[card.ch.s] || 'sword'} symbol · ${card.ch.e || 'a small edge'}${card.ch.d ? ` · rarity ${card.ch.d} of drops` : ''}`;
-      charm.append(head);
+      charmBox.append(head);
       const ability = ABILITIES[card.ch.a];
       if (ability) {
         const line = document.createElement('div');
         line.className = 'ability';
         line.textContent = `${ability[0]}: ${ability[1]}`;
-        charm.append(line);
+        charmBox.append(line);
       }
       const secondAbility = ABILITIES[card.ch.a2];
       if (secondAbility) {
         const line = document.createElement('div');
         line.className = 'ability';
         line.textContent = `${secondAbility[0]}: ${secondAbility[1]}`;
-        charm.append(line);
+        charmBox.append(line);
       }
       const boon = BOONS[card.ch.bo];
       if (boon) {
         const line = document.createElement('div');
         line.className = 'ability boon';
         line.textContent = `${boon[0]}: ${boon[1]}`;
-        charm.append(line);
+        charmBox.append(line);
       }
-      charm.append(detail);
-      $('charm').append(charm);
+      charmBox.append(detail);
     } else {
-      $('charm').textContent = 'No charm equipped.';
+      charmBox.textContent = 'No charm equipped.';
     }
 
     const save = $('save-card');
