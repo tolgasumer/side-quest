@@ -59,12 +59,12 @@ All notable changes to Vibe Pets are listed here. The format follows
 - Mechanics and feel polish: a rematch now gives +2 spins and the escape
   banner shows the boss's HP left; charm compares judge stats only
   (`BETTER STATS` / `MIXED STATS` / `WEAKER STATS` / `SAME STATS`) with rule
-  changes listed beside them; work done while a charm waits is held one turn at
-  a time (up to 8, oldest first, pausing when a new charm drops) instead of
-  merging into one turn; and later cycles repeat a five-cycle theme
-  (`Frosted`, `Moonlit`, `Ember`, `Emerald`) with themed boss titles and a
-  second intro per boss. Existing single `queuedTurn` saves still load as one
-  held turn.
+  changes listed beside them and highlighted; work done while a charm waits is
+  held one turn at a time (up to 8, oldest first, marked `(full)` at the cap,
+  pausing when a new charm drops) instead of merging into one turn; and later
+  cycles repeat a five-cycle theme (`Frosted`, `Moonlit`, `Ember`, `Emerald`)
+  with themed boss titles and a second intro per boss. Existing single
+  `queuedTurn` saves still load as one held turn.
 - Plain-language pass on terms and rules: Fuse turns a charm into **fused
   power** (no separate keepsake stat), charms from later cycles show `cycle N`
   instead of `tier N`, charm rules and docs say `power` for hit multipliers

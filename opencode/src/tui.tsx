@@ -4,9 +4,9 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { fightLineTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
-import { chanceText, charmChangeOf, charmVerdictOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
+import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
@@ -107,17 +107,20 @@ function momentFg(moment: Moment): string {
 }
 
 function verdictFg(drop: CharmView, equipped: CharmView | null): string {
-  const verdict = charmVerdictOf(drop, equipped)
+  const change = charmChangeOf(drop, equipped)
 
-  if (verdict === 'upgrade') return '#8ee6a8'
-  if (verdict === 'first') return '#ffd66b'
-  if (verdict === 'sidegrade') return '#8fc7ff'
+  if (change.verdict === 'first') return '#ffd66b'
+  if (change.abilityChange !== null || change.boonChange !== null) return '#8fc7ff'
+  if (change.verdict === 'upgrade') return '#8ee6a8'
+  if (change.verdict === 'sidegrade') return '#8fc7ff'
 
   return '#a89bb8'
 }
 
 function queuedHelpTextOf(count: number): string {
-  return `${count} work turn${count === 1 ? '' : 's'} waiting · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
+  const full = count >= MAX_QUEUED_TURNS ? ' (full)' : ''
+
+  return `${count} work turn${count === 1 ? '' : 's'} waiting${full} · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
 }
 
 function bossLineOf(state: PetState): string {

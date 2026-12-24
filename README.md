@@ -232,8 +232,9 @@ or **Discard** it. Fusing clears the waiting charm and keeps your equipped charm
 
 A waiting charm pauses the next fight. Each work turn done while it waits is
 saved as its own held work turn (`1 work turn waiting`, or `N work turns
-waiting`). When you equip, fuse or discard the charm, held turns play oldest
-first; if one drops a new charm, the rest wait for that choice.
+waiting`; at 8 it reads `(full)`). When you equip, fuse or discard the charm,
+held turns play oldest first; if one drops a new charm, the rest wait for that
+choice.
 
 | Rarity | Fused power |
 |---|---:|

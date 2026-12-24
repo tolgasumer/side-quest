@@ -271,7 +271,7 @@ export function queueWorkTurn(save: PetSave, actions: readonly Action[], seed: s
   const next = cloneSave(save)
 
   next.queuedTurns.push({
-    actions: actions.map(action => ({ ...action })),
+    actions: actions.slice(-32).map(action => ({ ...action })),
     seed: seed.trim() === '' ? `queued:${now}` : seed.slice(0, 120),
     at: now,
   })

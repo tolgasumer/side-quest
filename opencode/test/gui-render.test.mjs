@@ -125,6 +125,9 @@ for (const label of ['Equip', 'Fuse +2', 'Discard']) {
   assert.ok([...panelHost.querySelectorAll('button')].some(button => button.textContent === label), label)
 }
 assert.match(panelHost.querySelector('.vp-drop-in').textContent, /Shiny Bell/)
+await refresh({ queuedTurns: 8 })
+assert.match(panelHost.textContent, /8 work turns waiting \(full\)/)
+assert.match(slotHost.textContent, /8 work turns waiting \(full\)/)
 
 // The composer pill opens the same actions in a small popover.
 const menuHost = doc.createElement('div')
@@ -132,7 +135,7 @@ doc.body.append(menuHost)
 const disposeMenu = render(() => contributions.pill[0].menu({ close: () => calls.push('close') }), menuHost)
 assert.match(menuHost.textContent, /NEW EPIC CHARM · Shiny Bell/)
 assert.match(menuHost.textContent, /Steady · escapes at 5 spins/)
-assert.match(menuHost.textContent, /1 work turn waiting/)
+assert.match(menuHost.textContent, /8 work turns waiting \(full\)/)
 const menuFuse = [...menuHost.querySelectorAll('button')].find(button => button.textContent === 'Fuse +2')
 menuFuse.click()
 assert.ok(calls.includes('fuse'))

@@ -5,7 +5,7 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
+import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
 import { fightLineTextOf, streakTextOf } from './fight'
 import { petMoodOf } from './mood'
 import {
@@ -83,7 +83,8 @@ function growthLineOf(save: PetSave): string {
 }
 
 function queuedTurnTextOf(count: number): string {
-  const turns = `${count} work turn${count === 1 ? '' : 's'} waiting`
+  const full = count >= MAX_QUEUED_TURNS ? ' (full)' : ''
+  const turns = `${count} work turn${count === 1 ? '' : 's'} waiting${full}`
   const play = count === 1 ? 'it' : 'them'
 
   return `${turns} · equip, fuse or discard the charm to play ${play}`
@@ -297,14 +298,16 @@ function dropBox(
   const tone = RARITY_COLORS[drop.rarity]
   const change = charmChangeOf(drop, equipped)
   const cycleText = drop.tier > 1 ? ` · CYCLE ${drop.tier}` : ''
-  const changeLine = [change.deltaText, change.abilityChange, change.boonChange]
+  const statLine = `${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`
+  const ruleLine = [change.abilityChange, change.boonChange]
     .filter((part): part is string => part !== null && part !== '')
     .join(' · ')
 
   return (
     <Box flexDirection="column" marginTop={1}>
       <Text bold color={tone}>{`NEW ${rarityLabel(drop.rarity).toUpperCase()} CHARM${cycleText} · ${drop.name}`}</Text>
-      <Text bold color={VERDICT_COLORS[change.verdict]}>{`${change.label}${changeLine === '' ? '' : ` · ${changeLine}`}`}</Text>
+      <Text bold color={VERDICT_COLORS[change.verdict]}>{statLine}</Text>
+      {ruleLine === '' ? null : <Text color="suggestion">{ruleLine}</Text>}
       <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>

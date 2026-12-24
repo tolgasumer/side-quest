@@ -5,7 +5,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -82,7 +82,9 @@ function Meter(props: { value: number; color: string; width?: number }) {
 }
 
 function queuedCountTextOf(count: number): string {
-  return `${count} work turn${count === 1 ? '' : 's'} waiting`
+  const full = count >= MAX_QUEUED_TURNS ? ' (full)' : ''
+
+  return `${count} work turn${count === 1 ? '' : 's'} waiting${full}`
 }
 
 function queuedHelpTextOf(count: number): string {

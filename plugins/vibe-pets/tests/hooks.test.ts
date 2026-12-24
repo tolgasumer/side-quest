@@ -351,6 +351,27 @@ test('work done while a charm waits is saved and played after equip', async ($, 
   expect(settled.boss.hits).toBe(0)
 })
 
+test('a full held-turn queue says so in the pane', async ($, on) => {
+  const save = defaultSave(AT)
+  save.pendingCharm = charmOf('full-queue:charm')
+  const held = (index: number) => ({
+    actions: [{ kind: 'edit' as const, tool: 'Edit', lines: 0, at: AT + index, seed: `held-${index}` }],
+    seed: `held-${index}`,
+    at: AT + index,
+  })
+  save.queuedTurns = [1, 2, 3, 4, 5, 6, 7, 8].map(held)
+  const world = newWorld(save)
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await pane.find({ type: 'Text', text: /8 work turns waiting \(full\)/ })).toBeDefined()
+
+  await pane.unmount()
+})
+
 test('the duel command prints a code and resolves a duel link', async ($, on) => {
   const world = newWorld()
 
