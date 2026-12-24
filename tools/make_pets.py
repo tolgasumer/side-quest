@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the pixel pet sprites and write the generated sprite module.
+"""Build the pixel pet and boss sprites and write the generated sprite module.
 
 The PNG files go to docs/pets/ for the card and duel pages. The SVG data URLs
 go to plugins/vibe-pets/hooks/pets/sprites.ts for the OpenCode Desktop GUI.
@@ -400,6 +400,348 @@ def render(species: str, stage: str) -> Canvas:
     return draw_owl(stage)
 
 
+# ------------------------------------------------------------------ bosses
+
+BOSS_NAMES = (
+    'The Dust Bunny', 'The Sock Goblin', 'The Vacuum Beast', 'The Red Dot',
+    'The Paper Bag', 'The Thunder Cat', 'The Squeaky Toy', 'The Shiny Coin',
+    'The Bath Monster', 'The Nail Clipper', 'The Empty Bowl', 'The Cardboard Box',
+    'The Hairball', 'The Doorbell', 'The Cucumber', 'The Laser Pointer',
+    'The Rain Cloud', 'The Suitcase', 'The Feather Duster', 'The Last Treat',
+)
+
+
+def boss_dust_bunny() -> Canvas:
+    c = Canvas()
+    fur, light, pink = '#d9d2e8', '#f7eef8', '#ff9db5'
+    c.orn_ellipse(5.1, 4.2, 1.2, 3.1, fur)
+    c.orn_ellipse(9.9, 4.2, 1.2, 3.1, fur)
+    c.ellipse(5.1, 4.2, 0.45, 2.0, pink)
+    c.ellipse(9.9, 4.2, 0.45, 2.0, pink)
+    c.orn_ellipse(7.5, 9.6, 4.5, 4.1, fur)
+    c.ellipse(7.5, 10.6, 2.8, 2.3, light)
+    eyes(c, 8.8, 2.0, 0.9)
+    c.rect(7, 10, 8, 10, pink)
+    c.px(7, 11, OUT)
+    c.px(8, 11, OUT)
+    c.orn_ellipse(5.6, 13.7, 1.2, 0.7, light)
+    c.orn_ellipse(9.4, 13.7, 1.2, 0.7, light)
+    c.drop_outline()
+    return c
+
+
+def boss_sock_goblin() -> Canvas:
+    c = Canvas()
+    blue, stripe, light = '#7fb6d9', '#f4eef8', '#c8e7f7'
+    c.orn_ellipse(7.5, 6.5, 3.8, 4.8, blue)
+    c.rect(4, 2, 11, 4, stripe)
+    c.rect(5, 3, 10, 3, '#ff9db5')
+    c.orn_ellipse(9.8, 10.8, 2.8, 2.2, blue)
+    c.ellipse(7.5, 8.3, 2.5, 1.9, light)
+    eyes(c, 8.1, 1.9, 0.85)
+    c.px(7, 9, '#ff9db5')
+    c.px(8, 9, '#ff9db5')
+    c.px(6, 11, OUT)
+    c.px(9, 11, OUT)
+    c.px(7, 11, stripe)
+    c.px(8, 11, stripe)
+    c.drop_outline()
+    return c
+
+
+def boss_vacuum_beast() -> Canvas:
+    c = Canvas()
+    body, dark, light, glow = '#8f7ad9', '#5d4aa3', '#c6a8ff', '#ffd66b'
+    c.orn_ellipse(7.5, 9.5, 4.2, 4.6, body)
+    c.ellipse(7.5, 10.3, 2.6, 2.8, dark)
+    c.ellipse(7.5, 10.3, 1.5, 1.6, glow)
+    eyes(c, 7.5, 1.8, 0.8)
+    c.ellipse(12.2, 7.2, 1.4, 1.4, OUT)
+    c.ellipse(12.2, 7.2, 0.7, 0.7, light)
+    c.line(3, 4, 5, 2, dark)
+    c.orn_ellipse(4.5, 13.7, 1.2, 0.7, dark)
+    c.orn_ellipse(10.5, 13.7, 1.2, 0.7, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_red_dot() -> Canvas:
+    c = Canvas()
+    red, light, dark = '#ff5d6c', '#ffb3ba', '#b33245'
+    c.ellipse(7.5, 8, 5.2, 5.2, OUT)
+    c.ellipse(7.5, 8, 4.5, 4.5, red)
+    c.ellipse(5.8, 6.2, 1.2, 0.9, light)
+    c.ellipse(6.2, 8.4, 1.1, 1.2, OUT)
+    c.ellipse(9.2, 8.4, 1.1, 1.2, OUT)
+    c.px(6.1, 8.1, WHITE)
+    c.px(9.1, 8.1, WHITE)
+    c.line(6, 11, 9, 11, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_paper_bag() -> Canvas:
+    c = Canvas()
+    paper, fold, dark = '#d9b382', '#f0d2a1', '#9a7047'
+    c.orn_ellipse(7.5, 9, 4.6, 4.9, paper)
+    c.rect(3, 2, 12, 4, paper)
+    for x in (4, 6, 8, 10):
+        c.px(x, 1, paper)
+        c.px(x + 1, 2, fold)
+    c.ellipse(7.5, 9.7, 2.7, 2.3, fold)
+    eyes(c, 8.7, 1.9, 0.85)
+    c.px(7, 10, dark)
+    c.px(8, 10, dark)
+    c.line(6, 12, 9, 12, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_thunder_cat() -> Canvas:
+    c = Canvas()
+    fur, gold, dark = '#f7c948', '#fff0a8', '#b78221'
+    c.orn_ellipse(7.5, 9.1, 4.4, 4.2, fur)
+    for side in (-1, 1):
+        c.tri((7.5 + side * 4.0, 6.0), (7.5 + side * 1.6, 3.8), (7.5 + side * 3.0, 1.5), OUT)
+        c.tri((7.5 + side * 3.4, 5.5), (7.5 + side * 1.9, 4.0), (7.5 + side * 2.7, 2.4), gold)
+    c.ellipse(7.5, 10.0, 2.5, 2.0, '#fff0c8')
+    eyes(c, 8.6, 2.0, 0.9)
+    c.px(7, 10, '#ff9db5')
+    c.px(8, 10, '#ff9db5')
+    c.line(6, 11, 5, 12, OUT)
+    c.line(9, 11, 10, 12, OUT)
+    c.line(11, 5, 13, 3, dark)
+    c.line(13, 3, 13, 1, gold)
+    c.drop_outline()
+    return c
+
+
+def boss_squeaky_toy() -> Canvas:
+    c = Canvas()
+    body, belly, pink = '#ff9db5', '#ffe6ec', '#7fb6d9'
+    c.orn_ellipse(7.5, 9.2, 4.4, 4.2, body)
+    c.orn_ellipse(4.0, 5.2, 1.5, 1.8, pink)
+    c.orn_ellipse(11.0, 5.2, 1.5, 1.8, pink)
+    c.ellipse(7.5, 10.2, 2.9, 2.4, belly)
+    eyes(c, 8.7, 2.0, 0.9)
+    c.rect(7, 10, 8, 10, '#7a4254')
+    c.ellipse(7.5, 12.2, 1.1, 0.6, '#7fb6d9')
+    c.px(7, 12, '#2a182f')
+    c.px(8, 12, '#2a182f')
+    c.drop_outline()
+    return c
+
+
+def boss_shiny_coin() -> Canvas:
+    c = Canvas()
+    gold, bright, dark = '#ffd66b', '#fff0b8', '#b68a2b'
+    c.ellipse(7.5, 8, 5.2, 5.2, OUT)
+    c.ellipse(7.5, 8, 4.5, 4.5, gold)
+    c.ellipse(7.5, 8, 3.4, 3.4, bright)
+    c.ellipse(7.5, 8, 2.6, 2.6, gold)
+    eyes(c, 7.6, 1.6, 0.8)
+    c.line(7, 10, 8, 10, dark)
+    c.px(1, 3, bright)
+    c.px(2, 2, gold)
+    c.px(14, 11, bright)
+    c.px(13, 12, gold)
+    c.drop_outline()
+    return c
+
+
+def boss_bath_monster() -> Canvas:
+    c = Canvas()
+    tub, foam, bubble = '#8ee6d0', '#f4eef8', '#8fc7ff'
+    c.orn_ellipse(7.5, 10.4, 5.0, 3.4, tub)
+    c.ellipse(7.5, 10.2, 3.7, 2.3, '#c9fff4')
+    for x, y in ((4, 5), (7, 3), (10, 4), (12, 6), (5, 7)):
+        c.orn_ellipse(x, y, 1.4, 1.2, foam)
+    eyes(c, 9.2, 1.9, 0.85)
+    c.px(7, 11, OUT)
+    c.px(8, 11, OUT)
+    c.orn_ellipse(7.5, 13.6, 4.2, 0.8, bubble)
+    c.drop_outline()
+    return c
+
+
+def boss_nail_clipper() -> Canvas:
+    c = Canvas()
+    steel, light, dark = '#b9c6d9', '#eef3ff', '#6d7891'
+    c.orn_ellipse(7.5, 10.5, 4.6, 3.0, steel)
+    c.tri((3.5, 8.0), (7.5, 2.0), (8.5, 8.4), OUT)
+    c.tri((4.6, 7.6), (7.4, 3.3), (7.9, 7.9), light)
+    c.tri((12.0, 8.0), (8.0, 2.0), (7.0, 8.4), OUT)
+    c.tri((10.9, 7.6), (8.1, 3.3), (7.6, 7.9), dark)
+    eyes(c, 10.0, 2.1, 0.8)
+    c.line(6, 12, 9, 12, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_empty_bowl() -> Canvas:
+    c = Canvas()
+    bowl, rim, dark = '#8fc7ff', '#f4eef8', '#4f7fbf'
+    c.ellipse(7.5, 7.2, 4.4, 2.5, OUT)
+    c.ellipse(7.5, 7.2, 3.6, 1.7, '#f4eef8')
+    c.ellipse(7.5, 10.4, 4.6, 3.3, bowl)
+    c.ellipse(7.5, 10.4, 3.2, 2.0, dark)
+    eyes(c, 9.7, 1.7, 0.75)
+    c.px(7, 11, OUT)
+    c.px(8, 11, OUT)
+    c.px(5, 13, '#ffd66b')
+    c.px(10, 13, '#ffd66b')
+    c.drop_outline()
+    return c
+
+
+def boss_cardboard_box() -> Canvas:
+    c = Canvas()
+    box, tape, dark = '#c9945f', '#e8c896', '#8a5f36'
+    c.rect(2, 4, 13, 13, OUT)
+    c.rect(3, 5, 12, 12, box)
+    c.rect(3, 5, 12, 6, tape)
+    c.rect(7, 5, 8, 12, '#d9ac78')
+    c.line(3, 5, 6, 8, dark)
+    c.line(12, 5, 9, 8, dark)
+    eyes(c, 9.6, 1.9, 0.85)
+    c.line(6, 11, 9, 11, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_hairball() -> Canvas:
+    c = Canvas()
+    fur, dark, light = '#9b8aa8', '#5f516d', '#d9cfe3'
+    c.ellipse(7.5, 8.6, 4.9, 4.6, OUT)
+    c.ellipse(7.5, 8.6, 4.2, 4.0, fur)
+    for x0, y0, x1, y1 in ((4, 5, 2, 2), (8, 4, 10, 1), (11, 7, 14, 5), (4, 11, 1, 12), (10, 12, 13, 14), (8, 11, 7, 14)):
+        c.line(x0, y0, x1, y1, dark)
+    c.line(5, 7, 7, 10, light)
+    eyes(c, 8.8, 1.8, 0.8)
+    c.px(7, 11, dark)
+    c.px(8, 11, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_doorbell() -> Canvas:
+    c = Canvas()
+    plate, gold, dark = '#d9c9a8', '#ffd66b', '#8a7551'
+    c.orn_ellipse(7.5, 7.8, 4.1, 5.6, plate)
+    c.ellipse(7.5, 7.8, 2.7, 2.7, OUT)
+    c.ellipse(7.5, 7.8, 2.1, 2.1, gold)
+    c.ellipse(7.5, 7.8, 1.0, 1.0, '#fff0b8')
+    c.px(7, 12, dark)
+    c.px(8, 12, dark)
+    c.line(13, 3, 14, 1, gold)
+    c.line(14, 3, 15, 2, gold)
+    c.drop_outline()
+    return c
+
+
+def boss_cucumber() -> Canvas:
+    c = Canvas()
+    green, light, dark = '#4fa56b', '#9be0a8', '#2f7245'
+    c.orn_ellipse(7.4, 7.7, 2.5, 5.2, green)
+    for y in (4, 7, 10, 12):
+        c.px(2, y, dark)
+        c.px(13, y - 1, dark)
+    c.ellipse(6.8, 6.2, 0.8, 1.4, light)
+    eyes(c, 7.5, 1.3, 0.75)
+    c.px(7, 10, dark)
+    c.px(8, 10, dark)
+    c.line(5, 12, 8, 13, dark)
+    c.drop_outline()
+    return c
+
+
+def boss_laser_pointer() -> Canvas:
+    c = Canvas()
+    body, dark, red, light = '#6f7d9c', '#3d4660', '#ff5d6c', '#ffb3ba'
+    c.rect(2, 8, 10, 11, OUT)
+    c.rect(3, 9, 10, 10, body)
+    c.rect(10, 8, 12, 11, dark)
+    c.rect(12, 9, 13, 10, light)
+    c.line(13, 9, 15, 3, red)
+    c.px(15, 2, light)
+    c.px(14, 4, red)
+    eyes(c, 9.4, 1.7, 0.7)
+    c.drop_outline()
+    return c
+
+
+def boss_rain_cloud() -> Canvas:
+    c = Canvas()
+    cloud, light, drop = '#8fa8d9', '#d9e6ff', '#8fc7ff'
+    for x, y, rx, ry in ((4, 6, 2.4, 2.2), (7.5, 4.8, 2.9, 2.7), (11, 6, 2.2, 2.1), (7.5, 7.2, 4.6, 2.4)):
+        c.orn_ellipse(x, y, rx, ry, cloud)
+    c.ellipse(6.5, 5.8, 1.6, 1.0, light)
+    eyes(c, 7.0, 2.0, 0.8)
+    c.px(7, 8, OUT)
+    c.px(8, 8, OUT)
+    for x, y in ((4, 11), (7, 12), (10, 11), (6, 14), (10, 14)):
+        c.px(x, y, drop)
+    c.drop_outline()
+    return c
+
+
+def boss_suitcase() -> Canvas:
+    c = Canvas()
+    case, strap, gold = '#b97945', '#8a4f2a', '#ffd66b'
+    c.rect(2, 5, 13, 13, OUT)
+    c.rect(3, 6, 12, 12, case)
+    c.rect(3, 6, 12, 7, strap)
+    c.rect(5, 2, 10, 4, OUT)
+    c.rect(6, 3, 9, 3, case)
+    c.rect(4, 8, 5, 12, strap)
+    c.rect(10, 8, 11, 12, strap)
+    c.rect(7, 9, 8, 10, gold)
+    eyes(c, 10.6, 1.8, 0.75)
+    c.drop_outline()
+    return c
+
+
+def boss_feather_duster() -> Canvas:
+    c = Canvas()
+    teal, light, gold = '#5bc7c9', '#b8f4f4', '#ffd66b'
+    c.rect(7, 9, 8, 15, OUT)
+    c.rect(7, 10, 8, 14, gold)
+    for x0, y0, x1, y1 in ((7, 8, 3, 2), (8, 8, 12, 2), (7, 7, 7, 1), (8, 8, 14, 6), (7, 8, 1, 6)):
+        c.line(x0, y0, x1, y1, teal)
+    c.ellipse(7.5, 6.0, 3.2, 3.2, OUT)
+    c.ellipse(7.5, 6.0, 2.4, 2.4, light)
+    eyes(c, 6.2, 1.4, 0.7)
+    c.px(7, 8, OUT)
+    c.drop_outline()
+    return c
+
+
+def boss_last_treat() -> Canvas:
+    c = Canvas()
+    meat, bone, gold = '#b8673f', '#f4eef8', '#ffd66b'
+    c.orn_ellipse(7.5, 8.4, 4.3, 3.8, meat)
+    c.ellipse(6.3, 7.0, 1.3, 1.0, '#e39a6b')
+    c.orn_ellipse(3.0, 5.8, 1.7, 1.4, bone)
+    c.orn_ellipse(12.0, 11.0, 1.7, 1.4, bone)
+    c.ellipse(7.5, 9.0, 2.6, 2.0, '#d88d64')
+    eyes(c, 8.5, 1.8, 0.8)
+    c.px(7, 10, OUT)
+    c.px(8, 10, OUT)
+    c.px(7, 13, gold)
+    c.px(8, 13, gold)
+    c.drop_outline()
+    return c
+
+
+BOSS_DRAWERS = (
+    boss_dust_bunny, boss_sock_goblin, boss_vacuum_beast, boss_red_dot,
+    boss_paper_bag, boss_thunder_cat, boss_squeaky_toy, boss_shiny_coin,
+    boss_bath_monster, boss_nail_clipper, boss_empty_bowl, boss_cardboard_box,
+    boss_hairball, boss_doorbell, boss_cucumber, boss_laser_pointer,
+    boss_rain_cloud, boss_suitcase, boss_feather_duster, boss_last_treat,
+)
+
+
 def svg_of(canvas: Canvas, scale: int = 1) -> str:
     rects = []
     n = SIZE * scale
@@ -467,6 +809,15 @@ def build() -> None:
             data = 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode('utf-8')).decode('ascii')
             entries.append((species, stage, data))
 
+    boss_entries = []
+
+    for index, drawer in enumerate(BOSS_DRAWERS, 1):
+        canvas = drawer()
+        png_image(canvas, 12).save(DOCS_PETS / f'boss-{index:02d}.png')
+        svg = svg_of(canvas, 1)
+        data = 'data:image/svg+xml;base64,' + base64.b64encode(svg.encode('utf-8')).decode('ascii')
+        boss_entries.append(data)
+
     lines = [
         '// Generated by tools/make_pets.py. Do not edit by hand.',
         '// Pixel pets for the Desktop GUI and card pages; terminals keep emoji.',
@@ -506,10 +857,36 @@ def build() -> None:
         '  return `pets/${species}-${stage}.png`',
         '}',
         '',
+        'const BOSS_SPRITES: readonly string[] = [',
+    ]
+
+    for data in boss_entries:
+        lines.append(f"  '{data}',")
+
+    lines += [
+        ']',
+        '',
+        '/** Pixel art for the 20-boss cycle, indexed by depth. */',
+        'export function bossSpriteDataUrl(depth: number): string {',
+        '  const index = bossSpriteIndex(depth) - 1',
+        '',
+        "  return BOSS_SPRITES[index] ?? BOSS_SPRITES[0] ?? ''",
+        '}',
+        '',
+        'export function bossSpriteFileOf(depth: number): string {',
+        "  return `pets/boss-${String(bossSpriteIndex(depth)).padStart(2, '0')}.png`",
+        '}',
+        '',
+        'function bossSpriteIndex(depth: number): number {',
+        '  const safe = Number.isFinite(depth) ? Math.max(1, Math.floor(depth)) : 1',
+        '',
+        '  return ((safe - 1) % 20) + 1',
+        '}',
+        '',
     ]
 
     SPRITES_TS.write_text('\n'.join(lines), encoding='utf-8')
-    print(f'wrote {SPRITES_TS.relative_to(ROOT)} and {len(entries)} sprites to {DOCS_PETS.relative_to(ROOT)}')
+    print(f'wrote {SPRITES_TS.relative_to(ROOT)} and {len(entries)} pet + {len(boss_entries)} boss sprites to {DOCS_PETS.relative_to(ROOT)}')
 
 
 if __name__ == '__main__':

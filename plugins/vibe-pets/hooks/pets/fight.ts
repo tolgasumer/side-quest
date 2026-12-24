@@ -1,6 +1,6 @@
 import type { PetStage } from './pet'
 import { isTriple, reelFrame } from './reels'
-import type { CharmStyle } from './types'
+import type { CharmStyle, FightMedal, PetRecord } from './types'
 
 /** The parts of a fight summary that the terminal surfaces, TUI and GUI all read. */
 export type FightRoundLike = {
@@ -23,12 +23,26 @@ export type FightLike = {
   escaped: boolean
   rolls: number
   rounds: readonly FightRoundLike[]
+  medals: readonly FightMedal[]
+  warmUp: boolean
 }
 
 /** A short extra cue a fight earned on top of its win or escape banner. */
 export type FightHighlight = {
-  kind: 'form' | 'triple'
+  kind: 'form' | 'triple' | 'warm-up' | 'medal'
   text: string
+}
+
+const MEDAL_TEXT: Record<FightMedal, string> = {
+  clutch: 'CLUTCH',
+  flawless: 'FLAWLESS',
+  'one-spin': 'ONE-SPIN KO',
+  'triple-threat': 'TRIPLE THREAT',
+  overkill: 'OVERKILL',
+}
+
+export function fightMedalTextOf(medal: FightMedal): string {
+  return MEDAL_TEXT[medal] ?? medal.toUpperCase()
 }
 
 /** Notes for a list of rounds, deduped in first-seen order. */
@@ -56,15 +70,15 @@ export function fightNotesOf(strike: Pick<FightLike, 'note' | 'rounds'>): string
   return strike.note
 }
 
-export function fightRollsOf(strike: Pick<FightLike, 'rolls' | 'rounds'>): number {
+export function fightSpinsOf(strike: Pick<FightLike, 'rolls' | 'rounds'>): number {
   return strike.rounds.length > 0 ? strike.rounds.length : strike.rolls
 }
 
-/** The compact fight readout: "4 rolls · 36 dmg". */
+/** The compact fight readout: "4 spins · 36 dmg". */
 export function fightSummaryOf(strike: Pick<FightLike, 'rolls' | 'rounds' | 'damage'>): string {
-  const rolls = fightRollsOf(strike)
+  const spins = fightSpinsOf(strike)
 
-  return `${rolls} roll${rolls === 1 ? '' : 's'} · ${strike.damage} dmg`
+  return `${spins} spin${spins === 1 ? '' : 's'} · ${strike.damage} dmg`
 }
 
 export function fightTripleCountOf(strike: Pick<FightLike, 'rounds' | 'reels'>): number {
@@ -74,8 +88,12 @@ export function fightTripleCountOf(strike: Pick<FightLike, 'rounds' | 'reels'>):
 }
 
 /** Secondary cues shown beside the win or escape banner, never instead of it. */
-export function fightHighlightsOf(strike: Pick<FightLike, 'rounds' | 'evolved' | 'form' | 'reels'>): FightHighlight[] {
+export function fightHighlightsOf(
+  strike: Pick<FightLike, 'rounds' | 'evolved' | 'form' | 'reels' | 'medals' | 'warmUp' | 'killed'>,
+): FightHighlight[] {
   const highlights: FightHighlight[] = []
+
+  if (strike.warmUp && strike.killed) highlights.push({ kind: 'warm-up', text: 'WARM-UP CLEAR' })
 
   if (strike.evolved && strike.form !== null) {
     highlights.push({ kind: 'form', text: `NEW FORM · ${strike.form.toUpperCase()}` })
@@ -85,6 +103,10 @@ export function fightHighlightsOf(strike: Pick<FightLike, 'rounds' | 'evolved' |
 
   if (triples > 0) {
     highlights.push({ kind: 'triple', text: triples > 1 ? `✦✦✦ TRIPLE! ×${triples} ✦✦✦` : '✦✦✦ TRIPLE! ✦✦✦' })
+  }
+
+  for (const medal of strike.medals) {
+    highlights.push({ kind: 'medal', text: fightMedalTextOf(medal) })
   }
 
   return highlights
@@ -97,15 +119,20 @@ export function reelStripTextOf(style: CharmStyle | null, reels: readonly boolea
   return ascii ? frame : `🎰${frame}`
 }
 
-/** The final roll's reel strip, with the slot mark in emoji mode. */
+/** The final spin's reel strip, with the slot mark in emoji mode. */
 export function fightReelStripOf(strike: Pick<FightLike, 'style' | 'reels' | 'rounds'>, ascii: boolean): string {
   return reelStripTextOf(strike.style, strike.rounds.at(-1)?.reels ?? strike.reels, ascii)
 }
 
+/** A visible win streak cue, or null until two wins in a row. */
+export function streakTextOf(record: Pick<PetRecord, 'streak'>): string | null {
+  return record.streak >= 2 ? `WIN STREAK ×${record.streak}` : null
+}
+
 /**
- * One terminal-friendly line for the whole fight: rolls, total damage, final
- * reels, highlights, XP, level-up and charm notes. The GUI builds the same
- * parts with separate spans so it can color and animate them.
+ * One terminal-friendly line for the whole fight: spins, total damage, final
+ * reels, highlights, XP, level-up, medals and charm notes. The GUI builds the
+ * same parts with separate spans so it can color and animate them.
  */
 export function fightLineTextOf(
   strike: FightLike,

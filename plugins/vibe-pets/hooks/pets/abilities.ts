@@ -13,14 +13,14 @@ export type CharmBoon = {
 }
 
 export const ABILITIES: Record<CharmAbilityId, CharmAbility> = {
-  guard: { id: 'guard', name: 'Guard', rule: "a miss doesn't count toward escape" },
+  guard: { id: 'guard', name: 'Guard', rule: "a missed spin doesn't count toward escape" },
   jingle: { id: 'jingle', name: 'Jingle', rule: 'triples deal 4x damage' },
-  fetch: { id: 'fetch', name: 'Fetch', rule: 'after a miss, roll all three again once' },
-  snack: { id: 'snack', name: 'Snack', rule: 'a miss gives +2 XP' },
-  tease: { id: 'tease', name: 'Tease', rule: 'one miss gets a second chance every roll' },
+  fetch: { id: 'fetch', name: 'Fetch', rule: 'after a miss, spin all three reels again once' },
+  snack: { id: 'snack', name: 'Snack', rule: 'every missed spin gives +2 XP' },
+  tease: { id: 'tease', name: 'Tease', rule: 'one missed reel gets a second chance every spin' },
   mark: { id: 'mark', name: 'Mark', rule: 'a single hit deals double damage' },
-  lucky: { id: 'lucky', name: 'Lucky', rule: 'a triple gives one extra roll before escape' },
-  wild: { id: 'wild', name: 'Wild', rule: 'the first roll is always a hit' },
+  lucky: { id: 'lucky', name: 'Lucky', rule: 'a triple gives one extra spin before escape' },
+  wild: { id: 'wild', name: 'Wild', rule: 'the first reel is always a hit' },
 }
 
 export const CHARM_ABILITY_IDS = Object.keys(ABILITIES) as CharmAbilityId[]

@@ -1,6 +1,6 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { CharmAbilityId, CharmBoonId, CharmStyle, Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
+import type { CharmAbilityId, CharmBoonId, CharmStyle, FightMedal, Moment, PetRecord, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
 import type { PetStage } from '../../plugins/vibe-pets/hooks/pets/pet'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
@@ -87,6 +87,8 @@ export type StrikeView = {
   bossMaxHp: number
   rolls: number
   rounds: StrikeRoundView[]
+  medals: FightMedal[]
+  warmUp: boolean
   moment: Moment | null
 }
 
@@ -104,6 +106,14 @@ export type PetView = {
   keepsakes: number
   canEvolve: boolean
   canChangeSpecies: boolean
+  record: PetRecord
+}
+
+export type BossTraitView = {
+  id: string
+  name: string
+  rule: string
+  spins: number
 }
 
 export type BossView = {
@@ -117,6 +127,8 @@ export type BossView = {
   hits: number
   limit: number
   retry: boolean
+  trait: BossTraitView
+  intro: string
 }
 
 export type PetState = {

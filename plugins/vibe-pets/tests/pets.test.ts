@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossMilestoneOf, bossOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -17,6 +17,7 @@ import {
   decodeDuel,
   decodeDuelMatch,
   duelBossOf,
+  duelCodeFromInput,
   duelCodeOf,
   duelPetOf,
   duelResultText,
@@ -44,8 +45,10 @@ import {
 import {
   fightHighlightsOf,
   fightLineTextOf,
+  fightMedalTextOf,
   fightNotesOf,
   fightSummaryOf,
+  streakTextOf,
 } from '../hooks/pets/fight'
 import {
   FUSE_POWER,
@@ -91,7 +94,7 @@ import {
 import { decodePostcard, encodePostcard, postcardOf, shareUrlOf } from '../hooks/pets/postcard'
 import { hitTextOf, isTriple, reelFrame } from '../hooks/pets/reels'
 import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
-import { PET_SPRITE_STAGES, petSpriteDataUrl, petSpriteFileOf } from '../hooks/pets/sprites'
+import { PET_SPRITE_STAGES, bossSpriteDataUrl, bossSpriteFileOf, petSpriteDataUrl, petSpriteFileOf } from '../hooks/pets/sprites'
 import { charmDetailText, charmSummaryText, charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
 import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike } from '../hooks/pets/types'
@@ -174,6 +177,8 @@ function strikeFixture(overrides: Partial<Strike> = {}): Strike {
     bossMaxHp: 28,
     rolls: 1,
     rounds: [{ damage: 4, reels: [true, false, false], note: null, hp: 24 }],
+    medals: [],
+    warmUp: false,
     moment: null,
     ...overrides,
   }
@@ -225,25 +230,111 @@ test('work kinds earn relative XP once per turn, capped at six', () => {
 
 test('a work turn adds XP and plays a whole fight', () => {
   const save = defaultSave(AT)
-  save.pet.xp = 9
+  save.pet.xp = 1
   const seed = seedWithReels('turn', reels => reels.some(Boolean))
   const result = applyTurn(save, [deed('commit')], seed, AT + 1)
 
   expect(result).not.toBeNull()
   expect(result?.strike.xp).toBe(3)
   expect(result?.strike.damage).toBeGreaterThan(0)
+  expect(result?.strike.warmUp).toBe(false)
   expect(result?.strike.killed !== result?.strike.escaped).toBe(true)
   expect(result?.strike.rounds.length).toBe(result?.strike.rolls)
   expect(result?.strike.rounds.length).toBeGreaterThanOrEqual(1)
-  expect(result?.strike.rounds.length).toBeLessThanOrEqual(BOSS_LIMIT)
+  expect(result?.strike.rounds.length).toBeLessThanOrEqual(bossSpinLimitOf(save.boss.depth, save.boss.retry))
   expect(result?.strike.rounds.reduce((sum, round) => sum + round.damage, 0)).toBe(result?.strike.damage)
   expect(result?.save.boss.hp).toBe(result!.save.boss.maxHp)
   expect(result?.save.boss.hits).toBe(0)
   expect(result?.save.pet.level).toBe(2)
   expect(result?.save.pet.power).toBe(6)
-  expect(result?.save.pet.xp).toBe(2)
-  expect(result?.save.pet.threshold).toBe(15)
+  expect(result?.save.pet.xp).toBe(0)
+  expect(result?.save.pet.threshold).toBe(5)
   expect(result?.strike.leveled).toBe(true)
+})
+
+test('a brand-new pet always wins its first fight, even on all-miss spins', () => {
+  const save = defaultSave(AT)
+  const seed = findSeed('warm-up-miss', candidate => strikeOf(save.pet, null, candidate).reels.every(hit => !hit))
+  const result = applyTurn(save, [deed('edit')], seed, AT + 1)
+
+  expect(result?.strike.warmUp).toBe(true)
+  expect(result?.strike.killed).toBe(true)
+  expect(result?.strike.escaped).toBe(false)
+  expect(result?.strike.moment?.kind).toBe('boss-down')
+  expect(result?.strike.rounds[0]?.reels).toEqual([false, false, false])
+  expect(result?.strike.rounds.length).toBeGreaterThan(1)
+  expect(result?.save.boss.depth).toBe(2)
+  expect(result?.drop?.rarity).not.toBe('common')
+})
+
+test('medals, streak and the running record follow real fight results', () => {
+  const first = defaultSave(AT)
+  first.pet.xp = 1
+  first.boss = { ...bossOf(2), maxHp: 30, hp: 30 }
+  first.pet.power = 100
+  const oneSpinSeed = seedWithReels('medal-one-spin', reels => reels.some(Boolean))
+  const oneSpin = applyTurn(first, [deed('edit')], oneSpinSeed, AT + 1)
+
+  expect(oneSpin?.strike.killed).toBe(true)
+  expect(oneSpin?.strike.rounds).toHaveLength(1)
+  expect(oneSpin?.strike.medals).toEqual(expect.arrayContaining(['one-spin', 'flawless', 'overkill']))
+  expect(oneSpin?.strike.medals).not.toContain('clutch')
+  expect(fightHighlightsOf(oneSpin!.strike).map(highlight => highlight.text))
+    .toEqual(expect.arrayContaining(['ONE-SPIN KO', 'FLAWLESS', 'OVERKILL']))
+  expect(oneSpin?.save.record).toEqual(expect.objectContaining({ wins: 1, escapes: 0, streak: 1, bestStreak: 1, champions: 0 }))
+
+  const cleared = discardCharm(oneSpin!.save, AT + 2)
+  cleared.boss = { ...bossOf(3), maxHp: 30, hp: 30 }
+  const second = applyTurn(cleared, [deed('edit')], oneSpinSeed, AT + 3)
+
+  expect(second?.strike.killed).toBe(true)
+  expect(second?.save.record.streak).toBe(2)
+  expect(second?.save.record.bestStreak).toBe(2)
+  expect(streakTextOf(second!.save.record)).toBe('WIN STREAK ×2')
+
+  const escapedSave = discardCharm(second!.save, AT + 4)
+  escapedSave.boss = { ...bossOf(20), hp: bossOf(20).maxHp, maxHp: bossOf(20).maxHp }
+  escapedSave.pet.power = 1
+  escapedSave.pet.level = 1
+  escapedSave.pet.xp = 0
+  escapedSave.pet.threshold = 10_000
+  const escape = applyTurn(escapedSave, [deed('edit')], 'record-escape', AT + 5)
+
+  expect(escape?.strike.escaped).toBe(true)
+  expect(escape?.save.record.streak).toBe(0)
+  expect(escape?.save.record.bestStreak).toBe(2)
+  expect(escape?.save.record.escapes).toBe(1)
+
+  const championSave = defaultSave(AT)
+  championSave.boss = { ...bossOf(20), hp: 1, maxHp: bossOf(20).maxHp }
+  championSave.pet.power = 100
+  const championSeed = seedWithReels('record-champion', reels => reels.some(Boolean))
+  const champion = applyTurn(championSave, [deed('edit')], championSeed, AT + 6)
+
+  expect(champion?.strike.killed).toBe(true)
+  expect(champion?.save.boss.depth).toBe(21)
+  expect(champion?.save.record.champions).toBe(1)
+  expect(champion?.strike.moment?.kind).toBe('boss-down')
+})
+
+test('a lucky rematch has one extra counted spin', () => {
+  const save = defaultSave(AT)
+  save.boss = { ...bossOf(2), retry: true, maxHp: 10_000, hp: 10_000 }
+  const result = applyTurn(save, [deed('edit')], 'rematch-bonus', AT + 1)
+
+  expect(bossSpinLimitOf(2, true)).toBe(5)
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.rounds.length).toBeGreaterThanOrEqual(5)
+  expect(result?.save.boss.retry).toBe(true)
+  expect(result?.save.record.escapes).toBe(1)
+})
+
+test('fight medals have plain labels', () => {
+  expect(fightMedalTextOf('clutch')).toBe('CLUTCH')
+  expect(fightMedalTextOf('flawless')).toBe('FLAWLESS')
+  expect(fightMedalTextOf('one-spin')).toBe('ONE-SPIN KO')
+  expect(fightMedalTextOf('triple-threat')).toBe('TRIPLE THREAT')
+  expect(fightMedalTextOf('overkill')).toBe('OVERKILL')
 })
 
 test('a fight plays round after round until the killing roll, then stops', () => {
@@ -319,7 +410,7 @@ test('every fight ends in a win or an escape, never a half-damaged boss', () => 
     expect(result!.save.boss.hp).toBe(result!.save.boss.maxHp)
     expect(result!.save.boss.hits).toBe(0)
     expect(result!.strike.rounds.length).toBeGreaterThanOrEqual(1)
-    expect(result!.strike.rounds.length).toBeLessThanOrEqual(BOSS_LIMIT)
+    expect(result!.strike.rounds.length).toBeLessThanOrEqual(bossSpinLimitOf(save.boss.depth, save.boss.retry))
     expect(result!.strike.rolls).toBe(result!.strike.rounds.length)
 
     if (result!.strike.killed) {
@@ -472,7 +563,7 @@ test('a triple in a fight earns the TRIPLE! highlight', () => {
   expect(result?.strike.rounds[0]?.reels).toEqual([true, true, true])
   expect(result?.strike.killed).toBe(false)
   expect(fightHighlightsOf(result!.strike).some(highlight => highlight.kind === 'triple' && highlight.text.includes('✦✦✦ TRIPLE!'))).toBe(true)
-  expect(fightSummaryOf(result!.strike)).toMatch(/^\d+ rolls? · \d+ dmg$/)
+  expect(fightSummaryOf(result!.strike)).toMatch(/^\d+ spins? · \d+ dmg$/)
   expect(fightLineTextOf(result!.strike, { ascii: false, level: 1 })).toContain('✦✦✦ TRIPLE!')
 })
 
@@ -480,17 +571,17 @@ test('fight notes dedupe repeated charm rules and keep their order', () => {
   const strike = strikeFixture({
     damage: 8,
     rounds: [
-      { damage: 4, reels: [true, false, false], note: 'CHARM: first roll hit', hp: 24 },
-      { damage: 0, reels: [false, false, false], note: 'CHARM: miss rolled again', hp: 24 },
-      { damage: 4, reels: [true, false, false], note: 'CHARM: first roll hit', hp: 20 },
+      { damage: 4, reels: [true, false, false], note: 'CHARM: first reel hit', hp: 24 },
+      { damage: 0, reels: [false, false, false], note: 'CHARM: miss rerolled', hp: 24 },
+      { damage: 4, reels: [true, false, false], note: 'CHARM: first reel hit', hp: 20 },
     ],
     reels: [true, false, false],
   })
 
-  expect(fightNotesOf(strike)).toBe('CHARM: first roll hit ×2 · CHARM: miss rolled again')
-  expect(fightSummaryOf(strike)).toBe('3 rolls · 8 dmg')
+  expect(fightNotesOf(strike)).toBe('CHARM: first reel hit ×2 · CHARM: miss rerolled')
+  expect(fightSummaryOf(strike)).toBe('3 spins · 8 dmg')
   expect(fightLineTextOf(strike, { ascii: true, level: 2, prefix: 'Last: ' }))
-    .toBe('Last: 3 rolls · 8 dmg · last [*|.|.] · +1 XP · CHARM: first roll hit ×2 · CHARM: miss rolled again')
+    .toBe('Last: 3 spins · 8 dmg · last [*|.|.] · +1 XP · CHARM: first reel hit ×2 · CHARM: miss rerolled')
 })
 
 test('moments use one line of copy', () => {
@@ -672,7 +763,7 @@ test('evolve saves power, resets the level track and preserves the run', () => {
 
   expect(evolved.pet.level).toBe(1)
   expect(evolved.pet.xp).toBe(0)
-  expect(evolved.pet.threshold).toBe(10)
+  expect(evolved.pet.threshold).toBe(4)
   expect(evolved.pet.power).toBe(4)
   expect(evolved.pet.evolutions).toBe(1)
   expect(evolved.pet.evolvedPower).toBe(35)
@@ -828,7 +919,9 @@ test('charm XP adds to the work XP', () => {
   const result = applyTurn(save, [deed('edit')], 'charm-xp', AT + 1)
 
   expect(result?.strike.xp).toBe(3)
+  expect(result?.save.pet.level).toBe(1)
   expect(result?.save.pet.xp).toBe(3)
+  expect(result?.save.pet.threshold).toBe(4)
 })
 
 test('the hit symbol is cosmetic and every hit deals full power', () => {
@@ -906,7 +999,7 @@ test('a second ability also fires and both notes show', () => {
   const attack = strikeOf(pet, charmWith('heavy', 0, 0, 0, 'jingle', 'wild'), triple)
 
   expect(attack.damage).toBe(pet.power * 4)
-  expect(attack.note).toContain('CHARM: first roll hit')
+  expect(attack.note).toContain('CHARM: first reel hit')
   expect(attack.note).toContain('CHARM: triple x4')
 
   const save = defaultSave(AT)
@@ -935,9 +1028,9 @@ test('jingle and lucky both trigger on the same triple', () => {
 
   expect(result?.strike.rounds[0]?.damage).toBe(save.pet.power * 4)
   expect(result?.strike.rounds[0]?.note).toContain('CHARM: triple x4')
-  expect(result?.strike.rounds[0]?.note).toContain('CHARM: +1 roll')
+  expect(result?.strike.rounds[0]?.note).toContain('CHARM: +1 spin')
   expect(result?.strike.note).toContain('CHARM: triple x4')
-  expect(result?.strike.note).toContain('CHARM: +1 roll')
+  expect(result?.strike.note).toContain('CHARM: +1 spin')
   expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
   expect(result?.strike.escaped).toBe(true)
   expect(result?.save.boss.retry).toBe(true)
@@ -993,7 +1086,7 @@ test('wild makes the first reel a hit', () => {
   const attack = strikeOf(defaultSave(AT).pet, charmWith('heavy', 0, 0, 0, 'wild'), 'wild-ability')
 
   expect(attack.reels[0]).toBe(true)
-  expect(attack.note).toBe('CHARM: first roll hit')
+  expect(attack.note).toBe('CHARM: first reel hit')
 })
 
 test('fetch rerolls a full miss', () => {
@@ -1008,7 +1101,7 @@ test('fetch rerolls a full miss', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.some(Boolean)).toBe(true)
-  expect(attack.note).toBe('CHARM: miss rolled again')
+  expect(attack.note).toBe('CHARM: miss rerolled')
 })
 
 test('tease rerolls one blank', () => {
@@ -1023,7 +1116,7 @@ test('tease rerolls one blank', () => {
   const attack = strikeOf(pet, charm, seed)
 
   expect(attack.reels.filter(Boolean).length).toBeGreaterThan(0)
-  expect(attack.note).toBe('CHARM: one miss rolled again')
+  expect(attack.note).toBe('CHARM: one miss rerolled')
 })
 
 test('guard stops a miss from advancing the escape counter and extends the fight', () => {
@@ -1066,12 +1159,22 @@ test('lucky buys one extra roll after a triple', () => {
   const result = applyTurn(save, [deed('edit')], seed, AT + 1)
 
   expect(result?.strike.rounds[0]?.reels).toEqual([true, true, true])
-  expect(result?.strike.rounds[0]?.note).toBe('CHARM: +1 roll')
-  expect(result?.strike.note).toContain('CHARM: +1 roll')
+  expect(result?.strike.rounds[0]?.note).toBe('CHARM: +1 spin')
+  expect(result?.strike.note).toContain('CHARM: +1 spin')
   expect(result?.strike.rounds.length).toBeGreaterThan(BOSS_LIMIT)
   expect(result?.strike.escaped).toBe(true)
   expect(result?.save.boss.hits).toBe(0)
   expect(result?.save.boss.retry).toBe(true)
+})
+
+test('bosses have visible traits, intros and a rematch spin bonus', () => {
+  expect(bossTraitOf(1)).toEqual({ id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 })
+  expect(bossTraitOf(2)).toEqual({ id: 'slippery', name: 'Slippery', rule: 'escapes at 4 spins', spins: 4 })
+  expect(bossTraitOf(3)).toEqual({ id: 'stubborn', name: 'Stubborn', rule: 'escapes at 6 spins', spins: 6 })
+  expect(bossSpinLimitOf(2, false)).toBe(4)
+  expect(bossSpinLimitOf(2, true)).toBe(5)
+  expect(bossIntroOf(1)).toBe('Small, soft, and in your way.')
+  expect(bossIntroOf(2)).toBe('It has one of every sock.')
 })
 
 test('a hit symbol never changes the roll results', () => {
@@ -1143,6 +1246,23 @@ test('every species and stage has its own pixel sprite', () => {
 
   expect(PET_SPRITE_STAGES).toEqual(['baby', 'young', 'adult', 'elder'])
   expect(seen.size).toBe(12)
+})
+
+test('every boss in the 20-boss cycle has its own pixel sprite', () => {
+  const seen = new Set<string>()
+
+  for (let depth = 1; depth <= 20; depth += 1) {
+    const url = bossSpriteDataUrl(depth)
+
+    expect(url.startsWith('data:image/svg+xml;base64,')).toBe(true)
+    expect(url.length).toBeGreaterThan(400)
+    expect(bossSpriteFileOf(depth)).toBe(`pets/boss-${String(depth).padStart(2, '0')}.png`)
+    seen.add(url)
+  }
+
+  expect(seen.size).toBe(20)
+  expect(bossSpriteDataUrl(21)).toBe(bossSpriteDataUrl(1))
+  expect(bossSpriteFileOf(21)).toBe('pets/boss-01.png')
 })
 
 test('pet stages and species titles are stable', () => {
@@ -1229,7 +1349,7 @@ test('the trophy and card show both abilities and the mythic boon', () => {
   const trophy = charmTrophyText(charm, 56, true)
 
   expect(trophy).toContain('Jingle: triples deal 4x damage')
-  expect(trophy).toContain('Wild: the first roll is always a hit')
+  expect(trophy).toContain('Wild: the first reel is always a hit')
   expect(trophy).toContain('Giant: triples deal +1x damage')
   expect(trophy.split('\n').every(line => line.length === 56)).toBe(true)
 
@@ -1238,7 +1358,7 @@ test('the trophy and card show both abilities and the mythic boon', () => {
   const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
   expect(card).toContain('Jingle: triples deal 4x damage')
-  expect(card).toContain('Wild: the first roll is always a hit')
+  expect(card).toContain('Wild: the first reel is always a hit')
   expect(card).toContain('Giant: triples deal +1x damage')
 })
 
@@ -1619,12 +1739,12 @@ test('a duel ends when one pet beats the boss, or on damage after 8 turns', () =
 
   for (let index = 0; index < 200; index += 1) {
     const result = simulateDuel(duelMatchOf(
-      duelFighter('Mochi', 30),
+      duelFighter('Mochi', 36),
       duelFighter('Fox', 24),
       `duel-tiebreak-${index}`,
     ))
 
-    if (result.reason === 'kill' && result.turns.length === 1 && result.turns[0]?.a.damage === 30) {
+    if (result.reason === 'kill' && result.turns.length === 1 && result.turns[0]?.a.damage === 36) {
       tiebreak = result
       break
     }
@@ -1632,7 +1752,7 @@ test('a duel ends when one pet beats the boss, or on damage after 8 turns', () =
 
   expect(tiebreak).not.toBeNull()
   expect(tiebreak?.winner).toBe('a')
-  expect(tiebreak?.totalA).toBe(30)
+  expect(tiebreak?.totalA).toBe(36)
   expect(tiebreak?.totalB).toBe(24)
 })
 
@@ -1661,6 +1781,29 @@ test('resolving a duel builds a replay link and rejects bad codes', () => {
   expect(simulateDuel(decoded!)).toEqual(resolved!.result)
   expect(resolved!.text).toBe(duelResultText(resolved!.result))
   expect(resolveDuel(own, 'nope', AT)).toBeNull()
+  expect(duelCodeFromInput(opponentCode)).toBe(opponentCode)
+  expect(duelCodeFromInput(`${resolved!.link}&utm=share`)).toBe(matchCode)
+  expect(resolveDuel(own, resolved!.link, AT + 5000)).toBeNull()
+
+  const cardCode = encodePostcard(postcardOf(opponent, optionsOf({ keeperName: 'Tolga' }), 'repo'))
+  const viaCard = resolveDuel(own, `https://tolgasumer.github.io/vibe-pets/card.html?d=${cardCode}`, AT + 6000)
+
+  expect(viaCard).not.toBeNull()
+  expect(viaCard?.result.match.b.name).toBe('Biscuit')
+  expect(viaCard?.result.match.b.power).toBe(12)
+})
+
+test('a postcard and card carry the pet record', () => {
+  const save = defaultSave(AT)
+  save.pet.name = 'Mochi'
+  save.record = { wins: 12, escapes: 3, streak: 4, bestStreak: 5, champions: 2, mythics: 1 }
+
+  const card = postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+  const decoded = decodePostcard(encodePostcard(card))
+
+  expect(card.rec).toEqual({ w: 12, s: 4, b: 5, c: 2, m: 1 })
+  expect(decoded).toEqual(card)
+  expect(cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')).toContain('12 wins · best streak 5 · 2 champs · 1 mythic')
 })
 
 test('hits left rounds up and stays safe at low power', () => {
@@ -1672,7 +1815,7 @@ test('hits left rounds up and stays safe at low power', () => {
 })
 
 test('boss HP scales by depth and every fifth boss is elite', () => {
-  expect(bossHpOf(1, false)).toBe(28)
+  expect(bossHpOf(1, false)).toBe(36)
   expect(bossHpOf(5, true)).toBeGreaterThan(bossHpOf(5, false))
   expect(bossOf(5).elite).toBe(true)
   expect(bossOf(4).elite).toBe(false)

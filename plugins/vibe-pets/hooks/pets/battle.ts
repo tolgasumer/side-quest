@@ -28,7 +28,7 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
 
   if (abilities.has('wild')) {
     reels[0] = true
-    note = 'CHARM: first roll hit'
+    note = 'CHARM: first reel hit'
   }
 
   let hits = reels.filter(hit => hit).length
@@ -36,7 +36,7 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
   if (abilities.has('fetch') && hits === 0) {
     reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}:fetch`) < chance) as [boolean, boolean, boolean]
     hits = reels.filter(hit => hit).length
-    note = appendNote(note, 'CHARM: miss rolled again')
+    note = appendNote(note, 'CHARM: miss rerolled')
   }
 
   if (abilities.has('tease')) {
@@ -45,7 +45,7 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
     if (blank !== -1) {
       reels[blank] = rollOf(`${seed}:reel:${blank}:tease`) < chance
       hits = reels.filter(hit => hit).length
-      note = appendNote(note, 'CHARM: one miss rolled again')
+      note = appendNote(note, 'CHARM: one miss rerolled')
     }
   }
 

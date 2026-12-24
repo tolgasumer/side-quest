@@ -167,8 +167,9 @@ const payload = {
       ep: 35,
       kp: 4,
       boss: 6,
-      bn: 'The Dust Bunny',
-      bg: '🐇',
+      bn: 'The Thunder Cat',
+      bg: '⚡',
+      rec: { w: 12, s: 3, b: 5, c: 1, m: 0 },
       ch: {
         n: 'Mighty Iron Bell of the Star',
         s: 'heavy',

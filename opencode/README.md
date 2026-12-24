@@ -10,18 +10,23 @@ the Claude Code plugin.
 - Awards XP by work kind: edits 1, failed tests 1, passing tests 2, commits and
   big deletes 3. Each distinct kind counts once; the turn caps at 6.
 - Levels the pet automatically at +2 power per level, with +1 extra power and a
-  new form at levels 5, 10 and 15.
-- Plays each fight as a series of three-reel rolls until the boss drops or
+  new form at levels 5, 10 and 15. Early levels are quick, so the first Evolve
+  arrives in a few sessions.
+- Plays each fight as a series of three-reel spins until the boss drops or
   escapes. Each hit deals full power; a miss deals nothing and three hits deal
-  3x damage.
-- Keeps one visible boss with an HP bar, hits-left counter and 5-roll fight
-  budget. Defeat it to drop a charm and move on. The first boss always drops
-  rare or better. Every turn ends with a win or an escape, never a half-damaged
-  boss.
-- If the boss survives 5 counted rolls it escapes. No charm, same full-health
+  3x damage. A new pet wins its first fight as a warm-up with a rare charm.
+- Keeps one visible boss with an HP bar, hits-left counter, short intro and a
+  visible trait. Slippery escapes at 4 counted spins, Steady at 5, Stubborn at
+  6; a rematch adds +1 spin. Defeat it to drop a charm and move on. The first
+  boss always drops rare or better. Every turn ends with a win or an escape,
+  never a half-damaged boss.
+- If the boss survives its counted spins it escapes. No charm, same full-health
   boss retried; Guard misses and Lucky triples do not advance the count, and a
   hard cap keeps every fight finite. The pet never dies.
 - Makes every fifth boss an elite with a guaranteed rare or better drop. Every 20th boss is a cycle champion with extra HP and a special drop; cycles never end.
+- Tracks a record of wins, escapes, win streak, best streak, champions and
+  mythics. Fight medals such as CLUTCH, FLAWLESS, ONE-SPIN KO, TRIPLE THREAT and
+  OVERKILL appear on the fight line and the card carries the record.
 - Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity. Each cycle raises the charm tier.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
   permanent power: common +1, rare +1, epic +2, mythic +3, plus +1 every two
@@ -34,8 +39,9 @@ the Claude Code plugin.
 - Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
   progress.
 - Shows one result banner per fight: boss/elite/champion down or escape. The
-  fight line beside it carries `N rolls · X dmg`, the final roll's reels, XP,
-  `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue and deduped charm notes.
+  fight line beside it carries `N spins · X dmg`, the final spin's reels, medals,
+  a win streak at 2+, XP, `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue
+  and deduped charm notes.
 - Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
   NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
   Shows only the stat moves, and keeps the Equip, Fuse and Discard keys above the
@@ -44,20 +50,26 @@ the Claude Code plugin.
   next boss is the cycle champion.
 - Greets a returning owner with the nap reward after a long break.
 - Shows a short pet mood line in the panel after turns.
-- Lets you duel a friend's pet with `/pets duel` and `/pets duel <code>`. The duel page has replay, rematch and PNG saving.
-- Lets you choose the pet look before the first work turn, then locks it.
+- Lets you duel a friend's pet with `/pets duel` and `/pets duel <code or card link>`. The duel page has replay, rematch and PNG saving.
+- Gives a new save a welcome card in the panel: pick Cat, Fox or Owl with sprite
+  buttons and name the pet with the name field. The look locks after the first
+  work turn.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
-- Shows a one-line band and a pet panel in the TUI.
+- Shows a one-line band and a pet panel in the TUI, with welcome hints for a new
+  pet and boss intro/trait lines.
 - Ships the Desktop GUI: a compact header band with the pet, boss, last fight
   and result banner, a compact composer pill (pet name, level and any charm or
-  Evolve cue), the pet panel, `/pets` and `/card`. The GUI and the card and duel
-  pages draw pixel pet sprites for each species and stage; the terminal surfaces
-  keep their emoji glyphs.
+  Evolve cue) whose popover has quick Equip, Fuse, Discard, Evolve and species
+  actions, the pet panel, `/pets` and `/card`. `/pets` has a default
+  `mod+alt+p` keybind. The GUI and the card and duel pages draw pixel pet
+  sprites for each species and stage; the terminal surfaces keep their emoji
+  glyphs.
 - Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line
-  and each roll chip, per-roll fight chips with the final roll highlighted, a
+  and each spin chip, per-spin fight chips with the final spin highlighted, a
   slide-in drop compare, a mythic glow, an Evolve-ready pulse, a champion-down
-  splash card, a cycle accent stripe and reduced-motion support.
+  splash card, a cycle accent stripe, a boss intro and trait line, and
+  reduced-motion support.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.
@@ -109,17 +121,17 @@ Then use:
 `/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` handle
 the waiting charm. `/pets evolve` works at Elder Lv.15 once no charm is waiting.
 `/pets pet` changes the pet's look (only for show). `/pets duel` copies your duel
-code in the Desktop GUI (or shows it in a TUI toast). `/pets duel <code>` runs
-the duel and copies the result link. `/card --footer` copies the one-line footer
+code in the Desktop GUI (or shows it in a TUI toast). `/pets duel <code or card
+link>` runs the duel and copies the result link. `/card --footer` copies the one-line footer
 in the Desktop GUI and shows it in a TUI toast. `/card --link` copies the static
 share card URL when the Pages site is public.
 
 ## Duel
 
-Both pets fight the same boss with the same 8 roll seeds. First to beat the boss
+Both pets fight the same boss with the same 8 spin seeds. First to beat the boss
 wins. If both beat it on the same turn, or neither does, more total damage wins.
 Equal totals are a draw. Both pets use the boss at the middle of their two boss
-numbers.
+numbers. A shared card link works as a duel opponent too.
 
 Duel is friendly and unranked. Duel codes carry a self-reported pet snapshot and
 are easy to edit. No accounts, no network call and no rewards. The static duel
@@ -135,14 +147,14 @@ One charm slot. There are 16 accessories across 8 abilities:
 
 | Accessories | Ability |
 |---|---|
-| Collar / Harness | Guard: a miss doesn't count toward escape |
+| Collar / Harness | Guard: a missed spin doesn't count toward escape |
 | Bell / Rattle | Jingle: triples deal 4x damage |
-| Toy / Ball | Fetch: after a miss, roll all three again once |
-| Treat / Biscuit | Snack: a miss gives +2 XP |
-| Feather / Ribbon | Tease: one miss gets a second chance every roll |
+| Toy / Ball | Fetch: after a miss, spin all three reels again once |
+| Treat / Biscuit | Snack: every missed spin gives +2 XP |
+| Feather / Ribbon | Tease: one missed reel gets a second chance every spin |
 | Tag / Badge | Mark: a single hit deals double damage |
-| Medallion / Clover | Lucky: a triple gives one extra roll before escape |
-| Bandana / Sock | Wild: the first roll is always a hit |
+| Medallion / Clover | Lucky: a triple gives one extra spin before escape |
+| Bandana / Sock | Wild: the first reel is always a hit |
 
 Rarity adds more than stats:
 
@@ -168,7 +180,7 @@ appears at most once per charm.
 Sword, Dagger and Spark are only hit icons. Every hit deals your full power; a
 miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each.
 
-Each 20-boss cycle raises charm tier: +1 power per power roll, +1% hit chance
+Each 20-boss cycle raises charm tier: +1 power per power stat, +1% hit chance
 per tier and +1 fuse power every two tiers. A normal drop has a **0.1%** chance
 to be mythic; an elite drop has **0.2%**; a cycle champion has **10%**. The card
 shows the drop chance, like 1 in 1,000.

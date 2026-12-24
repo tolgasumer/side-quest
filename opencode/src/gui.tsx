@@ -6,13 +6,13 @@ import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
+import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
 import { hitTextOf } from '../../plugins/vibe-pets/hooks/pets/reels'
-import { petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
-import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
+import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
+import type { Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
 
 type PetClient = {
@@ -61,6 +61,10 @@ const GUI_CSS = `
 .vp-meter > i { display: block; height: 100%; border-radius: 999px; transition: width .35s cubic-bezier(.2,.7,.2,1), background .35s ease; }
 .vp-bar-row { display: inline-flex; align-items: center; gap: 6px; }
 .vp-pet-sprite { image-rendering: pixelated; display: block; animation: vp-pet-idle 3.4s ease-in-out infinite; }
+.vp-boss-sprite { image-rendering: pixelated; display: inline-block; flex: 0 0 auto; }
+.vp-starter { animation: vp-drop-in .3s ease-out; }
+.vp-name-input { flex: 1 1 120px; min-width: 100px; background: rgba(255,255,255,.05); color: #f4eef8; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; }
+.vp-name-input:focus { outline: none; border-color: rgba(255,214,107,.6); }
 @media (prefers-reduced-motion: reduce) {
   .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-reel, .vp-round, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
   .vp-meter > i { transition: none !important; }
@@ -164,6 +168,14 @@ function momentFg(moment: Moment): string {
   return '#f4eef8'
 }
 
+function highlightFg(highlight: FightHighlight): string {
+  if (highlight.kind === 'triple') return '#ffd66b'
+  if (highlight.kind === 'medal') return '#c6a8ff'
+  if (highlight.kind === 'warm-up') return '#ffd66b'
+
+  return '#8ee6a8'
+}
+
 function verdictFg(verdict: CharmVerdict): string {
   if (verdict === 'upgrade') return '#8ee6a8'
   if (verdict === 'first') return '#ffd66b'
@@ -172,12 +184,12 @@ function verdictFg(verdict: CharmVerdict): string {
   return '#a89bb8'
 }
 
-function bossLineOf(state: PetState): string {
-  const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
+function bossLineOf(state: PetState, showGlyph = true): string {
+  const sigil = showGlyph ? `${bossGlyph(state.boss.name, state.options.glyphs === 'ascii')} ` : ''
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
   const crown = state.boss.champion ? '👑 ' : ''
 
-  return `${crown}${sigil} ${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
+  return `${crown}${sigil}${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -275,12 +287,20 @@ function PetBand(props: { state: PetState | null }) {
               <Show when={state().pet.canEvolve}>
                 <span class="vp-evolve-ready" style={{ color: '#ffd66b', 'font-weight': 700 }}>★ Evolve ready</span>
               </Show>
+              <Show when={streakTextOf(state().pet.record)}>
+                {(streak: () => string) => <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{streak()}</span>}
+              </Show>
               <span class="vp-bar-row" style={{ opacity: .9 }}>
                 <Meter value={state().pet.xp / state().pet.threshold} color="#8fc7ff" width={62} />
                 <span>{`${state().pet.xp}/${state().pet.threshold} XP`}</span>
               </span>
               <span style={{ opacity: .3 }}>·</span>
-              <span style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>{bossLineOf(state())}</span>
+              <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '3px', color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>
+                <Show when={state().options.glyphs !== 'ascii'}>
+                  <img class="vp-boss-sprite" src={bossSpriteDataUrl(state().boss.depth)} width="16" height="16" alt="" />
+                </Show>
+                {bossLineOf(state(), state().options.glyphs === 'ascii')}
+              </span>
               <span style={{ color: cycleAccentOf(state().boss.cycle), border: `1px solid ${cycleAccentOf(state().boss.cycle)}55`, 'border-radius': '999px', padding: '0 6px', 'font-size': '10px', 'letter-spacing': '.06em', 'font-weight': 700, opacity: .9 }}>
                 {`Cycle ${state().boss.cycle}`}
               </span>
@@ -291,7 +311,7 @@ function PetBand(props: { state: PetState | null }) {
               <span style={{ color: hitsLeftIn(state()) === 1 ? '#ffd66b' : '#a89bb8', 'font-weight': hitsLeftIn(state()) === 1 ? 700 : undefined }}>
                 {hitsTextOf(state())}
               </span>
-              <span style={{ opacity: .65 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</span>
+              <span style={{ opacity: .65 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</span>
             </div>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => {
@@ -334,7 +354,7 @@ function PetBand(props: { state: PetState | null }) {
                     )}
                   </Show>
                   {fightHighlightsOf(strike()).map(highlight => (
-                    <span style={{ color: highlight.kind === 'triple' ? '#ffd66b' : '#8ee6a8', 'font-weight': 800 }}>
+                    <span style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
                       {highlight.text}
                     </span>
                   ))}
@@ -355,12 +375,191 @@ function PetBand(props: { state: PetState | null }) {
   )
 }
 
+function StarterCard(props: {
+  state: PetState
+  onSpecies: (species: PetSpecies) => void
+  onName: (name: string) => void
+}) {
+  const [name, setName] = createSignal('')
+
+  const submit = (event: Event): void => {
+    event.preventDefault()
+    const clean = name().trim()
+
+    if (clean === '') return
+
+    props.onName(clean)
+    setName('')
+  }
+
+  return (
+    <div class="vp-starter" style={{ display: 'flex', 'flex-direction': 'column', gap: '8px', border: '1px solid rgba(255,214,107,.35)', background: 'rgba(255,214,107,.06)', 'border-radius': '12px', padding: '10px 11px' }}>
+      <div style={{ color: '#ffd66b', 'font-weight': 800, 'font-size': '13px' }}>Make a new friend</div>
+      <div style={{ display: 'flex', gap: '6px', 'flex-wrap': 'wrap' }}>
+        {PET_SPECIES.map(species => {
+          const selected = props.state.pet.species === species
+
+          return (
+            <button
+              type="button"
+              class="vp-species"
+              aria-pressed={selected}
+              style={{
+                ...buttonStyle(),
+                display: 'inline-flex',
+                'align-items': 'center',
+                gap: '5px',
+                border: selected ? '1px solid rgba(255,214,107,.8)' : '1px solid rgba(255,255,255,.14)',
+                background: selected ? 'rgba(255,214,107,.12)' : 'rgba(255,255,255,.04)',
+                color: selected ? '#ffd66b' : 'inherit',
+              }}
+              onClick={() => props.onSpecies(species)}
+            >
+              <img class="vp-pet-sprite" src={petSpriteDataUrl(species, 'baby')} width="24" height="24" alt="" />
+              {PET_LOOK[species].label}
+            </button>
+          )
+        })}
+      </div>
+      <form onSubmit={submit} style={{ display: 'flex', gap: '6px', 'flex-wrap': 'wrap' }}>
+        <input
+          class="vp-name-input"
+          type="text"
+          value={name()}
+          maxLength={20}
+          placeholder={props.state.pet.name === '' ? 'Name your pet (optional)' : `Named ${props.state.pet.name}`}
+          onInput={event => setName(event.currentTarget.value)}
+        />
+        <button type="submit" style={buttonStyle()}>{props.state.pet.name === '' ? 'Name it' : 'Rename'}</button>
+      </form>
+      <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>Do one work turn to start. Your first fight is a warm-up win with a rare charm.</div>
+    </div>
+  )
+}
+
+function PetPillMenu(props: {
+  state: PetState | null
+  close: () => void
+  onEquip: () => void
+  onFuse: () => void
+  onDiscard: () => void
+  onEvolve: () => void
+  onOpen: () => void
+  onSpecies: (species: PetSpecies) => void
+}) {
+  return (
+    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '7px', padding: '10px 11px', 'min-width': '250px', 'max-width': '340px', 'font-size': '12px', 'line-height': 1.45 }}>
+      <Show when={props.state} fallback={<span style={{ color: FAINT }}>Loading Vibe Pets.</span>}>
+        {(ready: () => PetState) => {
+          const current = ready()
+          const change = current.drop === null ? null : charmChangeOf(current.drop, current.charm)
+
+          return (
+            <>
+              <strong style={{ color: stageFg(current.pet.stage), 'font-size': '13px' }}>
+                {`${petTitleOf(current)} · Lv.${current.pet.level}`}
+              </strong>
+              <div style={{ color: '#a89bb8' }}>
+                {`Boss ${current.boss.depth} · ${current.boss.name} · ${current.boss.hp}/${current.boss.maxHp} · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
+              </div>
+              <div style={{ color: FAINT, 'font-size': '11px' }}>{current.boss.intro}</div>
+              <div style={{ color: current.boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
+                {`${current.boss.trait.name} · ${current.boss.trait.rule}${current.boss.retry ? ' (rematch +1 spin)' : ''}`}
+              </div>
+              <Show when={streakTextOf(current.pet.record)}>
+                {(streak: () => string) => <div style={{ color: '#ffd66b', 'font-weight': 800 }}>{streak()}</div>}
+              </Show>
+
+              <Show when={current.pet.canChangeSpecies}>
+                <div style={{ display: 'flex', 'flex-direction': 'column', gap: '4px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '6px' }}>
+                  <div style={{ color: '#ffd66b', 'font-weight': 700 }}>Pick your companion:</div>
+                  <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
+                    {PET_SPECIES.map(species => (
+                      <button
+                        type="button"
+                        style={buttonStyle()}
+                        onClick={() => {
+                          props.onSpecies(species)
+                          props.close()
+                        }}
+                      >
+                        {PET_LOOK[species].label}
+                      </button>
+                    ))}
+                  </div>
+                  <div style={{ color: FAINT, 'font-size': '11px' }}>Name it with /pets name Mochi · first fight is a warm-up win.</div>
+                </div>
+              </Show>
+
+              <Show when={!current.pet.canChangeSpecies && current.drop !== null && change !== null}>
+                {() => {
+                  const drop = current.drop
+                  const pending = change
+
+                  if (drop === null || pending === null) return null
+
+                  return (
+                    <div style={{ display: 'flex', 'flex-direction': 'column', gap: '4px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '6px' }}>
+                      <strong style={{ color: rarityTone(drop.rarity).color }}>{`NEW ${drop.rarity.toUpperCase()} CHARM · ${drop.name}`}</strong>
+                      <div style={{ color: verdictFg(pending.verdict), 'font-weight': 700 }}>
+                        {`${pending.label}${pending.deltaText === '' ? '' : ` · ${pending.deltaText}`}`}
+                      </div>
+                      <div style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop)} · Fuse +${drop.fuse} · ${drop.effect}`}</div>
+                      <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
+                        <button type="button" style={buttonStyle()} onClick={() => { props.onEquip(); props.close() }}>Equip</button>
+                        <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={() => { props.onFuse(); props.close() }}>{`Fuse +${drop.fuse}`}</button>
+                        <button type="button" style={buttonStyle()} onClick={() => { props.onDiscard(); props.close() }}>Discard</button>
+                      </div>
+                      <Show when={current.queuedTurn}>
+                        <div style={{ color: '#ffd66b' }}>1 work turn waiting</div>
+                      </Show>
+                    </div>
+                  )
+                }}
+              </Show>
+
+              <Show when={!current.pet.canChangeSpecies && current.drop === null && current.pet.canEvolve}>
+                <div style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'flex-wrap': 'wrap', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '6px' }}>
+                  <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={() => { props.onEvolve(); props.close() }}>
+                    {`Evolve · Star ${current.pet.evolutions + 1}`}
+                  </button>
+                  <span style={{ color: FAINT, 'font-size': '11px' }}>+10% damage forever</span>
+                </div>
+              </Show>
+
+              <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
+                <button type="button" style={buttonStyle()} onClick={() => { props.onOpen(); props.close() }}>Open pet panel</button>
+              </div>
+
+              <Show when={current.lastStrike}>
+                {(strike: () => NonNullable<PetState['lastStrike']>) => (
+                  <div style={{ 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '5px', color: '#a89bb8', 'font-size': '11px' }}>
+                    <Show when={strike().moment}>
+                      {(moment: () => Moment) => <div style={{ color: momentFg(moment()), 'font-weight': 700 }}>{momentTextOf(moment())}</div>}
+                    </Show>
+                    <div>{`${fightSummaryOf(strike())} · +${strike().xp} XP`}</div>
+                    <Show when={fightHighlightsOf(strike()).length > 0}>
+                      <div style={{ color: '#c6a8ff', 'font-weight': 700 }}>{fightHighlightsOf(strike()).map(highlight => highlight.text).join(' · ')}</div>
+                    </Show>
+                  </div>
+                )}
+              </Show>
+            </>
+          )
+        }}
+      </Show>
+    </div>
+  )
+}
+
 function PetPanel(props: {
   state: PetState | null
   onEquip: () => void
   onFuse: () => void
   onDiscard: () => void
   onEvolve: () => void
+  onSpecies: (species: PetSpecies) => void
+  onName: (name: string) => void
 }) {
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', gap: '6px', 'min-width': 0 }}>
@@ -372,6 +571,9 @@ function PetPanel(props: {
             <div style={{ height: '3px', margin: '-14px -14px 2px', 'border-radius': '12px 12px 0 0', background: `linear-gradient(90deg, ${cycleAccentOf(state().boss.cycle)}, transparent 72%)`, opacity: .85 }} />
             <Show when={state().greeting}>
               {(greeting: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px' }}>{greeting()}</div>}
+            </Show>
+            <Show when={state().pet.canChangeSpecies}>
+              <StarterCard state={state()} onSpecies={props.onSpecies} onName={props.onName} />
             </Show>
             <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'min-width': 0 }}>
               <div style={{ width: '44px', height: '44px', 'border-radius': '12px', border: `1px solid ${stageFg(state().pet.stage)}55`, background: 'rgba(255,255,255,.035)', display: 'grid', 'place-items': 'center', flex: '0 0 auto' }}>
@@ -409,6 +611,9 @@ function PetPanel(props: {
                   ? `Evolve ${state().pet.evolutions} · resolve the waiting charm, then Evolve · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
                   : `Evolve ${state().pet.evolutions} · next form at Lv.${nextStageAt(state().pet.level)} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
             </div>
+            <Show when={streakTextOf(state().pet.record)}>
+              {(streak: () => string) => <div style={{ color: '#ffd66b', 'font-size': '11px', 'font-weight': 800 }}>{streak()}</div>}
+            </Show>
             <Show when={state().mood}>
               {(mood: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '12px', 'font-style': 'italic' }}>{mood()}</div>}
             </Show>
@@ -426,20 +631,29 @@ function PetPanel(props: {
               <Show when={`${state().boss.hp}:${state().boss.depth}`} keyed>
                 {() => <span class="vp-hit-flash" />}
               </Show>
-              <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
-                <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
-                  {bossLineOf(state())}
-                </strong>
+              <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'center' }}>
+                <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '6px', 'min-width': 0 }}>
+                  <Show when={state().options.glyphs !== 'ascii'}>
+                    <img class="vp-boss-sprite" src={bossSpriteDataUrl(state().boss.depth)} width="30" height="30" alt="" />
+                  </Show>
+                  <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
+                    {bossLineOf(state(), state().options.glyphs === 'ascii')}
+                  </strong>
+                </span>
                 <span style={{ color: cycleAccentOf(state().boss.cycle), 'font-size': '10px', 'font-weight': 700, 'white-space': 'nowrap' }}>
                   {`Cycle ${state().boss.cycle} · boss ${state().boss.depth}`}
                 </span>
+              </div>
+              <div style={{ color: FAINT, 'font-size': '11px', 'margin-top': '2px' }}>{state().boss.intro}</div>
+              <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
+                {`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +1 spin)' : ''}`}
               </div>
               <div class="vp-bar-row" style={{ opacity: .9, 'font-size': '12px', 'margin-top': '4px' }}>
                 <Meter value={state().boss.hp / state().boss.maxHp} color={bossHpColor(state().boss)} width={104} />
                 <span>{`${state().boss.hp}/${state().boss.maxHp} · ${hitsTextOf(state())}`}</span>
               </div>
               <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
-                {`${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
+                {`${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
               </div>
               <Show when={bossMilestoneOf(state().boss.depth, state().boss.champion)}>
                 {(line: () => string) => <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>{line()}</div>}
@@ -482,7 +696,7 @@ function PetPanel(props: {
                       )}
                     </Show>
                     {fightHighlightsOf(strike()).map(highlight => (
-                      <span style={{ color: highlight.kind === 'triple' ? '#ffd66b' : '#8ee6a8', 'font-weight': 800 }}>
+                      <span style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
                         {highlight.text}
                       </span>
                     ))}
@@ -510,7 +724,7 @@ function PetPanel(props: {
                               'animation-delay': `${Math.min(index, 8) * 45}ms`,
                             }}
                           >
-                            <span style={{ color: FAINT }}>{`R${index + 1}`}</span>
+                            <span style={{ color: FAINT }}>{`Spin ${index + 1}`}</span>
                             <span style={{ color: '#ffd66b', 'letter-spacing': '.04em' }}>
                               {reelStripTextOf(strike().style, round.reels, state().options.glyphs === 'ascii')}
                             </span>
@@ -739,6 +953,28 @@ export default Plugin.define({
           run: open,
         }
       },
+      menu: input => (
+        <PetPillMenu
+          state={state()}
+          close={() => input.close()}
+          onEquip={() => {
+            void equip()
+          }}
+          onFuse={() => {
+            void fuse()
+          }}
+          onDiscard={() => {
+            void discard()
+          }}
+          onEvolve={() => {
+            void evolve()
+          }}
+          onOpen={open}
+          onSpecies={species => {
+            void setPet(species)
+          }}
+        />
+      ),
     })
 
     ctx.add(Slot, {
@@ -767,6 +1003,12 @@ export default Plugin.define({
           onEvolve={() => {
             void evolve()
           }}
+          onSpecies={species => {
+            void setPet(species)
+          }}
+          onName={name => {
+            void setName(name)
+          }}
         />
       ),
     })
@@ -775,6 +1017,8 @@ export default Plugin.define({
       id: 'pets',
       title: 'Open Vibe Pets',
       group: 'Vibe Pets',
+      section: 'session',
+      bind: 'mod+alt+p',
       suggested: true,
       slash: { name: 'pets', arguments: true },
       run: input => {

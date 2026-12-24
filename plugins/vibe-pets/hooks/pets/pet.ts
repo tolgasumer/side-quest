@@ -12,10 +12,11 @@ export const MAX_PET_NAME = 20
 
 export const START_LEVEL = 1
 export const START_XP = 0
-export const START_THRESHOLD = 10
+/** A low first bar gets new pets to their first levels and Evolve sooner. */
+export const START_THRESHOLD = 4
 export const START_POWER = 4
 export const LEVEL_POWER = 2
-export const THRESHOLD_STEP = 5
+export const THRESHOLD_STEP = 1
 export const MAX_TURN_XP = 6
 export const EVOLVE_LEVEL = 15
 export const EVOLVE_DAMAGE_BONUS = 0.1
@@ -132,14 +133,19 @@ export function petTitleOf(pet: Pet): string {
   return pet.name === '' ? `${look} · ${stage}` : `${pet.name} the ${look} · ${stage}`
 }
 
-/** The look is chosen before the first work turn, then it is the pet's identity. */
-export function canChangeSpecies(save: PetSave): boolean {
+/** True until the first work turn has played: the pet is new and can still pick a look. */
+export function isStarterSave(save: PetSave): boolean {
   return save.pet.evolutions === 0
-    && save.pet.level === 1
-    && save.pet.xp === 0
+    && save.pet.level === START_LEVEL
+    && save.pet.xp === START_XP
     && save.boss.depth === 1
     && save.boss.hits === 0
     && save.boss.hp === save.boss.maxHp
+}
+
+/** The look is chosen before the first work turn, then it is the pet's identity. */
+export function canChangeSpecies(save: PetSave): boolean {
+  return isStarterSave(save)
 }
 
 /** A permanent Evolve star. More than one shows the rank as a number. */

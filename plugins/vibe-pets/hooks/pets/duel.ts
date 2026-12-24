@@ -5,6 +5,7 @@ import { DUEL_BASE } from './constants'
 import { powerOf } from './engine'
 import { styleOf } from './loot'
 import { PET_LOOK, cleanPetName, petNameOf, speciesOf, stageOf, type PetStage } from './pet'
+import { decodePostcard } from './postcard'
 import { hashOf } from './rng'
 import type {
   Charm,
@@ -598,7 +599,7 @@ export function duelIntroText(code: string, petName: string): string {
   return [
     `Vibe Pets duel code for ${petName}:`,
     code,
-    `Send it to a friend. They run: /pets duel ${code}`,
+    `Send it to a friend. They run /pets duel ${code}. A shared /card link works too.`,
   ].join('\n')
 }
 
@@ -610,13 +611,68 @@ export type DuelResolution = {
   matchCode: string
 }
 
-export function resolveDuel(save: PetSave, opponentCode: string, now: number): DuelResolution | null {
-  const opponent = decodeDuel(opponentCode)
+/** Accept a bare duel code or a share link's `?d=` code. */
+export function duelCodeFromInput(input: string): string {
+  const trimmed = input.trim()
+  const match = trimmed.match(/[?&]d=([^&#\s]+)/)
+
+  if (match === null) return trimmed
+
+  try {
+    return decodeURIComponent(match[1] ?? '')
+  } catch {
+    return match[1] ?? ''
+  }
+}
+
+const DuelRarities: readonly Rarity[] = ['common', 'rare', 'epic', 'mythic']
+
+function duelCharmFromCard(charm: NonNullable<NonNullable<ReturnType<typeof decodePostcard>>['ch']>): DuelCharm {
+  const rarity = DuelRarities.includes(charm.r as Rarity) ? (charm.r as Rarity) : 'common'
+  const hit = charm.e?.match(/\+(\d+)% hit chance/) ?? null
+  const luck = hit === null ? 0 : Math.min(0.25, Math.max(0, Number(hit[1]) / 100))
+
+  return {
+    name: charm.n,
+    style: charm.s,
+    ability: charm.a ?? 'guard',
+    secondAbility: charm.a2 ?? null,
+    boon: charm.bo ?? null,
+    rarity,
+    tier: Math.max(1, Math.floor(charm.t ?? 1)),
+    luck,
+  }
+}
+
+/** Turn a shared card link into the same pet snapshot a duel code carries. */
+function opponentFromCard(code: string): DuelPet | null {
+  const card = decodePostcard(code)
+
+  if (card === null || card.v !== 2) return null
+
+  const species = speciesOf(card.sp)
+
+  if (species === null) return null
+
+  return {
+    name: card.nm ?? PET_LOOK[species].label,
+    species,
+    stage: stageOf(card.lvl),
+    evolutions: Math.max(0, Math.floor(card.ev ?? 0)),
+    power: Math.max(1, Math.floor(card.pwr)),
+    depth: Math.max(1, Math.floor(card.boss)),
+    charm: card.ch === undefined ? null : duelCharmFromCard(card.ch),
+  }
+}
+
+export function resolveDuel(save: PetSave, opponentInput: string, now: number): DuelResolution | null {
+  const code = duelCodeFromInput(opponentInput)
+  const opponent = decodeDuel(code) ?? opponentFromCard(code)
 
   if (opponent === null) return null
 
   const a = duelPetOf(save)
-  const seed = `${now.toString(36)}-${hashOf(`${encodeDuel(a)}|${opponentCode}|${now}`).toString(36)}`
+  const seed = `${now.toString(36)}-${hashOf(`${encodeDuel(a)}|${code}|${now}`).toString(36)}`
   const match: DuelMatch = { v: DUEL_SCHEMA, a, b: opponent, seed }
   const result = simulateDuel(match)
   const matchCode = encodeDuelMatch(match)

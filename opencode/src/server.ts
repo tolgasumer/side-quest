@@ -4,7 +4,7 @@ import { isAbsolute, resolve } from 'node:path'
 import { Plugin } from '@opencode/plugin'
 
 import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
-import { BOSS_LIMIT, cycleOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { bossIntroOf, bossSpinLimitOf, bossTraitOf, cycleOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
 import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/vibe-pets/hooks/pets/duel'
 import {
@@ -122,6 +122,8 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
           note: round.note,
           hp: round.hp,
         })),
+        medals: [...strike.medals],
+        warmUp: strike.warmUp,
         moment: strike.moment,
       }
 
@@ -139,6 +141,7 @@ const petView = (save: PetSave): PetView => ({
   keepsakes: save.pet.keepsakes,
   canEvolve: canEvolve(save),
   canChangeSpecies: canChangeSpecies(save),
+  record: { ...save.record },
 })
 
 const bossView = (save: PetSave): BossView => ({
@@ -150,8 +153,10 @@ const bossView = (save: PetSave): BossView => ({
   maxHp: save.boss.maxHp,
   elite: save.boss.elite,
   hits: save.boss.hits,
-  limit: BOSS_LIMIT,
+  limit: bossSpinLimitOf(save.boss.depth, save.boss.retry),
   retry: save.boss.retry,
+  trait: { ...bossTraitOf(save.boss.depth) },
+  intro: bossIntroOf(save.boss.depth),
 })
 
 export default Plugin.define({

@@ -34,6 +34,8 @@ export type PetPostcard = {
     e: string
     d?: string
   }
+  /** Running record: wins, streak, best streak, champions, mythics. */
+  rec?: { w: number; s: number; b: number; c: number; m: number }
   k?: string
   p?: string
 }
@@ -184,6 +186,11 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
     }
   }
 
+  const rec = save.record
+  if (rec.wins > 0 || rec.escapes > 0 || rec.champions > 0 || rec.mythics > 0) {
+    card.rec = { w: rec.wins, s: rec.streak, b: rec.bestStreak, c: rec.champions, m: rec.mythics }
+  }
+
   const petName = cleanText(save.pet.name, 20)
   const keeper = cleanText(options.keeperName, 32)
   const project = cleanText(repo?.trim() ?? '', 48)
@@ -227,6 +234,16 @@ export function decodePostcard(code: string): PetPostcard | null {
 
   if (record.v !== 2 || species === null) return null
 
+  const recRaw = typeof record.rec === 'object' && record.rec !== null ? (record.rec as Record<string, unknown>) : null
+  const rec = recRaw === null
+    ? undefined
+    : {
+        w: whole(recRaw.w, 0),
+        s: whole(recRaw.s, 0),
+        b: Math.max(whole(recRaw.b, 0), whole(recRaw.s, 0)),
+        c: whole(recRaw.c, 0),
+        m: whole(recRaw.m, 0),
+      }
   const charmRaw = typeof record.ch === 'object' && record.ch !== null ? (record.ch as Record<string, unknown>) : null
   const charmStyle = charmRaw === null ? null : styleOf(charmRaw.s)
   const charmAbility = charmRaw === null ? null : abilityIdOf(charmRaw.a)
@@ -262,6 +279,7 @@ export function decodePostcard(code: string): PetPostcard | null {
     ...(cleanText(record.bn, 40) === '' ? {} : { bn: cleanText(record.bn, 40) }),
     ...(cleanText(record.bg, 8) === '' ? {} : { bg: cleanText(record.bg, 8) }),
     ...(record.be === true ? { be: true } : {}),
+    ...(rec !== undefined && (rec.w > 0 || rec.c > 0 || rec.m > 0) ? { rec } : {}),
     ...(charm === undefined ? {} : { ch: charm }),
     ...(cleanText(record.k, 32) === '' ? {} : { k: cleanText(record.k, 32) }),
     ...(cleanText(record.p, 48) === '' ? {} : { p: cleanText(record.p, 48) }),

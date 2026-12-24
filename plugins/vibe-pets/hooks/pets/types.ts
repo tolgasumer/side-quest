@@ -75,10 +75,22 @@ export type Boss = {
   hp: number
   maxHp: number
   elite: boolean
-  /** Rolls used against this boss; it escapes at the limit. */
+  /** Counted spins used against this boss; it escapes at the limit. */
   hits: number
   /** True on the first turn after an escape; the same boss is a rematch. */
   retry: boolean
+}
+
+export type FightMedal = 'clutch' | 'flawless' | 'one-spin' | 'triple-threat' | 'overkill'
+
+/** The pet's running record, kept for streaks and the share card. */
+export type PetRecord = {
+  wins: number
+  escapes: number
+  streak: number
+  bestStreak: number
+  champions: number
+  mythics: number
 }
 
 /**
@@ -116,6 +128,7 @@ export type PetSave = {
   /** Work done while a charm is waiting; played as soon as the charm is resolved. */
   queuedTurn: QueuedTurn | null
   boss: Boss
+  record: PetRecord
   createdAt: number
   updatedAt: number
 }
@@ -152,6 +165,10 @@ export type Strike = {
   bossMaxHp: number
   rolls: number
   rounds: StrikeRound[]
+  /** Cosmetic fight medals earned by the winning spin pattern. */
+  medals: FightMedal[]
+  /** True for a brand-new pet's first fight; it cannot escape. */
+  warmUp: boolean
   moment: Moment | null
 }
 

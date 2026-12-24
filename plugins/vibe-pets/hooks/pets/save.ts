@@ -14,7 +14,7 @@ import {
   speciesOf,
   workXpOf,
 } from './pet'
-import type { Action, ActionKind, Boss, Charm, PetSave, Pet, QueuedTurn, Rarity } from './types'
+import type { Action, ActionKind, Boss, Charm, PetRecord, PetSave, Pet, QueuedTurn, Rarity } from './types'
 
 export const SCHEMA_VERSION = 2
 
@@ -140,6 +140,24 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
   return { actions, seed, at }
 }
 
+export function defaultRecord(): PetRecord {
+  return { wins: 0, escapes: 0, streak: 0, bestStreak: 0, champions: 0, mythics: 0 }
+}
+
+function recordOf(raw: unknown): PetRecord {
+  const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {}
+  const streak = whole(source.streak, 0)
+
+  return {
+    wins: whole(source.wins, 0),
+    escapes: whole(source.escapes, 0),
+    streak,
+    bestStreak: Math.max(streak, whole(source.bestStreak, 0)),
+    champions: whole(source.champions, 0),
+    mythics: whole(source.mythics, 0),
+  }
+}
+
 export function defaultSave(now: number): PetSave {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -158,6 +176,7 @@ export function defaultSave(now: number): PetSave {
     pendingCharm: null,
     queuedTurn: null,
     boss: bossOf(1),
+    record: defaultRecord(),
     createdAt: now,
     updatedAt: now,
   }
@@ -180,6 +199,7 @@ export function normalizeSave(raw: unknown, now: number): PetSave {
     pendingCharm,
     queuedTurn: pendingCharm === null ? null : queuedTurnOf(source.queuedTurn),
     boss: bossOfSave(source.boss),
+    record: recordOf(source.record),
     createdAt: whole(source.createdAt, now),
     updatedAt: whole(source.updatedAt, now),
   }
@@ -224,6 +244,7 @@ export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
     pendingCharm: winner.pendingCharm ?? (newerPending ? other.pendingCharm : null),
     queuedTurn: winner.queuedTurn ?? (newerPending && winner.pendingCharm !== null ? other.queuedTurn : null),
     boss: { ...winner.boss },
+    record: { ...winner.record },
     createdAt: Math.min(winner.createdAt, other.createdAt),
     updatedAt: Math.max(winner.updatedAt, other.updatedAt),
   }
@@ -242,6 +263,7 @@ export function cloneSave(save: PetSave): PetSave {
           actions: save.queuedTurn.actions.map(action => ({ ...action })),
         },
     boss: { ...save.boss },
+    record: { ...save.record },
   }
 }
 

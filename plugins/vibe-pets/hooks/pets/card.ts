@@ -118,10 +118,21 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   }
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
   rows.push(lineOf(`${labelOf('Boss')}  ${bossLine}`, width))
+
+  const record = save.record
+  if (record.wins > 0 || record.escapes > 0 || record.champions > 0 || record.mythics > 0) {
+    const parts = [`${commaOf(record.wins)} wins`]
+
+    if (record.bestStreak >= 2) parts.push(`best streak ${commaOf(record.bestStreak)}`)
+    if (record.champions > 0) parts.push(`${commaOf(record.champions)} champ${record.champions === 1 ? '' : 's'}`)
+    if (record.mythics > 0) parts.push(`${commaOf(record.mythics)} mythic${record.mythics === 1 ? '' : 's'}`)
+    rows.push(lineOf(`${labelOf('Record')}  ${parts.join(' · ')}`, width))
+  }
+
   rows.push(...charmLines(save.charm, width))
   rows.push(lineOf(`${labelOf('XP')}  ${barOf(pet.xp / pet.threshold, 10, true)} ${commaOf(pet.xp)} / ${commaOf(pet.threshold)}`, width))
   rows.push(ruleOf(width))
-  rows.push(lineOf('  one pet · one charm · three rolls', width))
+  rows.push(lineOf('  one pet · one charm · three reels', width))
   rows.push(frameOf(width))
 
   return rows.join('\n')

@@ -6,13 +6,13 @@
 A tiny work-fed pet game for Claude Code and OpenCode.
 
 Your commits, tests and edits earn XP. The XP grows one pet. Every work turn
-plays one full boss fight in three-reel rolls until the boss drops or escapes;
+plays one full boss fight in three-reel spins until the boss drops or escapes;
 each defeated boss drops a random charm. Bosses run in endless 20-boss cycles
 with champions, and every Evolve star adds +10% damage forever. Duel a friend's
-pet with the same rolls, or share a card or duel replay link and save it as a
+pet with the same spins, or share a card or duel replay link and save it as a
 PNG.
 
-One pet, one charm, one boss, three rolls. No classes, no pet collection, no
+One pet, one charm, one boss, three reels. No classes, no pet collection, no
 retiring pets, no second currency. No model calls and no network while you play.
 
 **Try it:** [living docs](https://tolgasumer.github.io/vibe-pets/) ·
@@ -31,7 +31,9 @@ Requires Claude Code 2.1.299 or later.
 ```
 
 Restart the session. A band appears above the prompt with your pet, the boss and
-the last fight. Type `/pets` for the pane.
+the last fight. Type `/pets` for the pane; a new pet gets a welcome card for
+picking Cat, Fox or Owl and naming it, and the first work turn is a warm-up win
+with a rare charm.
 
 ### OpenCode
 
@@ -56,27 +58,29 @@ A real desktop header band after one work turn. Every work turn plays one whole
 fight, so a turn ends with a win or an escape:
 
 ```text
-BOSS DOWN · The Red Dot · next: The Paper Bag
-2 rolls · 66 dmg · last 🎰[⚔│⚔│⚔] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
+BOSS DOWN · The Sock Goblin · next: The Vacuum Beast
+2 spins · 55 dmg · last 🎰[⚔│·│·] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
 
-BOSS ESCAPED · The Red Dot · rematch
-5 rolls · 33 dmg · last 🎰[·│·│·] · +1 XP
+BOSS ESCAPED · The Vacuum Beast · rematch
+6 spins · 33 dmg · last 🎰[·│·│·] · +1 XP
 ```
 
 - **Work is the clock.** Edits, tests, commits and big deletes each count once,
   up to 6 XP per turn. Chat and reads do nothing. Every work turn plays one full
-  fight, and a win drops a charm.
-- **Bosses stay visible.** HP bar, hits left and a 5-roll fight budget. A fight
-  auto-plays until the boss drops or escapes; there is no half-damaged boss
-  between turns. Elites every fifth boss; a champion every twentieth. The pet
-  never dies.
+  fight, and a win drops a charm. A new pet wins its first fight as a warm-up.
+- **Bosses have personality.** Every boss has a short intro, a visible trait
+  (Slippery, Steady or Stubborn) and an HP bar. Traits set its escape budget;
+  a rematch adds one spin. Elites every fifth boss; a champion every twentieth.
+  The pet never dies.
 - **Loot is a real choice.** 16 accessories, 8 abilities, rarity stats, second
   abilities and mythic boons. One slot: equip it, fuse it into permanent
   keepsakes, or discard it.
 - **Endless by design.** 20-boss cycles with rising tiers, no final boss, and
-  repeatable Evolve at Elder Lv.15 for +10% damage forever.
-- **Share the fun.** Friendly unranked duels on the same boss and rolls, plus
-  card and duel replay links with PNG saving.
+  repeatable Evolve at Elder Lv.15 for +10% damage forever. Early levels are
+  quick, so the first Evolve arrives in a few sessions.
+- **Moments worth sharing.** Fight medals such as `CLUTCH`, `FLAWLESS` and
+  `OVERKILL`, visible win streaks, a running record on the card, and friendly
+  unranked duels on the same boss and spins. Send a code or just a card link.
 
 ## Requirements
 
@@ -94,7 +98,7 @@ BOSS ESCAPED · The Red Dot · rematch
 /pets pet cat|fox|owl         choose the pet's look before the first turn
 /pets name Mochi              name the pet (rename anytime)
 /pets duel                    print a duel code for your pet
-/pets duel <code>             duel a friend's pet and get a result link
+/pets duel <code or link>     duel a friend's pet or card link; get a result link
 /card                          print the pet card
 /card --footer                 one line for a pull request
 /card --link                   print a static share link (public Pages build)
@@ -102,8 +106,10 @@ BOSS ESCAPED · The Red Dot · rematch
 
 ## The loop
 
-One meaningful work turn earns XP and plays one full boss fight. Rolls come in
-threes, and the fight keeps rolling until the boss drops or escapes.
+One meaningful work turn earns XP and plays one full boss fight. Every spin
+uses three reels, and the fight keeps spinning until the boss drops or escapes.
+Your first fight as a new pet is a warm-up: it cannot escape and always drops a
+rare or better charm.
 
 | Work in the turn | XP |
 |---|---:|
@@ -120,7 +126,8 @@ The pet levels automatically:
 
 - **+2 power** per level
 - **+1 extra power** and a new form at levels 5, 10 and 15 (Young, Adult, Elder)
-- XP needed for the next level starts at 10 and rises by 5 each level
+- XP needed for the next level starts at 4 and rises by 1 each level, so early
+  forms and the first Evolve come quickly
 
 No level-up menu. No class choice. At Elder Lv.15, once no charm is waiting, you
 can **Evolve** from the pane or with `/pets evolve`. Each Evolve star adds
@@ -128,10 +135,10 @@ can **Evolve** from the pane or with `/pets evolve`. Each Evolve star adds
 
 Bosses:
 
-- Every work turn plays one full fight. Each of its rolls uses three reels: each hit deals the pet's full power, a miss deals nothing and three hits deal 3x damage. A triple draws a `✦✦✦ TRIPLE! ✦✦✦` cue.
-- A boss has a visible HP bar, a hits-left counter and a roll budget. The band previews the next fight; there is no half-damaged boss between turns.
-- A fight gives up to **5 counted rolls**. If the boss is still standing after the fifth, it **escapes**; Guard misses and Lucky triples do not advance the count, so they can extend a fight.
-- Defeat it to earn a charm and move to the next boss. The first boss always drops rare or better.
+- Every work turn plays one full fight. Each spin uses three reels: each hit deals the pet's full power, a miss deals nothing and three hits deal 3x damage. A triple draws a `✦✦✦ TRIPLE! ✦✦✦` cue.
+- A boss has a visible HP bar, a hits-left counter, a short intro and a trait that sets its escape budget: **Slippery** escapes at 4 spins, **Steady** at 5 and **Stubborn** at 6. The band previews the next fight; there is no half-damaged boss between turns.
+- A fight gives each boss's counted spins. If the boss is still standing at its limit, it **escapes**; Guard misses and Lucky triples do not advance the count, so they can extend a fight. A **rematch** after an escape gets +1 spin.
+- Defeat it to earn a charm and move to the next boss. The first boss is a warm-up and always drops rare or better.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better drop.
 - Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP and higher-tier charms. There is no final boss.
 - If the boss **escapes**, it leaves no charm and waits at full health for a rematch on your next work turn.
@@ -145,7 +152,9 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss and marks the rematch.
 
-The fight line carries the rest of the story: `N rolls · X dmg`, the final roll's reels, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any roll in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the pet panel also lists every roll in the fight as a small chip, with the final roll highlighted.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the pet panel also lists every spin in the fight as a small chip, with the final spin highlighted. The composer pill opens quick Equip, Fuse, Discard and Evolve actions without opening the panel.
+
+Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
 A returning owner gets a nap greeting such as `Mochi napped 4h: +4 XP.` A new
 charm gets a simple comparison: **UPGRADE / MIXED / DOWNGRADE / SAME STATS**,
@@ -159,10 +168,12 @@ forever`.
 
 ## Pets
 
-One pet for the whole run. Choose a cat, fox or owl look with `/pets pet` before
-the first work turn; after that, the look stays. Name it with `/pets name Mochi`
-to make the card and band read **Mochi the Fox**; a rename is always allowed.
-The species is only for looks; the charm is what makes your pet strong.
+One pet for the whole run. A new save opens `/pets` with a welcome card: pick Cat,
+Fox or Owl with the buttons (or `/pets pet`), then name it with the name field (or
+`/pets name Mochi`) to make the card and band read **Mochi the Fox**; a rename is
+always allowed. After the first work turn the look stays. The species is only
+for looks; the charm is what makes your pet strong. Your first work turn is a
+warm-up fight that always wins and drops a rare or better charm.
 
 The pane shows a short mood line after turns, such as `Mochi pounces!` after a
 triple win or `Mochi needs a minute.` after an escape.
@@ -217,7 +228,7 @@ It never moves the boss. The greeting on return shows the XP earned.
 ## Charms
 
 One charm slot. Any charm can work for any pet: no class locks and no useless
-loot. There are **16 accessories** across 8 abilities. Each charm rolls an
+loot. There are **16 accessories** across 8 abilities. Each charm carries an
 ability, extra stats and a drop chance. Higher rarities add more:
 
 | Rarity | Abilities | Extra stats | Extra |
@@ -229,16 +240,16 @@ ability, extra stats and a drop chance. Higher rarities add more:
 
 | Accessories | Ability |
 |---|---|
-| **Collar / Harness** | **Guard** — a miss doesn't count toward escape |
+| **Collar / Harness** | **Guard** — a missed spin doesn't count toward escape |
 | **Bell / Rattle** | **Jingle** — triples deal 4x damage |
-| **Toy / Ball** | **Fetch** — after a miss, roll all three again once |
-| **Treat / Biscuit** | **Snack** — a miss gives +2 XP |
-| **Feather / Ribbon** | **Tease** — one miss gets a second chance every roll |
+| **Toy / Ball** | **Fetch** — after a miss, spin all three reels again once |
+| **Treat / Biscuit** | **Snack** — every missed spin gives +2 XP |
+| **Feather / Ribbon** | **Tease** — one missed reel gets a second chance every spin |
 | **Tag / Badge** | **Mark** — a single hit deals double damage |
-| **Medallion / Clover** | **Lucky** — a triple gives one extra roll before escape |
-| **Bandana / Sock** | **Wild** — the first roll is always a hit |
+| **Medallion / Clover** | **Lucky** — a triple gives one extra spin before escape |
+| **Bandana / Sock** | **Wild** — the first reel is always a hit |
 
-Mythic charms also roll one boon:
+Mythic charms also carry one boon:
 
 | Boon | Rule |
 |---|---|
@@ -256,7 +267,7 @@ chance to hit. Every hit deals your **full power**; a miss deals nothing and
 three hits deal 3x damage. Jingle and Giant add +1x each.
 
 Each 20-boss cycle raises the **charm tier**. Higher tiers add +1 power per
-power roll and +1% hit chance per tier (capped at +25%), and their names stay
+power stat and +1% hit chance per tier (capped at +25%), and their names stay
 clean. A normal boss drop has a **0.1%** chance to be mythic; an
 elite drop has **0.2%**; a cycle champion has **10%**. This is the chance per
 drop, not per battle.
@@ -276,18 +287,20 @@ The static card page and duel page each have a **Save PNG** button.
 
 ## Bosses
 
-Boss HP goes up with the boss number and the cycle. Every boss has a face, an HP
-bar and a fight budget of 5 counted rolls. Each work turn plays that whole fight:
-the boss drops and you move on, or it escapes and waits at full health for a
-rematch. Every fifth boss is **elite** and gives a guaranteed rare or better
-drop. Every 20th boss is a **cycle champion** with extra HP and a special drop:
-10% mythic, 65%+ epic, otherwise rare. After boss 20 the next cycle starts with
-higher HP and higher-tier charms. There is no final boss. Defeating a boss drops
-one charm and moves you to the next one.
+Boss HP goes up with the boss number and the cycle. Every boss has a face, a
+short intro, a visible trait, an HP bar and a counted-spin budget. **Slippery**
+bosses escape at 4 spins, **Steady** bosses at 5 and **Stubborn** bosses at 6. A
+rematch after an escape gets +1 counted spin. Each work turn plays that whole
+fight: the boss drops and you move on, or it escapes and waits at full health
+for the rematch. Every fifth boss is **elite** and gives a guaranteed rare or
+better drop. Every 20th boss is a **cycle champion** with extra HP and a special
+drop: 10% mythic, 65%+ epic, otherwise rare. After boss 20 the next cycle starts
+with higher HP and higher-tier charms. There is no final boss. Defeating a boss
+drops one charm and moves you to the next one.
 
 ## Duel
 
-Duel a friend's pet. Both pets fight the same boss with the same 8 roll seeds.
+Duel a friend's pet. Both pets fight the same boss with the same 8 spin seeds.
 
 - First to beat the boss wins.
 - If both beat it on the same turn, or neither beats it after 8 turns, more total damage wins.
@@ -297,8 +310,8 @@ Duel a friend's pet. Both pets fight the same boss with the same 8 roll seeds.
 How to play:
 
 1. Run `/pets duel` to get your duel code.
-2. Send the code to a friend.
-3. They run `/pets duel <code>` and get the result and a link.
+2. Send the code to a friend, or send your `/card --link` card link.
+3. They run `/pets duel <code or card link>` and get the result and a link.
 4. The link replays the same fight on the static duel page, with **Replay log**, **Rematch** and **Save PNG** buttons.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
@@ -308,8 +321,10 @@ there are no accounts, no network call and no rewards. No pet is hurt.
 
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
-last fight and banner, a compact composer pill, a pet panel with per-roll fight
-chips, `/pets` and `/card`.
+last fight and banner, a composer pill whose popover has quick Equip, Fuse,
+Discard and Evolve actions, a welcome card for new pets, a pet panel with
+per-spin fight chips, `/pets` and `/card`. `/pets` has a default `mod+alt+p`
+keybind you can change in Settings > Shortcuts.
 
 From npm:
 

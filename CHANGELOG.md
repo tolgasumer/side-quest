@@ -9,18 +9,28 @@ All notable changes to Vibe Pets are listed here. The format follows
 ### Added
 
 - One full boss fight per work turn: after XP is added, the engine auto-plays
-  three-reel rolls until the boss drops or escapes, with a hard safety cap.
+  three-reel spins until the boss drops or escapes, with a hard safety cap.
   Every work turn ends in a win or an escape, so no half-damaged boss carries
   between turns and an escape leaves a full-health rematch.
-- Fight summaries now carry rounds played, total damage, the final roll's reels,
+- A first-run welcome card in the pane and Desktop GUI: pick Cat, Fox or Owl
+  with buttons and name the pet in a field. A new pet's first work turn is a
+  warm-up fight that cannot escape and always drops a rare or better charm.
+- Boss personality: every boss has a short intro and a visible trait. Slippery
+  bosses escape at 4 counted spins, Steady at 5 and Stubborn at 6; a rematch
+  gets +1 counted spin.
+- Fight medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`,
+  `OVERKILL`), a visible win streak and a running pet record of wins, escapes,
+  best streak, champions and mythics. Cards show the record, and a shared card
+  link works as a duel opponent.
+- Fight summaries now carry spins played, total damage, the final spin's reels,
   `NEW FORM` and `TRIPLE!` cues on top of the result banner, and deduped charm
-  notes. The Desktop GUI panel lists every roll as a small chip, with the final
-  roll highlighted and staggered in.
+  notes. The Desktop GUI panel lists every spin as a small chip, with the final
+  spin highlighted and staggered in.
 - A balance simulation report for the new cadence: win share, evolved runs and
   first Evolve turn alongside level, depth, cycle, power and loot stats.
-- Pixel pet sprites for cat, fox and owl across all four forms in the Desktop
-  GUI, card, duel and docs pages; terminal surfaces keep their emoji or ASCII
-  glyphs.
+- Pixel pet sprites for cat, fox and owl across all four forms, plus a pixel
+  sprite for each of the 20 bosses, in the Desktop GUI, card, duel and docs
+  pages; terminal surfaces keep their emoji or ASCII glyphs.
 - Cycle and champion visuals: per-cycle accent color and chip, crown on champion
   bosses, a champion-down splash card, and a cycle milestone line in the pane
   and panel.
@@ -36,11 +46,21 @@ All notable changes to Vibe Pets are listed here. The format follows
 - Result banners are now just the fight outcome: boss/elite/champion down or
   escape. Level-up, new-form, triple and big-turn feedback lives on the fight
   line instead of replacing the banner.
-- Snack gives +2 XP for every missed roll in a fight. Guard misses and Lucky
-  triples do not advance the 5-roll escape count, so both can extend a fight
-  within the same work turn.
+- The early XP curve now starts at 4 and rises by 1 each level, and boss HP
+  scales by 16 per depth, so the first Young form and first Evolve arrive in a
+  few sessions while fights stay tense.
+- Player-facing words are now `spin` for one three-reel spin and `reel` for one
+  reel. The tagline is "One pet. One charm. One boss. Three reels." Abilities,
+  fight lines, docs and tests follow the same words.
+- Snack gives +2 XP for every missed spin in a fight. Guard misses and Lucky
+  triples do not advance the escape count, so both can extend a fight within
+  the same work turn. A rematch adds one spin.
 - The Desktop composer pill is a compact pet name, level and charm/Evolve cue
-  instead of a second band.
+  instead of a second band, and its popover now offers quick Equip, Fuse,
+  Discard, Evolve, species and Open panel actions. `/pets` has a default
+  `mod+alt+p` keybind in OpenCode.
+- The Desktop GUI boss card shows a boss sprite, intro and trait line; the card
+  and duel pages show boss sprites and the card shows record stats.
 - Pane and TUI keep the Equip, Fuse and Discard keys above the compact charm
   card and hide the long help copy while a drop is waiting.
 - Drop lines stop repeating the boss-down word already shown in the moment

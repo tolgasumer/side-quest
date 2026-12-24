@@ -5,8 +5,8 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { BOSS_LIMIT, bossGlyph, bossMilestoneOf, cycleOf, hitsLeftOf } from './boss'
-import { fightLineTextOf } from './fight'
+import { bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
+import { fightLineTextOf, streakTextOf } from './fight'
 import { petMoodOf } from './mood'
 import {
   chanceText,
@@ -18,11 +18,11 @@ import {
   type CharmVerdict,
 } from './loot'
 import { momentTextOf, momentToneOf } from './moments'
-import { PET_STAGE_ASCII, evolveBonusPercentOf, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
+import { PET_LOOK, PET_STAGE_ASCII, canChangeSpecies, evolveBonusPercentOf, evolutionMarkOf, nextStageAt, petGlyph, petTitleOf, stageOf, type PetStage } from './pet'
 import { barOf } from './text'
 import { charmDetailText, charmSummaryText } from './trophy'
 import type { Options } from './settings'
-import type { Charm, PetSave, Strike } from './types'
+import type { Charm, PetSave, PetSpecies, Strike } from './types'
 
 export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 
@@ -31,6 +31,7 @@ export type PetActions = {
   fuse: () => void
   discard: () => void
   evolve: () => void
+  pet: (species: PetSpecies) => void
 }
 
 const RARITY_COLORS: Record<Charm['rarity'], string> = {
@@ -124,6 +125,11 @@ export function bandView(
     <Box flexDirection="column">
       {theirs}
       {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
+      {canChangeSpecies(save) ? (
+        <Text color="warning" wrap="truncate-end">
+          Welcome! Pick Cat, Fox or Owl and name your pet in /pets · first fight is a warm-up win.
+        </Text>
+      ) : null}
       {lastStrike?.moment ? (
         <Text bold color={momentToneOf(lastStrike.moment)} wrap="truncate-end">
           {momentTextOf(lastStrike.moment)}
@@ -135,7 +141,7 @@ export function bandView(
         </Text>
       )}
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
-        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}
+        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}
       </Text>
       {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
       {drop === null || change === null ? null : (
@@ -194,11 +200,26 @@ export function paneView(
   const ready = canEvolve(save)
   const milestone = bossMilestoneOf(save.boss.depth, save.boss.champion)
   const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
+  const fresh = canChangeSpecies(save)
+  const streak = streakTextOf(save.record)
 
   return (
     <Box flexDirection="column">
       <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
       {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
+      {fresh ? (
+        <Box flexDirection="column" marginBottom={1}>
+          <Text bold color="warning">Welcome! Choose your companion.</Text>
+          <Box flexDirection="row">
+            <Button plain hotkey="c" onPress={() => actions.pet('cat')}>{' Cat '}</Button>
+            <Button plain hotkey="f" onPress={() => actions.pet('fox')}>{' Fox '}</Button>
+            <Button plain hotkey="o" onPress={() => actions.pet('owl')}>{' Owl '}</Button>
+            <Text color="suggestion">{`  selected: ${PET_LOOK[save.pet.species].label}`}</Text>
+          </Box>
+          <Text dimColor>Name it: /pets name Mochi</Text>
+          <Text color="suggestion">Do one work turn to start. Your first fight is a warm-up win with a rare charm.</Text>
+        </Box>
+      ) : null}
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
       <Text>{`Power ${power} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP${save.pet.evolutions > 0 ? ` · +${evolvePct}% damage` : ''}`}</Text>
       <Text dimColor>{growthLineOf(save)}</Text>
@@ -214,7 +235,10 @@ export function paneView(
       ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.champion ? 'warning' : save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
-        <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${Math.max(0, BOSS_LIMIT - save.boss.hits)} rolls left`}</Text>
+        <Text dimColor>{bossIntroOf(save.boss.depth)}</Text>
+        <Text color={save.boss.champion ? 'warning' : 'suggestion'}>{bossTraitLineOf(save.boss.depth, save.boss.retry)}</Text>
+        <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}</Text>
+        {streak === null ? null : <Text bold color="warning">{streak}</Text>}
         {milestone === null ? null : (
           <Text color={save.boss.champion ? 'warning' : 'suggestion'}>{milestone}</Text>
         )}

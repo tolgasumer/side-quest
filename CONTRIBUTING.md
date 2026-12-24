@@ -54,9 +54,10 @@ clients from `opencode/node_modules`, so run `npm ci` in `opencode` first.
 node tools/.sim_slots.mjs 300 1000
 ```
 
-A healthy run keeps boss fights around 3 to 4 turns, escapes around 5 to 10
-percent and a steady Evolve pace over thousands of turns. Remove the temporary
-bundle when you are done.
+A healthy run keeps one fight per work turn, wins around 60 to 70 percent at a
+mixed work pace, escapes often enough that rematches matter, and a steady
+Evolve pace (first Evolve in roughly 20 to 70 turns depending on work volume)
+over thousands of turns. Remove the temporary bundle when you are done.
 
 ## Pull requests
 

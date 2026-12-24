@@ -141,6 +141,9 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().greeting}>
               {(greeting: () => string) => <text fg="#8fc7ff">{greeting()}</text>}
             </Show>
+            <Show when={state().pet.canChangeSpecies}>
+              <text fg="#ffd66b">Welcome! Pick Cat, Fox or Owl and name your pet in /pets · first fight is a warm-up win.</text>
+            </Show>
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
@@ -156,7 +159,7 @@ function Band(props: { state: PetState | null }) {
               )}
             </Show>
             <text fg={state().boss.champion || state().boss.elite || hitsLeftFor(state()) === 1 ? '#ffd66b' : '#a89bb8'}>
-              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}
+              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
@@ -218,11 +221,21 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                     ? 'resolve the charm, then Evolve'
                     : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
+              <Show when={state().pet.canChangeSpecies}>
+                <text fg="#ffd66b">Welcome! Choose your companion.</text>
+                <text fg="#ffd66b">{'/pets pet cat|fox|owl · /pets name Mochi'}</text>
+                <text fg="#8fc7ff">First fight is a warm-up win with a rare charm.</text>
+              </Show>
               <Show when={state().mood}>
                 {(mood: () => string) => <text fg="#8fc7ff">{mood()}</text>}
               </Show>
               <text fg={state().boss.champion || state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
-              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} rolls left`}</text>
+              <text fg="#a89bb8">{state().boss.intro}</text>
+              <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +1 spin)' : ''}`}</text>
+              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</text>
+              <Show when={state().pet.record.streak >= 2}>
+                <text fg="#ffd66b">{`WIN STREAK ×${state().pet.record.streak} · best ${state().pet.record.bestStreak}`}</text>
+              </Show>
               <Show when={milestoneOf(state())}>
                 {(line: () => string) => <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{line()}</text>}
               </Show>

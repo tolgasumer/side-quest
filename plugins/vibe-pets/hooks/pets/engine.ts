@@ -1,6 +1,6 @@
 import { charmAbilitiesOf } from './abilities'
 import { appendNote, strikeOf } from './battle'
-import { BOSS_LIMIT, FIGHT_ROLL_CAP, bossOf, cycleOf } from './boss'
+import { FIGHT_ROLL_CAP, bossOf, bossSpinLimitOf, cycleOf } from './boss'
 import { roundNotesTextOf } from './fight'
 import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
 import {
@@ -15,6 +15,7 @@ import {
   attackPowerOf,
   canChangeSpecies,
   cleanPetName,
+  isStarterSave,
   offlineXpOf,
   stageOf,
   workXpOf,
@@ -22,7 +23,7 @@ import {
 } from './pet'
 import { isTriple } from './reels'
 import { cloneSave } from './save'
-import type { Action, Boss, Charm, Moment, Pet, PetSave, PetSpecies, StrikeRound, TurnResult } from './types'
+import type { Action, Boss, Charm, FightMedal, Moment, Pet, PetSave, PetSpecies, StrikeRound, TurnResult } from './types'
 
 type XpGain = { leveled: boolean; formed: boolean; levels: number }
 
@@ -58,18 +59,23 @@ type FightResult = {
   killed: boolean
   escaped: boolean
   misses: number
+  counted: number
+  limit: number
 }
 
 /**
- * Auto-play one entire boss encounter. Rolls come in threes until the boss
- * drops or its counted-roll limit is reached. Guard misses and Lucky triples
- * do not advance the counter, and the hard cap keeps a fight finite.
+ * Auto-play one entire boss encounter. Spins use three reels each and keep
+ * coming until the boss drops or its counted-spin limit is reached. Guard
+ * misses and Lucky triples do not advance the counter, a rematch adds one
+ * counted spin, and the hard cap keeps a fight finite. A brand-new pet's first
+ * fight is a warm-up and cannot escape.
  */
-function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string): FightResult {
+function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string, warmUp: boolean): FightResult {
   const abilities = new Set(charm === null ? [] : charmAbilitiesOf(charm))
   const rounds: StrikeRound[] = []
+  const limit = bossSpinLimitOf(boss.depth, boss.retry)
   let hp = boss.hp
-  let counted = Math.min(Math.max(0, boss.hits), BOSS_LIMIT - 1)
+  let counted = Math.min(Math.max(0, boss.hits), Math.max(0, limit - 1))
   let damage = 0
   let misses = 0
   let killed = false
@@ -90,7 +96,7 @@ function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string): Fig
 
     if (abilities.has('lucky') && triple) {
       nextCounted = counted
-      note = appendNote(note, 'CHARM: +1 roll')
+      note = appendNote(note, 'CHARM: +1 spin')
     }
 
     if (abilities.has('snack') && miss) note = appendNote(note, 'CHARM: +2 XP')
@@ -112,12 +118,29 @@ function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string): Fig
       break
     }
 
-    if (counted >= BOSS_LIMIT) break
+    if (!warmUp && counted >= limit) break
 
     index += 1
   }
 
-  return { rounds, damage, killed, escaped: !killed, misses }
+  return { rounds, damage, killed, escaped: !killed, misses, counted, limit }
+}
+
+function fightMedalsOf(fight: FightResult, boss: Boss): FightMedal[] {
+  if (!fight.killed) return []
+
+  const medals: FightMedal[] = []
+  const last = fight.rounds.at(-1)
+  const beforeLast = fight.rounds.length >= 2 ? fight.rounds.at(-2)?.hp ?? boss.hp : boss.hp
+  const triples = fight.rounds.filter(round => isTriple(round.reels)).length
+
+  if (fight.counted >= fight.limit) medals.push('clutch')
+  if (fight.rounds.every(round => round.reels.some(Boolean))) medals.push('flawless')
+  if (fight.rounds.length === 1) medals.push('one-spin')
+  if (triples >= 2) medals.push('triple-threat')
+  if (last !== undefined && beforeLast > 0 && last.damage >= beforeLast * 2) medals.push('overkill')
+
+  return medals
 }
 
 /** One meaningful turn: work XP, one full boss fight and one possible charm drop. */
@@ -129,11 +152,16 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   if (workXp === 0) return null
 
   const next = cloneSave(save)
+  const firstBoss = bossOf(1)
+  const warmUp = isStarterSave(save)
+    && save.boss.name === firstBoss.name
+    && save.boss.maxHp === firstBoss.maxHp
+    && save.boss.hp === firstBoss.hp
   const abilities = new Set(next.charm === null ? [] : charmAbilitiesOf(next.charm))
   const baseXp = workXp + activeXp(next.charm)
   const firstGain = gainXp(next.pet, baseXp)
   const boss = next.boss
-  const fight = playFight(next.pet, next.charm, boss, seed)
+  const fight = playFight(next.pet, next.charm, boss, seed, warmUp)
   const snackXp = abilities.has('snack') ? fight.misses * 2 : 0
   const snackGain = snackXp > 0 ? gainXp(next.pet, snackXp) : null
   const xp = baseXp + snackXp
@@ -157,6 +185,20 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   } else {
     next.boss = { ...bossOf(boss.depth), retry: true }
   }
+
+  if (killed) {
+    next.record.wins += 1
+    next.record.streak += 1
+    next.record.bestStreak = Math.max(next.record.bestStreak, next.record.streak)
+
+    if (boss.champion) next.record.champions += 1
+    if (drop?.rarity === 'mythic') next.record.mythics += 1
+  } else {
+    next.record.escapes += 1
+    next.record.streak = 0
+  }
+
+  const medals = warmUp ? [] : fightMedalsOf(fight, boss)
 
   const moment: Moment = killed
     ? {
@@ -193,6 +235,8 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       bossMaxHp: boss.maxHp,
       rolls: fight.rounds.length,
       rounds: fight.rounds,
+      medals,
+      warmUp,
       moment,
     },
     drop,

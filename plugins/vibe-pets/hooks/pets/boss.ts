@@ -10,6 +10,43 @@ export const CYCLE_HP_STEP = 0.2
 export const CYCLE_HP_CURVE = 0.006
 export const CHAMPION_HP_MULT = 1.6
 
+export type BossTraitId = 'plain' | 'slippery' | 'stubborn'
+
+export type BossTrait = {
+  id: BossTraitId
+  name: string
+  rule: string
+  spins: number
+}
+
+const TRAITS: Record<BossTraitId, BossTrait> = {
+  plain: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 },
+  slippery: { id: 'slippery', name: 'Slippery', rule: 'escapes at 4 spins', spins: 4 },
+  stubborn: { id: 'stubborn', name: 'Stubborn', rule: 'escapes at 6 spins', spins: 6 },
+}
+
+const TRAIT_NAMES: Record<string, BossTraitId> = {
+  'The Sock Goblin': 'slippery',
+  'The Vacuum Beast': 'stubborn',
+  'The Red Dot': 'slippery',
+  'The Paper Bag': 'plain',
+  'The Thunder Cat': 'stubborn',
+  'The Squeaky Toy': 'slippery',
+  'The Shiny Coin': 'stubborn',
+  'The Bath Monster': 'slippery',
+  'The Nail Clipper': 'stubborn',
+  'The Empty Bowl': 'stubborn',
+  'The Cardboard Box': 'plain',
+  'The Hairball': 'slippery',
+  'The Doorbell': 'stubborn',
+  'The Cucumber': 'slippery',
+  'The Laser Pointer': 'stubborn',
+  'The Rain Cloud': 'slippery',
+  'The Suitcase': 'stubborn',
+  'The Feather Duster': 'slippery',
+  'The Last Treat': 'stubborn',
+}
+
 const NAMES = [
   'The Dust Bunny',
   'The Sock Goblin',
@@ -32,6 +69,29 @@ const NAMES = [
   'The Feather Duster',
   'The Last Treat',
 ] as const
+
+const INTROS: Record<string, string> = {
+  'The Dust Bunny': 'Small, soft, and in your way.',
+  'The Sock Goblin': 'It has one of every sock.',
+  'The Vacuum Beast': 'The floor belongs to it.',
+  'The Red Dot': 'It moves when you look away.',
+  'The Paper Bag': 'It rustles when you get close.',
+  'The Thunder Cat': 'It purrs like a storm.',
+  'The Squeaky Toy': 'Every step is a squeak.',
+  'The Shiny Coin': 'It always lands on tails.',
+  'The Bath Monster': 'It lives in the bubbles.',
+  'The Nail Clipper': 'It trims your patience.',
+  'The Empty Bowl': 'It wants one more treat.',
+  'The Cardboard Box': 'It is bigger on the inside.',
+  'The Hairball': 'It came from the drain.',
+  'The Doorbell': 'It rings at the worst time.',
+  'The Cucumber': 'It is waiting behind you.',
+  'The Laser Pointer': 'It never stays still.',
+  'The Rain Cloud': 'It only rains on you.',
+  'The Suitcase': 'It packed your socks.',
+  'The Feather Duster': 'It tickles back.',
+  'The Last Treat': 'It saved the best bite for last.',
+}
 
 /** A face for each nemesis, with a small ASCII mark for glyph-limited terminals. */
 const LOOKS: Record<string, { emoji: string; ascii: string }> = {
@@ -79,7 +139,7 @@ export function bossHpOf(depth: number, elite: boolean, champion = false): numbe
   const safeDepth = Math.max(1, Math.floor(depth))
   const cycles = cycleOf(safeDepth) - 1
   const cycleScale = 1 + cycles * CYCLE_HP_STEP + cycles * cycles * CYCLE_HP_CURVE
-  const base = Math.round((20 + safeDepth * 8) * cycleScale)
+  const base = Math.round((20 + safeDepth * 16) * cycleScale)
 
   if (champion) return Math.round(base * CHAMPION_HP_MULT)
 
@@ -111,6 +171,33 @@ export function bossNameOf(depth: number): string {
   const safeDepth = Math.max(1, Math.floor(depth))
 
   return NAMES[(safeDepth - 1) % NAMES.length] ?? 'The Unknown Boss'
+}
+
+/** A visible personality trait that changes the escape budget for this boss. */
+export function bossTraitOf(depth: number): BossTrait {
+  const id = TRAIT_NAMES[bossNameOf(depth)] ?? 'plain'
+
+  return TRAITS[id]
+}
+
+export function bossIntroOf(depth: number): string {
+  return INTROS[bossNameOf(depth)] ?? 'It is blocking the way.'
+}
+
+/** Counted spins allowed in one fight; a rematch after an escape gets +1. */
+export function bossSpinLimitOf(depth: number, retry = false): number {
+  return bossTraitOf(depth).spins + (retry ? 1 : 0)
+}
+
+export function bossSpinsLeftOf(boss: Pick<Boss, 'depth' | 'retry' | 'hits'>): number {
+  return Math.max(0, bossSpinLimitOf(boss.depth, boss.retry) - boss.hits)
+}
+
+export function bossTraitLineOf(depth: number, retry = false): string {
+  const trait = bossTraitOf(depth)
+  const limit = bossSpinLimitOf(depth, retry)
+
+  return `${trait.name} · escapes at ${limit} spin${limit === 1 ? '' : 's'}${retry ? ' (rematch +1)' : ''}`
 }
 
 /** How many normal hits are needed to finish the current boss. */

@@ -658,6 +658,16 @@ export function register(on: On, raw: PluginOptions): void {
         draw()
         persist()
       },
+      pet: species => {
+        const current = ensureSave()
+
+        if (species === current.pet.species || !canChangeSpecies(current)) return
+
+        save = changeSpecies(current, species, nowMs())
+        isDirty = true
+        draw()
+        persist()
+      },
     }
 
     if (e.props.placement === 'widget') return widgetView(kitOf(table), save, options)

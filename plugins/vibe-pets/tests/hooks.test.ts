@@ -128,7 +128,7 @@ test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
 
   const ui = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await ui.find({ type: 'Text', text: /rolls? · \d+ dmg/ })).toBeDefined()
+  expect(await ui.find({ type: 'Text', text: /spins? · \d+ dmg/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /🎰/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Boss \d/ })).toBeDefined()
   expect(await ui.find({ type: 'Text', text: /Fox · baby/ })).toBeDefined()
@@ -142,6 +142,34 @@ test('a meaningful edit earns XP and strikes the boss', async ($, on) => {
   expect(save.pendingCharm !== null || save.boss.retry).toBe(true)
 
   await ui.unmount()
+})
+
+test('a new save shows the welcome card and warm-up hint', async ($, on) => {
+  const world = newWorld()
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+
+  const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
+
+  expect(await pane.find({ type: 'Text', text: /Welcome! Choose your companion/ })).toBeDefined()
+  expect(await pane.find({ type: 'Button', text: /Cat/ })).toBeDefined()
+  expect(await pane.find({ type: 'Button', text: /Fox/ })).toBeDefined()
+  expect(await pane.find({ type: 'Button', text: /Owl/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Name it: \/pets name Mochi/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /warm-up win with a rare charm/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Small, soft, and in your way/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Steady · escapes at 5 spins/ })).toBeDefined()
+
+  await pane.unmount()
+
+  const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
+
+  expect(await band.find({ type: 'Text', text: /Welcome! Pick Cat, Fox or Owl/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /first fight is a warm-up win/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /5 spins left/ })).toBeDefined()
+
+  await band.unmount()
 })
 
 test('a saved pending charm survives a restart and is drawn in the band', async ($, on) => {
@@ -389,7 +417,7 @@ test('a triple draws the celebration line', async ($, on) => {
 
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
-  expect(await band.find({ type: 'Text', text: /✦✦✦ TRIPLE! ✦✦✦/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /✦✦✦ TRIPLE!/ })).toBeDefined()
 
   await band.unmount()
 })
@@ -397,6 +425,7 @@ test('a triple draws the celebration line', async ($, on) => {
 test('a returning save draws the offline nap greeting and is saved', async ($, on) => {
   const save = defaultSave(AT)
   save.pet.level = 4
+  save.pet.threshold = 20
   const world = newWorld(save)
 
   stubsOf(on, world)

@@ -23,8 +23,13 @@ let state = {
   pet: {
     species: 'fox', name: 'Mochi', stage: 'baby', glyph: '🦊', level: 2, power: 8, xp: 4, threshold: 15,
     evolutions: 0, evolvedPower: 0, keepsakes: 0, canEvolve: false, canChangeSpecies: false,
+    record: { wins: 0, escapes: 0, streak: 0, bestStreak: 0, champions: 0, mythics: 0 },
   },
-  boss: { name: 'The Dust Bunny', depth: 6, cycle: 1, champion: false, hp: 20, maxHp: 48, elite: false, hits: 2, limit: 5, retry: false },
+  boss: {
+    name: 'The Dust Bunny', depth: 6, cycle: 1, champion: false, hp: 20, maxHp: 48, elite: false, hits: 2, limit: 5, retry: false,
+    trait: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 },
+    intro: 'Small, soft, and in your way.',
+  },
   charm: null,
   drop: null,
   queuedTurn: false,
@@ -49,8 +54,8 @@ const ctx = {
       fuse: async () => calls.push('fuse'),
       discard: async () => calls.push('discard'),
       evolve: async () => calls.push('evolve'),
-      pet: async () => undefined,
-      name: async () => undefined,
+      pet: async input => { calls.push(`pet:${input.species}`) },
+      name: async input => { calls.push(`name:${input.name}`) },
       card: async () => ({ card: '', footer: '', link: null, code: null }),
       duel: async () => ({ ok: true, text: '', summary: '', code: null, link: null }),
       events: { on: (name, handler) => { changed = handler; return () => {} } },
@@ -98,12 +103,17 @@ assert.equal(panelHost.querySelectorAll('.vp-meter').length, 2)
 assert.equal(slotHost.querySelectorAll('.vp-meter').length, 2)
 assert.match(panelHost.querySelector('img.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
 assert.match(slotHost.querySelector('img.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
+assert.match(panelHost.querySelector('img.vp-boss-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
+assert.match(slotHost.querySelector('img.vp-boss-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
 assert.match(slotHost.textContent, /Cycle 1/)
+assert.match(panelHost.textContent, /Small, soft, and in your way/)
+assert.match(panelHost.textContent, /Steady · escapes at 5 spins/)
 
 // Drop compare with stat moves and action buttons above the card.
 await refresh({
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'rare', tier: 1, power: 2, xp: 1, luck: 0.05, dropChance: 0.3, effect: '+2 power · +1 work XP · +5% hit chance', fuse: 1 },
   drop: { name: 'Shiny Bell', style: 'heavy', ability: 'jingle', secondAbility: 'wild', boon: null, rarity: 'epic', tier: 1, power: 3, xp: 1, luck: 0.1, dropChance: 0.07, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 2 },
+  queuedTurn: true,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
 assert.match(panelHost.textContent, /New epic charm/)
@@ -116,12 +126,26 @@ for (const label of ['Equip', 'Fuse +2', 'Discard']) {
 }
 assert.match(panelHost.querySelector('.vp-drop-in').textContent, /Shiny Bell/)
 
+// The composer pill opens the same actions in a small popover.
+const menuHost = doc.createElement('div')
+doc.body.append(menuHost)
+const disposeMenu = render(() => contributions.pill[0].menu({ close: () => calls.push('close') }), menuHost)
+assert.match(menuHost.textContent, /NEW EPIC CHARM · Shiny Bell/)
+assert.match(menuHost.textContent, /Steady · escapes at 5 spins/)
+assert.match(menuHost.textContent, /1 work turn waiting/)
+const menuFuse = [...menuHost.querySelectorAll('button')].find(button => button.textContent === 'Fuse +2')
+menuFuse.click()
+assert.ok(calls.includes('fuse'))
+assert.ok(calls.includes('close'))
+disposeMenu()
+
 // Mythic glow, evolve cue and champion splash with cycle accent.
 await refresh({
   pet: { ...state.pet, level: 15, stage: 'elder', canEvolve: true },
   boss: { ...state.boss, depth: 20, cycle: 1, champion: true },
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'mythic', tier: 2, power: 3, xp: 1, luck: 0.1, dropChance: 0.001, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 4 },
   drop: null,
+  queuedTurn: false,
   lastStrike: {
     damage: 50,
     reels: [true, true, true],
@@ -142,6 +166,8 @@ await refresh({
       { damage: 10, reels: [true, true, false], note: null, hp: 32 },
       { damage: 32, reels: [true, true, true], note: 'CHARM: triple x4', hp: 0 },
     ],
+    medals: [],
+    warmUp: false,
     moment: { kind: 'boss-down', boss: 'The Last Treat', nextBoss: 'The Dust Bunny', elite: true, champion: true, cycle: 1, depth: 21, mythic: null },
   },
 })
@@ -151,22 +177,46 @@ assert.ok(panelHost.querySelector('.vp-evolve-ready'))
 assert.ok(panelHost.querySelector('.vp-splash'))
 assert.match(panelHost.querySelector('.vp-splash').textContent, /Cycle 2 begins/)
 assert.match(panelHost.querySelector('.vp-splash').textContent, /tier 2/)
-assert.match(panelHost.textContent, /Last: 3 rolls · 50 dmg/)
+assert.match(panelHost.textContent, /Last: 3 spins · 50 dmg/)
 assert.match(panelHost.textContent, /✦✦✦ TRIPLE! ✦✦✦/)
 assert.equal(panelHost.querySelectorAll('.vp-round').length, 3)
-assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /R3.*HIT 32/)
+assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /Spin 3.*HIT 32/)
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Last Treat · Cycle 2 begins/)
-assert.match(slotHost.textContent, /3 rolls · 50 dmg/)
+assert.match(slotHost.textContent, /3 spins · 50 dmg/)
 assert.match(slotHost.querySelector('.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
+
+// A brand-new save gets the welcome card with species buttons and a name field.
+await refresh({
+  pet: { ...state.pet, name: '', level: 1, stage: 'baby', glyph: '🦊', xp: 0, threshold: 4, canChangeSpecies: true, canEvolve: false },
+  charm: null,
+  drop: null,
+  queuedTurn: false,
+  lastStrike: null,
+  boss: { ...state.boss, depth: 1, cycle: 1, hp: 36, maxHp: 36, limit: 5, trait: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 } },
+})
+assert.ok(panelHost.querySelector('.vp-starter'))
+assert.equal(panelHost.querySelectorAll('.vp-species').length, 3)
+assert.match(panelHost.textContent, /Make a new friend/)
+assert.match(panelHost.textContent, /warm-up win with a rare charm/)
+const owlButton = [...panelHost.querySelectorAll('.vp-species')].find(button => button.textContent.includes('Owl'))
+owlButton.click()
+assert.ok(calls.includes('pet:owl'))
+const nameInput = panelHost.querySelector('.vp-name-input')
+nameInput.value = 'Miso'
+nameInput.dispatchEvent(new window.Event('input', { bubbles: true }))
+panelHost.querySelector('.vp-starter form').dispatchEvent(new window.Event('submit', { bubbles: true, cancelable: true }))
+assert.ok(calls.includes('name:Miso'))
 
 // ASCII option falls back to the glyph and hides sprite images.
 state.options = { ...state.options, glyphs: 'ascii' }
-await refresh({})
+await refresh({ pet: { ...state.pet, canChangeSpecies: false, name: 'Miso' } })
 assert.equal(panelHost.querySelector('img.vp-pet-sprite'), null)
 assert.equal(slotHost.querySelector('img.vp-pet-sprite'), null)
+assert.equal(panelHost.querySelector('img.vp-boss-sprite'), null)
+assert.equal(slotHost.querySelector('img.vp-boss-sprite'), null)
 
 cleanup()
 console.log('gui render test passed')

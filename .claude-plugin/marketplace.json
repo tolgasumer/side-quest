@@ -10,7 +10,7 @@
     {
       "name": "vibe-pets",
       "source": "./plugins/vibe-pets",
-      "description": "One pet, one boss, one charm slot and three rolls. Work earns pet XP, bosses drop procedural charms, cycles never end, and Evolve adds +10% damage forever. Play stays local; no tokens spent on play."
+      "description": "One pet, one boss, one charm slot and three reels. Work earns pet XP, bosses drop procedural charms, cycles never end, and Evolve adds +10% damage forever. Play stays local; no tokens spent on play."
     }
   ]
 }
