@@ -1,6 +1,6 @@
 import { abilityIdOf, boonIdOf, charmAbilitiesOf } from './abilities'
 import { strikeOf } from './battle'
-import { bossOf, cycleOf } from './boss'
+import { bossOf, cycleOf, themedBossNameOf } from './boss'
 import { DUEL_BASE } from './constants'
 import { powerOf } from './engine'
 import { styleOf } from './loot'
@@ -459,14 +459,15 @@ export type DuelBoss = {
 export function duelBossOf(a: DuelPet, b: DuelPet): DuelBoss {
   const depth = Math.max(1, Math.round((a.depth + b.depth) / 2))
   const boss = bossOf(depth)
+  const cycle = cycleOf(boss.depth)
 
   return {
-    name: boss.name,
+    name: themedBossNameOf(boss.name, cycle),
     depth: boss.depth,
     maxHp: boss.maxHp,
     elite: boss.elite,
     champion: boss.champion,
-    cycle: cycleOf(boss.depth),
+    cycle,
   }
 }
 

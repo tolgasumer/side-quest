@@ -205,7 +205,7 @@ export type CharmRules = Pick<Charm, 'ability' | 'secondAbility' | 'boon'>
 export type CharmCompare = CharmStats & CharmRules
 export type CharmVerdict = 'first' | 'upgrade' | 'sidegrade' | 'downgrade' | 'same'
 
-/** Strictly better, strictly worse, or a real comparison to make. */
+/** Compare the stats only. Rule changes are listed separately beside the verdict. */
 export function charmVerdictOf(drop: CharmCompare, equipped: CharmCompare | null): CharmVerdict {
   if (equipped === null) return 'first'
 
@@ -213,12 +213,7 @@ export function charmVerdictOf(drop: CharmCompare, equipped: CharmCompare | null
   const xp = drop.xp - equipped.xp
   const luck = Math.round((drop.luck - equipped.luck) * 100)
 
-  if (power === 0 && xp === 0 && luck === 0) {
-    const sameRules = abilityKeyOf(drop) === abilityKeyOf(equipped) && drop.boon === equipped.boon
-
-    return sameRules ? 'same' : 'sidegrade'
-  }
-
+  if (power === 0 && xp === 0 && luck === 0) return 'same'
   if (power >= 0 && xp >= 0 && luck >= 0) return 'upgrade'
   if (power <= 0 && xp <= 0 && luck <= 0) return 'downgrade'
 
@@ -252,11 +247,7 @@ export function charmVerdictText(drop: CharmCompare, equipped: CharmCompare | nu
   const newBoon = equipped !== null && drop.boon !== equipped.boon
 
   if (!newAbility && !newBoon) {
-    if (verdict === 'same') return 'SAME STATS'
-
-    const label = verdict === 'sidegrade' ? 'MIXED' : verdict.toUpperCase()
-
-    return `${label}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
+    return `${VERDICT_LABELS[verdict]}${deltas.length === 0 ? '' : ` · ${deltas.join(' · ')}`}`
   }
 
   const parts: string[] = []
@@ -284,9 +275,9 @@ export type CharmChange = {
 
 const VERDICT_LABELS: Record<CharmVerdict, string> = {
   first: 'FIRST CHARM',
-  upgrade: 'UPGRADE',
-  sidegrade: 'MIXED',
-  downgrade: 'DOWNGRADE',
+  upgrade: 'BETTER STATS',
+  sidegrade: 'MIXED STATS',
+  downgrade: 'WEAKER STATS',
   same: 'SAME STATS',
 }
 

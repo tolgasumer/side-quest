@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossNameOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossNameOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf, themedBossNameOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -318,14 +318,14 @@ test('medals, streak and the running record follow real fight results', () => {
   expect(champion?.strike.moment?.kind).toBe('boss-down')
 })
 
-test('a lucky rematch has one extra counted spin', () => {
+test('a lucky rematch has two extra counted spins', () => {
   const save = defaultSave(AT)
   save.boss = { ...bossOf(2), retry: true, maxHp: 10_000, hp: 10_000 }
   const result = applyTurn(save, [deed('edit')], 'rematch-bonus', AT + 1)
 
-  expect(bossSpinLimitOf(2, true)).toBe(5)
+  expect(bossSpinLimitOf(2, true)).toBe(6)
   expect(result?.strike.escaped).toBe(true)
-  expect(result?.strike.rounds.length).toBeGreaterThanOrEqual(5)
+  expect(result?.strike.rounds.length).toBeGreaterThanOrEqual(6)
   expect(result?.save.boss.retry).toBe(true)
   expect(result?.save.record.escapes).toBe(1)
 })
@@ -389,7 +389,11 @@ test('a fresh fight escapes on the fifth counted roll and leaves the boss at ful
   expect(result?.strike.rounds.every(round => round.hp > 0)).toBe(true)
   expect(result?.strike.rounds[0]?.damage).toBe(0)
   expect(result?.strike.damage).toBe(result?.strike.rounds.reduce((sum, round) => sum + round.damage, 0))
-  expect(result?.strike.moment).toEqual({ kind: 'escape', boss: 'The Sleepy Zombie' })
+  expect(result?.strike.moment).toEqual({
+    kind: 'escape',
+    boss: 'The Sleepy Zombie',
+    hpLeft: result!.strike.rounds.at(-1)?.hp,
+  })
   expect(result?.drop).toBeNull()
   expect(result?.save.pendingCharm).toBeNull()
   expect(result?.save.boss.depth).toBe(1)
@@ -626,7 +630,7 @@ test('moments use one line of copy', () => {
     depth: 41,
     mythic: 'Mighty Iron Bell of the Star',
   })).toBe('CHAMPION DOWN · MYTHIC! Mighty Iron Bell of the Star · Cycle 3 begins')
-  expect(momentTextOf({ kind: 'escape', boss: 'The Sleepy Zombie' })).toBe('BOSS ESCAPED · The Sleepy Zombie · rematch')
+  expect(momentTextOf({ kind: 'escape', boss: 'The Sleepy Zombie', hpLeft: 17 })).toBe('BOSS ESCAPED · The Sleepy Zombie · 17 HP left · rematch +2 spins')
   expect(momentToneOf({
     kind: 'boss-down',
     boss: 'The Sleepy Zombie',
@@ -637,10 +641,10 @@ test('moments use one line of copy', () => {
     depth: 2,
     mythic: null,
   })).toBe('success')
-  expect(momentToneOf({ kind: 'escape', boss: 'The Sleepy Zombie' })).toBe('warning')
+  expect(momentToneOf({ kind: 'escape', boss: 'The Sleepy Zombie', hpLeft: 17 })).toBe('warning')
 })
 
-test('the charm verdict is strict about upgrades and sidegrades', () => {
+test('the charm verdict compares stats only and keeps rule changes separate', () => {
   const base = charmWith('heavy', 2, 1, 0.05)
 
   expect(charmVerdictOf(base, null)).toBe('first')
@@ -648,10 +652,12 @@ test('the charm verdict is strict about upgrades and sidegrades', () => {
   expect(charmVerdictOf(charmWith('heavy', 1, 1, 0.05), base)).toBe('downgrade')
   expect(charmVerdictOf(charmWith('heavy', 3, 0, 0.05), base)).toBe('sidegrade')
   expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05), base)).toBe('same')
-  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('sidegrade')
-  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'), base)).toBe('sidegrade')
-  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('UPGRADE · +1 power · +5% hit chance')
-  expect(charmVerdictText(charmWith('heavy', 3, 0, 0.05), base)).toBe('MIXED · +1 power · -1 XP')
+  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('same')
+  expect(charmVerdictOf(charmWith('heavy', 2, 1, 0.05, 'guard', null, 'fury'), base)).toBe('same')
+  expect(charmVerdictText(charmWith('heavy', 3, 1, 0.1), base)).toBe('BETTER STATS · +1 power · +5% hit chance')
+  expect(charmVerdictText(charmWith('heavy', 3, 0, 0.05), base)).toBe('MIXED STATS · +1 power · -1 XP')
+  expect(charmVerdictText(charmWith('heavy', 1, 1, 0.05), base)).toBe('WEAKER STATS · -1 power')
+  expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05), base)).toBe('SAME STATS')
   expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle')
   expect(charmVerdictText(charmWith('heavy', 3, 1, 0.05, 'jingle'), base)).toBe('NEW ABILITY · Jingle · +1 power')
   expect(charmVerdictText(charmWith('heavy', 2, 1, 0.05, 'jingle', 'wild'), base)).toBe('NEW ABILITY · Jingle + Wild')
@@ -666,7 +672,7 @@ test('the charm change breaks a compare into verdict, stat moves and rule moves'
   const change = charmChangeOf(drop, base)
 
   expect(change.verdict).toBe('sidegrade')
-  expect(change.label).toBe('MIXED')
+  expect(change.label).toBe('MIXED STATS')
   expect(change.deltas).toEqual([
     { kind: 'power', value: 1, text: '+1 power' },
     { kind: 'xp', value: -1, text: '-1 XP' },
@@ -683,6 +689,13 @@ test('the charm change breaks a compare into verdict, stat moves and rule moves'
   expect(first.deltas).toEqual([])
   expect(first.abilityChange).toBeNull()
   expect(first.boonChange).toBeNull()
+
+  const sameStatsNewRule = charmChangeOf(charmWith('heavy', 2, 1, 0.05, 'jingle'), base)
+
+  expect(sameStatsNewRule.verdict).toBe('same')
+  expect(sameStatsNewRule.label).toBe('SAME STATS')
+  expect(sameStatsNewRule.deltaText).toBe('')
+  expect(sameStatsNewRule.abilityChange).toBe('NEW ABILITY · Jingle')
 })
 
 test('a returning owner gets a greeting, a fresh pet does not', () => {
@@ -871,20 +884,25 @@ test('a new pet does not train offline before its first work turn', () => {
   expect(canChangeSpecies(gain.save)).toBe(true)
 })
 
-test('work while a charm waits is banked and played after the charm is resolved', () => {
+test('work while a charm waits is banked turn by turn and played in order', () => {
   const save = defaultSave(AT)
   save.pendingCharm = charmWith('heavy', 2)
   const hitSeed = seedWithReels('queued-hit', reels => reels.some(Boolean))
   const queued = queueWorkTurn(save, [deed('edit'), deed('commit')], hitSeed, AT + 1)
 
   expect(queued.pendingCharm).not.toBeNull()
-  expect(queued.queuedTurn?.actions).toHaveLength(2)
+  expect(queued.queuedTurns).toHaveLength(1)
+  expect(queued.queuedTurns[0]?.actions).toHaveLength(2)
   expect(queued.updatedAt).toBe(AT + 1)
 
-  const more = queueWorkTurn(queued, [deed('test-green')], hitSeed, AT + 2)
+  const more = queueWorkTurn(queued, [deed('test-green')], 'second-seed', AT + 2)
 
-  expect(more.queuedTurn?.actions.map(action => action.kind)).toEqual(['edit', 'commit', 'test-green'])
-  expect(more.queuedTurn?.seed).toBe(hitSeed)
+  expect(more.queuedTurns).toHaveLength(2)
+  expect(more.queuedTurns.map(turn => turn.actions.map(action => action.kind))).toEqual([
+    ['edit', 'commit'],
+    ['test-green'],
+  ])
+  expect(more.queuedTurns[1]?.seed).toBe('second-seed')
 
   const still = resolveQueuedTurn(more, AT + 3)
 
@@ -894,15 +912,58 @@ test('work while a charm waits is banked and played after the charm is resolved'
   const equipped = equipCharm(more, more.pendingCharm!, AT + 4)
   const settled = resolveQueuedTurn(equipped, AT + 5)
 
-  expect(settled.outcome?.strike.xp).toBe(6)
-  expect(settled.outcome?.save.queuedTurn).toBeNull()
-  expect(settled.outcome?.strike.rounds.length).toBeGreaterThanOrEqual(1)
-  expect(settled.outcome?.save.boss.hp).toBe(settled.outcome?.save.boss.maxHp)
-  expect(settled.outcome?.save.boss.hits).toBe(0)
+  // The first held turn is the warm-up: it wins, drops a new charm and stops there.
+  expect(settled.outcome?.strike.xp).toBe(4)
+  expect(settled.outcome?.save.pendingCharm).not.toBeNull()
+  expect(settled.outcome?.save.pendingCharm?.id).not.toBe(save.pendingCharm?.id)
+  expect(settled.outcome?.save.boss.depth).toBe(2)
+  expect(settled.outcome?.save.queuedTurns.map(turn => turn.actions.map(action => action.kind))).toEqual([
+    ['test-green'],
+  ])
+
+  const nextEquipped = equipCharm(settled.outcome!.save, settled.outcome!.save.pendingCharm!, AT + 6)
+  const settledMore = resolveQueuedTurn(nextEquipped, AT + 7)
+
+  expect(settledMore.outcome).not.toBeNull()
+  expect(settledMore.save.queuedTurns).toEqual([])
 
   const noPending = defaultSave(AT)
   expect(queueWorkTurn(noPending, [deed('edit')], 'no-pending', AT)).toBe(noPending)
   expect(queueWorkTurn(save, [deed('bash')], 'rest', AT)).toBe(save)
+
+  let capped = save
+
+  for (let index = 0; index < MAX_QUEUED_TURNS + 4; index += 1) {
+    capped = queueWorkTurn(capped, [deed('edit')], `cap-${index}`, AT + 10 + index)
+  }
+
+  expect(capped.queuedTurns).toHaveLength(MAX_QUEUED_TURNS)
+  expect(capped.queuedTurns[0]?.seed).toBe('cap-0')
+})
+
+test('held turns keep playing after escapes until a new charm drops', () => {
+  const save = defaultSave(AT)
+  save.pet.level = 2
+  save.pet.power = 4
+  save.pet.xp = 0
+  save.pet.threshold = 50
+  save.boss = { ...bossOf(3), maxHp: 10_000, hp: 10_000 }
+  save.pendingCharm = charmWith('heavy', 0)
+  const queued = queueWorkTurn(
+    queueWorkTurn(save, [deed('edit')], 'held-escape-1', AT + 1),
+    [deed('edit')],
+    'held-escape-2',
+    AT + 2,
+  )
+
+  const equipped = equipCharm(queued, queued.pendingCharm!, AT + 3)
+  const settled = resolveQueuedTurn(equipped, AT + 4)
+
+  expect(settled.outcome?.strike.escaped).toBe(true)
+  expect(settled.save.queuedTurns).toEqual([])
+  expect(settled.save.pendingCharm).toBeNull()
+  expect(settled.save.pet.xp).toBe(2)
+  expect(settled.save.record.escapes).toBe(2)
 })
 
 test('the pet shows a short mood line after a turn', () => {
@@ -1186,9 +1247,35 @@ test('bosses have visible traits, intros and a rematch spin bonus', () => {
   expect(bossTraitOf(2)).toEqual({ id: 'slippery', name: 'Slippery', rule: 'escapes at 4 spins', spins: 4 })
   expect(bossTraitOf(3)).toEqual({ id: 'stubborn', name: 'Stubborn', rule: 'escapes at 6 spins', spins: 6 })
   expect(bossSpinLimitOf(2, false)).toBe(4)
-  expect(bossSpinLimitOf(2, true)).toBe(5)
+  expect(bossSpinLimitOf(2, true)).toBe(6)
   expect(bossIntroOf(1)).toBe('It shuffles in for a snack.')
   expect(bossIntroOf(2)).toBe('It is grumpy and ready to pop.')
+})
+
+test('later cycles add a theme and a second intro without changing boss data', () => {
+  expect(bossDisplayNameOf(21)).toBe('The Frosted Sleepy Zombie')
+  expect(bossDisplayNameOf(41)).toBe('The Moonlit Sleepy Zombie')
+  expect(bossDisplayNameOf(61)).toBe('The Ember Sleepy Zombie')
+  expect(bossDisplayNameOf(81)).toBe('The Emerald Sleepy Zombie')
+  expect(bossDisplayNameOf(101)).toBe('The Sleepy Zombie')
+  expect(themedBossNameOf('The Bone King', 2)).toBe('The Frosted Bone King')
+  expect(bossIntroOf(21)).toBe('It takes a slow, sleepy bow.')
+  expect(bossIntroOf(41)).toBe('It shuffles in for a snack.')
+  expect(bossNameOf(21)).toBe('The Sleepy Zombie')
+  expect(bossTraitOf(21).name).toBe('Steady')
+
+  const save = defaultSave(AT)
+  save.boss = bossOf(21)
+  save.pet.level = 5
+  save.pet.power = 12
+  const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+
+  expect(postcardOf(save, optionsOf({ keeperName: 'Tolga' }), 'repo').bn).toBe('The Frosted Sleepy Zombie')
+  expect(card).toContain('The Frosted Sleepy Zombie')
+  expect(duelBossOf(
+    { name: 'A', species: 'fox', stage: 'baby', evolutions: 0, power: 10, depth: 20, charm: null },
+    { name: 'B', species: 'cat', stage: 'baby', evolutions: 0, power: 10, depth: 22, charm: null },
+  ).name).toBe('The Frosted Sleepy Zombie')
 })
 
 test('a hit symbol never changes the roll results', () => {
@@ -1496,32 +1583,55 @@ test('a save keeps evolve and keepsake progress', () => {
   expect(restored.pet.keepsakes).toBe(9)
 })
 
-test('a save keeps a queued turn only while a charm is waiting', () => {
+test('a save keeps held work turns one per turn and reads the old single slot', () => {
+  const firstTurn = {
+    actions: [
+      { kind: 'edit', tool: 'Edit', lines: 1, at: 1, seed: 'turn-1' },
+      { kind: 'commit', tool: 'Bash', lines: 0, at: 2, seed: 'turn-2' },
+      { kind: 'nope', tool: 'Edit', lines: 0, at: 3 },
+    ],
+    seed: 'queued-seed',
+    at: 3,
+  }
   const base = {
     schemaVersion: 2,
     pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
     charm: null,
     pendingCharm: { name: 'Waiting Bell', style: 'heavy', rarity: 'rare' },
-    queuedTurn: {
-      actions: [
-        { kind: 'edit', tool: 'Edit', lines: 1, at: 1, seed: 'turn-1' },
-        { kind: 'commit', tool: 'Bash', lines: 0, at: 2, seed: 'turn-2' },
-        { kind: 'nope', tool: 'Edit', lines: 0, at: 3 },
-      ],
-      seed: 'queued-seed',
-      at: 3,
-    },
+    queuedTurns: [
+      firstTurn,
+      { actions: [{ kind: 'test-green', tool: 'Bash', lines: 0, at: 4, seed: 'turn-3' }], seed: 'second-seed', at: 4 },
+    ],
     boss: { depth: 1, hp: 24, maxHp: 24, elite: false },
     createdAt: 1,
     updatedAt: 2,
   }
   const restored = normalizeSave(base, AT)
 
-  expect(restored.queuedTurn?.actions.map(action => action.kind)).toEqual(['edit', 'commit'])
-  expect(restored.queuedTurn?.seed).toBe('queued-seed')
+  expect(restored.queuedTurns).toHaveLength(2)
+  expect(restored.queuedTurns[0]?.actions.map(action => action.kind)).toEqual(['edit', 'commit'])
+  expect(restored.queuedTurns[0]?.seed).toBe('queued-seed')
+  expect(restored.queuedTurns[1]?.actions.map(action => action.kind)).toEqual(['test-green'])
+  expect(restored.queuedTurns[1]?.seed).toBe('second-seed')
   expect(normalizeSave(restored, AT)).toEqual(restored)
-  expect(normalizeSave({ ...base, pendingCharm: null }, AT).queuedTurn).toBeNull()
-  expect(normalizeSave({ ...base, queuedTurn: { actions: [{ kind: 'nope' }], seed: '', at: 1 } }, AT).queuedTurn).toBeNull()
+  expect(normalizeSave({ ...base, pendingCharm: null }, AT).queuedTurns).toEqual([])
+  expect(normalizeSave({ ...base, queuedTurns: [{ actions: [{ kind: 'nope' }], seed: '', at: 1 }] }, AT).queuedTurns).toEqual([])
+
+  const legacy = normalizeSave({ ...base, queuedTurns: undefined, queuedTurn: firstTurn }, AT)
+
+  expect(legacy.queuedTurns).toHaveLength(1)
+  expect(legacy.queuedTurns[0]?.seed).toBe('queued-seed')
+
+  const many = normalizeSave({
+    ...base,
+    queuedTurns: Array.from({ length: MAX_QUEUED_TURNS + 4 }, (_, index) => ({
+      actions: [{ kind: 'edit', tool: 'Edit', lines: 0, at: index, seed: `seed-${index}` }],
+      seed: `seed-${index}`,
+      at: index,
+    })),
+  }, AT)
+
+  expect(many.queuedTurns).toHaveLength(MAX_QUEUED_TURNS)
 })
 
 test('a save keeps a second ability and a mythic boon, and clears invalid ones', () => {
@@ -1614,7 +1724,7 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   save.pet.name = 'Mochi'
   save.pet.level = 4
   save.pet.xp = 6
-  save.boss.depth = 3
+  save.boss = bossOf(3)
   save.charm = charmWith('wild', 2, 0, 0.1, 'jingle', 'wild', 'giant')
   save.charm.name = 'Stormy Copper Bell of the Tide'
   save.charm.rarity = 'mythic'
@@ -1624,8 +1734,8 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
 
   expect(card.v).toBe(2)
   expect(card.nm).toBe('Mochi')
-  expect(card.bn).toBe('The Sleepy Zombie')
-  expect(card.bg).toBe('🧟')
+  expect(card.bn).toBe('The Stone Hand')
+  expect(card.bg).toBe('✋')
   expect(card.pwr).toBe(6)
   expect(card.ch?.a).toBe('jingle')
   expect(card.ch?.a2).toBe('wild')
@@ -1677,7 +1787,7 @@ test('the card and footer show evolve stars, saved power and fused power', () =>
 test('the ASCII card and footer name the pet, boss and charm', () => {
   const save = defaultSave(AT)
   save.pet.level = 4
-  save.boss.depth = 6
+  save.boss = bossOf(6)
   save.charm = charmWith('heavy', 2, 0, 0.1)
   save.charm.name = 'Gilded Iron Collar of the Tide'
   save.charm.rarity = 'mythic'
@@ -1688,7 +1798,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
 
   expect(card).toMatch(/PET\s+Fox/)
   expect(card).toMatch(/BOSS\s+6/)
-  expect(card).toContain('The Sleepy Zombie')
+  expect(card).toContain('The Rattlebones')
   expect(card).toContain('[MYTHIC]')
   expect(card).toContain('sword')
   expect(card).toContain('rarity 0.1%')

@@ -32,7 +32,7 @@ let state = {
   },
   charm: null,
   drop: null,
-  queuedTurn: false,
+  queuedTurns: 0,
   mood: 'Mochi did a little wiggle.',
   lastStrike: null,
   options: { keeperName: 'You', glyphs: 'emoji' },
@@ -113,11 +113,11 @@ assert.match(panelHost.textContent, /Steady · escapes at 5 spins/)
 await refresh({
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'rare', tier: 1, power: 2, xp: 1, luck: 0.05, dropChance: 0.3, effect: '+2 power · +1 work XP · +5% hit chance', fuse: 1 },
   drop: { name: 'Shiny Bell', style: 'heavy', ability: 'jingle', secondAbility: 'wild', boon: null, rarity: 'epic', tier: 1, power: 3, xp: 1, luck: 0.1, dropChance: 0.07, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 2 },
-  queuedTurn: true,
+  queuedTurns: 1,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
 assert.match(panelHost.textContent, /New epic charm/)
-assert.match(panelHost.textContent, /UPGRADE/)
+assert.match(panelHost.textContent, /BETTER STATS/)
 assert.match(panelHost.textContent, /\+1 power/)
 assert.match(panelHost.textContent, /New ability/i)
 assert.match(panelHost.textContent, /Fuse for \+2 permanent power/)
@@ -145,7 +145,7 @@ await refresh({
   boss: { ...state.boss, depth: 20, cycle: 1, champion: true },
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'mythic', tier: 2, power: 3, xp: 1, luck: 0.1, dropChance: 0.001, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 4 },
   drop: null,
-  queuedTurn: false,
+  queuedTurns: 0,
   lastStrike: {
     damage: 50,
     reels: [true, true, true],
@@ -193,7 +193,7 @@ await refresh({
   pet: { ...state.pet, name: '', level: 1, stage: 'baby', glyph: '🦊', xp: 0, threshold: 4, canChangeSpecies: true, canEvolve: false },
   charm: null,
   drop: null,
-  queuedTurn: false,
+  queuedTurns: 0,
   lastStrike: null,
   boss: { ...state.boss, depth: 1, cycle: 1, hp: 36, maxHp: 36, limit: 5, trait: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 } },
 })

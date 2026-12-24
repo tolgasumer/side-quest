@@ -5,7 +5,7 @@ import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
-import { bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
+import { bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
 import { fightLineTextOf, streakTextOf } from './fight'
 import { petMoodOf } from './mood'
 import {
@@ -82,6 +82,13 @@ function growthLineOf(save: PetSave): string {
   return `Evolve ${save.pet.evolutions} · ${growth}${powerParts.length === 0 ? '' : ` · ${powerParts.join(' · ')} power`}`
 }
 
+function queuedTurnTextOf(count: number): string {
+  const turns = `${count} work turn${count === 1 ? '' : 's'} waiting`
+  const play = count === 1 ? 'it' : 'them'
+
+  return `${turns} · equip, fuse or discard the charm to play ${play}`
+}
+
 function xpBarOf(save: PetSave, options: Options): string {
   return barOf(save.pet.xp / save.pet.threshold, 10, options.glyphs === 'ascii')
 }
@@ -99,7 +106,7 @@ function bossLineOf(save: PetSave, options: Options): string {
   const rank = save.boss.champion ? ' · CHAMPION' : save.boss.elite ? ' · ELITE' : ''
   const cycle = cycleOf(save.boss.depth)
 
-  return `${sigil} Boss ${save.boss.depth}${rank} · ${save.boss.name}${save.boss.retry ? ' · REMATCH' : ''}${cycle > 1 ? ` · Cycle ${cycle}` : ''}`
+  return `${sigil} Boss ${save.boss.depth}${rank} · ${bossDisplayNameOf(save.boss.depth)}${save.boss.retry ? ' · REMATCH' : ''}${cycle > 1 ? ` · Cycle ${cycle}` : ''}`
 }
 
 /** The band above the prompt: the pet, the boss, the last fight, and any choice waiting. */
@@ -143,7 +150,7 @@ export function bandView(
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
         {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}
       </Text>
-      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · equip, fuse or discard the charm to play it</Text>}
+      {save.queuedTurns.length === 0 ? null : <Text color="warning">{queuedTurnTextOf(save.queuedTurns.length)}</Text>}
       {drop === null || change === null ? null : (
         <Box flexDirection="column">
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
@@ -261,7 +268,7 @@ export function paneView(
       )}
 
       {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, save.charm)}
-      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · equip, fuse or discard the charm to play it</Text>}
+      {save.queuedTurns.length === 0 ? null : <Text color="warning">{queuedTurnTextOf(save.queuedTurns.length)}</Text>}
 
       {drop === null && !ready ? (
         <Box marginTop={1} flexDirection="column">

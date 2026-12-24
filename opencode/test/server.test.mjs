@@ -372,7 +372,7 @@ await mkdir(project, { recursive: true })
       pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
       charm: null,
       pendingCharm: charm,
-      queuedTurn: null,
+      queuedTurns: [],
       boss: { name: 'The Sleepy Zombie', depth: 1, hp: 100, maxHp: 100, elite: false, hits: 0, retry: false },
       createdAt: 1,
       updatedAt: now,
@@ -386,7 +386,7 @@ await mkdir(project, { recursive: true })
 
   const before = await game.handlers.getState({})
 
-  assert.equal(before.queuedTurn, true)
+  assert.equal(before.queuedTurns, 1)
   assert.equal(before.pet.xp, 0)
   assert.equal(before.boss.hp, 100)
 
@@ -394,7 +394,7 @@ await mkdir(project, { recursive: true })
 
   const after = await game.handlers.getState({})
 
-  assert.equal(after.queuedTurn, false)
+  assert.equal(after.queuedTurns, 0)
   assert.notEqual(after.drop?.name, 'Waiting Bell')
   assert.ok(after.pet.xp >= 1)
   assert.ok(after.lastStrike !== null)

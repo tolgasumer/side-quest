@@ -40,7 +40,7 @@ export type Charm = {
   /** Mythic charms carry one boon. */
   boon: CharmBoonId | null
   rarity: Rarity
-  /** Boss cycle tier; higher tiers scale stats and fuse value. */
+  /** Boss cycle; higher cycles scale stats and fuse value. */
   tier: number
   power: number
   xp: number
@@ -109,7 +109,7 @@ export type Moment =
       depth: number
       mythic: string | null
     }
-  | { kind: 'escape'; boss: string }
+  | { kind: 'escape'; boss: string; hpLeft: number }
 
 /** One work turn saved while a charm waits for a choice. */
 export type QueuedTurn = {
@@ -125,8 +125,8 @@ export type PetSave = {
   charm: Charm | null
   /** A charm waiting for equip/fuse/discard, persisted so a restart cannot lose it. */
   pendingCharm: Charm | null
-  /** Work done while a charm is waiting; played as soon as the charm is resolved. */
-  queuedTurn: QueuedTurn | null
+  /** Work done while a charm is waiting, one turn at a time, oldest first. */
+  queuedTurns: QueuedTurn[]
   boss: Boss
   record: PetRecord
   createdAt: number

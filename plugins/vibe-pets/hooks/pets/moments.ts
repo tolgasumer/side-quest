@@ -1,3 +1,4 @@
+import { REMATCH_SPINS } from './boss'
 import { OFFLINE_XP_CAP, petNameOf } from './pet'
 import type { Moment, PetSave } from './types'
 
@@ -31,7 +32,7 @@ export function momentTextOf(moment: Moment): string {
       : `${head} · MYTHIC! ${moment.mythic} · ${tail}`
   }
 
-  return `BOSS ESCAPED · ${moment.boss} · rematch`
+  return `BOSS ESCAPED · ${moment.boss} · ${moment.hpLeft} HP left · rematch +${REMATCH_SPINS} spins`
 }
 
 export type MomentTone = 'success' | 'warning' | 'suggestion' | undefined

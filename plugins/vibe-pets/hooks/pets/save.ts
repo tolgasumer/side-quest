@@ -1,5 +1,5 @@
 import { abilityFromName, abilityIdOf, boonIdOf } from './abilities'
-import { BOSS_MAX_DEPTH, bossOf } from './boss'
+import { BOSS_MAX_DEPTH, MAX_QUEUED_TURNS, bossOf } from './boss'
 import { styleOf } from './loot'
 import {
   LEVEL_POWER,
@@ -140,6 +140,21 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
   return { actions, seed, at }
 }
 
+function queuedTurnsOf(rawTurns: unknown, rawLegacy: unknown): QueuedTurn[] {
+  const entries = Array.isArray(rawTurns) ? rawTurns : rawLegacy === undefined || rawLegacy === null ? [] : [rawLegacy]
+  const turns: QueuedTurn[] = []
+
+  for (const entry of entries) {
+    if (turns.length >= MAX_QUEUED_TURNS) break
+
+    const turn = queuedTurnOf(entry)
+
+    if (turn !== null) turns.push(turn)
+  }
+
+  return turns
+}
+
 export function defaultRecord(): PetRecord {
   return { wins: 0, escapes: 0, streak: 0, bestStreak: 0, champions: 0, mythics: 0 }
 }
@@ -174,7 +189,7 @@ export function defaultSave(now: number): PetSave {
     },
     charm: null,
     pendingCharm: null,
-    queuedTurn: null,
+    queuedTurns: [],
     boss: bossOf(1),
     record: defaultRecord(),
     createdAt: now,
@@ -197,7 +212,7 @@ export function normalizeSave(raw: unknown, now: number): PetSave {
     pet: petOf(source.pet),
     charm: charmOf(source.charm),
     pendingCharm,
-    queuedTurn: pendingCharm === null ? null : queuedTurnOf(source.queuedTurn),
+    queuedTurns: pendingCharm === null ? [] : queuedTurnsOf(source.queuedTurns, source.queuedTurn),
     boss: bossOfSave(source.boss),
     record: recordOf(source.record),
     createdAt: whole(source.createdAt, now),
@@ -242,7 +257,12 @@ export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
     pet: { ...winner.pet },
     charm: winner.charm === null ? null : { ...winner.charm },
     pendingCharm: winner.pendingCharm ?? (newerPending ? other.pendingCharm : null),
-    queuedTurn: winner.queuedTurn ?? (newerPending && winner.pendingCharm !== null ? other.queuedTurn : null),
+    queuedTurns: (winner.queuedTurns.length > 0
+      ? winner.queuedTurns
+      : newerPending && winner.pendingCharm !== null
+        ? other.queuedTurns
+        : []
+    ).map(turn => ({ ...turn, actions: turn.actions.map(action => ({ ...action })) })),
     boss: { ...winner.boss },
     record: { ...winner.record },
     createdAt: Math.min(winner.createdAt, other.createdAt),
@@ -256,12 +276,10 @@ export function cloneSave(save: PetSave): PetSave {
     pet: { ...save.pet },
     charm: save.charm === null ? null : { ...save.charm },
     pendingCharm: save.pendingCharm === null ? null : { ...save.pendingCharm },
-    queuedTurn: save.queuedTurn === null
-      ? null
-      : {
-          ...save.queuedTurn,
-          actions: save.queuedTurn.actions.map(action => ({ ...action })),
-        },
+    queuedTurns: save.queuedTurns.map(turn => ({
+      ...turn,
+      actions: turn.actions.map(action => ({ ...action })),
+    })),
     boss: { ...save.boss },
     record: { ...save.record },
   }

@@ -4,7 +4,7 @@ import { Show, createSignal } from 'solid-js'
 import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { fightLineTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, charmVerdictOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -116,12 +116,16 @@ function verdictFg(drop: CharmView, equipped: CharmView | null): string {
   return '#a89bb8'
 }
 
+function queuedHelpTextOf(count: number): string {
+  return `${count} work turn${count === 1 ? '' : 's'} waiting · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
+}
+
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
   const cycle = state.boss.cycle > 1 ? ` · Cycle ${state.boss.cycle}` : ''
 
-  return `${sigil} Boss ${state.boss.depth}${rank} · ${state.boss.name}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
+  return `${sigil} Boss ${state.boss.depth}${rank} · ${bossDisplayNameOf(state.boss.depth)}${state.boss.retry ? ' · REMATCH' : ''}${cycle}`
 }
 
 function dropChangeLine(drop: NonNullable<PetState['drop']>, equipped: CharmView | null): string {
@@ -170,8 +174,8 @@ function Band(props: { state: PetState | null }) {
                 </>
               )}
             </Show>
-            <Show when={state().queuedTurn}>
-              <text fg="#ffd66b">1 work turn waiting · equip, fuse or discard the charm to play it</text>
+            <Show when={state().queuedTurns > 0}>
+              <text fg="#ffd66b">{queuedHelpTextOf(state().queuedTurns)}</text>
             </Show>
             <Show when={state().drop}>
               <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
@@ -231,7 +235,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               </Show>
               <text fg={state().boss.champion || state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
               <text fg="#a89bb8">{state().boss.intro}</text>
-              <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +1 spin)' : ''}`}</text>
+              <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +2 spins)' : ''}`}</text>
               <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</text>
               <Show when={state().pet.record.streak >= 2}>
                 <text fg="#ffd66b">{`WIN STREAK ×${state().pet.record.streak} · best ${state().pet.record.bestStreak}`}</text>
@@ -266,8 +270,8 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                     <text fg={rarityFg(drop().rarity)}>
                       {charmDetailText(drop(), state().options.glyphs === 'ascii')}
                     </text>
-                    <Show when={state().queuedTurn}>
-                      <text fg="#ffd66b">1 work turn waiting · equip, fuse or discard the charm to play it</text>
+                    <Show when={state().queuedTurns > 0}>
+                      <text fg="#ffd66b">{queuedHelpTextOf(state().queuedTurns)}</text>
                     </Show>
                   </box>
                 )}

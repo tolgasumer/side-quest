@@ -5,7 +5,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
+import { bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
 import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -81,12 +81,12 @@ function Meter(props: { value: number; color: string; width?: number }) {
   )
 }
 
-const CYCLE_ACCENTS = ['#8fc7ff', '#8ee6a8', '#ffd66b', '#c6a8ff', '#ff9db5', '#ffb072']
+function queuedCountTextOf(count: number): string {
+  return `${count} work turn${count === 1 ? '' : 's'} waiting`
+}
 
-function cycleAccentOf(cycle: number): string {
-  const index = (Math.max(1, Math.floor(cycle)) - 1) % CYCLE_ACCENTS.length
-
-  return CYCLE_ACCENTS[index] ?? '#ffd66b'
+function queuedHelpTextOf(count: number): string {
+  return `${queuedCountTextOf(count)} · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -189,7 +189,7 @@ function bossLineOf(state: PetState, showGlyph = true): string {
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
   const crown = state.boss.champion ? '👑 ' : ''
 
-  return `${crown}${sigil}${state.boss.name}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
+  return `${crown}${sigil}${bossDisplayNameOf(state.boss.depth)}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -325,8 +325,8 @@ function PetBand(props: { state: PetState | null }) {
                     <span style={{ color: '#f4eef8' }}>{drop().name}</span>
                     <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
                     <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
-                    <Show when={state().queuedTurn}>
-                      <span style={{ color: '#ffd66b', 'font-weight': 700 }}>1 work turn waiting</span>
+                    <Show when={state().queuedTurns > 0}>
+                      <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{queuedCountTextOf(state().queuedTurns)}</span>
                     </Show>
                   </div>
                 )
@@ -460,11 +460,11 @@ function PetPillMenu(props: {
                 {`${petTitleOf(current)} · Lv.${current.pet.level}`}
               </strong>
               <div style={{ color: '#a89bb8' }}>
-                {`Boss ${current.boss.depth} · ${current.boss.name} · ${current.boss.hp}/${current.boss.maxHp} · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
+                {`Boss ${current.boss.depth} · ${bossDisplayNameOf(current.boss.depth)} · ${current.boss.hp}/${current.boss.maxHp} · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
               </div>
               <div style={{ color: FAINT, 'font-size': '11px' }}>{current.boss.intro}</div>
               <div style={{ color: current.boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
-                {`${current.boss.trait.name} · ${current.boss.trait.rule}${current.boss.retry ? ' (rematch +1 spin)' : ''}`}
+                {`${current.boss.trait.name} · ${current.boss.trait.rule}${current.boss.retry ? ' (rematch +2 spins)' : ''}`}
               </div>
               <Show when={streakTextOf(current.pet.record)}>
                 {(streak: () => string) => <div style={{ color: '#ffd66b', 'font-weight': 800 }}>{streak()}</div>}
@@ -510,8 +510,8 @@ function PetPillMenu(props: {
                         <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={() => { props.onFuse(); props.close() }}>{`Fuse +${drop.fuse}`}</button>
                         <button type="button" style={buttonStyle()} onClick={() => { props.onDiscard(); props.close() }}>Discard</button>
                       </div>
-                      <Show when={current.queuedTurn}>
-                        <div style={{ color: '#ffd66b' }}>1 work turn waiting</div>
+                      <Show when={current.queuedTurns > 0}>
+                        <div style={{ color: '#ffd66b' }}>{queuedCountTextOf(current.queuedTurns)}</div>
                       </Show>
                     </div>
                   )
@@ -646,7 +646,7 @@ function PetPanel(props: {
               </div>
               <div style={{ color: FAINT, 'font-size': '11px', 'margin-top': '2px' }}>{state().boss.intro}</div>
               <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
-                {`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +1 spin)' : ''}`}
+                {`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +2 spins)' : ''}`}
               </div>
               <div class="vp-bar-row" style={{ opacity: .9, 'font-size': '12px', 'margin-top': '4px' }}>
                 <Meter value={state().boss.hp / state().boss.maxHp} color={bossHpColor(state().boss)} width={104} />
@@ -770,8 +770,8 @@ function PetPanel(props: {
                       <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={props.onFuse}>{`Fuse +${drop().fuse}`}</button>
                       <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
                     </div>
-                    <Show when={state().queuedTurn}>
-                      <div style={{ color: '#ffd66b', 'font-size': '11px' }}>1 work turn waiting · equip, fuse or discard the charm to play it.</div>
+                    <Show when={state().queuedTurns > 0}>
+                      <div style={{ color: '#ffd66b', 'font-size': '11px' }}>{queuedHelpTextOf(state().queuedTurns)}.</div>
                     </Show>
                     <CharmCard charm={drop()} />
                   </div>

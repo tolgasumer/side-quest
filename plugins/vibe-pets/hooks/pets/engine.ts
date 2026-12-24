@@ -1,6 +1,6 @@
 import { charmAbilitiesOf } from './abilities'
 import { appendNote, strikeOf } from './battle'
-import { FIGHT_ROLL_CAP, bossOf, bossSpinLimitOf, cycleOf } from './boss'
+import { FIGHT_ROLL_CAP, MAX_QUEUED_TURNS, bossDisplayNameOf, bossOf, bossSpinLimitOf, cycleOf } from './boss'
 import { roundNotesTextOf } from './fight'
 import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
 import {
@@ -66,8 +66,8 @@ type FightResult = {
 /**
  * Auto-play one entire boss encounter. Spins use three reels each and keep
  * coming until the boss drops or its counted-spin limit is reached. Guard
- * misses and Lucky triples do not advance the counter, a rematch adds one
- * counted spin, and the hard cap keeps a fight finite. A brand-new pet's first
+ * misses and Lucky triples do not advance the counter, a rematch adds two
+ * counted spins, and the hard cap keeps a fight finite. A brand-new pet's first
  * fight is a warm-up and cannot escape.
  */
 function playFight(pet: Pet, charm: Charm | null, boss: Boss, seed: string, warmUp: boolean): FightResult {
@@ -200,20 +200,21 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
 
   const medals = warmUp ? [] : fightMedalsOf(fight, boss)
 
+  const last = fight.rounds.at(-1)
+  const bossTitle = bossDisplayNameOf(boss.depth)
   const moment: Moment = killed
     ? {
         kind: 'boss-down',
-        boss: boss.name,
-        nextBoss: next.boss.name,
+        boss: bossTitle,
+        nextBoss: bossDisplayNameOf(next.boss.depth),
         elite: boss.elite,
         champion: boss.champion,
         cycle: cycleOf(boss.depth),
         depth: next.boss.depth,
         mythic: drop?.rarity === 'mythic' ? drop.name : null,
       }
-    : { kind: 'escape', boss: boss.name }
+    : { kind: 'escape', boss: bossTitle, hpLeft: Math.max(0, last?.hp ?? boss.hp) }
 
-  const last = fight.rounds.at(-1)
   next.updatedAt = now
 
   return {
@@ -262,19 +263,18 @@ export function discardCharm(save: PetSave, now: number): PetSave {
   return next
 }
 
-/** Bank a work turn while a charm waits for equip, fuse or discard. */
+/** Bank one work turn while a charm waits for a choice. Each turn keeps its own fight. */
 export function queueWorkTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): PetSave {
   if (save.pendingCharm === null || workXpOf(actions) === 0) return save
+  if (save.queuedTurns.length >= MAX_QUEUED_TURNS) return save
 
   const next = cloneSave(save)
-  const existing = next.queuedTurn === null ? [] : next.queuedTurn.actions
-  const merged = [...existing, ...actions.map(action => ({ ...action }))].slice(-32)
 
-  next.queuedTurn = {
-    actions: merged,
+  next.queuedTurns.push({
+    actions: actions.map(action => ({ ...action })),
     seed: seed.trim() === '' ? `queued:${now}` : seed.slice(0, 120),
     at: now,
-  }
+  })
   next.updatedAt = now
 
   return next
@@ -285,18 +285,31 @@ export type QueuedResolution = {
   outcome: TurnResult | null
 }
 
-/** Play a banked work turn once the waiting charm has been resolved. */
+/**
+ * Play banked work turns oldest first once the waiting charm is gone. Stops
+ * early when a turn drops a new charm, so every drop still gets its own choice.
+ */
 export function resolveQueuedTurn(save: PetSave, now: number): QueuedResolution {
-  const queued = save.queuedTurn
+  if (save.queuedTurns.length === 0 || save.pendingCharm !== null) return { save, outcome: null }
 
-  if (queued === null || save.pendingCharm !== null) return { save, outcome: null }
+  let current = cloneSave(save)
+  let outcome: TurnResult | null = null
 
-  const cleared = cloneSave(save)
-  cleared.queuedTurn = null
+  while (current.queuedTurns.length > 0 && current.pendingCharm === null) {
+    const turn = current.queuedTurns[0]
 
-  const outcome = applyTurn(cleared, queued.actions, queued.seed, now)
+    if (turn === undefined) break
 
-  return { save: outcome === null ? cleared : outcome.save, outcome }
+    current.queuedTurns = current.queuedTurns.slice(1)
+    const result = applyTurn(current, turn.actions, turn.seed, now)
+
+    if (result === null) break
+
+    current = result.save
+    outcome = result
+  }
+
+  return { save: current, outcome }
 }
 
 /** Fuse a waiting charm into permanent pet power and clear the drop. */

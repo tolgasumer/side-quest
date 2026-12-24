@@ -137,7 +137,7 @@ export type PetState = {
   greeting: string | null
   charm: CharmView | null
   drop: CharmView | null
-  queuedTurn: boolean
+  queuedTurns: number
   mood: string | null
   lastStrike: StrikeView | null
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }

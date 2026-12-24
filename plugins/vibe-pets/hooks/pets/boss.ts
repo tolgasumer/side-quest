@@ -9,6 +9,22 @@ export const BOSS_MAX_DEPTH = 1_000_000
 export const CYCLE_HP_STEP = 0.2
 export const CYCLE_HP_CURVE = 0.006
 export const CHAMPION_HP_MULT = 1.6
+export const MAX_QUEUED_TURNS = 8
+export const REMATCH_SPINS = 2
+
+export type CycleTheme = {
+  name: string
+  accent: string
+}
+
+/** Repeating five-cycle look: cycle 1 is plain, then four named themes. */
+const CYCLE_THEMES: readonly CycleTheme[] = [
+  { name: '', accent: '#ffd66b' },
+  { name: 'Frosted', accent: '#8fc7ff' },
+  { name: 'Moonlit', accent: '#c6a8ff' },
+  { name: 'Ember', accent: '#ff8b9a' },
+  { name: 'Emerald', accent: '#8ee6a8' },
+]
 
 export type BossTraitId = 'plain' | 'slippery' | 'stubborn'
 
@@ -69,27 +85,27 @@ const NAMES = [
   'The Bone King',
 ] as const
 
-const INTROS: Record<string, string> = {
-  'The Sleepy Zombie': 'It shuffles in for a snack.',
-  'The Grumpy Mushroom': 'It is grumpy and ready to pop.',
-  'The Stone Hand': 'It just wants a high five.',
-  'The Watching Eye': 'It never blinks first.',
-  'The Blanket Ghost': 'It hides under the covers.',
-  'The Rattlebones': 'Its bones clatter a tune.',
-  'The Flame Skull': 'Its smile glows in the dark.',
-  'The Hungry Plant': 'It is always ready for lunch.',
-  'The Hedge Wizard': 'It knows one very small spell.',
-  'The Pocket Demon': 'It makes tiny trouble.',
-  'The Garden Snake': 'It gives the garden a squeeze.',
-  'The Sleepy Ogre': 'It yawns and the ground shakes.',
-  'The Snow Golem': 'It brings a little frost.',
-  'The Moss Troll': 'It is covered in soft green moss.',
-  'The Hearth Fire': 'It loves a warm spot.',
-  'The Bubble Wave': 'It splashes before it strikes.',
-  'The Pebble Titan': 'It is mostly rock and grump.',
-  'The Violet Gazer': 'It stares from a purple mist.',
-  'The Garden Dragon': 'It guards the flower beds.',
-  'The Bone King': 'It rules the whole little dungeon.',
+const INTROS: Record<string, readonly string[]> = {
+  'The Sleepy Zombie': ['It shuffles in for a snack.', 'It takes a slow, sleepy bow.'],
+  'The Grumpy Mushroom': ['It is grumpy and ready to pop.', 'It stomps its little cap in the dirt.'],
+  'The Stone Hand': ['It just wants a high five.', 'It waves one heavy finger hello.'],
+  'The Watching Eye': ['It never blinks first.', 'It follows every spin with a stare.'],
+  'The Blanket Ghost': ['It hides under the covers.', 'It peeks out and rattles its sheet.'],
+  'The Rattlebones': ['Its bones clatter a tune.', 'It taps a little rib-cage beat.'],
+  'The Flame Skull': ['Its smile glows in the dark.', 'It grins and showers tiny sparks.'],
+  'The Hungry Plant': ['It is always ready for lunch.', 'It snaps its leaves and waits.'],
+  'The Hedge Wizard': ['It knows one very small spell.', 'It twirls a twig and mutters.'],
+  'The Pocket Demon': ['It makes tiny trouble.', 'It giggles from a coat pocket.'],
+  'The Garden Snake': ['It gives the garden a squeeze.', 'It coils around the flower pots.'],
+  'The Sleepy Ogre': ['It yawns and the ground shakes.', 'It rubs its eyes and sits down slow.'],
+  'The Snow Golem': ['It brings a little frost.', 'It shakes snow from its round shoulders.'],
+  'The Moss Troll': ['It is covered in soft green moss.', 'It stomps in with a leafy hat.'],
+  'The Hearth Fire': ['It loves a warm spot.', 'It crackles and leans toward the hearth.'],
+  'The Bubble Wave': ['It splashes before it strikes.', 'It wobbles, pops a bubble, and grins.'],
+  'The Pebble Titan': ['It is mostly rock and grump.', 'It rolls a pebble between its fists.'],
+  'The Violet Gazer': ['It stares from a purple mist.', 'It blinks once and the mist swirls.'],
+  'The Garden Dragon': ['It guards the flower beds.', 'It curls its tail around the tulips.'],
+  'The Bone King': ['It rules the whole little dungeon.', 'It taps its crown and takes the floor.'],
 }
 
 /** A face for each nemesis, with a small ASCII mark for glyph-limited terminals. */
@@ -126,6 +142,32 @@ export function cycleOf(depth: number): number {
   const safeDepth = Math.max(1, Math.floor(depth))
 
   return Math.floor((safeDepth - 1) / CHAMPION_EVERY) + 1
+}
+
+/** The repeating five-cycle theme for a cycle. */
+export function cycleThemeOf(cycle: number): CycleTheme {
+  const safeCycle = Math.max(1, Math.floor(Number.isFinite(cycle) ? cycle : 1))
+  const index = (safeCycle - 1) % CYCLE_THEMES.length
+
+  return CYCLE_THEMES[index] ?? CYCLE_THEMES[0]!
+}
+
+export function cycleAccentOf(cycle: number): string {
+  return cycleThemeOf(cycle).accent
+}
+
+/** "The Stone Hand" in cycle 2 reads "The Frosted Stone Hand". */
+export function themedBossNameOf(name: string, cycle: number): string {
+  const theme = cycleThemeOf(cycle).name
+
+  if (theme === '') return name
+
+  return name.startsWith('The ') ? `The ${theme} ${name.slice(4)}` : `${theme} ${name}`
+}
+
+/** Display name for the boss at a depth; canonical names still drive traits and glyphs. */
+export function bossDisplayNameOf(depth: number): string {
+  return themedBossNameOf(bossNameOf(depth), cycleOf(depth))
 }
 
 export function isChampionDepth(depth: number): boolean {
@@ -180,12 +222,18 @@ export function bossTraitOf(depth: number): BossTrait {
 }
 
 export function bossIntroOf(depth: number): string {
-  return INTROS[bossNameOf(depth)] ?? 'It is blocking the way.'
+  const lines = INTROS[bossNameOf(depth)]
+
+  if (lines === undefined || lines.length === 0) return 'It is blocking the way.'
+
+  const index = (cycleOf(depth) - 1) % lines.length
+
+  return lines[index] ?? 'It is blocking the way.'
 }
 
-/** Counted spins allowed in one fight; a rematch after an escape gets +1. */
+/** Counted spins allowed in one fight; a rematch after an escape gets +2. */
 export function bossSpinLimitOf(depth: number, retry = false): number {
-  return bossTraitOf(depth).spins + (retry ? 1 : 0)
+  return bossTraitOf(depth).spins + (retry ? REMATCH_SPINS : 0)
 }
 
 export function bossSpinsLeftOf(boss: Pick<Boss, 'depth' | 'retry' | 'hits'>): number {
@@ -194,9 +242,8 @@ export function bossSpinsLeftOf(boss: Pick<Boss, 'depth' | 'retry' | 'hits'>): n
 
 export function bossTraitLineOf(depth: number, retry = false): string {
   const trait = bossTraitOf(depth)
-  const limit = bossSpinLimitOf(depth, retry)
 
-  return `${trait.name} · escapes at ${limit} spin${limit === 1 ? '' : 's'}${retry ? ' (rematch +1)' : ''}`
+  return `${trait.name} · ${trait.rule}${retry ? ` (rematch +${REMATCH_SPINS} spins)` : ''}`
 }
 
 /** How many normal hits are needed to finish the current boss. */

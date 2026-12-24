@@ -30,9 +30,10 @@ retiring pets, no second currency. No model calls and no network while you play.
   keeps your equipped charm. Discard gives nothing.
 - **Evolve** — at Elder Lv.15, once no charm is waiting: back to Lv.1 Baby, keep
   boss progress and fused power, gain a permanent star (+10% damage forever).
-- **Boss down / Escape** — a fight ends in one of the two. Boss down drops a
+- **Boss down / Escape** - a fight ends in one of the two. Boss down drops a
   charm and moves to the next boss. Escape leaves no charm; the same full-health
-  boss waits for a rematch with +1 spin. The pet never dies.
+  boss waits for a rematch with +2 spins, and the banner shows the HP it had
+  left. The pet never dies.
 
 **Try it:** [living docs](https://tolgasumer.github.io/vibe-pets/) ·
 [sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
@@ -80,17 +81,17 @@ fight, so a turn ends with a win or an escape:
 BOSS DOWN · The Grumpy Mushroom · next: The Stone Hand
 2 spins · 55 dmg · last 🎰[⚔│·│·] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
 
-BOSS ESCAPED · The Stone Hand · rematch
+BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
 6 spins · 33 dmg · last 🎰[·│·│·] · +1 XP
 ```
 
 - **Work is the clock.** Edits, tests, commits and big deletes each count once,
   up to 6 XP per turn. Chat and reads do nothing. Every work turn plays one full
   fight, and a win drops a charm. A new pet wins its first fight as a warm-up.
-- **Bosses have personality.** Every boss has a short intro, a visible trait
-  (Slippery, Steady or Stubborn) and an HP bar. Traits set its escape budget;
-  a rematch adds one spin. Elites every fifth boss; a champion every twentieth.
-  The pet never dies.
+- **Bosses have personality.** Every boss has a short intro (and a second one
+  for later cycles), a visible trait (Slippery, Steady or Stubborn) and an HP
+  bar. Traits set its escape budget; a rematch adds +2 spins. Elites every
+  fifth boss; a champion every twentieth. The pet never dies.
 - **Loot is a real choice.** 16 charms, 8 abilities, rarity stats, second
   abilities and mythic boons. One slot: equip it, fuse it for permanent power,
   or discard it.
@@ -157,10 +158,10 @@ Bosses:
 
 - Every work turn plays one full fight. Each spin uses three reels: each hit deals the pet's full power, a miss deals nothing and three hits deal 3x power. A triple draws a `✦✦✦ TRIPLE! ✦✦✦` cue.
 - A boss has a visible HP bar, a hits-left counter, a short intro and a trait that sets its escape budget: **Slippery** escapes at 4 spins, **Steady** at 5 and **Stubborn** at 6. The band previews the next fight; there is no half-damaged boss between turns.
-- A fight gives each boss's counted spins. If the boss is still standing at its limit, it **escapes**; Guard misses and Lucky triples do not advance the count, so they can extend a fight. A **rematch** after an escape gets +1 spin.
+- A fight gives each boss's counted spins. If the boss is still standing at its limit, it **escapes**; Guard misses and Lucky triples do not advance the count, so they can extend a fight. A **rematch** after an escape gets +2 counted spins and the escape banner shows the HP the boss had left.
 - Defeat it to earn a charm and move to the next boss. The first boss is a warm-up and always drops rare or better.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better drop.
-- Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP and stronger charms. There is no final boss.
+- Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP, stronger charms, a theme (Frosted, Moonlit, Ember, Emerald) and a themed boss title like `The Frosted Stone Hand`. There is no final boss.
 - If the boss **escapes**, it leaves no charm and waits at full health for a rematch on your next work turn.
 - There is no pet death; every work turn ends in a win or an escape.
 
@@ -170,18 +171,19 @@ Every fight ends with **one** banner, so results never stack:
 
 - **Boss down / elite down / champion down** - names the next boss, or `Cycle N begins` for a cycle champion.
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
-- **Escape** - names the boss and marks the rematch.
+- **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
 The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the pet panel also lists every spin in the fight as a small chip, with the final spin highlighted. The composer pill opens quick Equip, Fuse, Discard and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
 A returning owner gets a nap greeting such as `Mochi napped 4h: +4 XP.` A new
-charm gets a simple comparison: **UPGRADE / MIXED / DOWNGRADE / SAME STATS**,
-with only the stat moves (such as `+1 power` or `-5% hit chance`), plus **NEW
-ABILITY** or a boon note when the rules change. The pane puts the Equip, Fuse
-and Discard keys above the card so they stay visible in smaller windows, and
-shows a line when the next boss is a cycle champion.
+charm gets a simple stat comparison: **BETTER STATS / MIXED STATS / WEAKER
+STATS / SAME STATS** (or **FIRST CHARM**), with only the stat moves (such as
+`+1 power` or `-5% hit chance`). Labels judge stats only; **NEW ABILITY** or a
+boon note is listed beside them when the rules change. The pane puts the Equip,
+Fuse and Discard keys above the card so they stay visible in smaller windows,
+and shows a line when the next boss is a cycle champion.
 
 When Evolve is ready, the band and panel show `★ Evolve ready · resets to Lv.1
 · +10% damage forever`, and the pane button explains that it goes back to Lv.1
@@ -228,9 +230,10 @@ no retiring pets, no breeding and no second pet to raise.
 Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power,
 or **Discard** it. Fusing clears the waiting charm and keeps your equipped charm.
 
-A waiting charm pauses the next fight. Work done while it waits is saved as one
-held work turn (`1 work turn waiting`) and played as soon as you equip, fuse or
-discard the charm.
+A waiting charm pauses the next fight. Each work turn done while it waits is
+saved as its own held work turn (`1 work turn waiting`, or `N work turns
+waiting`). When you equip, fuse or discard the charm, held turns play oldest
+first; if one drops a new charm, the rest wait for that choice.
 
 | Rarity | Fused power |
 |---|---:|
@@ -316,13 +319,19 @@ The static card page is a collectible field card with the pet sprite, medal chip
 Boss HP goes up with the boss number and the cycle. Every boss has a face, a
 short intro, a visible trait, an HP bar and a counted-spin budget. **Slippery**
 bosses escape at 4 spins, **Steady** bosses at 5 and **Stubborn** bosses at 6. A
-rematch after an escape gets +1 counted spin. Each work turn plays that whole
+rematch after an escape gets +2 counted spins. Each work turn plays that whole
 fight: the boss drops and you move on, or it escapes and waits at full health
 for the rematch. Every fifth boss is **elite** and gives a guaranteed rare or
 better drop. Every 20th boss is a **cycle champion** with extra HP and a special
 drop: 10% mythic, 65%+ epic, otherwise rare. After boss 20 the next cycle starts
-with higher HP and stronger charms. There is no final boss. Defeating a boss
-drops one charm and moves you to the next one.
+with higher HP and stronger charms.
+
+Each cycle repeats a five-cycle theme and gives bosses a matching title: cycle 1
+is plain, then **Frosted** (blue), **Moonlit** (violet), **Ember** (coral) and
+**Emerald** (green). The theme is display only: `The Grumpy Mushroom` becomes
+`The Frosted Grumpy Mushroom` in cycle 2 and gets a second short intro; its
+trait, sprite and canonical name stay the same. There is no final boss.
+Defeating a boss drops one charm and moves you to the next one.
 
 ## Duel
 

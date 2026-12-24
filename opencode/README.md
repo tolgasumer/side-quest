@@ -16,23 +16,26 @@ the Claude Code plugin.
   escapes. Each hit deals full power; a miss deals nothing and three hits deal
   3x power. A new pet wins its first fight as a warm-up with a rare or better
   charm.
-- Keeps one visible boss with an HP bar, hits-left counter, short intro and a
-  visible trait. Slippery escapes at 4 counted spins, Steady at 5, Stubborn at
-  6; a rematch adds +1 spin. Defeat it to drop a charm and move on. The first
-  boss always drops rare or better. Every turn ends with a win or an escape,
-  never a half-damaged boss.
+- Keeps one visible boss with an HP bar, hits-left counter, short intro (and a
+  second intro for later cycles) and a visible trait. Slippery escapes at 4
+  counted spins, Steady at 5, Stubborn at 6; a rematch adds +2 spins. Defeat it
+  to drop a charm and move on. The first boss always drops rare or better. Every
+  turn ends with a win or an escape, never a half-damaged boss.
 - If the boss survives its counted spins it escapes. No charm, same full-health
-  boss retried; Guard misses and Lucky triples do not advance the count, and a
-  hard cap keeps every fight finite. The pet never dies.
-- Makes every fifth boss an elite with a guaranteed rare or better drop. Every 20th boss is a cycle champion with extra HP and a special drop; cycles never end.
+  boss retried; the escape banner shows the HP it had left and `rematch +2
+  spins`. Guard misses and Lucky triples do not advance the count, and a hard cap
+  keeps every fight finite. The pet never dies.
+- Makes every fifth boss an elite with a guaranteed rare or better drop. Every 20th boss is a cycle champion with extra HP and a special drop; cycles never end and repeat a five-cycle theme (Frosted, Moonlit, Ember, Emerald) with a themed boss title.
 - Tracks a record of wins, escapes, win streak, best streak, champions and
   mythics. Fight medals such as CLUTCH, FLAWLESS, ONE-SPIN KO, TRIPLE THREAT and
   OVERKILL appear on the fight line and the card carries the record.
 - Drops one random charm from 16 charm names: one to three stats, one or two abilities, and a mythic boon at the top rarity. Charms found in later cycles are stronger.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
   permanent fused power: common +1, rare +1, epic +2, mythic +3, plus +1 every
-  two cycles. Work done while a charm waits is banked as one held work turn and
-  played when you equip, fuse or discard the charm.
+  two cycles. Work done while a charm waits is saved one turn at a time (up to
+  8 held turns, shown as `N work turns waiting`) and played oldest first when
+  you equip, fuse or discard the charm; a new drop pauses the rest for your next
+  choice.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It goes back to Lv.1
   Baby, resets XP, saves the current level power for good, adds a star for +10%
   damage forever, and keeps boss progress, fused power, charm, name and species.
@@ -43,10 +46,11 @@ the Claude Code plugin.
   fight line beside it carries `N spins · X dmg`, the final spin's reels, medals,
   a win streak at 2+, XP, `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue
   and deduped charm notes.
-- Compares a drop with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS,
-  NEW ABILITY when the ability pair differs, or BOON when the mythic boon differs.
-  Shows only the stat moves, and keeps the Equip, Fuse and Discard keys above the
-  card so they stay visible in small windows.
+- Compares a drop with the equipped charm on stats alone: BETTER STATS, MIXED
+  STATS, WEAKER STATS, SAME STATS or FIRST CHARM, with NEW ABILITY when the
+  ability pair differs, or BOON when the mythic boon differs. Labels judge stats
+  only; shows only the stat moves, and keeps the Equip, Fuse and Discard keys
+  above the card so they stay visible in small windows.
 - Calls out `★ Evolve ready` in the band and pill, and shows a line when the
   next boss is the cycle champion.
 - Greets a returning owner with the nap reward after a long break.
@@ -74,6 +78,8 @@ the Claude Code plugin.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.
+- Keeps the old single `queuedTurn` save slot readable as one held turn, and
+  stores new held work in `queuedTurns` (oldest first, capped at 8).
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
 

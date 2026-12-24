@@ -490,9 +490,9 @@
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, a short intro, a visible trait and an HP bar. Traits set its escape budget: Slippery bosses escape at 4 spins, Steady at 5 and Stubborn at 6.</p>
     <div class="tri">THE SLEEPY ZOMBIE<br>████████████████  36 / 36 · 5 hits left · 5 spins left</div>
     <div class="grid grid-3" style="margin-top:14px">
-      <div class="card"><h3>It can escape</h3><p>A fight gives its counted spins. If the boss is still standing at its limit, it escapes and leaves no charm. A rematch gets +1 counted spin. Guard misses and Lucky triples don't advance the count. Same full-health boss retried; the pet never dies.</p></div>
+      <div class="card"><h3>It can escape</h3><p>A fight gives its counted spins. If the boss is still standing at its limit, it escapes and leaves no charm. The banner shows how much HP it had left, and a rematch gets +2 counted spins. Guard misses and Lucky triples don't advance the count. Same full-health boss retried; the pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
-      <div class="card"><h3>Endless cycles</h3><p>Every 20th boss is a cycle champion with extra HP and a special drop. Beat it and the next cycle begins with more HP and stronger charms. There is no final boss.</p></div>
+      <div class="card"><h3>Endless cycles</h3><p>Every 20th boss is a cycle champion with extra HP and a special drop. Beat it and the next cycle begins with more HP, stronger charms and a new theme (Frosted, Moonlit, Ember, Emerald). Themed bosses get a matching title and a second intro. There is no final boss.</p></div>
     </div>
 
     <h3 id="combat" style="margin:22px 0 0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em">What a turn looks like</h3>
@@ -501,7 +501,7 @@
 BOSS DOWN · The Grumpy Mushroom · next: The Stone Hand
 2 spins · 55 dmg · last 🎰[⚔│·│·] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
 
-BOSS ESCAPED · The Stone Hand · rematch
+BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
 6 spins · 33 dmg · last 🎰[·│·│·] · +1 XP</pre>
     <p class="combat-note">One win, then an escape on the next turn: every work turn plays one whole fight and ends with one of these results. Desktop header band; the TUI and Claude Code show the same lines above the prompt, and the GUI panel lists each spin as a chip. Chat and reads do nothing.</p>
   </section>
@@ -521,11 +521,11 @@ BOSS ESCAPED · The Stone Hand · rematch
     <p class="section-lead">Every fight ends with one result banner: the boss went down or it escaped. A boss drop and its charm check appear after the banner; a returning owner gets a nap greeting.</p>
     <ul class="plain-list">
       <li><b>Boss down / elite down / champion down</b> - names the next boss, or the next cycle for a champion; a mythic drop adds MYTHIC!</li>
-      <li><b>Escape</b> - names the boss and marks the rematch at the boss's spin limit.</li>
+      <li><b>Escape</b> - names the boss, its HP left and the rematch bonus (<code>rematch +2 spins</code>).</li>
     </ul>
     <p class="section-lead" style="margin-top:12px">The fight line carries the rest of the story: <code>N spins · X dmg</code>, the final spin's reels, medals like <code>CLUTCH</code>, <code>FLAWLESS</code>, <code>ONE-SPIN KO</code> and <code>OVERKILL</code>, a win streak at two or more, <code>+XP</code>, <code>LEVEL UP · Lv.N</code>, <code>NEW FORM</code> when a level-up reaches Young, Adult or Elder, a gold <code>✦✦✦ TRIPLE! ✦✦✦</code> cue when any spin in the fight was a triple, and charm notes deduped across the fight. The Desktop GUI pet panel also lists every spin as a small chip with the final spin highlighted, and the composer pill opens quick Equip, Fuse, Discard and Evolve actions.</p>
     <div class="grid grid-2" style="margin-top:14px">
-      <div class="card"><h3>Charm check</h3><p>A waiting charm pauses the next battle. Work done while it waits is saved and played once you choose. The pane compares it with the equipped charm: UPGRADE, MIXED, DOWNGRADE, SAME STATS or FIRST CHARM, with the stat moves and rule changes, plus the fuse value and the Equip, Fuse and Discard keys above the card.</p></div>
+      <div class="card"><h3>Charm check</h3><p>A waiting charm pauses the next battle. Each work turn done while it waits is saved separately (<code>N work turns waiting</code>, up to 8) and played oldest first once you choose. The pane compares the waiting charm with the equipped one on stats: BETTER STATS, MIXED STATS, WEAKER STATS, SAME STATS or FIRST CHARM. Labels judge stats only; NEW ABILITY and boon notes sit beside them when the rules change. The fuse value and the Equip, Fuse and Discard keys stay above the card.</p></div>
       <div class="card"><h3>Records, streaks and medals</h3><p>Wins build a visible win streak; an escape resets it and gives the next fight one extra counted spin. Each win can earn cosmetic fight medals such as <code>CLUTCH</code>, <code>FLAWLESS</code>, <code>ONE-SPIN KO</code>, <code>TRIPLE THREAT</code> or <code>OVERKILL</code>. The card carries wins, best streak, champions and mythics.</p></div>
     </div>
     <div class="card" style="margin-top:14px"><h3>Welcome back</h3><p>After time away the greeting shows the nap reward, such as <code>Mochi napped 4h: +4 XP.</code></p></div>

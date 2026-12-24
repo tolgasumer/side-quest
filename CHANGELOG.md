@@ -15,9 +15,10 @@ All notable changes to Vibe Pets are listed here. The format follows
 - A first-run welcome card in the pane and Desktop GUI: pick Cat, Fox or Owl
   with buttons and name the pet in a field. A new pet's first work turn is a
   warm-up fight that cannot escape and always drops a rare or better charm.
-- Boss personality: every boss has a short intro and a visible trait. Slippery
-  bosses escape at 4 counted spins, Steady at 5 and Stubborn at 6; a rematch
-  gets +1 counted spin.
+- Boss personality: every boss has a short intro (plus a second intro for later
+  cycles) and a visible trait. Slippery bosses escape at 4 counted spins, Steady
+  at 5 and Stubborn at 6; a rematch gets +2 counted spins and the escape banner
+  shows the boss's HP left.
 - Fight medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`,
   `OVERKILL`), a visible win streak and a running pet record of wins, escapes,
   best streak, champions and mythics. Cards show the record, and a shared card
@@ -42,9 +43,10 @@ All notable changes to Vibe Pets are listed here. The format follows
   card-stock field card, a solid gold duel result banner, Atkinson
   Hyperlegible for reading copy next to Jersey 15, and build facts moved into
   the footer. Tokens and rules are written down in `DESIGN.md`.
-- Cycle and champion visuals: per-cycle accent color and chip, crown on champion
-  bosses, a champion-down splash card, and a cycle milestone line in the pane
-  and panel.
+- Cycle and champion visuals: per-cycle accent color and chip, five-cycle theme
+  titles (Frosted, Moonlit, Ember, Emerald) with themed boss names, crown on
+  champion bosses, a champion-down splash card, and a cycle milestone line in the
+  pane and panel.
 - Desktop GUI feedback: live HP and XP meters, hit flash, reel pop, level-up
   pop, drop slide-in, mythic glow and an Evolve-ready pulse, with
   reduced-motion support.
@@ -54,6 +56,15 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Changed
 
+- Mechanics and feel polish: a rematch now gives +2 spins and the escape
+  banner shows the boss's HP left; charm compares judge stats only
+  (`BETTER STATS` / `MIXED STATS` / `WEAKER STATS` / `SAME STATS`) with rule
+  changes listed beside them; work done while a charm waits is held one turn at
+  a time (up to 8, oldest first, pausing when a new charm drops) instead of
+  merging into one turn; and later cycles repeat a five-cycle theme
+  (`Frosted`, `Moonlit`, `Ember`, `Emerald`) with themed boss titles and a
+  second intro per boss. Existing single `queuedTurn` saves still load as one
+  held turn.
 - Plain-language pass on terms and rules: Fuse turns a charm into **fused
   power** (no separate keepsake stat), charms from later cycles show `cycle N`
   instead of `tier N`, charm rules and docs say `power` for hit multipliers
@@ -71,7 +82,7 @@ All notable changes to Vibe Pets are listed here. The format follows
   fight lines, docs and tests follow the same words.
 - Snack gives +2 XP for every missed spin in a fight. Guard misses and Lucky
   triples do not advance the escape count, so both can extend a fight within
-  the same work turn. A rematch adds one spin.
+  the same work turn. A rematch adds two spins.
 - The Desktop composer pill is a compact pet name, level and charm/Evolve cue
   instead of a second band, and its popover now offers quick Equip, Fuse,
   Discard, Evolve, species and Open panel actions. `/pets` has a default

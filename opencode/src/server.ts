@@ -323,7 +323,7 @@ export default Plugin.define({
         greeting,
         charm: charmView(current.charm),
         drop: charmView(current.pendingCharm),
-        queuedTurn: current.queuedTurn !== null,
+        queuedTurns: current.queuedTurns.length,
         mood: petMoodOf(current.pet, lastStrike, current.pendingCharm !== null),
         lastStrike: strikeView(lastStrike),
         options: { keeperName: options.keeperName, glyphs: options.glyphs },

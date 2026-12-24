@@ -1,5 +1,5 @@
 import { abilityOf, boonOf, charmAbilitiesOf } from './abilities'
-import { bossGlyph, cycleOf } from './boss'
+import { bossDisplayNameOf, bossGlyph, cycleOf } from './boss'
 import { chanceText, charmEffectText, oneInText, styleLabelOf } from './loot'
 import { powerOf } from './engine'
 import { PET_STAGE, evolutionMarkOf, petNameOf, petTitleOf, stageOf } from './pet'
@@ -106,7 +106,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   const marks = `${aura}${stars}`
   const cycle = cycleOf(save.boss.depth)
   const bossRank = save.boss.champion ? ' champion' : save.boss.elite ? ' elite' : ''
-  const bossLine = `${commaOf(save.boss.depth)}${bossRank} · ${bossGlyph(save.boss.name, true)} ${asciiOf(save.boss.name)}${cycle > 1 ? ` · cycle ${cycle}` : ''}`
+  const bossLine = `${commaOf(save.boss.depth)}${bossRank} · ${bossGlyph(save.boss.name, true)} ${asciiOf(bossDisplayNameOf(save.boss.depth))}${cycle > 1 ? ` · cycle ${cycle}` : ''}`
 
   rows.push(lineOf(`${labelOf('Pet')}  ${asciiOf(petTitleOf(pet))}${marks === '' ? '' : ` ${marks}`}`, width))
   rows.push(lineOf(`${labelOf('Level')}  ${commaOf(pet.level)}`, width))

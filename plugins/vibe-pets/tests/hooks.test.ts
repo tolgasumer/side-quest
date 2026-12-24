@@ -228,7 +228,7 @@ test('a waiting charm shows its compare and fuse value in the pane', async ($, o
 
   expect(await pane.find({ type: 'Text', text: /NEW .*CHARM/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Fuse for \+/ })).toBeDefined()
-  expect(await pane.find({ type: 'Text', text: /FIRST CHARM|UPGRADE|MIXED|DOWNGRADE|SAME STATS/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /FIRST CHARM|BETTER STATS|MIXED STATS|WEAKER STATS|SAME STATS/ })).toBeDefined()
 
   await pane.unmount()
 })
@@ -335,7 +335,8 @@ test('work done while a charm waits is saved and played after equip', async ($, 
 
   const queued = saveOf(world)
 
-  expect(queued.queuedTurn?.actions).toHaveLength(1)
+  expect(queued.queuedTurns).toHaveLength(1)
+  expect(queued.queuedTurns[0]?.actions).toHaveLength(1)
   expect(queued.pet.xp).toBe(0)
 
   await $.command.run({ command: 'pets', args: 'equip', ...RUN })
@@ -343,7 +344,7 @@ test('work done while a charm waits is saved and played after equip', async ($, 
 
   const settled = saveOf(world)
 
-  expect(settled.queuedTurn).toBeNull()
+  expect(settled.queuedTurns).toEqual([])
   expect(settled.pet.xp).toBeGreaterThan(0)
   expect(settled.pendingCharm?.id).not.toBe(pending.id)
   expect(settled.boss.hp).toBe(settled.boss.maxHp)

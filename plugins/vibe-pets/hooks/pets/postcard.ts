@@ -1,5 +1,5 @@
 import { abilityIdOf, boonIdOf } from './abilities'
-import { bossGlyph } from './boss'
+import { bossDisplayNameOf, bossGlyph } from './boss'
 import { powerOf } from './engine'
 import { chanceText, charmEffectText, styleOf } from './loot'
 import { speciesOf } from './pet'
@@ -167,7 +167,7 @@ export function postcardOf(save: PetSave, options: Options, repo: string | null)
     ...(save.pet.evolvedPower > 0 ? { ep: save.pet.evolvedPower } : {}),
     ...(save.pet.keepsakes > 0 ? { kp: save.pet.keepsakes } : {}),
     boss: save.boss.depth,
-    bn: save.boss.name,
+    bn: bossDisplayNameOf(save.boss.depth),
     bg: bossGlyph(save.boss.name),
     ...(save.boss.elite ? { be: true } : {}),
   }
