@@ -13,11 +13,11 @@
   <meta name="twitter:card" content="summary">
   <style>
     @font-face {
-      font-family: 'Pixelify Sans';
+      font-family: 'Jersey 15';
       font-style: normal;
-      font-weight: 400 700;
+      font-weight: 400;
       font-display: swap;
-      src: url('fonts/pixelify-sans.woff2') format('woff2');
+      src: url('fonts/jersey15.woff2') format('woff2');
     }
     :root {
       --bg: #17131f;
@@ -26,14 +26,14 @@
       --ink: #f4eef8;
       --muted: #a89bb8;
       --faint: #9588a7;
-      --display: 'Pixelify Sans', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --display: 'Jersey 15', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --gold: #ffd66b;
       --warrior: #ffb072;
       --rogue: #8ee6a8;
       --mage: #8fc7ff;
       --line: rgba(255,255,255,.09);
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-synthesis: none; }
     body {
       margin: 0;
       min-height: 100vh;
@@ -45,7 +45,7 @@
     main { max-width: 760px; margin: 0 auto; }
     .brand { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
     .brand img { width: 44px; height: 44px; border-radius: 12px; }
-    .brand b { display: block; font-family: var(--display); font-size: 18px; letter-spacing: .01em; }
+    .brand b { display: block; font-family: var(--display); font-size: 22px; letter-spacing: .01em; }
     .brand span { display: block; color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     .card {
       --cycle: 255, 214, 107;
@@ -85,7 +85,7 @@
     .ribbon {
       position: absolute; top: 19px; right: -46px; z-index: 3; width: 176px; padding: 5px 0;
       transform: rotate(38deg); text-align: center;
-      font-family: var(--display); font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+      font-family: var(--display); font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
       color: #1f1526; background: linear-gradient(90deg, #ffd66b, #ffb85c);
       box-shadow: 0 4px 14px rgba(0,0,0,.35);
     }
@@ -100,7 +100,7 @@
     }
     .sigil img { width: 64px; height: 64px; display: block; image-rendering: pixelated; filter: drop-shadow(0 5px 10px rgba(0,0,0,.35)); }
     .title { min-width: 0; }
-    .title h1 { margin: 0; font-family: var(--display); font-size: 34px; letter-spacing: .005em; line-height: 1.1; }
+    .title h1 { margin: 0; font-family: var(--display); font-size: 39px; letter-spacing: .005em; line-height: 1.05; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
     .stage-badge { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
     .stage-badge.young { color: #8ee6a8; border-color: rgba(142,230,168,.35); }
@@ -112,11 +112,11 @@
     .rule { height: 1px; background: var(--line); margin: 18px 0 16px; }
     .power-band { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
     .power { display: flex; align-items: baseline; gap: 9px; }
-    .power b { font-family: var(--display); font-size: 54px; letter-spacing: .01em; line-height: .95; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 26px rgba(255,214,107,.18); }
+    .power b { font-family: var(--display); font-size: 62px; letter-spacing: .01em; line-height: .9; color: var(--gold); font-variant-numeric: tabular-nums; text-shadow: 0 0 26px rgba(255,214,107,.18); }
     .power span { color: var(--faint); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
     .medals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: flex-end; color: var(--faint); font-size: 10px; }
     .medal { display: inline-flex; align-items: baseline; gap: 5px; padding: 5px 9px; border-radius: 10px; border: 1px solid var(--line); background: rgba(255,255,255,.035); color: var(--muted); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-    .medal b { font-family: var(--display); font-size: 16px; letter-spacing: .02em; color: var(--gold); }
+    .medal b { font-family: var(--display); font-size: 18px; letter-spacing: .02em; color: var(--gold); }
     .medal.flame b { color: #ff9d7a; }
     .medal.violet b { color: #c6a8ff; }
     .medal.foil { border-color: rgba(255,214,107,.4); background: rgba(255,214,107,.07); }
@@ -139,12 +139,12 @@
     .boss-portrait img { width: 48px; height: 48px; display: block; image-rendering: pixelated; filter: drop-shadow(0 4px 8px rgba(0,0,0,.4)); }
     .boss-copy { min-width: 0; }
     .boss-kicker { color: rgb(var(--cycle)); font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-    .boss-name { font-family: var(--display); font-size: 19px; line-height: 1.2; overflow-wrap: anywhere; }
+    .boss-name { font-family: var(--display); font-size: 22px; line-height: 1.15; overflow-wrap: anywhere; }
     .boss-tile.champion { border-color: rgba(255,214,107,.5); box-shadow: 0 0 24px rgba(255,214,107,.1); }
     .boss-tile.champion .boss-kicker { color: var(--gold); }
     .charm { margin-top: 14px; padding: 13px 15px; border-radius: 14px; background: rgba(255,255,255,.03); border: 1px solid var(--line); border-left: 3px solid var(--faint); }
     .charm .head { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
-    .charm .name { font-family: var(--display); font-size: 18px; line-height: 1.25; }
+    .charm .name { font-family: var(--display); font-size: 20px; line-height: 1.2; }
     .charm .badge { flex: 0 0 auto; color: var(--muted); font-size: 9px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 2px 8px; border: 1px solid currentColor; border-radius: 999px; }
     .charm .ability { color: #8fc7ff; font-size: 12px; margin-top: 4px; }
     .charm .ability.boon { color: var(--gold); }
@@ -172,10 +172,10 @@
     .save-btn:disabled { opacity: .55; cursor: default; }
     .actions span { color: var(--faint); font-size: 12px; }
     .empty { text-align: center; padding: 30px 10px; }
-    .empty h1 { font-family: var(--display); font-size: 28px; margin: 0 0 6px; }
+    .empty h1 { font-family: var(--display); font-size: 32px; margin: 0 0 6px; }
     .empty p { color: var(--muted); margin: 0; }
     .make { margin-top: 22px; padding: 16px 18px; border-radius: 16px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
-    .make h2 { margin: 0 0 4px; font-family: var(--display); font-size: 16px; letter-spacing: .01em; }
+    .make h2 { margin: 0 0 4px; font-family: var(--display); font-size: 19px; letter-spacing: .01em; }
     .make p { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
     pre { margin: 0; padding: 12px 14px; border-radius: 10px; background: #120f18; border: 1px solid var(--line); color: var(--ink); font-size: 12px; overflow: auto; }
     a { color: var(--gold); }
@@ -187,14 +187,14 @@
     @media (max-width: 540px) {
       body { padding: 16px; }
       .card { padding: 20px 16px; }
-      .title h1 { font-size: 25px; }
+      .title h1 { font-size: 29px; }
       .top { padding-right: 22px; gap: 12px; }
       .sigil { width: 72px; height: 72px; font-size: 30px; border-radius: 18px; }
       .sigil img { width: 48px; height: 48px; }
-      .power b { font-size: 48px; }
+      .power b { font-size: 56px; }
       .medals { justify-content: flex-start; }
       .medal-sep { display: none; }
-      .ribbon { top: 16px; right: -50px; font-size: 10px; }
+      .ribbon { top: 15px; right: -50px; font-size: 11px; }
     }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }

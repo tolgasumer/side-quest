@@ -33,7 +33,7 @@ All notable changes to Vibe Pets are listed here. The format follows
   from the CC0 HDST Fox sprite. Bosses run from The Sleepy Zombie to The Bone
   King and appear in the Desktop GUI, card, duel and docs pages; terminal
   surfaces keep their emoji or ASCII glyphs.
-- An arcade hero scene on the docs landing page, a bundled Pixelify Sans
+- An arcade hero scene on the docs landing page, a bundled Jersey 15
   display face, an animated duel arena with rolling reels and HP bars, and
   richer field cards with cycle borders, rarity ribbons, mythic foil, record
   medal chips and a boss portrait tile.
