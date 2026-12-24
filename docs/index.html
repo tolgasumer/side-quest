@@ -236,7 +236,7 @@
       </div>
 
       <div class="arcade-card" aria-label="Sample work turn">
-        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE SOCK GOBLIN</b></div>
+        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE GRUMPY MUSHROOM</b></div>
         <div class="arena">
           <div class="fighter pet">
             <img src="pets/fox-baby.png" alt="Mochi the Fox">
@@ -248,8 +248,8 @@
             <span class="reel">⚔</span><span class="reel">⚔</span><span class="reel">⚔</span>
           </div>
           <div class="fighter boss">
-            <img src="pets/boss-02.png" alt="The Sock Goblin">
-            <b>The Sock Goblin</b>
+            <img src="pets/boss-02.png" alt="The Grumpy Mushroom">
+            <b>The Grumpy Mushroom</b>
             <span>Slippery · 4 spins</span>
             <div class="hp"><i style="width:0%"></i></div>
           </div>
@@ -281,13 +281,13 @@
       <div class="sample-card">
         <div class="sample-top">
           <div class="sample-sigil baby"><img src="pets/fox-baby.png" alt=""></div>
-          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> ⚡ The Thunder Cat · boss 6</div></div>
+          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> 💀 The Rattlebones · boss 6</div></div>
         </div>
         <div class="sample-power"><b>53</b><span>Power</span></div>
         <div class="sample-rows">
           <div class="sample-row"><span>Evolve</span><span>1 · saved +35 power</span></div>
           <div class="sample-row"><span>Keepsakes</span><span>+4 power</span></div>
-          <div class="sample-row"><span>Boss</span><span><img src="pets/boss-06.png" alt="" width="18" height="18" style="image-rendering:pixelated;vertical-align:-4px;margin-right:3px">The Thunder Cat · 6</span></div>
+          <div class="sample-row"><span>Boss</span><span><img src="pets/boss-06.png" alt="" width="18" height="18" style="image-rendering:pixelated;vertical-align:-4px;margin-right:3px">The Rattlebones · 6</span></div>
           <div class="sample-row"><span>Owner</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
@@ -353,7 +353,7 @@
   <section id="boss">
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, a short intro, a visible trait and an HP bar. Traits set its escape budget: Slippery bosses escape at 4 spins, Steady at 5 and Stubborn at 6.</p>
-    <div class="tri">THE DUST BUNNY<br>████████████████  36 / 36 · 5 hits left · 5 spins left</div>
+    <div class="tri">THE SLEEPY ZOMBIE<br>████████████████  36 / 36 · 5 hits left · 5 spins left</div>
     <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>It can escape</h3><p>A fight gives its counted spins. If the boss is still standing at its limit, it escapes and leaves no charm. A rematch gets +1 counted spin. Guard misses and Lucky triples don't advance the count. Same full-health boss retried; the pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
@@ -362,11 +362,11 @@
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 2/6 XP · 🧦 The Sock Goblin   ██████████ 52/52 · 5 hits left · 4 spins left
-BOSS DOWN · The Sock Goblin · next: The Vacuum Beast
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 2/6 XP · 🍄 The Grumpy Mushroom   ██████████ 52/52 · 5 hits left · 4 spins left
+BOSS DOWN · The Grumpy Mushroom · next: The Stone Hand
 2 spins · 55 dmg · last 🎰[⚔│·│·] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
 
-BOSS ESCAPED · The Vacuum Beast · rematch
+BOSS ESCAPED · The Stone Hand · rematch
 6 spins · 33 dmg · last 🎰[·│·│·] · +1 XP</pre>
     <p class="combat-note">One win, then an escape on the next turn: every work turn plays one whole fight and ends with one of these results. Desktop header band; the TUI and Claude Code show the same lines above the prompt, and the GUI panel lists each spin as a chip. Chat and reads do nothing.</p>
   </section>
@@ -484,7 +484,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T13:52:11.381Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBUaHVuZGVyIENhdCIsImJnIjoi4pqhIiwicmVjIjp7InciOjEyLCJzIjozLCJiIjo1LCJjIjoxLCJtIjowfSwiY2giOnsibiI6Ik1pZ2h0eSBJcm9uIEJlbGwgb2YgdGhlIFN0YXIiLCJzIjoiaGVhdnkiLCJhIjoiamluZ2xlIiwiYTIiOiJ3aWxkIiwiYm8iOiJnaWFudCIsInIiOiJteXRoaWMiLCJlIjoiKzMgcG93ZXIgwrcgKzIgd29yayBYUCDCtyArMTUlIGhpdCBjaGFuY2UiLCJkIjoiMC4xJSJ9LCJrIjoiWW91IiwicCI6InJlcG8ifQ","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},"tests":{"declared":104,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":87}]},"checks":{"checkedAt":"2026-12-24T13:52:11.232Z","commit":"6406b2d","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"104 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"},{"hash":"a64c078","date":"2026-12-24","subject":"Add arcade hero, display font and visual polish to docs templates"},{"hash":"cc7dd58","date":"2026-12-24","subject":"Rebuild docs with boss sprites, traits and first-run copy"},{"hash":"0f62a16","date":"2026-12-24","subject":"Make Vibe Pets catchier: welcome flow, boss traits, medals and boss sprites"},{"hash":"717c2f2","date":"2026-12-24","subject":"Rebuild docs without demo media"},{"hash":"58270da","date":"2026-12-24","subject":"Remove marketing drafts and recorded demo media"},{"hash":"a1bede8","date":"2026-12-19","subject":"Rebuild docs for full-fight work turns"},{"hash":"3dc6282","date":"2026-12-19","subject":"Make every work turn play a full boss fight"},{"hash":"ea2e9ca","date":"2026-12-19","subject":"Make the OpenCode composer pill compact so it is not a second band"},{"hash":"20f42e0","date":"2026-12-19","subject":"Rebuild docs with pixel pet sprites and checks"},{"hash":"b405fbd","date":"2026-12-19","subject":"Add pixel pet sprites, cycle accents and GUI feedback animations"},{"hash":"58df698","date":"2026-12-19","subject":"Rebuild docs for clearer game feedback"},{"hash":"64efde1","date":"2026-12-19","subject":"Improve game feedback: pane fit, drop compare, Evolve cues and champion moments"},{"hash":"893e9ee","date":"2026-12-19","subject":"Point launch copy at the real Claude Code clip"},{"hash":"ab7bf00","date":"2026-12-19","subject":"Rebuild docs with the real Claude Code demo"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T14:25:49.097Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-SgCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},"tests":{"declared":104,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":87}]},"checks":{"checkedAt":"2026-12-24T14:25:48.941Z","commit":"6af0ca2","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"104 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},{"hash":"f38f7b7","date":"2026-12-24","subject":"Rebuild docs with 24x24 pet and boss sprites"},{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"},{"hash":"a64c078","date":"2026-12-24","subject":"Add arcade hero, display font and visual polish to docs templates"},{"hash":"cc7dd58","date":"2026-12-24","subject":"Rebuild docs with boss sprites, traits and first-run copy"},{"hash":"0f62a16","date":"2026-12-24","subject":"Make Vibe Pets catchier: welcome flow, boss traits, medals and boss sprites"},{"hash":"717c2f2","date":"2026-12-24","subject":"Rebuild docs without demo media"},{"hash":"58270da","date":"2026-12-24","subject":"Remove marketing drafts and recorded demo media"},{"hash":"a1bede8","date":"2026-12-19","subject":"Rebuild docs for full-fight work turns"},{"hash":"3dc6282","date":"2026-12-19","subject":"Make every work turn play a full boss fight"},{"hash":"ea2e9ca","date":"2026-12-19","subject":"Make the OpenCode composer pill compact so it is not a second band"},{"hash":"20f42e0","date":"2026-12-19","subject":"Rebuild docs with pixel pet sprites and checks"},{"hash":"b405fbd","date":"2026-12-19","subject":"Add pixel pet sprites, cycle accents and GUI feedback animations"},{"hash":"58df698","date":"2026-12-19","subject":"Rebuild docs for clearer game feedback"},{"hash":"64efde1","date":"2026-12-19","subject":"Improve game feedback: pane fit, drop compare, Evolve cues and champion moments"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
