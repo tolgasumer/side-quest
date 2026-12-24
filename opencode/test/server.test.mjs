@@ -373,7 +373,7 @@ await mkdir(project, { recursive: true })
       charm: null,
       pendingCharm: charm,
       queuedTurns: [],
-      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 100, maxHp: 100, elite: false, hits: 0, retry: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 10_000, maxHp: 10_000, elite: false, hits: 0, retry: false },
       createdAt: 1,
       updatedAt: now,
     },
@@ -383,18 +383,21 @@ await mkdir(project, { recursive: true })
 
   await game.run('queued-1', 'edit', { path: 'a.ts', oldString: 'one', newString: 'two' })
   await game.idle()
+  await game.run('queued-2', 'edit', { path: 'a.ts', oldString: 'two', newString: 'three' })
+  await game.idle()
 
   const before = await game.handlers.getState({})
 
-  assert.equal(before.queuedTurns, 1)
+  assert.equal(before.queuedTurns, 2)
   assert.equal(before.pet.xp, 0)
-  assert.equal(before.boss.hp, 100)
+  assert.equal(before.boss.hp, 10_000)
 
   await game.handlers.equip({})
 
   const after = await game.handlers.getState({})
 
   assert.equal(after.queuedTurns, 0)
+  assert.equal(after.pet.xp >= 2, true)
   assert.notEqual(after.drop?.name, 'Waiting Bell')
   assert.ok(after.pet.xp >= 1)
   assert.ok(after.lastStrike !== null)

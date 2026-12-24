@@ -251,18 +251,16 @@ export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
   const winner = isFurther(remote, local) ? remote : local
   const other = winner === remote ? local : remote
   const newerPending = other.updatedAt > winner.updatedAt
+  const pendingCharm = winner.pendingCharm ?? (newerPending ? other.pendingCharm : null)
+  const carryOther = winner.pendingCharm === null && newerPending && other.pendingCharm !== null
+  const queued = pendingCharm === null ? [] : carryOther ? other.queuedTurns : winner.queuedTurns
 
   return {
     ...winner,
     pet: { ...winner.pet },
     charm: winner.charm === null ? null : { ...winner.charm },
-    pendingCharm: winner.pendingCharm ?? (newerPending ? other.pendingCharm : null),
-    queuedTurns: (winner.queuedTurns.length > 0
-      ? winner.queuedTurns
-      : newerPending && winner.pendingCharm !== null
-        ? other.queuedTurns
-        : []
-    ).map(turn => ({ ...turn, actions: turn.actions.map(action => ({ ...action })) })),
+    pendingCharm: pendingCharm === null ? null : { ...pendingCharm },
+    queuedTurns: queued.map(turn => ({ ...turn, actions: turn.actions.map(action => ({ ...action })) })),
     boss: { ...winner.boss },
     record: { ...winner.record },
     createdAt: Math.min(winner.createdAt, other.createdAt),

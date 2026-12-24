@@ -127,6 +127,11 @@ export function bandView(
   const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
   const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
   const change = drop === null ? null : charmChangeOf(drop, save.charm)
+  const changeColor = change !== null && (change.abilityChange !== null || change.boonChange !== null)
+    ? 'suggestion'
+    : change === null
+      ? undefined
+      : VERDICT_COLORS[change.verdict]
   const cycleText = drop !== null && drop.tier > 1 ? ` · CYCLE ${drop.tier}` : ''
 
   return (
@@ -157,7 +162,7 @@ export function bandView(
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
             {`NEW ${rarityLabel(drop.rarity).toUpperCase()} CHARM${cycleText} · ${drop.name}`}
           </Text>
-          <Text color={VERDICT_COLORS[change.verdict]} wrap="truncate-end">
+          <Text color={changeColor} wrap="truncate-end">
             {`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}${change.abilityChange === null ? '' : ` · ${change.abilityChange}`}${change.boonChange === null ? '' : ` · ${change.boonChange}`} · fuse +${fuseValueOf(drop)}`}
           </Text>
           <Text color="suggestion" wrap="truncate-end">

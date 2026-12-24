@@ -1719,6 +1719,41 @@ test('merge keeps the further pet and a newer pending charm', () => {
   expect(mergeSaves(local, pending).pendingCharm?.name).toBe('Test Charm')
 })
 
+test('merge carries a pending charm and its held turns from the same save', () => {
+  const local = defaultSave(AT)
+  local.pet.level = 2
+  local.updatedAt = AT + 10
+
+  const remote = defaultSave(AT)
+  remote.updatedAt = AT + 20
+  remote.pendingCharm = charmWith('heavy')
+  remote.queuedTurns = [{ actions: [deed('edit')], seed: 'remote-held', at: AT + 20 }]
+
+  const carried = mergeSaves(local, remote)
+
+  expect(carried.pet.level).toBe(2)
+  expect(carried.pendingCharm?.name).toBe('Test Charm')
+  expect(carried.queuedTurns.map(turn => turn.seed)).toEqual(['remote-held'])
+
+  const winnerPending = defaultSave(AT)
+  winnerPending.pet.level = 3
+  winnerPending.updatedAt = AT + 1
+  winnerPending.pendingCharm = charmWith('heavy')
+  winnerPending.pendingCharm.name = 'Winner Bell'
+  winnerPending.queuedTurns = [{ actions: [deed('edit')], seed: 'winner-held', at: AT + 1 }]
+
+  const otherPending = defaultSave(AT)
+  otherPending.updatedAt = AT + 50
+  otherPending.pendingCharm = charmWith('heavy')
+  otherPending.pendingCharm.name = 'Other Bell'
+  otherPending.queuedTurns = [{ actions: [deed('edit')], seed: 'other-held', at: AT + 50 }]
+
+  const kept = mergeSaves(winnerPending, otherPending)
+
+  expect(kept.pendingCharm?.name).toBe('Winner Bell')
+  expect(kept.queuedTurns.map(turn => turn.seed)).toEqual(['winner-held'])
+})
+
 test('a pets postcard round-trips the pet, boss and charm', () => {
   const save = defaultSave(AT)
   save.pet.name = 'Mochi'

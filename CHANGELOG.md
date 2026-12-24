@@ -96,6 +96,14 @@ All notable changes to Vibe Pets are listed here. The format follows
 - Evolve-ready cues appear in the bands and pill, and panes show the next
   champion goal.
 
+### Fixed
+
+- Merging two saves now keeps a pending charm and its held work turns
+  together: held turns are only carried from the save whose pending charm
+  survives, so a newer charm with queued work is never paired with an empty
+  queue or with another save's held turns. Rule-changing drops now also use the
+  highlighted rule tone in the Claude band, matching the pane and TUI.
+
 ## [0.1.0] - 2026-12-19
 
 First public release.
