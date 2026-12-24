@@ -59,7 +59,7 @@ export function repoNameOf(cwd: string): string | null {
 function charmLines(charm: Charm | null, width: number): string[] {
   if (charm === null) return [lineOf(`${labelOf('Charm')}  none`, width)]
 
-  const badge = `[${charm.rarity.toUpperCase()}${charm.tier > 1 ? ` T${charm.tier}` : ''}]`
+  const badge = `[${charm.rarity.toUpperCase()}${charm.tier > 1 ? ` C${charm.tier}` : ''}]`
   const abilityRows = charmAbilitiesOf(charm).map(id => {
     const ability = abilityOf(id)
 
@@ -114,7 +114,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
     rows.push(lineOf(`${labelOf('Evolve')}  ${commaOf(pet.evolutions)} · saved +${commaOf(pet.evolvedPower)} power`, width))
   }
   if (pet.keepsakes > 0) {
-    rows.push(lineOf(`${labelOf('Keepsake')}  +${commaOf(pet.keepsakes)} power`, width))
+    rows.push(lineOf(`${labelOf('Fused')}  +${commaOf(pet.keepsakes)} power`, width))
   }
   rows.push(lineOf(`${labelOf('Power')}  ${commaOf(powerOf(save))}`, width))
   rows.push(lineOf(`${labelOf('Boss')}  ${bossLine}`, width))

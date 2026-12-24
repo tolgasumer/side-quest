@@ -157,7 +157,7 @@ test('a new save shows the welcome card and warm-up hint', async ($, on) => {
   expect(await pane.find({ type: 'Button', text: /Fox/ })).toBeDefined()
   expect(await pane.find({ type: 'Button', text: /Owl/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Name it: \/pets name Mochi/ })).toBeDefined()
-  expect(await pane.find({ type: 'Text', text: /warm-up win with a rare charm/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /warm-up win with a rare or better charm/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /It shuffles in for a snack/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Steady · escapes at 5 spins/ })).toBeDefined()
 
@@ -203,12 +203,14 @@ test('the band calls out Evolve ready and the pane points to the champion', asyn
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await band.find({ type: 'Text', text: /★ Evolve ready/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /Evolve ready · resets to Lv\.1/ })).toBeDefined()
 
   await band.unmount()
 
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
   expect(await pane.find({ type: 'Text', text: /Next boss is the Cycle 1 champion/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Back to Lv\.1 Baby/ })).toBeDefined()
 
   await pane.unmount()
 })

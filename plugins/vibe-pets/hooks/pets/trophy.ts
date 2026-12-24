@@ -42,8 +42,8 @@ export function charmSummaryLines(charm: CharmLike | null, ascii = false): strin
 
   if (charm === null) return [`${bullet} EMPTY CHARM SLOT`, 'Defeat a boss to find one.']
 
-  const tier = charm.tier > 1 ? ` · TIER ${charm.tier}` : ''
-  const label = `${bullet} ${charm.rarity.toUpperCase()}${tier} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
+  const cycle = charm.tier > 1 ? ` · CYCLE ${charm.tier}` : ''
+  const label = `${bullet} ${charm.rarity.toUpperCase()}${cycle} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
 
   return [label, charm.name, ...charmDetailLines(charm, ascii)]
 }
@@ -74,8 +74,8 @@ export function charmTrophyText(charm: CharmLike | null, width: number, ascii = 
     return [top, line('EMPTY CHARM SLOT'), line('Defeat a boss to find one.'), bottom].join('\n')
   }
 
-  const tier = charm.tier > 1 ? ` · TIER ${charm.tier}` : ''
-  const label = `${bullet} ${charm.rarity.toUpperCase()}${tier} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
+  const cycle = charm.tier > 1 ? ` · CYCLE ${charm.tier}` : ''
+  const label = `${bullet} ${charm.rarity.toUpperCase()}${cycle} · ${styleLabelOf(charm.style).toUpperCase()} SYMBOL`
   const ability = abilityOf(charm.ability)
   const second = charm.secondAbility === null ? null : abilityOf(charm.secondAbility)
   const boon = charm.boon === null ? null : boonOf(charm.boon)

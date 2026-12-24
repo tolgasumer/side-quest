@@ -524,7 +524,7 @@ export function register(on: On, raw: PluginOptions): void {
         isDirty = true
         draw()
         persist()
-        toast(`★ evolved · star ${save.pet.evolutions} · +${evolveBonusPercentOf(save.pet.evolutions)}% damage`)
+        toast(`★ evolved · back to Lv.1 Baby · star ${save.pet.evolutions} · +${evolveBonusPercentOf(save.pet.evolutions)}% damage`)
       }
 
       return {}

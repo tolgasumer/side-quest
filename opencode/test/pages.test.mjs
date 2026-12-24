@@ -66,6 +66,9 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('rematch-duel').hidden, false)
   assert.equal(doc.querySelectorAll('.hp').length, 2)
   assert.equal(doc.querySelectorAll('.fighter.win').length, 1)
+  assert.match(doc.querySelector('#fighter-a .stats').textContent, /Reached boss 6/)
+  assert.match(doc.querySelector('#fighter-a .boss-left .label').textContent, /Duel boss HP left/)
+  assert.match(doc.querySelector('#fighter-a .charm').textContent, /Jingle: a triple deals 4x power/)
   assert.equal(doc.querySelector('#fighter-a .glyph img').getAttribute('src'), 'pets/fox-baby.png')
   assert.equal(doc.querySelector('#boss img').getAttribute('src'), 'pets/boss-05.png')
 
@@ -119,8 +122,10 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('ribbon').hidden, false)
   assert.equal(doc.getElementById('ribbon-text').textContent, 'Mythic charm')
   assert.equal(doc.getElementById('card').classList.contains('r-mythic'), true)
-  assert.equal(doc.getElementById('boss-kicker').textContent, 'Boss 6')
+  assert.equal(doc.getElementById('boss-kicker').textContent, 'Next boss · Boss 6')
   assert.equal(doc.getElementById('boss-name').textContent, 'The Rattlebones')
+  assert.equal(doc.getElementById('keepsake-row').textContent, 'Fused power+4')
+  assert.match(doc.getElementById('charm').textContent, /Jingle: a triple deals 4x power/)
 }
 
 // A missing card link shows the empty state.

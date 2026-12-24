@@ -239,7 +239,7 @@
     </div>
     <div class="rows">
       <div class="row" id="evolve-row" hidden><span>Evolve</span><span id="evolve">0</span></div>
-      <div class="row" id="keepsake-row" hidden><span>Keepsakes</span><span id="keepsake">+0 power</span></div>
+      <div class="row" id="keepsake-row" hidden><span>Fused power</span><span id="keepsake">+0</span></div>
       <div class="row"><span>Owner</span><span id="keeper">You</span></div>
       <div class="row"><span>Project</span><span id="project">—</span></div>
     </div>
@@ -287,17 +287,17 @@
   const SYMBOLS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
   const ABILITIES = {
     guard: ['Guard', "a missed spin doesn't count toward escape"],
-    jingle: ['Jingle', 'triples deal 4x damage'],
+    jingle: ['Jingle', 'a triple deals 4x power'],
     fetch: ['Fetch', 'after a miss, spin all three reels again once'],
     snack: ['Snack', 'every missed spin gives +2 XP'],
     tease: ['Tease', 'one missed reel gets a second chance every spin'],
-    mark: ['Mark', 'a single hit deals double damage'],
+    mark: ['Mark', 'a single hit deals 2x power'],
     lucky: ['Lucky', 'a triple gives one extra spin before escape'],
     wild: ['Wild', 'the first reel is always a hit'],
   };
   const BOONS = {
-    fury: ['Fury', 'two hits deal 3x damage instead of 2x'],
-    giant: ['Giant', 'triples deal +1x damage'],
+    fury: ['Fury', 'two hits deal 3x power instead of 2x'],
+    giant: ['Giant', 'a triple deals +1x power'],
     bounty: ['Bounty', 'fuses for +2 extra power'],
   };
   const $ = id => document.getElementById(id);
@@ -374,7 +374,7 @@
     }
     if (keepsakes > 0) {
       $('keepsake-row').hidden = false;
-      $('keepsake').textContent = `+${keepsakes} power`;
+      $('keepsake').textContent = `+${keepsakes}`;
     }
     if (card.rec && typeof card.rec === 'object') {
       const wins = Number.isFinite(card.rec.w) ? Math.max(0, Math.floor(card.rec.w)) : 0;
@@ -416,7 +416,7 @@
     const bossNumber = String(((Math.max(1, Math.floor(bossDepth)) - 1) % 20) + 1).padStart(2, '0');
     $('card').classList.add(`cycle-${((bossCycle - 1) % 5) + 1}`);
     bossTile.classList.toggle('champion', champion);
-    $('boss-kicker').textContent = `${bossCycle > 1 ? `Cycle ${bossCycle} · ` : ''}Boss ${bossDepth}${champion ? ' · Champion' : card.be ? ' · Elite' : ''}`;
+    $('boss-kicker').textContent = `Next boss · ${bossCycle > 1 ? `Cycle ${bossCycle} · ` : ''}Boss ${bossDepth}${champion ? ' · Champion' : card.be ? ' · Elite' : ''}`;
     $('boss-name').textContent = card.bn || 'A boss';
     $('boss-portrait').textContent = '';
     const bossSprite = document.createElement('img');
@@ -442,7 +442,7 @@
       name.textContent = card.ch.n;
       const badge = document.createElement('span');
       badge.className = 'badge';
-      badge.textContent = `${card.ch.r || 'common'}${card.ch.t > 1 ? ` · tier ${card.ch.t}` : ''}`;
+      badge.textContent = `${card.ch.r || 'common'}${card.ch.t > 1 ? ` · cycle ${card.ch.t}` : ''}`;
       head.append(name, badge);
       const detail = document.createElement('div');
       detail.className = 'meta';

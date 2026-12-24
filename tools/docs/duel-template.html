@@ -339,7 +339,7 @@
 
   <section class="make">
     <h2>Start a duel</h2>
-    <p>Both pets fight the same boss with the same 8 spins. First to beat the boss wins. If both beat it on the same spin, or neither does, more damage wins. A tie is a draw.</p>
+    <p>Both pets fight the same middle boss with the same eight spins. First to beat the boss wins. If both beat it on the same spin, or neither does, more damage wins. A tie is a draw.</p>
     <pre>/pets duel
 /pets duel &lt;code&gt;</pre>
   </section>
@@ -405,12 +405,12 @@
     container.append(power);
 
     const stats = el('div', 'stats');
-    stats.append(el('span', '', `Boss ${pet.depth}`), el('span', '', `Evolve ${pet.evolutions}`));
+    stats.append(el('span', '', `Reached boss ${pet.depth}`), el('span', '', `Evolve ${pet.evolutions}`));
     container.append(stats);
 
     const bar = el('div', 'boss-left');
     const label = el('div', 'label');
-    label.append(el('span', '', `Boss ${pet.depth} HP left`), el('span', '', `${hp}/${maxHp}`));
+    label.append(el('span', '', 'Duel boss HP left'), el('span', '', `${hp}/${maxHp}`));
     const track = el('div', 'hp');
     const fill = el('i');
     fill.style.width = `${maxHp > 0 ? Math.round((hp / maxHp) * 100) : 0}%`;
@@ -432,7 +432,7 @@
     const head = el('div', 'head');
     head.append(
       el('div', 'name', charm.name || 'Charm'),
-      el('span', 'rarity', `${charm.rarity || 'common'}${charm.tier > 1 ? ` · tier ${charm.tier}` : ''}`),
+      el('span', 'rarity', `${charm.rarity || 'common'}${charm.tier > 1 ? ` · cycle ${charm.tier}` : ''}`),
     );
     box.append(head);
 

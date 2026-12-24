@@ -225,7 +225,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
             <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
               <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
               <span style={{ color: tone.color, 'font-size': '10px', 'letter-spacing': '.1em', 'text-transform': 'uppercase', 'white-space': 'nowrap' }}>
-                {`${charm().rarity}${charm().tier > 1 ? ` · tier ${charm().tier}` : ''}`}
+                {`${charm().rarity}${charm().tier > 1 ? ` · cycle ${charm().tier}` : ''}`}
               </span>
             </div>
             {charmAbilitiesOf(charm()).map(id => (
@@ -285,7 +285,7 @@ function PetBand(props: { state: PetState | null }) {
                 <span style={{ color: '#ffd66b' }}>{`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}%`}</span>
               </Show>
               <Show when={state().pet.canEvolve}>
-                <span class="vp-evolve-ready" style={{ color: '#ffd66b', 'font-weight': 700 }}>★ Evolve ready</span>
+                <span class="vp-evolve-ready" style={{ color: '#ffd66b', 'font-weight': 700 }}>★ Evolve ready · resets to Lv.1</span>
               </Show>
               <Show when={streakTextOf(state().pet.record)}>
                 {(streak: () => string) => <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{streak()}</span>}
@@ -319,7 +319,7 @@ function PetBand(props: { state: PetState | null }) {
 
                 return (
                   <div class="vp-drop-in" style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '7px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
-                    <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()}${drop().tier > 1 ? ` TIER ${drop().tier}` : ''} CHARM`}</strong>
+                    <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()} CHARM${drop().tier > 1 ? ` · CYCLE ${drop().tier}` : ''}`}</strong>
                     <span style={{ color: verdictFg(change.verdict), 'font-weight': 700 }}>{`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`}</span>
                     <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`FUSE +${drop().fuse}`}</span>
                     <span style={{ color: '#f4eef8' }}>{drop().name}</span>
@@ -432,7 +432,7 @@ function StarterCard(props: {
         />
         <button type="submit" style={buttonStyle()}>{props.state.pet.name === '' ? 'Name it' : 'Rename'}</button>
       </form>
-      <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>Do one work turn to start. Your first fight is a warm-up win with a rare charm.</div>
+      <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>Do one work turn to start. Your first fight is a warm-up win with a rare or better charm.</div>
     </div>
   )
 }
@@ -600,15 +600,15 @@ function PetPanel(props: {
               <div style={{ color: '#ffd66b', 'font-size': '11px' }}>
                 {[
                   state().pet.evolvedPower > 0 ? `Evolved +${state().pet.evolvedPower}` : '',
-                  state().pet.keepsakes > 0 ? `Keepsakes +${state().pet.keepsakes}` : '',
+                  state().pet.keepsakes > 0 ? `Fused +${state().pet.keepsakes}` : '',
                 ].filter(Boolean).join(' · ')}
               </div>
             </Show>
             <div class={state().pet.canEvolve ? 'vp-evolve-ready' : undefined} style={{ color: state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : FAINT, 'font-size': '11px', 'font-weight': state().pet.canEvolve ? 700 : undefined }}>
               {state().pet.canEvolve
-                ? '★ Evolve ready · +10% damage forever'
+                ? '★ Evolve ready · back to Lv.1 Baby · +10% damage forever'
                 : nextStageAt(state().pet.level) === null
-                  ? `Evolve ${state().pet.evolutions} · resolve the waiting charm, then Evolve · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
+                  ? `Evolve ${state().pet.evolutions} · equip, fuse or discard the waiting charm first · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
                   : `Evolve ${state().pet.evolutions} · next form at Lv.${nextStageAt(state().pet.level)} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
             </div>
             <Show when={streakTextOf(state().pet.record)}>
@@ -623,7 +623,7 @@ function PetPanel(props: {
                   {`Evolve · Star ${state().pet.evolutions + 1}`}
                 </button>
                 <span style={{ color: FAINT, 'font-size': '11px' }}>
-                  Adds +10% damage forever. Resets level and form; keeps boss, charm and keepsakes.
+                  Adds +10% damage forever. Back to Lv.1 Baby; keeps boss, charm and fused power.
                 </span>
               </div>
             </Show>
@@ -669,7 +669,7 @@ function PetPanel(props: {
                     {`${moment.boss} fell · Cycle ${moment.cycle + 1} begins`}
                   </div>
                   <div style={{ color: '#f4eef8', 'font-size': '11px' }}>
-                    {`Charms are now tier ${moment.cycle + 1}${moment.mythic === null ? '' : ` · MYTHIC! ${moment.mythic}`}`}
+                    {`Charms from Cycle ${moment.cycle + 1} are stronger${moment.mythic === null ? '' : ` · MYTHIC! ${moment.mythic}`}`}
                   </div>
                 </div>
               )}
@@ -751,7 +751,7 @@ function PetPanel(props: {
                   <div class="vp-drop-in" style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
                     <div style={{ display: 'flex', 'align-items': 'baseline', gap: '7px', 'flex-wrap': 'wrap' }}>
                       <strong style={{ color: rarityTone(drop().rarity).color, 'font-size': '11px', 'letter-spacing': '.08em', 'text-transform': 'uppercase' }}>
-                        {`New ${drop().rarity}${drop().tier > 1 ? ` · tier ${drop().tier}` : ''} charm`}
+                        {`New ${drop().rarity} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''}`}
                       </strong>
                       <span style={{ color: verdictFg(change.verdict), 'font-size': '11px', 'font-weight': 700 }}>{change.label}</span>
                     </div>
@@ -771,7 +771,7 @@ function PetPanel(props: {
                       <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
                     </div>
                     <Show when={state().queuedTurn}>
-                      <div style={{ color: '#ffd66b', 'font-size': '11px' }}>1 work turn waiting · resolve the charm to play it.</div>
+                      <div style={{ color: '#ffd66b', 'font-size': '11px' }}>1 work turn waiting · equip, fuse or discard the charm to play it.</div>
                     </Show>
                     <CharmCard charm={drop()} />
                   </div>
@@ -859,7 +859,7 @@ export default Plugin.define({
         const next = state()
         ctx.toast.show({
           title: 'Vibe Pets',
-          description: next === null ? 'Evolved' : `★ Evolved · Star ${next.pet.evolutions} · +${evolveBonusPercentOf(next.pet.evolutions)}% damage`,
+          description: next === null ? 'Evolved' : `★ Evolved · back to Lv.1 Baby · Star ${next.pet.evolutions} · +${evolveBonusPercentOf(next.pet.evolutions)}% damage`,
           variant: 'success',
         })
       } catch {

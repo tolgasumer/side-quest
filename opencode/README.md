@@ -14,7 +14,8 @@ the Claude Code plugin.
   arrives in a few sessions.
 - Plays each fight as a series of three-reel spins until the boss drops or
   escapes. Each hit deals full power; a miss deals nothing and three hits deal
-  3x damage. A new pet wins its first fight as a warm-up with a rare charm.
+  3x power. A new pet wins its first fight as a warm-up with a rare or better
+  charm.
 - Keeps one visible boss with an HP bar, hits-left counter, short intro and a
   visible trait. Slippery escapes at 4 counted spins, Steady at 5, Stubborn at
   6; a rematch adds +1 spin. Defeat it to drop a charm and move on. The first
@@ -27,15 +28,15 @@ the Claude Code plugin.
 - Tracks a record of wins, escapes, win streak, best streak, champions and
   mythics. Fight medals such as CLUTCH, FLAWLESS, ONE-SPIN KO, TRIPLE THREAT and
   OVERKILL appear on the fight line and the card carries the record.
-- Drops one random charm from 16 accessories: one to three stats, one or two abilities, and a mythic boon at the top rarity. Each cycle raises the charm tier.
+- Drops one random charm from 16 charm names: one to three stats, one or two abilities, and a mythic boon at the top rarity. Charms found in later cycles are stronger.
 - Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
-  permanent power: common +1, rare +1, epic +2, mythic +3, plus +1 every two
-  tiers. Work done while a charm waits is banked and played when the charm is
-  resolved.
-- Lets you Evolve at Elder Lv.15 once no charm is waiting. It resets level, XP
-  and form, saves the current level power for good, adds a star for +10% damage
-  forever, and keeps boss progress, keepsakes, charm, name and species. Evolve
-  can repeat with no cap.
+  permanent fused power: common +1, rare +1, epic +2, mythic +3, plus +1 every
+  two cycles. Work done while a charm waits is banked as one held work turn and
+  played when you equip, fuse or discard the charm.
+- Lets you Evolve at Elder Lv.15 once no charm is waiting. It goes back to Lv.1
+  Baby, resets XP, saves the current level power for good, adds a star for +10%
+  damage forever, and keeps boss progress, fused power, charm, name and species.
+  Evolve can repeat with no cap.
 - Gives a nap reward of 1 XP per full hour away, capped at 8 XP, with no boss
   progress.
 - Shows one result banner per fight: boss/elite/champion down or escape. The
@@ -128,10 +129,10 @@ share card URL when the Pages site is public.
 
 ## Duel
 
-Both pets fight the same boss with the same 8 spin seeds. First to beat the boss
-wins. If both beat it on the same turn, or neither does, more total damage wins.
-Equal totals are a draw. Both pets use the boss at the middle of their two boss
-numbers. A shared card link works as a duel opponent too.
+Both pets fight the same middle boss with the same eight spins. First to beat
+the boss wins. If both beat it on the same spin, or neither does, more total
+damage wins. Equal totals are a draw. Both pets use the boss at the middle of
+their two boss numbers. A shared card link works as a duel opponent too.
 
 Duel is friendly and unranked. Duel codes carry a self-reported pet snapshot and
 are easy to edit. No accounts, no network call and no rewards. The static duel
@@ -143,16 +144,16 @@ Duel rules come from the shared engine. `tools/build_docs.mjs` bundles it into
 
 ## Charms
 
-One charm slot. There are 16 accessories across 8 abilities:
+One charm slot. There are 16 charms across 8 abilities:
 
-| Accessories | Ability |
+| Charm | Ability |
 |---|---|
 | Collar / Harness | Guard: a missed spin doesn't count toward escape |
-| Bell / Rattle | Jingle: triples deal 4x damage |
+| Bell / Rattle | Jingle: a triple deals 4x power |
 | Toy / Ball | Fetch: after a miss, spin all three reels again once |
 | Treat / Biscuit | Snack: every missed spin gives +2 XP |
 | Feather / Ribbon | Tease: one missed reel gets a second chance every spin |
-| Tag / Badge | Mark: a single hit deals double damage |
+| Tag / Badge | Mark: a single hit deals 2x power |
 | Medallion / Clover | Lucky: a triple gives one extra spin before escape |
 | Bandana / Sock | Wild: the first reel is always a hit |
 
@@ -169,21 +170,24 @@ Mythic boons:
 
 | Boon | Rule |
 |---|---|
-| Fury | two hits deal 3x damage instead of 2x |
-| Giant | triples deal +1x damage |
+| Fury | two hits deal 3x power instead of 2x |
+| Giant | a triple deals +1x power |
 | Bounty | fuses for +2 extra power |
 
 Names match the stats. Strong is +power, Keen is +hit chance, Wise is +work XP,
 and suffixes like of the Fox or of Learning match the same stats. Each stat
 appears at most once per charm.
 
-Sword, Dagger and Spark are only hit icons. Every hit deals your full power; a
-miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each.
+Sword, Dagger and Spark are only hit icons. Each reel has a 50% base hit chance,
+and the charm's hit chance adds to that roll (up to 75% per reel). Every hit
+deals your full power; a miss deals nothing and three hits deal 3x power.
+Jingle and Giant add +1x power each.
 
-Each 20-boss cycle raises charm tier: +1 power per power stat, +1% hit chance
-per tier and +1 fuse power every two tiers. A normal drop has a **0.1%** chance
-to be mythic; an elite drop has **0.2%**; a cycle champion has **10%**. The card
-shows the drop chance, like 1 in 1,000.
+Charms found in later cycles are stronger: each cycle adds +1 power per power
+stat and +1% hit chance (hit chance caps at +25%), plus +1 fuse power every two
+cycles. A normal drop has a **0.1%** chance to be mythic; an elite drop has
+**0.2%**; a cycle champion has **10%**. The card shows the drop chance, like 1
+in 1,000.
 
 ## Fuse, Evolve and naps
 
@@ -195,19 +199,20 @@ shows the drop chance, like 1 in 1,000.
 | Mythic | +3 |
 
 Fusing turns the waiting charm into permanent pet power. The equipped charm
-stays in place, and keepsakes (the fused power) add to every hit and survive
-Evolve.
+stays in place, and **fused power** (shown as `Fused` on the card and panel)
+adds to every hit and survives Evolve.
 
 At **Elder Lv.15**, once no charm is waiting, the pane shows an Evolve button (or
 use `/pets evolve`):
 
-- Resets level to 1, XP to 0 and form to Baby.
+- Goes back to Lv.1 Baby, with XP reset to 0.
 - Saves the current level power for good: `Evolved Power += pet power`.
-- Keeps boss progress, keepsakes, equipped charm, name and species.
-- Adds one permanent star to the glyph and card.
+- Keeps boss progress, fused power, equipped charm, name and species.
+- Adds one permanent star to the glyph and card, for +10% damage forever.
 
 Away from the game, the pet naps for **1 XP per full hour**, capped at **8 XP**.
-The return greeting shows the reward. Naps never advance or damage the boss.
+The return greeting shows the reward. Naps never advance or damage the boss, and
+start after the first work turn so a new pet keeps its welcome card and warm-up.
 
 ## Scope
 

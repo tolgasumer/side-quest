@@ -8,12 +8,31 @@ A tiny work-fed pet game for Claude Code and OpenCode.
 Your commits, tests and edits earn XP. The XP grows one pet. Every work turn
 plays one full boss fight in three-reel spins until the boss drops or escapes;
 each defeated boss drops a random charm. Bosses run in endless 20-boss cycles
-with champions, and every Evolve star adds +10% damage forever. Duel a friend's
-pet with the same spins, or share a card or duel replay link and save it as a
-PNG.
+with champions. At Elder Lv.15 you can Evolve: back to Lv.1 Baby, with +10%
+damage forever. Duel a friend's pet with the same spins, or share a card or
+duel replay link and save it as a PNG.
 
 One pet, one charm, one boss, three reels. No classes, no pet collection, no
 retiring pets, no second currency. No model calls and no network while you play.
+
+## Words used here
+
+- **Work turn** — one piece of real work (edit, test, commit...). It earns XP
+  and plays one whole fight.
+- **Spin** — one pull of the three reels inside a fight. Each reel hits 50% of
+  the time before charm bonuses.
+- **Power** — damage from one normal hit. A boss's HP uses the same points. Two
+  hits deal 2x power; a triple deals 3x power. Evolve stars add +10% each.
+- **Charm** — the one accessory in your slot. It adds power, hit chance or XP
+  and carries an ability (and a boon at mythic rarity).
+- **Equip / Fuse / Discard** — choose what to do with a waiting charm. Equip
+  replaces the charm in your slot. Fuse gives permanent **fused power** and
+  keeps your equipped charm. Discard gives nothing.
+- **Evolve** — at Elder Lv.15, once no charm is waiting: back to Lv.1 Baby, keep
+  boss progress and fused power, gain a permanent star (+10% damage forever).
+- **Boss down / Escape** — a fight ends in one of the two. Boss down drops a
+  charm and moves to the next boss. Escape leaves no charm; the same full-health
+  boss waits for a rematch with +1 spin. The pet never dies.
 
 **Try it:** [living docs](https://tolgasumer.github.io/vibe-pets/) ·
 [sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
@@ -33,7 +52,7 @@ Requires Claude Code 2.1.299 or later.
 Restart the session. A band appears above the prompt with your pet, the boss and
 the last fight. Type `/pets` for the pane; a new pet gets a welcome card for
 picking Cat, Fox or Owl and naming it, and the first work turn is a warm-up win
-with a rare charm.
+with a rare or better charm.
 
 ### OpenCode
 
@@ -72,12 +91,13 @@ BOSS ESCAPED · The Stone Hand · rematch
   (Slippery, Steady or Stubborn) and an HP bar. Traits set its escape budget;
   a rematch adds one spin. Elites every fifth boss; a champion every twentieth.
   The pet never dies.
-- **Loot is a real choice.** 16 accessories, 8 abilities, rarity stats, second
-  abilities and mythic boons. One slot: equip it, fuse it into permanent
-  keepsakes, or discard it.
-- **Endless by design.** 20-boss cycles with rising tiers, no final boss, and
-  repeatable Evolve at Elder Lv.15 for +10% damage forever. Early levels are
-  quick, so the first Evolve arrives in a few sessions.
+- **Loot is a real choice.** 16 charms, 8 abilities, rarity stats, second
+  abilities and mythic boons. One slot: equip it, fuse it for permanent power,
+  or discard it.
+- **Endless by design.** 20-boss cycles with rising charm power, no final boss,
+  and repeatable Evolve at Elder Lv.15 (back to Lv.1 Baby) for +10% damage
+  forever. Early levels are quick, so the first Evolve arrives in a few
+  sessions.
 - **Moments worth sharing.** Fight medals such as `CLUTCH`, `FLAWLESS` and
   `OVERKILL`, visible win streaks, a running record on the card, and friendly
   unranked duels on the same boss and spins. Send a code or just a card link.
@@ -135,12 +155,12 @@ can **Evolve** from the pane or with `/pets evolve`. Each Evolve star adds
 
 Bosses:
 
-- Every work turn plays one full fight. Each spin uses three reels: each hit deals the pet's full power, a miss deals nothing and three hits deal 3x damage. A triple draws a `✦✦✦ TRIPLE! ✦✦✦` cue.
+- Every work turn plays one full fight. Each spin uses three reels: each hit deals the pet's full power, a miss deals nothing and three hits deal 3x power. A triple draws a `✦✦✦ TRIPLE! ✦✦✦` cue.
 - A boss has a visible HP bar, a hits-left counter, a short intro and a trait that sets its escape budget: **Slippery** escapes at 4 spins, **Steady** at 5 and **Stubborn** at 6. The band previews the next fight; there is no half-damaged boss between turns.
 - A fight gives each boss's counted spins. If the boss is still standing at its limit, it **escapes**; Guard misses and Lucky triples do not advance the count, so they can extend a fight. A **rematch** after an escape gets +1 spin.
 - Defeat it to earn a charm and move to the next boss. The first boss is a warm-up and always drops rare or better.
 - Every fifth boss is an **elite** with more HP and a guaranteed rare or better drop.
-- Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP and higher-tier charms. There is no final boss.
+- Every 20th boss is a **cycle champion** with extra HP and a special drop. Bosses run in endless 20-boss cycles; each new cycle has more HP and stronger charms. There is no final boss.
 - If the boss **escapes**, it leaves no charm and waits at full health for a rematch on your next work turn.
 - There is no pet death; every work turn ends in a win or an escape.
 
@@ -163,8 +183,9 @@ ABILITY** or a boon note when the rules change. The pane puts the Equip, Fuse
 and Discard keys above the card so they stay visible in smaller windows, and
 shows a line when the next boss is a cycle champion.
 
-When Evolve is ready, the band and panel show `★ Evolve ready · +10% damage
-forever`.
+When Evolve is ready, the band and panel show `★ Evolve ready · resets to Lv.1
+· +10% damage forever`, and the pane button explains that it goes back to Lv.1
+Baby and keeps the boss, charm and fused power.
 
 ## Pets
 
@@ -195,7 +216,7 @@ At **Elder Lv.15**, once no charm is waiting, you can Evolve:
 - **Resets** level to 1, XP to 0 and form to Baby.
 - **Saves** the current level power for good: `Evolved Power += pet power`.
   The new Lv.1 Baby keeps the base power plus that saved power.
-- **Keeps** boss progress, keepsakes, equipped charm, name and species.
+- **Keeps** boss progress, fused power, equipped charm, name and species.
 - **Adds** one permanent star (`★`) to the glyph and card and **+10% damage
   forever**. Every star stacks, with no cap.
 
@@ -204,12 +225,12 @@ no retiring pets, no breeding and no second pet to raise.
 
 ## Fuse, Evolve and naps
 
-Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power, or
-**Discard** it. Fusing clears the waiting charm and keeps your equipped charm.
+Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power,
+or **Discard** it. Fusing clears the waiting charm and keeps your equipped charm.
 
-A waiting charm pauses the next fight. Work done while it waits is saved as
-`1 work turn waiting` and played as soon as you resolve the charm, so your work
-is never lost.
+A waiting charm pauses the next fight. Work done while it waits is saved as one
+held work turn (`1 work turn waiting`) and played as soon as you equip, fuse or
+discard the charm.
 
 | Rarity | Fused power |
 |---|---:|
@@ -218,17 +239,20 @@ is never lost.
 | Epic | +2 |
 | Mythic | +3 |
 
-Higher-tier charms gain +1 fuse power every two tiers. Keepsakes (the power from
-fused charms) add to every hit, appear in the pane and card, and survive Evolve.
-Discard gives no bonus.
+Charms from later cycles gain +1 fuse power every two cycles. **Fused power**
+(the power from fused charms, shown as `Fused` on the card and panel) adds to
+every hit, appears in the pane and card, and survives Evolve. Discard gives no
+bonus.
 
 While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
-It never moves the boss. The greeting on return shows the XP earned.
+It never moves the boss. The greeting on return shows the XP earned. Naps start
+after the first work turn, so a brand-new pet keeps its welcome card and warm-up
+until it has worked once.
 
 ## Charms
 
 One charm slot. Any charm can work for any pet: no class locks and no useless
-loot. There are **16 accessories** across 8 abilities. Each charm carries an
+loot. There are **16 charms** across 8 abilities. Each charm carries an
 ability, extra stats and a drop chance. Higher rarities add more:
 
 | Rarity | Abilities | Extra stats | Extra |
@@ -238,14 +262,14 @@ ability, extra stats and a drop chance. Higher rarities add more:
 | Epic | 2 | 2 | - |
 | Mythic | 2 | 3 | 1 boon |
 
-| Accessories | Ability |
+| Charm | Ability |
 |---|---|
 | **Collar / Harness** | **Guard** — a missed spin doesn't count toward escape |
-| **Bell / Rattle** | **Jingle** — triples deal 4x damage |
+| **Bell / Rattle** | **Jingle** — a triple deals 4x power |
 | **Toy / Ball** | **Fetch** — after a miss, spin all three reels again once |
 | **Treat / Biscuit** | **Snack** — every missed spin gives +2 XP |
 | **Feather / Ribbon** | **Tease** — one missed reel gets a second chance every spin |
-| **Tag / Badge** | **Mark** — a single hit deals double damage |
+| **Tag / Badge** | **Mark** — a single hit deals 2x power |
 | **Medallion / Clover** | **Lucky** — a triple gives one extra spin before escape |
 | **Bandana / Sock** | **Wild** — the first reel is always a hit |
 
@@ -253,8 +277,8 @@ Mythic charms also carry one boon:
 
 | Boon | Rule |
 |---|---|
-| **Fury** | two hits deal 3x damage instead of 2x |
-| **Giant** | triples deal +1x damage |
+| **Fury** | two hits deal 3x power instead of 2x |
+| **Giant** | a triple deals +1x power |
 | **Bounty** | fuses for +2 extra power |
 
 Names match the stats. A prefix or suffix tells you what the charm adds:
@@ -262,15 +286,17 @@ Names match the stats. A prefix or suffix tells you what the charm adds:
 **Curious / Wise** is work XP, and suffixes like **of the Fox** or **of Learning**
 match the same stats. Each stat appears at most once per charm.
 
-Sword, Dagger and Spark are only hit icons: they change what you see, not your
-chance to hit. Every hit deals your **full power**; a miss deals nothing and
-three hits deal 3x damage. Jingle and Giant add +1x each.
+Each reel has a 50% base chance to hit, and the charm's hit chance adds to that
+roll before any ability (up to 75% per reel). Sword, Dagger and Spark are only
+hit icons: they change what you see, not your chance to hit. Every hit deals
+your **full power**; a miss deals nothing and three hits deal 3x power. Jingle
+and Giant add +1x power each.
 
-Each 20-boss cycle raises the **charm tier**. Higher tiers add +1 power per
-power stat and +1% hit chance per tier (capped at +25%), and their names stay
-clean. A normal boss drop has a **0.1%** chance to be mythic; an
-elite drop has **0.2%**; a cycle champion has **10%**. This is the chance per
-drop, not per battle.
+Charms found in later cycles are stronger: each cycle adds +1 power per power
+stat and +1% hit chance (hit chance caps at +25%), and their names stay clean.
+A normal boss drop has a **0.1%** chance to be mythic; an elite drop has
+**0.2%**; a cycle champion has **10%**. This is the chance per drop, not per
+battle.
 
 Examples:
 
@@ -295,15 +321,15 @@ fight: the boss drops and you move on, or it escapes and waits at full health
 for the rematch. Every fifth boss is **elite** and gives a guaranteed rare or
 better drop. Every 20th boss is a **cycle champion** with extra HP and a special
 drop: 10% mythic, 65%+ epic, otherwise rare. After boss 20 the next cycle starts
-with higher HP and higher-tier charms. There is no final boss. Defeating a boss
+with higher HP and stronger charms. There is no final boss. Defeating a boss
 drops one charm and moves you to the next one.
 
 ## Duel
 
-Duel a friend's pet. Both pets fight the same boss with the same 8 spins.
+Duel a friend's pet. Both pets fight the same boss with the same eight spins.
 
 - First to beat the boss wins.
-- If both beat it on the same spin, or neither beats it in 8 spins, more total damage wins.
+- If both beat it on the same spin, or neither beats it in eight spins, more total damage wins.
 - Equal totals are a draw.
 - Both pets use the boss at the middle of their two boss numbers.
 

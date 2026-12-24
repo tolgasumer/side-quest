@@ -164,20 +164,20 @@ function Band(props: { state: PetState | null }) {
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
                 <>
-                  <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity.toUpperCase()} charm · ${drop().name}`}</text>
+                  <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().rarity.toUpperCase()} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
                   <text fg={verdictFg(drop(), state().charm)}>{`${dropChangeLine(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
                 </>
               )}
             </Show>
             <Show when={state().queuedTurn}>
-              <text fg="#ffd66b">1 work turn waiting · resolve the charm to play it</text>
+              <text fg="#ffd66b">1 work turn waiting · equip, fuse or discard the charm to play it</text>
             </Show>
             <Show when={state().drop}>
               <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
             </Show>
             <Show when={state().pet.canEvolve}>
-              <text fg="#ffd66b">{'★ Evolve ready · +10% damage forever · /pets evolve'}</text>
+              <text fg="#ffd66b">{'★ Evolve ready · resets to Lv.1 · +10% damage forever · /pets evolve'}</text>
             </Show>
             <text fg={stageFg(state().pet.stage)}>
               {`${petMark(state())} ${petTitleOf(state())} · ${state().pet.stage} · Lv.${state().pet.level} · power ${state().pet.power}${state().pet.evolutions > 0 ? ` · Evolve ${state().pet.evolutions} (+${evolveBonusPercentOf(state().pet.evolutions)}% damage)` : ''} · ${barOfState(state())} ${state().pet.xp}/${state().pet.threshold}`}
@@ -210,21 +210,21 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 <text fg="#ffd66b">
                   {[
                     state().pet.evolvedPower > 0 ? `Evolved +${state().pet.evolvedPower}` : '',
-                    state().pet.keepsakes > 0 ? `Keepsakes +${state().pet.keepsakes}` : '',
+                    state().pet.keepsakes > 0 ? `Fused +${state().pet.keepsakes}` : '',
                   ].filter(Boolean).join(' · ')}
                 </text>
               </Show>
               <text fg={state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : '#a89bb8'}>
                 {`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage · ${state().pet.canEvolve
-                  ? 'ready: /pets evolve (+10% forever)'
+                  ? 'ready: /pets evolve (back to Lv.1, +10% forever)'
                   : nextStageAt(state().pet.level) === null
-                    ? 'resolve the charm, then Evolve'
+                    ? 'equip, fuse or discard the waiting charm first'
                     : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
               <Show when={state().pet.canChangeSpecies}>
                 <text fg="#ffd66b">Welcome! Choose your companion.</text>
                 <text fg="#ffd66b">{'/pets pet cat|fox|owl · /pets name Mochi'}</text>
-                <text fg="#8fc7ff">First fight is a warm-up win with a rare charm.</text>
+                <text fg="#8fc7ff">First fight is a warm-up win with a rare or better charm.</text>
               </Show>
               <Show when={state().mood}>
                 {(mood: () => string) => <text fg="#8fc7ff">{mood()}</text>}
@@ -259,7 +259,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <Show when={state().drop}>
                 {(drop: () => NonNullable<PetState['drop']>) => (
                   <box flexDirection="column">
-                    <text fg={rarityFg(drop().rarity)}>{`New ${drop().tier > 1 ? `tier ${drop().tier} ` : ''}${drop().rarity} charm · ${drop().name}`}</text>
+                    <text fg={rarityFg(drop().rarity)}>{`New ${drop().rarity} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
                     <text fg={verdictFg(drop(), state().charm)}>{dropChangeLine(drop(), state().charm)}</text>
                     <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
                     <text>{'/pets equip, /pets fuse or /pets discard'}</text>
@@ -267,7 +267,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                       {charmDetailText(drop(), state().options.glyphs === 'ascii')}
                     </text>
                     <Show when={state().queuedTurn}>
-                      <text fg="#ffd66b">1 work turn waiting · resolve the charm to play it</text>
+                      <text fg="#ffd66b">1 work turn waiting · equip, fuse or discard the charm to play it</text>
                     </Show>
                   </box>
                 )}

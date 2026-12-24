@@ -79,6 +79,7 @@ import {
   OFFLINE_MS_PER_XP,
   OFFLINE_XP_CAP,
   PET_LOOK,
+  canChangeSpecies,
   cleanPetName,
   evolveBonusPercentOf,
   evolutionMarkOf,
@@ -860,6 +861,16 @@ test('offline XP can level the pet, change form and greet the owner', () => {
   expect(offlineGreetingOf('Mochi', 8, 99, null)).toBe('Mochi napped 8h+: +8 XP.')
 })
 
+test('a new pet does not train offline before its first work turn', () => {
+  const save = defaultSave(AT)
+  const gain = trainOffline(save, AT + OFFLINE_MS_PER_XP * 5)
+
+  expect(gain.xp).toBe(0)
+  expect(gain.save).toBe(save)
+  expect(gain.save.pet.level).toBe(1)
+  expect(canChangeSpecies(gain.save)).toBe(true)
+})
+
 test('work while a charm waits is banked and played after the charm is resolved', () => {
   const save = defaultSave(AT)
   save.pendingCharm = charmWith('heavy', 2)
@@ -957,8 +968,11 @@ test('each accessory carries one ability', () => {
   expect(abilityForBase('Bandana')).toBe('wild')
   expect(abilityForBase('Sock')).toBe('wild')
   expect(abilityOf('jingle').name).toBe('Jingle')
-  expect(abilityOf('jingle').rule).toBe('triples deal 4x damage')
+  expect(abilityOf('jingle').rule).toBe('a triple deals 4x power')
+  expect(abilityOf('mark').rule).toBe('a single hit deals 2x power')
   expect(boonOf('fury').name).toBe('Fury')
+  expect(boonOf('fury').rule).toBe('two hits deal 3x power instead of 2x')
+  expect(boonOf('giant').rule).toBe('a triple deals +1x power')
   expect(boonIdOf('bounty')).toBe('bounty')
   expect(boonIdOf('nope')).toBeNull()
 })
@@ -1376,18 +1390,18 @@ test('the trophy and card show both abilities and the mythic boon', () => {
   charm.dropChance = 0.00007
   const trophy = charmTrophyText(charm, 56, true)
 
-  expect(trophy).toContain('Jingle: triples deal 4x damage')
+  expect(trophy).toContain('Jingle: a triple deals 4x power')
   expect(trophy).toContain('Wild: the first reel is always a hit')
-  expect(trophy).toContain('Giant: triples deal +1x damage')
+  expect(trophy).toContain('Giant: a triple deals +1x power')
   expect(trophy.split('\n').every(line => line.length === 56)).toBe(true)
 
   const save = defaultSave(AT)
   save.charm = charm
   const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
 
-  expect(card).toContain('Jingle: triples deal 4x damage')
+  expect(card).toContain('Jingle: a triple deals 4x power')
   expect(card).toContain('Wild: the first reel is always a hit')
-  expect(card).toContain('Giant: triples deal +1x damage')
+  expect(card).toContain('Giant: a triple deals +1x power')
 })
 
 test('a pet name is cleaned, kept and shown on the card', () => {
@@ -1639,7 +1653,7 @@ test('a postcard carries evolve and keepsake progress', () => {
   expect(decodePostcard(code)).toEqual(card)
 })
 
-test('the card and footer show evolve stars, saved power and keepsakes', () => {
+test('the card and footer show evolve stars, saved power and fused power', () => {
   const save = defaultSave(AT)
   save.pet.name = 'Mochi'
   save.pet.level = 1
@@ -1654,7 +1668,7 @@ test('the card and footer show evolve stars, saved power and keepsakes', () => {
 
   expect(card).toMatch(/PET\s+Mochi the Fox - baby \*2/)
   expect(card).toMatch(/EVOLVE\s+2 · saved \+70 power/)
-  expect(card).toMatch(/KEEPSAKE\s+\+5 power/)
+  expect(card).toMatch(/FUSED\s+\+5 power/)
   expect(card).toMatch(/POWER\s+97/)
   expect(footer).toContain('Evolve 2')
   expect(footer).toContain('P97')
@@ -1808,6 +1822,7 @@ test('resolving a duel builds a replay link and rejects bad codes', () => {
   expect(decoded?.seed).toBe(resolved!.result.match.seed)
   expect(simulateDuel(decoded!)).toEqual(resolved!.result)
   expect(resolved!.text).toBe(duelResultText(resolved!.result))
+  expect(resolved!.text).toMatch(/\d+ spins?(\n|$)/)
   expect(resolveDuel(own, 'nope', AT)).toBeNull()
   expect(duelCodeFromInput(opponentCode)).toBe(opponentCode)
   expect(duelCodeFromInput(`${resolved!.link}&utm=share`)).toBe(matchCode)
@@ -1881,6 +1896,23 @@ test('each Evolve star multiplies all attack power by ten percent', () => {
   expect(powerOf(save)).toBe(Math.round(17 * 1.2))
   expect(strikeOf(save.pet, save.charm, 'evolve-mult').damage)
     .toBe(Math.round(17 * 1.2) * strikeOf(save.pet, save.charm, 'evolve-mult').reels.filter(Boolean).length)
+})
+
+test('charm panels label later cycles and fused power plainly', () => {
+  const save = defaultSave(AT)
+  save.pet.keepsakes = 4
+  save.charm = charmWith('heavy', 2, 0, 0.1)
+  save.charm.tier = 2
+  save.charm.rarity = 'rare'
+
+  const summary = charmSummaryText(save.charm, true)
+  const trophy = charmTrophyText(save.charm, 48, true)
+  const card = cardText(save, optionsOf({ keeperName: 'Tolga' }), 'repo')
+
+  expect(summary).toContain('* RARE · CYCLE 2 · SWORD SYMBOL')
+  expect(trophy).toContain('RARE · CYCLE 2')
+  expect(card).toMatch(/\[RARE C2\]/)
+  expect(card).toMatch(/FUSED\s+\+4 power/)
 })
 
 test('charm tiers scale stats and fuse value', () => {

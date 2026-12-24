@@ -77,7 +77,7 @@ function growthLineOf(save: PetSave): string {
   const powerParts: string[] = []
 
   if (save.pet.evolvedPower > 0) powerParts.push(`+${save.pet.evolvedPower} evolved`)
-  if (save.pet.keepsakes > 0) powerParts.push(`+${save.pet.keepsakes} keepsakes`)
+  if (save.pet.keepsakes > 0) powerParts.push(`+${save.pet.keepsakes} fused`)
 
   return `Evolve ${save.pet.evolutions} · ${growth}${powerParts.length === 0 ? '' : ` · ${powerParts.join(' · ')} power`}`
 }
@@ -119,7 +119,7 @@ export function bandView(
   const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
   const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
   const change = drop === null ? null : charmChangeOf(drop, save.charm)
-  const tierText = drop !== null && drop.tier > 1 ? ` TIER ${drop.tier}` : ''
+  const cycleText = drop !== null && drop.tier > 1 ? ` · CYCLE ${drop.tier}` : ''
 
   return (
     <Box flexDirection="column">
@@ -143,11 +143,11 @@ export function bandView(
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
         {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}
       </Text>
-      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
+      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · equip, fuse or discard the charm to play it</Text>}
       {drop === null || change === null ? null : (
         <Box flexDirection="column">
           <Text bold color={RARITY_COLORS[drop.rarity]} wrap="truncate-end">
-            {`NEW ${rarityLabel(drop.rarity).toUpperCase()}${tierText} CHARM · ${drop.name}`}
+            {`NEW ${rarityLabel(drop.rarity).toUpperCase()} CHARM${cycleText} · ${drop.name}`}
           </Text>
           <Text color={VERDICT_COLORS[change.verdict]} wrap="truncate-end">
             {`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}${change.abilityChange === null ? '' : ` · ${change.abilityChange}`}${change.boonChange === null ? '' : ` · ${change.boonChange}`} · fuse +${fuseValueOf(drop)}`}
@@ -159,7 +159,7 @@ export function bandView(
       )}
       {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
       {canEvolve(save) ? (
-        <Text bold color="warning" wrap="truncate-end">★ Evolve ready · +10% damage forever · /pets evolve</Text>
+        <Text bold color="warning" wrap="truncate-end">★ Evolve ready · resets to Lv.1 · +10% damage forever · /pets evolve</Text>
       ) : null}
       <Text color={stageColorOf(save)} wrap="truncate-end">{`${petMark(save, options)} ${petTitleOf(save.pet)} · power ${power}${save.pet.evolutions > 0 ? ` · Evolve ${save.pet.evolutions} (+${evolvePct}% damage)` : ''} · ${xpBarOf(save, options)} ${save.pet.xp}/${save.pet.threshold} XP`}</Text>
     </Box>
@@ -217,7 +217,7 @@ export function paneView(
             <Text color="suggestion">{`  selected: ${PET_LOOK[save.pet.species].label}`}</Text>
           </Box>
           <Text dimColor>Name it: /pets name Mochi</Text>
-          <Text color="suggestion">Do one work turn to start. Your first fight is a warm-up win with a rare charm.</Text>
+          <Text color="suggestion">Do one work turn to start. Your first fight is a warm-up win with a rare or better charm.</Text>
         </Box>
       ) : null}
       <Text bold color={stageColorOf(save)}>{`${petMark(save, options)} ${petTitleOf(save.pet)} · Lv.${save.pet.level}`}</Text>
@@ -227,11 +227,11 @@ export function paneView(
       {ready ? (
         <Box flexDirection="row">
           <Button plain hotkey="v" onPress={actions.evolve}>{' Evolve '}</Button>
-          <Text color="warning">{'  ★ +10% damage forever · keeps boss and charm'}</Text>
+          <Text color="warning">{'  ★ Back to Lv.1 Baby · +10% damage forever · keeps boss & charm'}</Text>
         </Box>
       ) : null}
       {!ready && nextStage === null && save.pendingCharm !== null ? (
-        <Text dimColor>Resolve the waiting charm, then Evolve.</Text>
+        <Text dimColor>Equip, fuse or discard the waiting charm first, then Evolve.</Text>
       ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.champion ? 'warning' : save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
@@ -261,7 +261,7 @@ export function paneView(
       )}
 
       {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, save.charm)}
-      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · resolve the charm to play it</Text>}
+      {save.queuedTurn === null ? null : <Text color="warning">1 work turn waiting · equip, fuse or discard the charm to play it</Text>}
 
       {drop === null && !ready ? (
         <Box marginTop={1} flexDirection="column">
@@ -289,14 +289,14 @@ function dropBox(
   const ascii = options.glyphs === 'ascii'
   const tone = RARITY_COLORS[drop.rarity]
   const change = charmChangeOf(drop, equipped)
-  const tierText = drop.tier > 1 ? ` · TIER ${drop.tier}` : ''
+  const cycleText = drop.tier > 1 ? ` · CYCLE ${drop.tier}` : ''
   const changeLine = [change.deltaText, change.abilityChange, change.boonChange]
     .filter((part): part is string => part !== null && part !== '')
     .join(' · ')
 
   return (
     <Box flexDirection="column" marginTop={1}>
-      <Text bold color={tone}>{`NEW ${rarityLabel(drop.rarity).toUpperCase()}${tierText} CHARM · ${drop.name}`}</Text>
+      <Text bold color={tone}>{`NEW ${rarityLabel(drop.rarity).toUpperCase()} CHARM${cycleText} · ${drop.name}`}</Text>
       <Text bold color={VERDICT_COLORS[change.verdict]}>{`${change.label}${changeLine === '' ? '' : ` · ${changeLine}`}`}</Text>
       <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
       <Box flexDirection="row">

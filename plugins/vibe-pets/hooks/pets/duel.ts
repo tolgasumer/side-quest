@@ -583,14 +583,14 @@ export function duelResultText(result: DuelResult): string {
     : result.reason === 'damage'
       ? 'No one beat the boss. More damage wins.'
       : bothDown
-        ? 'Both beat the boss on the same turn. More damage wins.'
+        ? 'Both beat the boss on the same spin. More damage wins.'
         : null
 
   return [
     `DUEL · ${match.a.name} vs ${match.b.name}`,
     `Boss ${boss.depth}${boss.elite ? ' · ELITE' : ''} · ${boss.name} (${boss.maxHp} HP)`,
     duelHeadlineOf(result),
-    `${match.a.name} ${result.totalA} dmg · ${match.b.name} ${result.totalB} dmg · ${turns} turn${turns === 1 ? '' : 's'}`,
+    `${match.a.name} ${result.totalA} dmg · ${match.b.name} ${result.totalB} dmg · ${turns} spin${turns === 1 ? '' : 's'}`,
     ...(note === null ? [] : [note]),
   ].join('\n')
 }

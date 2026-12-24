@@ -349,6 +349,10 @@ export type OfflineGain = {
 
 /** A nap pays a little capped XP for time away; it never moves the boss. */
 export function trainOffline(save: PetSave, now: number): OfflineGain {
+  if (isStarterSave(save)) {
+    return { save, xp: 0, hours: 0, leveled: false, formed: false, stage: null }
+  }
+
   const elapsed = Math.max(0, now - save.updatedAt)
   const xp = offlineXpOf(elapsed)
 

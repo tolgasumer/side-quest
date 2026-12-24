@@ -14,11 +14,11 @@ export type CharmBoon = {
 
 export const ABILITIES: Record<CharmAbilityId, CharmAbility> = {
   guard: { id: 'guard', name: 'Guard', rule: "a missed spin doesn't count toward escape" },
-  jingle: { id: 'jingle', name: 'Jingle', rule: 'triples deal 4x damage' },
+  jingle: { id: 'jingle', name: 'Jingle', rule: 'a triple deals 4x power' },
   fetch: { id: 'fetch', name: 'Fetch', rule: 'after a miss, spin all three reels again once' },
   snack: { id: 'snack', name: 'Snack', rule: 'every missed spin gives +2 XP' },
   tease: { id: 'tease', name: 'Tease', rule: 'one missed reel gets a second chance every spin' },
-  mark: { id: 'mark', name: 'Mark', rule: 'a single hit deals double damage' },
+  mark: { id: 'mark', name: 'Mark', rule: 'a single hit deals 2x power' },
   lucky: { id: 'lucky', name: 'Lucky', rule: 'a triple gives one extra spin before escape' },
   wild: { id: 'wild', name: 'Wild', rule: 'the first reel is always a hit' },
 }
@@ -26,8 +26,8 @@ export const ABILITIES: Record<CharmAbilityId, CharmAbility> = {
 export const CHARM_ABILITY_IDS = Object.keys(ABILITIES) as CharmAbilityId[]
 
 export const BOONS: Record<CharmBoonId, CharmBoon> = {
-  fury: { id: 'fury', name: 'Fury', rule: 'two hits deal 3x damage instead of 2x' },
-  giant: { id: 'giant', name: 'Giant', rule: 'triples deal +1x damage' },
+  fury: { id: 'fury', name: 'Fury', rule: 'two hits deal 3x power instead of 2x' },
+  giant: { id: 'giant', name: 'Giant', rule: 'a triple deals +1x power' },
   bounty: { id: 'bounty', name: 'Bounty', rule: 'fuses for +2 extra power' },
 }
 

@@ -54,6 +54,12 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Changed
 
+- Plain-language pass on terms and rules: Fuse turns a charm into **fused
+  power** (no separate keepsake stat), charms from later cycles show `cycle N`
+  instead of `tier N`, charm rules and docs say `power` for hit multipliers
+  (4x power, 3x power), waiting-charm and Evolve prompts spell out the next
+  step and the Lv.1 Baby reset, a fresh pet no longer earns nap XP before its
+  first work turn, and the duel page labels the duel boss HP and counts spins.
 - Result banners are now just the fight outcome: boss/elite/champion down or
   escape. Level-up, new-form, triple and big-turn feedback lives on the fight
   line instead of replacing the banner.
