@@ -9,6 +9,9 @@ The pet and boss sprites come from **Tiny Creatures** by Clint Bellanger.
 
 Only the 32 tiles used by Vibe Pets are stored in `Tiles/`. File names keep the
 original pack tile numbers so they can be checked against the full pack.
+One tile has a small palette edit: `tile_0107.png` (fox adult) had its teal tail
+pixels recoloured to the fox orange and brown tones to match the rest of the
+fox line. All other tiles are unchanged.
 
 - Cat: baby 24, young 94, adult 158, elder 157
 - Fox: baby 105, young 106, adult 107, elder 130

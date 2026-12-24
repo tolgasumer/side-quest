@@ -9,7 +9,7 @@ import {
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
 import { strikeOf } from '../hooks/pets/battle'
-import { BOSS_LIMIT, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
+import { BOSS_LIMIT, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossNameOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
 import {
@@ -1303,6 +1303,34 @@ test('every boss has a face in emoji and ascii', () => {
   expect(bossGlyph('The Sleepy Zombie', true)).toBe('zZz')
   expect(bossGlyph('The Unknown Boss')).toBe('❓')
   expect(bossGlyph('The Unknown Boss', true)).toBe('[?]')
+})
+
+test('every boss in the cycle has its own name, intro and glyph', () => {
+  const names = [
+    'The Sleepy Zombie', 'The Grumpy Mushroom', 'The Stone Hand', 'The Watching Eye',
+    'The Blanket Ghost', 'The Rattlebones', 'The Flame Skull', 'The Hungry Plant',
+    'The Hedge Wizard', 'The Pocket Demon', 'The Garden Snake', 'The Sleepy Ogre',
+    'The Snow Puff', 'The Moss Troll', 'The Hearth Fire', 'The Bubble Wave',
+    'The Pebble Titan', 'The Violet Gazer', 'The Garden Dragon', 'The Bone King',
+  ]
+  const emojis = names.map(name => bossGlyph(name))
+  const ascii = names.map(name => bossGlyph(name, true))
+
+  for (let depth = 1; depth <= names.length; depth += 1) {
+    const name = names[depth - 1]!
+
+    expect(bossNameOf(depth)).toBe(name)
+    expect(bossNameOf(depth + names.length)).toBe(name)
+    expect(bossIntroOf(depth)).not.toBe('It is blocking the way.')
+    expect(bossGlyph(name)).not.toBe('❓')
+    expect(bossGlyph(name, true)).not.toBe('[?]')
+  }
+
+  expect(new Set(emojis).size).toBe(names.length)
+  expect(new Set(ascii).size).toBe(names.length)
+  expect(bossGlyph('The Rattlebones')).toBe('🦴')
+  expect(bossGlyph('The Flame Skull')).toBe('💀')
+  expect(bossIntroOf(14)).toBe('It is covered in soft green moss.')
 })
 
 test('the rolls draw as one slot window', () => {

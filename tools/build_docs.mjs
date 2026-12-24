@@ -168,7 +168,7 @@ const payload = {
       kp: 4,
       boss: 6,
       bn: 'The Rattlebones',
-      bg: '💀',
+      bg: '🦴',
       rec: { w: 12, s: 3, b: 5, c: 1, m: 0 },
       ch: {
         n: 'Mighty Iron Bell of the Star',
