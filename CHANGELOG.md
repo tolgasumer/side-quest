@@ -37,6 +37,11 @@ All notable changes to Vibe Pets are listed here. The format follows
   display face, an animated duel arena with rolling reels and HP bars, and
   richer field cards with cycle borders, rarity ribbons, mythic foil, record
   medal chips and a boss portrait tile.
+- A Cartridge + Field Card visual pass across the landing, field card and
+  duel pages: flat plum panels with keylines and hard offset shadows, a warm
+  card-stock field card, a solid gold duel result banner, Atkinson
+  Hyperlegible for reading copy next to Jersey 15, and build facts moved into
+  the footer. Tokens and rules are written down in `DESIGN.md`.
 - Cycle and champion visuals: per-cycle accent color and chip, crown on champion
   bosses, a champion-down splash card, and a cycle milestone line in the pane
   and panel.

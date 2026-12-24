@@ -1,7 +1,10 @@
 # Tools
 
 - `build_docs.mjs` builds `docs/index.html` and the static field card. Run it with
-  `--check` to typecheck, test and validate the plugin first.
+  `--check` to typecheck, test and validate the plugin first. The docs pages
+  follow the Cartridge + Field Card system in [`DESIGN.md`](../DESIGN.md); the
+  bundled Jersey 15 and Atkinson Hyperlegible fonts and their OFL licenses live
+  in `docs/fonts/`.
 - `make_icon.py` regenerates the pet crest with Pillow.
 - `make_pets.py` builds the 16×16 pet and boss sprites from the CC0 Tiny
   Creatures tiles in `tools/tiny-creatures/Tiles` and the adapted HDST fox tiles
