@@ -26,7 +26,7 @@ let state = {
     record: { wins: 0, escapes: 0, streak: 0, bestStreak: 0, champions: 0, mythics: 0 },
   },
   boss: {
-    name: 'The Dust Bunny', depth: 6, cycle: 1, champion: false, hp: 20, maxHp: 48, elite: false, hits: 2, limit: 5, retry: false,
+    name: 'The Rattlebones', depth: 6, cycle: 1, champion: false, hp: 20, maxHp: 48, elite: false, hits: 2, limit: 5, retry: false,
     trait: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 },
     intro: 'Small, soft, and in your way.',
   },
@@ -157,7 +157,7 @@ await refresh({
     form: null,
     killed: true,
     escaped: false,
-    bossName: 'The Last Treat',
+    bossName: 'The Bone King',
     bossStartHp: 50,
     bossMaxHp: 50,
     rolls: 3,
@@ -168,7 +168,7 @@ await refresh({
     ],
     medals: [],
     warmUp: false,
-    moment: { kind: 'boss-down', boss: 'The Last Treat', nextBoss: 'The Dust Bunny', elite: true, champion: true, cycle: 1, depth: 21, mythic: null },
+    moment: { kind: 'boss-down', boss: 'The Bone King', nextBoss: 'The Sleepy Zombie', elite: true, champion: true, cycle: 1, depth: 21, mythic: null },
   },
 })
 assert.ok(panelHost.querySelector('.vp-mythic'))
@@ -184,7 +184,7 @@ assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /Spin 3.*HI
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
-assert.match(slotHost.textContent, /CHAMPION DOWN · The Last Treat · Cycle 2 begins/)
+assert.match(slotHost.textContent, /CHAMPION DOWN · The Bone King · Cycle 2 begins/)
 assert.match(slotHost.textContent, /3 spins · 50 dmg/)
 assert.match(slotHost.querySelector('.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
 

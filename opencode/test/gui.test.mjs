@@ -22,7 +22,7 @@ const state = {
     record: { wins: 0, escapes: 0, streak: 0, bestStreak: 0, champions: 0, mythics: 0 },
   },
   boss: {
-    name: 'The Dust Bunny', depth: 1, cycle: 1, champion: false, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12,
+    name: 'The Sleepy Zombie', depth: 1, cycle: 1, champion: false, hp: 20, maxHp: 24, elite: false, hits: 1, limit: 12,
     trait: { id: 'plain', name: 'Steady', rule: 'escapes at 5 spins', spins: 5 },
     intro: 'Small, soft, and in your way.',
   },

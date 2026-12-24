@@ -172,7 +172,7 @@ function strikeFixture(overrides: Partial<Strike> = {}): Strike {
     killed: false,
     escaped: false,
     drop: null,
-    bossName: 'The Dust Bunny',
+    bossName: 'The Sleepy Zombie',
     bossStartHp: 28,
     bossMaxHp: 28,
     rolls: 1,
@@ -388,7 +388,7 @@ test('a fresh fight escapes on the fifth counted roll and leaves the boss at ful
   expect(result?.strike.rounds.every(round => round.hp > 0)).toBe(true)
   expect(result?.strike.rounds[0]?.damage).toBe(0)
   expect(result?.strike.damage).toBe(result?.strike.rounds.reduce((sum, round) => sum + round.damage, 0))
-  expect(result?.strike.moment).toEqual({ kind: 'escape', boss: 'The Dust Bunny' })
+  expect(result?.strike.moment).toEqual({ kind: 'escape', boss: 'The Sleepy Zombie' })
   expect(result?.drop).toBeNull()
   expect(result?.save.pendingCharm).toBeNull()
   expect(result?.save.boss.depth).toBe(1)
@@ -587,56 +587,56 @@ test('fight notes dedupe repeated charm rules and keep their order', () => {
 test('moments use one line of copy', () => {
   expect(momentTextOf({
     kind: 'boss-down',
-    boss: 'The Dust Bunny',
-    nextBoss: 'The Sock Goblin',
+    boss: 'The Sleepy Zombie',
+    nextBoss: 'The Grumpy Mushroom',
     elite: false,
     champion: false,
     cycle: 1,
     depth: 2,
     mythic: null,
-  })).toBe('BOSS DOWN · The Dust Bunny · next: The Sock Goblin')
+  })).toBe('BOSS DOWN · The Sleepy Zombie · next: The Grumpy Mushroom')
   expect(momentTextOf({
     kind: 'boss-down',
-    boss: 'The Paper Bag',
-    nextBoss: 'The Thunder Cat',
+    boss: 'The Blanket Ghost',
+    nextBoss: 'The Rattlebones',
     elite: true,
     champion: false,
     cycle: 1,
     depth: 6,
     mythic: 'Gilded Iron Collar of the Tide',
-  })).toBe('ELITE DOWN · MYTHIC! Gilded Iron Collar of the Tide · next: The Thunder Cat')
+  })).toBe('ELITE DOWN · MYTHIC! Gilded Iron Collar of the Tide · next: The Rattlebones')
   expect(momentTextOf({
     kind: 'boss-down',
-    boss: 'The Last Treat',
-    nextBoss: 'The Dust Bunny',
+    boss: 'The Bone King',
+    nextBoss: 'The Sleepy Zombie',
     elite: true,
     champion: true,
     cycle: 1,
     depth: 21,
     mythic: null,
-  })).toBe('CHAMPION DOWN · The Last Treat · Cycle 2 begins')
+  })).toBe('CHAMPION DOWN · The Bone King · Cycle 2 begins')
   expect(momentTextOf({
     kind: 'boss-down',
-    boss: 'The Last Treat',
-    nextBoss: 'The Dust Bunny',
+    boss: 'The Bone King',
+    nextBoss: 'The Sleepy Zombie',
     elite: true,
     champion: true,
     cycle: 2,
     depth: 41,
     mythic: 'Mighty Iron Bell of the Star',
   })).toBe('CHAMPION DOWN · MYTHIC! Mighty Iron Bell of the Star · Cycle 3 begins')
-  expect(momentTextOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('BOSS ESCAPED · The Dust Bunny · rematch')
+  expect(momentTextOf({ kind: 'escape', boss: 'The Sleepy Zombie' })).toBe('BOSS ESCAPED · The Sleepy Zombie · rematch')
   expect(momentToneOf({
     kind: 'boss-down',
-    boss: 'The Dust Bunny',
-    nextBoss: 'The Sock Goblin',
+    boss: 'The Sleepy Zombie',
+    nextBoss: 'The Grumpy Mushroom',
     elite: false,
     champion: false,
     cycle: 1,
     depth: 2,
     mythic: null,
   })).toBe('success')
-  expect(momentToneOf({ kind: 'escape', boss: 'The Dust Bunny' })).toBe('warning')
+  expect(momentToneOf({ kind: 'escape', boss: 'The Sleepy Zombie' })).toBe('warning')
 })
 
 test('the charm verdict is strict about upgrades and sidegrades', () => {
@@ -1173,8 +1173,8 @@ test('bosses have visible traits, intros and a rematch spin bonus', () => {
   expect(bossTraitOf(3)).toEqual({ id: 'stubborn', name: 'Stubborn', rule: 'escapes at 6 spins', spins: 6 })
   expect(bossSpinLimitOf(2, false)).toBe(4)
   expect(bossSpinLimitOf(2, true)).toBe(5)
-  expect(bossIntroOf(1)).toBe('Small, soft, and in your way.')
-  expect(bossIntroOf(2)).toBe('It has one of every sock.')
+  expect(bossIntroOf(1)).toBe('It shuffles in for a snack.')
+  expect(bossIntroOf(2)).toBe('It is grumpy and ready to pop.')
 })
 
 test('a hit symbol never changes the roll results', () => {
@@ -1299,8 +1299,8 @@ test('the pane points to the champion and the next cycle', () => {
 })
 
 test('every boss has a face in emoji and ascii', () => {
-  expect(bossGlyph('The Dust Bunny')).toBe('🐇')
-  expect(bossGlyph('The Dust Bunny', true)).toBe('(\\/)')
+  expect(bossGlyph('The Sleepy Zombie')).toBe('🧟')
+  expect(bossGlyph('The Sleepy Zombie', true)).toBe('zZz')
   expect(bossGlyph('The Unknown Boss')).toBe('❓')
   expect(bossGlyph('The Unknown Boss', true)).toBe('[?]')
 })
@@ -1582,8 +1582,8 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
 
   expect(card.v).toBe(2)
   expect(card.nm).toBe('Mochi')
-  expect(card.bn).toBe('The Dust Bunny')
-  expect(card.bg).toBe('🐇')
+  expect(card.bn).toBe('The Sleepy Zombie')
+  expect(card.bg).toBe('🧟')
   expect(card.pwr).toBe(6)
   expect(card.ch?.a).toBe('jingle')
   expect(card.ch?.a2).toBe('wild')
@@ -1646,7 +1646,7 @@ test('the ASCII card and footer name the pet, boss and charm', () => {
 
   expect(card).toMatch(/PET\s+Fox/)
   expect(card).toMatch(/BOSS\s+6/)
-  expect(card).toContain('The Dust Bunny')
+  expect(card).toContain('The Sleepy Zombie')
   expect(card).toContain('[MYTHIC]')
   expect(card).toContain('sword')
   expect(card).toContain('rarity 0.1%')

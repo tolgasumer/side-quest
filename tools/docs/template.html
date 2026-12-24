@@ -235,7 +235,7 @@
       </div>
 
       <div class="arcade-card" aria-label="Sample work turn">
-        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE SOCK GOBLIN</b></div>
+        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE GRUMPY MUSHROOM</b></div>
         <div class="arena">
           <div class="fighter pet">
             <img src="pets/fox-baby.png" alt="Mochi the Fox">
@@ -247,8 +247,8 @@
             <span class="reel">⚔</span><span class="reel">⚔</span><span class="reel">⚔</span>
           </div>
           <div class="fighter boss">
-            <img src="pets/boss-02.png" alt="The Sock Goblin">
-            <b>The Sock Goblin</b>
+            <img src="pets/boss-02.png" alt="The Grumpy Mushroom">
+            <b>The Grumpy Mushroom</b>
             <span>Slippery · 4 spins</span>
             <div class="hp"><i style="width:0%"></i></div>
           </div>
@@ -280,13 +280,13 @@
       <div class="sample-card">
         <div class="sample-top">
           <div class="sample-sigil baby"><img src="pets/fox-baby.png" alt=""></div>
-          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> ⚡ The Thunder Cat · boss 6</div></div>
+          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> 💀 The Rattlebones · boss 6</div></div>
         </div>
         <div class="sample-power"><b>53</b><span>Power</span></div>
         <div class="sample-rows">
           <div class="sample-row"><span>Evolve</span><span>1 · saved +35 power</span></div>
           <div class="sample-row"><span>Keepsakes</span><span>+4 power</span></div>
-          <div class="sample-row"><span>Boss</span><span><img src="pets/boss-06.png" alt="" width="18" height="18" style="image-rendering:pixelated;vertical-align:-4px;margin-right:3px">The Thunder Cat · 6</span></div>
+          <div class="sample-row"><span>Boss</span><span><img src="pets/boss-06.png" alt="" width="18" height="18" style="image-rendering:pixelated;vertical-align:-4px;margin-right:3px">The Rattlebones · 6</span></div>
           <div class="sample-row"><span>Owner</span><span>You</span></div>
           <div class="sample-row"><span>Project</span><span>repo</span></div>
         </div>
@@ -352,7 +352,7 @@
   <section id="boss">
     <h2>A visible boss</h2>
     <p class="section-lead">The boss is progress, not a fail state. Every boss has a face, a short intro, a visible trait and an HP bar. Traits set its escape budget: Slippery bosses escape at 4 spins, Steady at 5 and Stubborn at 6.</p>
-    <div class="tri">THE DUST BUNNY<br>████████████████  36 / 36 · 5 hits left · 5 spins left</div>
+    <div class="tri">THE SLEEPY ZOMBIE<br>████████████████  36 / 36 · 5 hits left · 5 spins left</div>
     <div class="grid grid-3" style="margin-top:14px">
       <div class="card"><h3>It can escape</h3><p>A fight gives its counted spins. If the boss is still standing at its limit, it escapes and leaves no charm. A rematch gets +1 counted spin. Guard misses and Lucky triples don't advance the count. Same full-health boss retried; the pet never dies.</p></div>
       <div class="card"><h3>Elite every fifth</h3><p>More HP and a guaranteed rare or better drop.</p></div>
@@ -361,11 +361,11 @@
 
     <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
-    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 2/6 XP · 🧦 The Sock Goblin   ██████████ 52/52 · 5 hits left · 4 spins left
-BOSS DOWN · The Sock Goblin · next: The Vacuum Beast
+    <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 2/6 XP · 🍄 The Grumpy Mushroom   ██████████ 52/52 · 5 hits left · 4 spins left
+BOSS DOWN · The Grumpy Mushroom · next: The Stone Hand
 2 spins · 55 dmg · last 🎰[⚔│·│·] · ✦✦✦ TRIPLE! ✦✦✦ · +2 XP · CHARM: triple x4
 
-BOSS ESCAPED · The Vacuum Beast · rematch
+BOSS ESCAPED · The Stone Hand · rematch
 6 spins · 33 dmg · last 🎰[·│·│·] · +1 XP</pre>
     <p class="combat-note">One win, then an escape on the next turn: every work turn plays one whole fight and ends with one of these results. Desktop header band; the TUI and Claude Code show the same lines above the prompt, and the GUI panel lists each spin as a chip. Chat and reads do nothing.</p>
   </section>

@@ -99,7 +99,7 @@ await mkdir(project, { recursive: true })
   assert.equal(state.lastStrike.warmUp, true)
   assert.deepEqual(state.lastStrike.medals, [])
   assert.equal(state.boss.trait.name, 'Slippery')
-  assert.match(state.boss.intro, /one of every sock/)
+  assert.match(state.boss.intro, /grumpy and ready to pop/)
   assert.equal(state.boss.limit, 4)
   assert.equal(state.pet.record.wins, 1)
   assert.equal(state.pet.record.streak, 1)
@@ -158,7 +158,7 @@ await mkdir(project, { recursive: true })
       pet: { species: 'fox', name: 'Mochi', level: 4, xp: 0, threshold: 25, power: 10 },
       charm: null,
       pendingCharm: null,
-      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
       createdAt: 1,
       updatedAt: 1,
     },
@@ -187,7 +187,7 @@ await mkdir(project, { recursive: true })
       pet: { species: 'fox', level: 2, xp: 0, threshold: 15, power: 6 },
       charm: null,
       pendingCharm: null,
-      boss: { name: 'The Dust Bunny', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 2, retry: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 20, maxHp: 24, elite: false, hits: 2, retry: false },
       createdAt: 1,
       updatedAt: before,
     },
@@ -234,7 +234,7 @@ await mkdir(project, { recursive: true })
       pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4, evolutions: 0, evolvedPower: 0, keepsakes: 0 },
       charm: null,
       pendingCharm: charm,
-      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
       createdAt: 1,
       updatedAt: Date.now(),
     },
@@ -278,7 +278,7 @@ await mkdir(project, { recursive: true })
       },
       charm: null,
       pendingCharm: null,
-      boss: { name: 'The Thunder Cat', depth: 6, hp: 54, maxHp: 54, elite: false, hits: 3, retry: false },
+      boss: { name: 'The Rattlebones', depth: 6, hp: 54, maxHp: 54, elite: false, hits: 3, retry: false },
       createdAt: 1,
       updatedAt: Date.now(),
     },
@@ -328,7 +328,7 @@ await mkdir(project, { recursive: true })
       pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4 },
       charm: null,
       pendingCharm: charm,
-      boss: { name: 'The Dust Bunny', depth: 1, hp: 24, maxHp: 24, elite: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false },
       createdAt: 1,
       updatedAt: 1,
     },
@@ -373,7 +373,7 @@ await mkdir(project, { recursive: true })
       charm: null,
       pendingCharm: charm,
       queuedTurn: null,
-      boss: { name: 'The Dust Bunny', depth: 1, hp: 100, maxHp: 100, elite: false, hits: 0, retry: false },
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 100, maxHp: 100, elite: false, hits: 0, retry: false },
       createdAt: 1,
       updatedAt: now,
     },

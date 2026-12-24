@@ -62,8 +62,9 @@ the Claude Code plugin.
   and result banner, a compact composer pill (pet name, level and any charm or
   Evolve cue) whose popover has quick Equip, Fuse, Discard, Evolve and species
   actions, the pet panel, `/pets` and `/card`. `/pets` has a default
-  `mod+alt+p` keybind. The GUI and the card and duel pages draw 24×24 pixel pet
-  and boss sprites; the terminal surfaces keep their emoji glyphs.
+  `mod+alt+p` keybind. The GUI and the card and duel pages draw 16×16 pixel pet
+  and boss sprites from the Tiny Creatures pack (CC0); the terminal surfaces
+  keep their emoji glyphs.
 - Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line
   and each spin chip, per-spin fight chips with the final spin highlighted, a
   slide-in drop compare, a mythic glow, an Evolve-ready pulse, a champion-down

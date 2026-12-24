@@ -158,7 +158,7 @@ test('a new save shows the welcome card and warm-up hint', async ($, on) => {
   expect(await pane.find({ type: 'Button', text: /Owl/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Name it: \/pets name Mochi/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /warm-up win with a rare charm/ })).toBeDefined()
-  expect(await pane.find({ type: 'Text', text: /Small, soft, and in your way/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /It shuffles in for a snack/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Steady · escapes at 5 spins/ })).toBeDefined()
 
   await pane.unmount()
@@ -386,7 +386,7 @@ test('the band and pane carry the boss face, stage aura and charm trophy', async
   const band = await $.ui.mount({ ...BAND, surface: 'terminal' })
 
   expect(await band.find({ type: 'Text', text: /Mochi the Fox · adult/ })).toBeDefined()
-  expect(await band.find({ type: 'Text', text: /🌀 Boss 3 · The Vacuum Beast/ })).toBeDefined()
+  expect(await band.find({ type: 'Text', text: /✋ Boss 3 · The Stone Hand/ })).toBeDefined()
 
   await band.unmount()
 

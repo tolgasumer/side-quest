@@ -3,10 +3,10 @@
 - `build_docs.mjs` builds `docs/index.html` and the static field card. Run it with
   `--check` to typecheck, test and validate the plugin first.
 - `make_icon.py` regenerates the pet crest with Pillow.
-- `make_pets.py` regenerates the 24×24 pixel pet and boss sprites: PNG files
-  under `docs/pets/` and the generated
-  `plugins/vibe-pets/hooks/pets/sprites.ts` data URLs. Pass
-  `--preview sheet.png` to render a pet contact sheet for review.
+- `make_pets.py` rebuilds the 16×16 pet and boss sprites from the CC0 tiles in
+  `tools/tiny-creatures/Tiles`: PNG files under `docs/pets/` and the generated
+  `plugins/vibe-pets/hooks/pets/sprites.ts` data URLs. Pass `--preview sheet.png`
+  to render a cast contact sheet for review.
 - `sim_slots.ts` runs the balance simulation against the real engine.
 
 ## Balance simulation

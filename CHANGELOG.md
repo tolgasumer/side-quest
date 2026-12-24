@@ -28,9 +28,14 @@ All notable changes to Vibe Pets are listed here. The format follows
   spin highlighted and staggered in.
 - A balance simulation report for the new cadence: win share, evolved runs and
   first Evolve turn alongside level, depth, cycle, power and loot stats.
-- Pixel pet sprites for cat, fox and owl across all four forms, plus a pixel
-  sprite for each of the 20 bosses, in the Desktop GUI, card, duel and docs
-  pages; terminal surfaces keep their emoji or ASCII glyphs.
+- A new cast of 16×16 pixel pets and bosses from the CC0 Tiny Creatures pack
+  by Clint Bellanger: cat, fox and owl in four forms, plus 20 bosses from The
+  Sleepy Zombie to The Bone King. Sprites appear in the Desktop GUI, card, duel
+  and docs pages; terminal surfaces keep their emoji or ASCII glyphs.
+- An arcade hero scene on the docs landing page, a bundled Pixelify Sans
+  display face, an animated duel arena with rolling reels and HP bars, and
+  richer field cards with cycle borders, rarity ribbons, mythic foil, record
+  medal chips and a boss portrait tile.
 - Cycle and champion visuals: per-cycle accent color and chip, crown on champion
   bosses, a champion-down splash card, and a cycle milestone line in the pane
   and panel.

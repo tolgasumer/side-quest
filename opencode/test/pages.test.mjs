@@ -52,7 +52,7 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('duel').hidden, false)
   assert.equal(doc.getElementById('empty').hidden, true)
   assert.equal(doc.getElementById('winner').textContent, core.duelHeadlineOf(sampleResult))
-  assert.match(doc.getElementById('boss').textContent, /Boss 5 · ELITE · The Paper Bag/)
+  assert.match(doc.getElementById('boss').textContent, /Boss 5 · ELITE · The Blanket Ghost/)
   assert.match(doc.getElementById('score').textContent, /Mochi 212 dmg · Biscuit 58 dmg · 2 spins/)
   assert.equal(doc.querySelectorAll('.turn').length, sampleResult.turns.length)
   assert.equal(doc.querySelectorAll('.charm .ability').length, 4)
@@ -120,7 +120,7 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('ribbon-text').textContent, 'Mythic charm')
   assert.equal(doc.getElementById('card').classList.contains('r-mythic'), true)
   assert.equal(doc.getElementById('boss-kicker').textContent, 'Boss 6')
-  assert.equal(doc.getElementById('boss-name').textContent, 'The Thunder Cat')
+  assert.equal(doc.getElementById('boss-name').textContent, 'The Rattlebones')
 }
 
 // A missing card link shows the empty state.
