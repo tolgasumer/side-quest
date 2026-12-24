@@ -12,13 +12,21 @@
   <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/icon.png">
   <meta name="twitter:card" content="summary">
   <style>
+    @font-face {
+      font-family: 'Pixelify Sans';
+      font-style: normal;
+      font-weight: 400 700;
+      font-display: swap;
+      src: url('fonts/pixelify-sans.woff2') format('woff2');
+    }
     :root {
       --bg: #17131f;
       --panel: #211a2c;
       --panel-2: #2a2238;
       --ink: #f4eef8;
       --muted: #a89bb8;
-      --faint: #756a84;
+      --faint: #9588a7;
+      --display: 'Pixelify Sans', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --gold: #ffd66b;
       --warrior: #ffb072;
       --rogue: #8ee6a8;
@@ -43,20 +51,69 @@
     }
     header.top .wrap { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
     header.top img { width: 34px; height: 34px; border-radius: 9px; }
-    header.top b { font-size: 15px; }
+    header.top b { font-family: var(--display); font-size: 18px; letter-spacing: .01em; }
     header.top .sub { color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     header.top nav { margin-left: auto; display: flex; gap: 14px; font-size: 12px; }
     header.top nav a { color: var(--muted); text-decoration: none; }
     header.top nav a:hover { color: var(--ink); }
-    .hero { padding: 64px 0 34px; }
+    .hero { padding: 42px 0 30px; position: relative; }
+    .hero::before {
+      content: ""; position: absolute; inset: 0 -24px; pointer-events: none; border-radius: 28px;
+      background:
+        radial-gradient(circle at 82% 24%, rgba(255,214,107,.10), transparent 34%),
+        radial-gradient(circle at 12% 70%, rgba(143,199,255,.06), transparent 34%),
+        linear-gradient(transparent 96%, rgba(255,255,255,.03) 96%) 0 0 / 100% 24px;
+      opacity: .9;
+    }
+    .hero .wrap { position: relative; }
     .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
-    h1 { margin: 10px 0 12px; font-size: clamp(36px, 6vw, 62px); line-height: 1.02; letter-spacing: -.045em; }
-    .lead { color: var(--muted); max-width: 66ch; font-size: 17px; margin: 0 0 20px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+    h1 { margin: 10px 0 12px; font-family: var(--display); font-size: clamp(42px, 6vw, 68px); font-weight: 700; line-height: 1; letter-spacing: .005em; }
+    h1 .gold { color: var(--gold); }
+    h2 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; }
+    .lead { color: var(--muted); max-width: 50ch; font-size: 17px; margin: 0 0 18px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .badge { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 999px; padding: 4px 11px; font-size: 11px; color: var(--muted); }
     .badge.good { color: var(--good); border-color: rgba(142,230,168,.25); }
     .badge.bad { color: var(--bad); border-color: rgba(255,139,154,.25); }
-    .hero-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: 26px; align-items: start; margin-top: 34px; }
+    .hero-grid { display: grid; grid-template-columns: 1.03fr .97fr; gap: 30px; align-items: center; margin-top: 0; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+    .hero-meta span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 11px; color: var(--muted); background: rgba(255,255,255,.025); }
+    .hero-meta b { color: var(--gold); font-family: var(--display); font-size: 13px; margin-right: 2px; }
+    .hero-extras { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; align-items: start; margin-top: 28px; }
+    .arcade-card {
+      position: relative; overflow: hidden; padding: 15px;
+      border: 1px solid rgba(255,214,107,.3); border-radius: 20px;
+      background: linear-gradient(165deg, #2a1f37, #1c1527 62%, #18131f);
+      box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.035);
+    }
+    .arcade-card::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
+      background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
+    }
+    .arcade-head { position: relative; display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
+    .arcade-head b { color: var(--gold); font-weight: 700; }
+    .arena { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; margin: 12px 0 8px; }
+    .fighter { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0; }
+    .fighter img { width: 72px; height: 72px; image-rendering: pixelated; filter: drop-shadow(0 7px 14px rgba(0,0,0,.4)); }
+    .fighter.boss img { width: 68px; height: 68px; }
+    .fighter.pet img { animation: pet-bob 2.8s ease-in-out infinite; }
+    .fighter b { font-size: 13px; line-height: 1.2; }
+    .fighter span { color: var(--muted); font-size: 10px; }
+    .fighter .hp { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 3px; }
+    .fighter .hp i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8b9a, #ffd66b); }
+    .fighter .hp.xp i { background: linear-gradient(90deg, #8fc7ff, #c6a8ff); }
+    .reels { display: flex; gap: 5px; margin-bottom: 26px; }
+    .reel { width: 34px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: #120f18; border: 1px solid rgba(255,214,107,.38); color: var(--gold); font-size: 22px; box-shadow: inset 0 0 14px rgba(255,214,107,.09); }
+    .arcade-result { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #120f18; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; margin-top: 8px; }
+    .arcade-result b { font-family: var(--display); color: var(--gold); font-size: 14px; }
+    .arcade-result span { color: var(--muted); font-size: 11px; }
+    .arcade-loot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 9px 11px; border: 1px solid rgba(143,199,255,.34); border-radius: 11px; background: rgba(143,199,255,.06); }
+    .arcade-loot b { display: block; color: #8fc7ff; font-size: 12px; }
+    .arcade-loot span { color: var(--muted); font-size: 10px; }
+    .mini-actions { display: flex; gap: 5px; flex-shrink: 0; }
+    .mini-actions span { padding: 4px 7px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255,255,255,.05); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
+    .mini-actions .primary { background: var(--gold); border-color: var(--gold); color: #1a1320; font-weight: 700; }
+    @keyframes pet-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
     .sample-card {
       background: linear-gradient(160deg, var(--panel), var(--panel-2));
       border: 1px solid var(--line); border-radius: 20px; padding: 20px;
@@ -65,14 +122,14 @@
     .sample-top { display: flex; gap: 14px; align-items: center; }
     .sample-sigil { width: 68px; height: 68px; border-radius: 17px; display: grid; place-items: center; font-size: 33px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
     .sample-sigil img { width: 50px; height: 50px; display: block; image-rendering: pixelated; }
-    .sample-top h2 { margin: 0; font-size: 25px; letter-spacing: -.03em; }
+    .sample-top h2 { margin: 0; font-family: var(--display); font-size: 25px; letter-spacing: .01em; }
     .sample-sub { color: var(--muted); font-size: 12px; }
     .sample-stage { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
     .sample-sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 26px rgba(142,230,168,.12); }
     .sample-sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 26px rgba(143,199,255,.16); }
     .sample-sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 30px rgba(255,214,107,.2); }
     .sample-power { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 4px; }
-    .sample-power b { font-size: 40px; letter-spacing: -.05em; color: var(--gold); }
+    .sample-power b { font-family: var(--display); font-size: 42px; letter-spacing: .01em; color: var(--gold); }
     .sample-power span { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
     .sample-rows { display: grid; gap: 5px; margin-top: 10px; font-size: 12px; }
     .sample-row { display: flex; justify-content: space-between; gap: 12px; }
@@ -87,7 +144,8 @@
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
     .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-weight: 700; font-size: 13px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: .01em; }
+    .btn.primary { font-size: 16px; }
     .btn:hover { border-color: rgba(255,214,107,.5); color: var(--gold); }
     .btn.primary { background: var(--gold); color: #1a1320; border-color: var(--gold); }
     .btn.primary:hover { color: #1a1320; filter: brightness(1.05); }
@@ -99,7 +157,7 @@
     .copy-btn { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--gold); font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
     .copy-btn:hover { border-color: rgba(255,214,107,.5); }
     section { padding: 38px 0; border-top: 1px solid var(--line); }
-    section h2 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.03em; }
+    section h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: .01em; }
     section .section-lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
     .grid { display: grid; gap: 12px; }
     .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -125,18 +183,21 @@
     .commands { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .commands pre { margin: 0; padding: 14px 16px; border-radius: 12px; background: #120f18; border: 1px solid var(--line); overflow: auto; font-size: 12px; }
     .status-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
-    .check-list, .test-list, .commit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
-    .check-list li, .test-list li, .commit-list li { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; color: var(--muted); }
+    .check-list, .test-list, .commit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; min-width: 0; }
+    .check-list li, .test-list li, .commit-list li { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; color: var(--muted); min-width: 0; }
     .check-list b, .test-list b { color: var(--ink); font-weight: 600; }
     .pass { color: var(--good); }
     .fail { color: var(--bad); }
     .commit-list li { justify-content: flex-start; gap: 10px; }
-    .commit-list code { color: var(--faint); }
-    .commit-list span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .commit-list code { color: var(--faint); flex: 0 0 auto; }
+    .commit-list span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     footer { padding: 26px 0 44px; color: var(--faint); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
     @media (max-width: 860px) {
-      .hero-grid, .grid-3, .grid-2, .classes, .loot-examples, .commands, .status-grid, .install-grid { grid-template-columns: 1fr; }
+      .hero-grid, .hero-extras, .grid-3, .grid-2, .classes, .loot-examples, .commands, .status-grid, .install-grid { grid-template-columns: 1fr; }
       header.top nav { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .fighter.pet img { animation: none; }
     }
   </style>
 </head>
@@ -154,17 +215,61 @@
 
 <main class="wrap">
   <section class="hero" style="border:0">
-    <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
-    <h1>One pet. One boss. Three reels.</h1>
-    <p class="lead">Vibe Pets turns your commits, tests and edits into pet XP and one full boss fight per meaningful turn. Each fight plays three-reel spins until the boss drops or escapes; a win drops a random charm at the current cycle tier. Equip it for its ability or fuse it for permanent power. The pet levels, grows through forms and can Evolve at Elder Lv.15; every Evolve star adds +10% damage forever. Bosses run in endless 20-boss cycles with a champion. Duel a friend's pet with the same spins. No classes, no pet collection, no retiring pets, no second currency.</p>
-    <div class="badges" id="badges"></div>
-    <div class="cta">
-      <a class="btn primary" href="#install">Install in 10 seconds</a>
-      <a class="btn" href="duel.html" data-sample-duel>See a sample duel</a>
-      <a class="btn" href="card.html" data-sample-card>Open a sample card</a>
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
+        <h1>One pet.<br>One boss.<br><span class="gold">Three reels.</span></h1>
+        <p class="lead">Every real work turn is one arcade boss fight. Your pet spins three reels until the boss drops or escapes, loot falls, and you choose: equip it, fuse it, or Evolve forever.</p>
+        <div class="cta">
+          <a class="btn primary" href="#install">Install in 10 seconds</a>
+          <a class="btn" href="duel.html" data-sample-duel>Sample duel</a>
+          <a class="btn" href="card.html" data-sample-card>Sample card</a>
+        </div>
+        <div class="hero-meta">
+          <span><b>1</b> pet</span>
+          <span><b>1</b> charm slot</span>
+          <span><b>20</b> bosses per cycle</span>
+          <span><b>∞</b> Evolve stars</span>
+        </div>
+        <div class="badges" id="badges"></div>
+      </div>
+
+      <div class="arcade-card" aria-label="Sample work turn">
+        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE SOCK GOBLIN</b></div>
+        <div class="arena">
+          <div class="fighter pet">
+            <img src="pets/fox-baby.png" alt="Mochi the Fox">
+            <b>Mochi the Fox</b>
+            <span>Lv.3 · power 11</span>
+            <div class="hp xp"><i style="width:78%"></i></div>
+          </div>
+          <div class="reels" aria-hidden="true">
+            <span class="reel">⚔</span><span class="reel">⚔</span><span class="reel">⚔</span>
+          </div>
+          <div class="fighter boss">
+            <img src="pets/boss-02.png" alt="The Sock Goblin">
+            <b>The Sock Goblin</b>
+            <span>Slippery · 4 spins</span>
+            <div class="hp"><i style="width:0%"></i></div>
+          </div>
+        </div>
+        <div class="arcade-result">
+          <b>BOSS DOWN</b>
+          <span>2 spins · 55 dmg · ✦✦✦ TRIPLE! ✦✦✦</span>
+        </div>
+        <div class="arcade-loot">
+          <div>
+            <b>Strong Copper Bell of the Fox</b>
+            <span>RARE CHARM · Jingle · +2 power · +5% hit chance</span>
+          </div>
+          <div class="mini-actions" aria-hidden="true">
+            <span class="primary">Equip</span><span>Fuse +1</span><span>Discard</span>
+          </div>
+        </div>
+      </div>
     </div>
 
-    <div class="hero-grid">
+    <div class="hero-extras">
       <div class="card">
         <div class="tag">The idea</div>
         <h3 style="font-size:22px;margin:6px 0 8px">Work is the clock. The charm is the build.</h3>
