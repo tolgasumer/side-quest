@@ -12,7 +12,7 @@ original pack tile numbers so they can be checked against the full pack.
 
 - Cat: baby 24, young 94, adult 158, elder 157
 - Owl: baby 138, young 132, adult 131, elder 118
-- Bosses 1–20: 1, 14, 7, 6, 5, 2, 4, 9, 10, 39, 41, 15, 44, 43, 46, 47, 48, 76, 111, 97
+- Bosses 1–20: 1, 14, 7, 6, 5, 2, 4, 9, 10, 39, 41, 15, 44, 43, 46, 48, 47, 76, 111, 97
 
 The fox line lives in [`../hdst-fox/`](../hdst-fox/) because the Tiny Creatures
 pack has no clear four-form fox family. Run `python tools/make_pets.py` after
