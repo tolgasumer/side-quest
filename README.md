@@ -3,11 +3,6 @@
 [![CI](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8ee6a8.svg)](LICENSE)
 
-![Vibe Pets demo in Claude Code: work turns feed a fox, a boss drops an epic charm, and the card prints](assets/demo.gif)
-
-*38 second clip captured in Claude Code v2.1.337 with Vibe Pets loaded. A higher
-quality clip is in [`assets/demo.mp4`](assets/demo.mp4).*
-
 A tiny work-fed pet game for Claude Code and OpenCode.
 
 Your commits, tests and edits earn XP. The XP grows one pet. Every work turn
