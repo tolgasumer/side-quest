@@ -14,11 +14,11 @@
   <meta name="twitter:card" content="summary">
   <style>
     @font-face {
-      font-family: 'Pixelify Sans';
+      font-family: 'Jersey 15';
       font-style: normal;
-      font-weight: 400 700;
+      font-weight: 400;
       font-display: swap;
-      src: url('fonts/pixelify-sans.woff2') format('woff2');
+      src: url('fonts/jersey15.woff2') format('woff2');
     }
     :root {
       --bg: #17131f;
@@ -27,7 +27,7 @@
       --ink: #f4eef8;
       --muted: #a89bb8;
       --faint: #9588a7;
-      --display: 'Pixelify Sans', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --display: 'Jersey 15', ui-monospace, 'SFMono-Regular', Consolas, monospace;
       --gold: #ffd66b;
       --warrior: #ffb072;
       --rogue: #8ee6a8;
@@ -36,7 +36,7 @@
       --good: #8ee6a8;
       --bad: #ff8b9a;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; font-synthesis: none; }
     html { scroll-behavior: smooth; }
     body {
       margin: 0; color: var(--ink);
@@ -52,7 +52,7 @@
     }
     header.top .wrap { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
     header.top img { width: 34px; height: 34px; border-radius: 9px; }
-    header.top b { font-family: var(--display); font-size: 18px; letter-spacing: .01em; }
+    header.top b { font-family: var(--display); font-size: 22px; letter-spacing: .01em; }
     header.top .sub { color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
     header.top nav { margin-left: auto; display: flex; gap: 14px; font-size: 12px; }
     header.top nav a { color: var(--muted); text-decoration: none; }
@@ -68,7 +68,7 @@
     }
     .hero .wrap { position: relative; }
     .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
-    h1 { margin: 10px 0 12px; font-family: var(--display); font-size: clamp(42px, 6vw, 68px); font-weight: 700; line-height: 1; letter-spacing: .005em; }
+    h1 { margin: 10px 0 12px; font-family: var(--display); font-size: clamp(52px, 7.4vw, 86px); font-weight: 700; line-height: 1; letter-spacing: .005em; }
     h1 .gold { color: var(--gold); }
     h2 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; }
     .lead { color: var(--muted); max-width: 50ch; font-size: 17px; margin: 0 0 18px; }
@@ -79,7 +79,7 @@
     .hero-grid { display: grid; grid-template-columns: 1.03fr .97fr; gap: 30px; align-items: center; margin-top: 0; }
     .hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
     .hero-meta span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 11px; color: var(--muted); background: rgba(255,255,255,.025); }
-    .hero-meta b { color: var(--gold); font-family: var(--display); font-size: 13px; margin-right: 2px; }
+    .hero-meta b { color: var(--gold); font-family: var(--display); font-size: 15px; margin-right: 2px; }
     .hero-extras { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; align-items: start; margin-top: 28px; }
     .arcade-card {
       position: relative; overflow: hidden; padding: 15px;
@@ -106,7 +106,7 @@
     .reels { display: flex; gap: 5px; margin-bottom: 26px; }
     .reel { width: 34px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: #120f18; border: 1px solid rgba(255,214,107,.38); color: var(--gold); font-size: 22px; box-shadow: inset 0 0 14px rgba(255,214,107,.09); }
     .arcade-result { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #120f18; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; margin-top: 8px; }
-    .arcade-result b { font-family: var(--display); color: var(--gold); font-size: 14px; }
+    .arcade-result b { font-family: var(--display); color: var(--gold); font-size: 16px; }
     .arcade-result span { color: var(--muted); font-size: 11px; }
     .arcade-loot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 9px 11px; border: 1px solid rgba(143,199,255,.34); border-radius: 11px; background: rgba(143,199,255,.06); }
     .arcade-loot b { display: block; color: #8fc7ff; font-size: 12px; }
@@ -123,14 +123,14 @@
     .sample-top { display: flex; gap: 14px; align-items: center; }
     .sample-sigil { width: 68px; height: 68px; border-radius: 17px; display: grid; place-items: center; font-size: 33px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
     .sample-sigil img { width: 48px; height: 48px; display: block; image-rendering: pixelated; }
-    .sample-top h2 { margin: 0; font-family: var(--display); font-size: 25px; letter-spacing: .01em; }
+    .sample-top h2 { margin: 0; font-family: var(--display); font-size: 30px; letter-spacing: .01em; }
     .sample-sub { color: var(--muted); font-size: 12px; }
     .sample-stage { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
     .sample-sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 26px rgba(142,230,168,.12); }
     .sample-sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 26px rgba(143,199,255,.16); }
     .sample-sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 30px rgba(255,214,107,.2); }
     .sample-power { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 4px; }
-    .sample-power b { font-family: var(--display); font-size: 42px; letter-spacing: .01em; color: var(--gold); }
+    .sample-power b { font-family: var(--display); font-size: 50px; letter-spacing: .01em; color: var(--gold); }
     .sample-power span { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
     .sample-rows { display: grid; gap: 5px; margin-top: 10px; font-size: 12px; }
     .sample-row { display: flex; justify-content: space-between; gap: 12px; }
@@ -145,20 +145,20 @@
     .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
     .sample-charm.r-mythic .rarity { color: var(--gold); }
     .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 14px; letter-spacing: .01em; }
-    .btn.primary { font-size: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: .01em; }
+    .btn.primary { font-size: 19px; }
     .btn:hover { border-color: rgba(255,214,107,.5); color: var(--gold); }
     .btn.primary { background: var(--gold); color: #1a1320; border-color: var(--gold); }
     .btn.primary:hover { color: #1a1320; filter: brightness(1.05); }
     .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .install-card { display: flex; flex-direction: column; gap: 10px; }
+    .install-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .install-card h3 { font-size: 17px; margin: 0; }
     .install-card .tag { color: var(--faint); }
     .install-code { margin: 0; padding: 12px 14px; border-radius: 11px; background: #120f18; border: 1px solid var(--line); overflow: auto; font-size: 12px; line-height: 1.7; }
     .copy-btn { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--gold); font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
     .copy-btn:hover { border-color: rgba(255,214,107,.5); }
     section { padding: 38px 0; border-top: 1px solid var(--line); }
-    section h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: .01em; }
+    section h2 { margin: 0 0 6px; font-size: 34px; letter-spacing: .01em; }
     section .section-lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
     .grid { display: grid; gap: 12px; }
     .grid-3 { grid-template-columns: repeat(3, 1fr); }
@@ -485,7 +485,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </footer>
 </main>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T15:32:17.150Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"18eb777","date":"2026-12-24","subject":"Credit sprite sources in the docs footer"},"tests":{"declared":105,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":88}]},"checks":{"checkedAt":"2026-12-24T15:32:16.996Z","commit":"18eb777","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"105 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"18eb777","date":"2026-12-24","subject":"Credit sprite sources in the docs footer"},{"hash":"3f6249f","date":"2026-12-24","subject":"Rebuild docs after boss trait-order swap"},{"hash":"4f3e4b6","date":"2026-12-24","subject":"Fit boss traits to names by swapping Pebble Titan and Bubble Wave"},{"hash":"b6e060b","date":"2026-12-24","subject":"Rebuild docs with the new fox sprite and Snow Golem name"},{"hash":"16d2c66","date":"2026-12-24","subject":"Give the fox line a proper fox sprite and tidy boss names"},{"hash":"0cce450","date":"2026-12-24","subject":"Rebuild docs for the cast review pass"},{"hash":"7d21c05","date":"2026-12-24","subject":"Polish Tiny Creatures cast names, glyphs, fox tail and sprite scaling"},{"hash":"a6edeac","date":"2026-12-24","subject":"Rebuild docs with Tiny Creatures cast and boss names"},{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},{"hash":"f38f7b7","date":"2026-12-24","subject":"Rebuild docs with 24x24 pet and boss sprites"},{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"},{"hash":"a64c078","date":"2026-12-24","subject":"Add arcade hero, display font and visual polish to docs templates"},{"hash":"cc7dd58","date":"2026-12-24","subject":"Rebuild docs with boss sprites, traits and first-run copy"},{"hash":"0f62a16","date":"2026-12-24","subject":"Make Vibe Pets catchier: welcome flow, boss traits, medals and boss sprites"},{"hash":"717c2f2","date":"2026-12-24","subject":"Rebuild docs without demo media"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T15:55:24.966Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},"tests":{"declared":105,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":88}]},"checks":{"checkedAt":"2026-12-24T15:55:24.817Z","commit":"a5347d4","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"105 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},{"hash":"58475ce","date":"2026-12-24","subject":"Rebuild docs with sprite credits"},{"hash":"18eb777","date":"2026-12-24","subject":"Credit sprite sources in the docs footer"},{"hash":"3f6249f","date":"2026-12-24","subject":"Rebuild docs after boss trait-order swap"},{"hash":"4f3e4b6","date":"2026-12-24","subject":"Fit boss traits to names by swapping Pebble Titan and Bubble Wave"},{"hash":"b6e060b","date":"2026-12-24","subject":"Rebuild docs with the new fox sprite and Snow Golem name"},{"hash":"16d2c66","date":"2026-12-24","subject":"Give the fox line a proper fox sprite and tidy boss names"},{"hash":"0cce450","date":"2026-12-24","subject":"Rebuild docs for the cast review pass"},{"hash":"7d21c05","date":"2026-12-24","subject":"Polish Tiny Creatures cast names, glyphs, fox tail and sprite scaling"},{"hash":"a6edeac","date":"2026-12-24","subject":"Rebuild docs with Tiny Creatures cast and boss names"},{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},{"hash":"f38f7b7","date":"2026-12-24","subject":"Rebuild docs with 24x24 pet and boss sprites"},{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"},{"hash":"a64c078","date":"2026-12-24","subject":"Add arcade hero, display font and visual polish to docs templates"},{"hash":"cc7dd58","date":"2026-12-24","subject":"Rebuild docs with boss sprites, traits and first-run copy"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
