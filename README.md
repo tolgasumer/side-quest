@@ -283,7 +283,7 @@ The pane shows the equipped charm in its rarity color, with its abilities, boon
 and drop chance (like 1 in 4). A waiting charm pauses the next fight until you
 equip, fuse or discard it.
 
-The static card page and duel page each have a **Save PNG** button.
+The static card page is a collectible field card with the pet sprite, medal chips for your record, a boss portrait, a rarity ribbon and the charm panel. The card and duel pages each have a **Save PNG** button.
 
 ## Bosses
 

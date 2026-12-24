@@ -114,7 +114,13 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('save-card').textContent, 'Save PNG')
   assert.equal(doc.querySelector('#sigil img').getAttribute('src'), 'pets/fox-baby.png')
   assert.equal(doc.querySelector('#boss img').getAttribute('src'), 'pets/boss-06.png')
-  assert.match(doc.getElementById('record').textContent, /12 wins · best streak 5 · 1 champion/)
+  assert.match(doc.getElementById('record').textContent, /12 wins · 5 best streak · 1 champion/)
+  assert.equal(doc.querySelectorAll('#record .medal').length, 3)
+  assert.equal(doc.getElementById('ribbon').hidden, false)
+  assert.equal(doc.getElementById('ribbon-text').textContent, 'Mythic charm')
+  assert.equal(doc.getElementById('card').classList.contains('r-mythic'), true)
+  assert.equal(doc.getElementById('boss-kicker').textContent, 'Boss 6')
+  assert.equal(doc.getElementById('boss-name').textContent, 'The Thunder Cat')
 }
 
 // A missing card link shows the empty state.
