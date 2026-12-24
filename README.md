@@ -300,10 +300,10 @@ drops one charm and moves you to the next one.
 
 ## Duel
 
-Duel a friend's pet. Both pets fight the same boss with the same 8 spin seeds.
+Duel a friend's pet. Both pets fight the same boss with the same 8 spins.
 
 - First to beat the boss wins.
-- If both beat it on the same turn, or neither beats it after 8 turns, more total damage wins.
+- If both beat it on the same spin, or neither beats it in 8 spins, more total damage wins.
 - Equal totals are a draw.
 - Both pets use the boss at the middle of their two boss numbers.
 
@@ -312,7 +312,7 @@ How to play:
 1. Run `/pets duel` to get your duel code.
 2. Send the code to a friend, or send your `/card --link` card link.
 3. They run `/pets duel <code or card link>` and get the result and a link.
-4. The link replays the same fight on the static duel page, with **Replay log**, **Rematch** and **Save PNG** buttons.
+4. The link plays the same fight on the static duel page, with an animated replay and **Watch replay**, **Rematch** and **Save PNG** buttons.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
 there are no accounts, no network call and no rewards. No pet is hurt.
