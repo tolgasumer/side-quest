@@ -20,185 +20,304 @@
       font-display: swap;
       src: url('fonts/jersey15.woff2') format('woff2');
     }
+    @font-face {
+      font-family: 'Atkinson Hyperlegible';
+      font-style: normal;
+      font-weight: 400;
+      font-display: swap;
+      src: url('fonts/atkinson-400.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Atkinson Hyperlegible';
+      font-style: normal;
+      font-weight: 700;
+      font-display: swap;
+      src: url('fonts/atkinson-700.woff2') format('woff2');
+    }
     :root {
-      --bg: #17131f;
-      --panel: #211a2c;
-      --panel-2: #2a2238;
-      --ink: #f4eef8;
-      --muted: #a89bb8;
-      --faint: #9588a7;
+      --bg: #15111e;
+      --bg-2: #1c1628;
+      --panel: #251d35;
+      --panel-2: #2e2440;
+      --screen: #0f0c16;
+      --keyline: #0a0711;
+      --hair: rgba(248,241,228,.13);
+      --ink: #f8f1e4;
+      --muted: #b9acc9;
+      --faint: #9587a9;
+      --gold: #ffcf5c;
+      --gold-deep: #a86f10;
+      --coral: #ff8a99;
+      --mint: #93e6ad;
+      --sky: #93c9ff;
+      --paper: #f6eedb;
+      --paper-2: #ece0c6;
+      --paper-ink: #2b2130;
+      --paper-muted: #6f6179;
+      --ochre: #9a5600;
       --display: 'Jersey 15', ui-monospace, 'SFMono-Regular', Consolas, monospace;
-      --gold: #ffd66b;
-      --warrior: #ffb072;
-      --rogue: #8ee6a8;
-      --mage: #8fc7ff;
-      --line: rgba(255,255,255,.09);
-      --good: #8ee6a8;
-      --bad: #ff8b9a;
+      --text: 'Atkinson Hyperlegible', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+      --mono: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+      --good: #93e6ad;
+      --bad: #ff8a99;
     }
     * { box-sizing: border-box; font-synthesis: none; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; color: var(--ink);
-      background: radial-gradient(circle at 16% 0%, #2b1a27 0, transparent 36%), var(--bg);
-      font: 15px/1.6 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 16px/1.55 var(--text);
+      -webkit-font-smoothing: antialiased;
     }
     a { color: var(--gold); }
-    code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .92em; }
-    .wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px; }
-    header.top {
-      position: sticky; top: 0; z-index: 10; backdrop-filter: blur(12px);
-      background: rgba(23,19,31,.82); border-bottom: 1px solid var(--line);
-    }
-    header.top .wrap { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
-    header.top img { width: 34px; height: 34px; border-radius: 9px; }
-    header.top b { font-family: var(--display); font-size: 22px; letter-spacing: .01em; }
-    header.top .sub { color: var(--faint); font-size: 10px; letter-spacing: .16em; text-transform: uppercase; }
-    header.top nav { margin-left: auto; display: flex; gap: 14px; font-size: 12px; }
+    code { font-family: var(--mono); font-size: .92em; }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+
+    header.top { background: var(--bg-2); border-bottom: 2px solid var(--keyline); position: sticky; top: 0; z-index: 20; }
+    header.top .wrap { display: flex; align-items: center; gap: 12px; padding: 11px 24px; }
+    header.top img { width: 38px; height: 38px; border-radius: 8px; border: 2px solid var(--keyline); display: block; }
+    header.top .brand b { display: block; font-family: var(--display); font-weight: 400; font-size: 24px; line-height: 1; letter-spacing: .01em; }
+    header.top .brand span { display: block; color: var(--faint); font-size: 12px; margin-top: 2px; }
+    header.top nav { margin-left: auto; display: flex; align-items: center; gap: 15px; font-size: 13.5px; }
     header.top nav a { color: var(--muted); text-decoration: none; }
     header.top nav a:hover { color: var(--ink); }
-    .hero { padding: 42px 0 30px; position: relative; }
-    .hero::before {
-      content: ""; position: absolute; inset: 0 -24px; pointer-events: none; border-radius: 28px;
-      background:
-        radial-gradient(circle at 82% 24%, rgba(255,214,107,.10), transparent 34%),
-        radial-gradient(circle at 12% 70%, rgba(143,199,255,.06), transparent 34%),
-        linear-gradient(transparent 96%, rgba(255,255,255,.03) 96%) 0 0 / 100% 24px;
-      opacity: .9;
+    header.top nav a.nav-cta {
+      font-family: var(--display); font-size: 19px; line-height: 1; letter-spacing: .02em;
+      color: var(--keyline); background: var(--gold); border: 2px solid var(--keyline);
+      border-radius: 8px; padding: 5px 12px 4px; box-shadow: 0 3px 0 var(--gold-deep);
     }
-    .hero .wrap { position: relative; }
-    .kicker { color: var(--gold); letter-spacing: .18em; text-transform: uppercase; font-size: 11px; font-weight: 700; }
-    h1 { margin: 10px 0 12px; font-family: var(--display); font-size: clamp(52px, 7.4vw, 86px); font-weight: 700; line-height: 1; letter-spacing: .005em; }
+    header.top nav a.nav-cta:hover { color: var(--keyline); }
+    .local { display: inline-flex; align-items: center; gap: 6px; color: var(--faint); font-size: 12px; white-space: nowrap; }
+    .local::before { content: ""; width: 8px; height: 8px; background: var(--gold); display: inline-block; }
+
+    /* hero: cartridge screen + field card */
+    .hero { padding: 44px 0 32px; }
+    .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 38px; align-items: center; }
+    .eyebrow { margin: 0 0 14px; color: var(--gold); font-weight: 700; font-size: 15px; }
+    h1 { margin: 0 0 16px; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 7.6vw, 88px); line-height: .9; letter-spacing: .005em; }
     h1 .gold { color: var(--gold); }
-    h2 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; }
-    .lead { color: var(--muted); max-width: 50ch; font-size: 17px; margin: 0 0 18px; }
-    .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-    .badge { border: 1px solid var(--line); background: rgba(255,255,255,.03); border-radius: 999px; padding: 4px 11px; font-size: 11px; color: var(--muted); }
-    .badge.good { color: var(--good); border-color: rgba(142,230,168,.25); }
-    .badge.bad { color: var(--bad); border-color: rgba(255,139,154,.25); }
-    .hero-grid { display: grid; grid-template-columns: 1.03fr .97fr; gap: 30px; align-items: center; margin-top: 0; }
-    .hero-meta { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
-    .hero-meta span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; font-size: 11px; color: var(--muted); background: rgba(255,255,255,.025); }
-    .hero-meta b { color: var(--gold); font-family: var(--display); font-size: 15px; margin-right: 2px; }
-    .hero-extras { display: grid; grid-template-columns: .85fr 1.15fr; gap: 18px; align-items: start; margin-top: 28px; }
-    .arcade-card {
-      position: relative; overflow: hidden; padding: 15px;
-      border: 1px solid rgba(255,214,107,.3); border-radius: 20px;
-      background: linear-gradient(165deg, #2a1f37, #1c1527 62%, #18131f);
-      box-shadow: 0 28px 80px rgba(0,0,0,.42), inset 0 0 0 1px rgba(255,255,255,.035);
+    h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 38px; line-height: 1.02; letter-spacing: .01em; }
+    .lead { margin: 0 0 22px; color: var(--muted); font-size: 18.5px; max-width: 44ch; }
+    .cta { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px 10px;
+      font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: .02em;
+      color: var(--ink); background: var(--panel-2); text-decoration: none;
+      border: 2px solid var(--keyline); border-radius: 10px; box-shadow: 0 4px 0 var(--keyline);
+      transition: transform .08s ease, box-shadow .08s ease;
     }
-    .arcade-card::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .5;
-      background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px);
-    }
-    .arcade-head { position: relative; display: flex; justify-content: space-between; gap: 10px; align-items: center; color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
-    .arcade-head b { color: var(--gold); font-weight: 700; }
-    .arena { position: relative; display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: end; margin: 12px 0 8px; }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 5px 0 var(--keyline); }
+    .btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--keyline); }
+    .btn.primary { background: var(--gold); color: var(--keyline); box-shadow: 0 4px 0 var(--gold-deep); }
+    .btn.primary:hover { box-shadow: 0 5px 0 var(--gold-deep); }
+    .btn.primary:active { box-shadow: 0 1px 0 var(--gold-deep); }
+    .btn.quiet { background: transparent; border-color: var(--hair); box-shadow: none; color: var(--muted); }
+    .btn.quiet:hover { color: var(--ink); border-color: var(--faint); transform: none; box-shadow: none; }
+
+    .spec { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 26px; background: var(--panel); border: 2px solid var(--keyline); border-radius: 12px; box-shadow: 4px 4px 0 var(--keyline); overflow: hidden; }
+    .spec div { padding: 10px 14px 9px; border-right: 1px solid var(--hair); }
+    .spec div:last-child { border-right: 0; }
+    .spec b { display: block; font-family: var(--display); font-weight: 400; font-size: 28px; line-height: 1; color: var(--gold); }
+    .spec span { display: block; color: var(--muted); font-size: 13px; margin-top: 4px; }
+
+    .cab { background: var(--panel); border: 2px solid var(--keyline); border-radius: 18px; padding: 12px; box-shadow: 8px 8px 0 #090610; }
+    .cab-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 2px 6px 10px; }
+    .cab-head .turn { display: inline-flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 21px; line-height: 1; color: var(--ink); }
+    .cab-head .turn::before { content: ""; width: 9px; height: 9px; background: var(--gold); display: inline-block; }
+    .cab-head .boss-tag { color: var(--muted); font-size: 12px; font-weight: 700; text-align: right; }
+    .screen { background: var(--screen); border: 2px solid var(--keyline); border-radius: 10px; padding: 18px 16px 16px; }
+    .arena { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
     .fighter { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 3px; min-width: 0; }
-    .fighter img { width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 7px 14px rgba(0,0,0,.4)); }
-    .fighter.boss img { width: 64px; height: 64px; }
-    .fighter.pet img { animation: pet-bob 2.8s ease-in-out infinite; }
-    .fighter b { font-size: 13px; line-height: 1.2; }
-    .fighter span { color: var(--muted); font-size: 10px; }
-    .fighter .hp { width: 100%; height: 6px; border-radius: 999px; background: rgba(255,255,255,.08); overflow: hidden; margin-top: 3px; }
-    .fighter .hp i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #ff8b9a, #ffd66b); }
-    .fighter .hp.xp i { background: linear-gradient(90deg, #8fc7ff, #c6a8ff); }
-    .reels { display: flex; gap: 5px; margin-bottom: 26px; }
-    .reel { width: 34px; height: 44px; display: grid; place-items: center; border-radius: 8px; background: #120f18; border: 1px solid rgba(255,214,107,.38); color: var(--gold); font-size: 22px; box-shadow: inset 0 0 14px rgba(255,214,107,.09); }
-    .arcade-result { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; background: #120f18; border: 1px solid var(--line); border-radius: 11px; padding: 9px 11px; margin-top: 8px; }
-    .arcade-result b { font-family: var(--display); color: var(--gold); font-size: 16px; }
-    .arcade-result span { color: var(--muted); font-size: 11px; }
-    .arcade-loot { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; padding: 9px 11px; border: 1px solid rgba(143,199,255,.34); border-radius: 11px; background: rgba(143,199,255,.06); }
-    .arcade-loot b { display: block; color: #8fc7ff; font-size: 12px; }
-    .arcade-loot span { color: var(--muted); font-size: 10px; }
-    .mini-actions { display: flex; gap: 5px; flex-shrink: 0; }
-    .mini-actions span { padding: 4px 7px; border-radius: 7px; border: 1px solid var(--line); background: rgba(255,255,255,.05); font-size: 9px; letter-spacing: .05em; text-transform: uppercase; }
-    .mini-actions .primary { background: var(--gold); border-color: var(--gold); color: #1a1320; font-weight: 700; }
-    @keyframes pet-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .sample-card {
-      background: linear-gradient(160deg, var(--panel), var(--panel-2));
-      border: 1px solid var(--line); border-radius: 20px; padding: 20px;
-      box-shadow: 0 24px 70px rgba(0,0,0,.32);
+    .fighter img { width: 76px; height: 76px; image-rendering: pixelated; display: block; filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
+    .fighter b { font-size: 15px; line-height: 1.2; }
+    .fighter .sub { color: var(--muted); font-size: 12px; line-height: 1.3; }
+    .pips { display: flex; gap: 3px; margin-top: 4px; }
+    .pips i { width: 12px; height: 8px; background: var(--panel-2); border: 1px solid var(--keyline); }
+    .pips i.on { background: var(--sky); }
+    .pips.hp i.on { background: var(--coral); }
+    .reels { display: flex; gap: 6px; padding-bottom: 6px; }
+    .reel {
+      width: 44px; height: 56px; display: grid; place-items: center;
+      background: #191321; border: 2px solid var(--keyline); border-radius: 8px;
+      color: var(--gold); font-family: var(--display); font-size: 30px; line-height: 1;
+      box-shadow: inset 0 -6px 0 #100c19;
     }
-    .sample-top { display: flex; gap: 14px; align-items: center; }
-    .sample-sigil { width: 68px; height: 68px; border-radius: 17px; display: grid; place-items: center; font-size: 33px; background: rgba(255,255,255,.04); border: 1px solid var(--line); }
-    .sample-sigil img { width: 48px; height: 48px; display: block; image-rendering: pixelated; }
-    .sample-top h2 { margin: 0; font-family: var(--display); font-size: 30px; letter-spacing: .01em; }
-    .sample-sub { color: var(--muted); font-size: 12px; }
-    .sample-stage { display: inline-block; padding: 1px 7px; margin-right: 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; vertical-align: 1px; }
-    .sample-sigil.young { border-color: rgba(142,230,168,.45); box-shadow: 0 0 26px rgba(142,230,168,.12); }
-    .sample-sigil.adult { border-color: rgba(143,199,255,.5); box-shadow: 0 0 26px rgba(143,199,255,.16); }
-    .sample-sigil.elder { border-color: rgba(255,214,107,.55); box-shadow: 0 0 30px rgba(255,214,107,.2); }
-    .sample-power { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 4px; }
-    .sample-power b { font-family: var(--display); font-size: 50px; letter-spacing: .01em; color: var(--gold); }
-    .sample-power span { color: var(--faint); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; }
-    .sample-rows { display: grid; gap: 5px; margin-top: 10px; font-size: 12px; }
-    .sample-row { display: flex; justify-content: space-between; gap: 12px; }
-    .sample-row span:first-child { color: var(--faint); text-transform: uppercase; letter-spacing: .12em; font-size: 10px; }
-    .sample-charm { margin-top: 12px; padding: 10px 12px; border-radius: 11px; background: rgba(255,255,255,.03); border: 1px solid var(--line); }
-    .sample-charm .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
-    .sample-charm b { display: block; font-size: 13px; }
-    .sample-charm span { color: var(--muted); font-size: 11px; }
-    .sample-charm .ability { display: block; color: #8fc7ff; margin: 2px 0; }
-    .sample-charm .rarity { color: var(--faint); font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
-    .sample-charm .ability.boon { color: var(--gold); }
-    .sample-charm.r-mythic { border-color: rgba(255,214,107,.55); background: rgba(255,214,107,.08); box-shadow: 0 10px 30px rgba(255,214,107,.08); }
-    .sample-charm.r-mythic .rarity { color: var(--gold); }
-    .cta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 4px; }
-    .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 11px; border: 1px solid var(--line); background: rgba(255,255,255,.03); color: var(--ink); text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 17px; letter-spacing: .01em; }
-    .btn.primary { font-size: 19px; }
-    .btn:hover { border-color: rgba(255,214,107,.5); color: var(--gold); }
-    .btn.primary { background: var(--gold); color: #1a1320; border-color: var(--gold); }
-    .btn.primary:hover { color: #1a1320; filter: brightness(1.05); }
-    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .install-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-    .install-card h3 { font-size: 17px; margin: 0; }
-    .install-card .tag { color: var(--faint); }
-    .install-code { margin: 0; padding: 12px 14px; border-radius: 11px; background: #120f18; border: 1px solid var(--line); overflow: auto; font-size: 12px; line-height: 1.7; }
-    .copy-btn { align-self: flex-start; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.04); color: var(--gold); font: inherit; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
-    .copy-btn:hover { border-color: rgba(255,214,107,.5); }
-    section { padding: 38px 0; border-top: 1px solid var(--line); }
-    section h2 { margin: 0 0 6px; font-size: 34px; letter-spacing: .01em; }
-    section .section-lead { color: var(--muted); margin: 0 0 20px; max-width: 70ch; }
+    .reel:nth-child(2) { transform: translateY(-4px); }
+    .result { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 14px; background: var(--panel); border: 2px solid var(--keyline); border-radius: 10px; padding: 9px 12px; }
+    .result b { font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1; color: var(--gold); letter-spacing: .02em; }
+    .result span { color: var(--muted); font-size: 12.5px; }
+    .result .tri-cue { color: var(--gold); font-weight: 700; }
+    .loot { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 9px; background: #231b32; border: 2px solid var(--keyline); border-radius: 10px; padding: 10px 12px; }
+    .loot b { display: block; font-size: 14px; line-height: 1.3; }
+    .loot .loot-meta { display: block; color: var(--muted); font-size: 12px; margin-top: 1px; }
+    .loot .rarity { color: var(--sky); font-weight: 700; }
+    .mini-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .mini-actions span { font-family: var(--display); font-size: 17px; line-height: 1; padding: 6px 9px 5px; border-radius: 7px; border: 2px solid var(--keyline); background: var(--panel-2); color: var(--ink); }
+    .mini-actions .primary { background: var(--gold); color: var(--keyline); }
+    .cab-note { display: flex; align-items: center; gap: 8px; padding: 10px 6px 2px; color: var(--faint); font-size: 12.5px; }
+    .cab-note::before { content: ""; width: 8px; height: 8px; background: var(--gold); flex: 0 0 auto; }
+
+    /* the field card: card stock on plum */
+    .hero-extras { display: grid; grid-template-columns: .95fr 1.05fr; gap: 44px; align-items: center; padding: 8px 0 40px; }
+    .field-card {
+      position: relative; background: var(--paper); color: var(--paper-ink);
+      border: 2px solid var(--keyline); border-radius: 16px; padding: 22px;
+      box-shadow: 8px 8px 0 #090610;
+    }
+    .field-card::after { content: ""; position: absolute; inset: 7px; border: 1px solid rgba(43,33,48,.16); border-radius: 10px; pointer-events: none; }
+    .fc-top { display: flex; align-items: center; gap: 14px; }
+    .fc-sigil { width: 76px; height: 76px; flex: 0 0 auto; display: grid; place-items: center; background: var(--paper-2); border: 2px solid var(--paper-ink); border-radius: 10px; }
+    .fc-sigil img { width: 56px; height: 56px; image-rendering: pixelated; display: block; }
+    .fc-title { min-width: 0; }
+    .fc-title h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 36px; line-height: .98; letter-spacing: .005em; }
+    .fc-sub { color: var(--paper-muted); font-size: 13px; margin-top: 4px; }
+    .fc-sub b { color: var(--paper-ink); font-weight: 700; }
+    .fc-rule { border: 0; border-top: 2px solid var(--paper-ink); margin: 15px 0 12px; }
+    .fc-power { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+    .fc-power .num { font-family: var(--display); font-size: 66px; line-height: .82; color: var(--ochre); letter-spacing: .01em; }
+    .fc-power .num span { font-family: var(--text); font-size: 13px; font-weight: 700; color: var(--paper-muted); margin-left: 6px; letter-spacing: 0; }
+    .fc-medals { display: flex; gap: 8px; color: var(--paper-muted); font-size: 12px; }
+    .fc-rows { display: grid; gap: 5px; margin-top: 12px; font-size: 14px; }
+    .fc-row { display: flex; justify-content: space-between; gap: 14px; border-bottom: 1px dashed rgba(43,33,48,.22); padding-bottom: 4px; }
+    .fc-row:last-child { border-bottom: 0; }
+    .fc-row span:first-child { color: var(--paper-muted); }
+    .fc-row span:last-child { font-weight: 700; text-align: right; }
+    .fc-boss { display: flex; align-items: center; gap: 10px; margin-top: 10px; background: var(--paper-2); border: 1px solid rgba(43,33,48,.22); border-radius: 10px; padding: 8px 11px; }
+    .fc-boss img { width: 40px; height: 40px; image-rendering: pixelated; display: block; }
+    .fc-boss small { display: block; color: var(--paper-muted); font-size: 11.5px; }
+    .fc-boss b { font-size: 14px; }
+    .fc-charm { margin-top: 10px; padding: 11px 12px; border-radius: 10px; background: #fbf3d9; border: 1px solid rgba(154,86,0,.4); border-left: 5px solid var(--ochre); }
+    .fc-charm .head { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; }
+    .fc-charm .name { font-family: var(--display); font-size: 21px; line-height: 1; }
+    .fc-charm .rar { color: var(--ochre); font-size: 11px; font-weight: 700; }
+    .fc-charm .ab { font-size: 13px; margin-top: 4px; }
+    .fc-charm .ab.boon { color: var(--ochre); font-weight: 700; }
+    .fc-charm .meta { color: var(--paper-muted); font-size: 12px; margin-top: 5px; }
+
+    .tag { color: var(--gold); font-size: 14px; font-weight: 700; }
+    .idea p { color: var(--muted); font-size: 16.5px; margin: 12px 0 18px; max-width: 50ch; }
+    .idea h2 { margin-bottom: 0; }
+    .tri { margin-top: 14px; border-radius: 10px; border: 2px solid var(--keyline); background: var(--screen); padding: 12px 14px; color: var(--muted); font-family: var(--mono); font-size: 13px; line-height: 1.75; }
+
+    section { padding: 38px 0; border-top: 1px solid var(--hair); }
+    section .section-lead { color: var(--muted); margin: 12px 0 20px; max-width: 68ch; }
     .grid { display: grid; gap: 12px; }
     .grid-3 { grid-template-columns: repeat(3, 1fr); }
     .grid-2 { grid-template-columns: repeat(2, 1fr); }
-    .card { background: linear-gradient(160deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: 15px; padding: 16px; }
-    .card h3 { margin: 0 0 4px; font-size: 15px; }
-    .card p { margin: 0; color: var(--muted); font-size: 13px; }
-    .card .tag { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
-    .classes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-    .class-card { border-radius: 15px; border: 1px solid var(--line); padding: 16px; background: rgba(255,255,255,.025); }
-    .class-card .name { font-weight: 800; font-size: 18px; color: var(--gold); }
-    .class-card .stat { color: var(--faint); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
-    .class-card p { color: var(--muted); font-size: 12px; margin: 8px 0 0; }
-    .tri { margin-top: 14px; border-radius: 12px; border: 1px solid var(--line); background: #120f18; padding: 12px 14px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-    .combat { margin: 8px 0 0; border-radius: 12px; border: 1px solid var(--line); background: #120f18; padding: 11px 14px; color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 12px; line-height: 1.75; white-space: pre-wrap; }
-    .combat-note { color: var(--faint); font-size: 11px; margin: 6px 0 0; }
-    .plain-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 7px 16px; color: var(--muted); font-size: 13px; }
-    .plain-list b { color: var(--ink); }
-    .loot-examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
-    .charm-example { border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.025); padding: 12px; }
-    .charm-example b { display: block; font-size: 13px; }
-    .charm-example span { color: var(--muted); font-size: 11px; }
-    .commands { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .commands pre { margin: 0; padding: 14px 16px; border-radius: 12px; background: #120f18; border: 1px solid var(--line); overflow: auto; font-size: 12px; }
-    .status-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
-    .check-list, .test-list, .commit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; min-width: 0; }
-    .check-list li, .test-list li, .commit-list li { display: flex; justify-content: space-between; gap: 14px; font-size: 12px; color: var(--muted); min-width: 0; }
-    .check-list b, .test-list b { color: var(--ink); font-weight: 600; }
-    .pass { color: var(--good); }
-    .fail { color: var(--bad); }
-    .commit-list li { justify-content: flex-start; gap: 10px; }
-    .commit-list code { color: var(--faint); flex: 0 0 auto; }
-    .commit-list span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    footer { padding: 26px 0 44px; color: var(--faint); font-size: 12px; display: flex; gap: 16px; flex-wrap: wrap; }
-    @media (max-width: 860px) {
-      .hero-grid, .hero-extras, .grid-3, .grid-2, .classes, .loot-examples, .commands, .status-grid, .install-grid { grid-template-columns: 1fr; }
-      header.top nav { display: none; }
+    .card { background: var(--panel); border: 2px solid var(--keyline); border-radius: 14px; padding: 16px; box-shadow: 4px 4px 0 var(--keyline); }
+    .card h3 { margin: 4px 0 4px; font-family: var(--display); font-weight: 400; font-size: 23px; line-height: 1.05; letter-spacing: .01em; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+    .card .tag { display: block; font-size: 13px; }
+
+    .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+    .steps li { display: grid; grid-template-columns: 46px 1fr; gap: 12px; background: var(--panel); border: 2px solid var(--keyline); border-radius: 12px; padding: 13px 15px; box-shadow: 4px 4px 0 var(--keyline); }
+    .steps .n { font-family: var(--display); font-size: 27px; line-height: 1; color: var(--gold); padding-top: 3px; }
+    .steps b { display: block; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.05; margin-bottom: 3px; }
+    .steps p { margin: 0; color: var(--muted); font-size: 14.5px; }
+
+    .install-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .install-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .install-card h3 { margin: 2px 0 0; font-size: 27px; }
+    .install-code { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--screen); border: 2px solid var(--keyline); overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; color: var(--ink); }
+    .copy-btn {
+      align-self: flex-start; padding: 6px 12px 5px; border-radius: 8px; border: 2px solid var(--keyline);
+      background: var(--panel-2); color: var(--ink); font-family: var(--display); font-size: 18px; line-height: 1;
+      letter-spacing: .02em; cursor: pointer; box-shadow: 3px 3px 0 var(--keyline);
     }
-    @media (prefers-reduced-motion: reduce) {
-      .fighter.pet img { animation: none; }
+    .copy-btn:hover { color: var(--gold); }
+    .copy-btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--keyline); }
+    .combat-note { color: var(--faint); font-size: 12.5px; margin: 6px 0 0; }
+    .combat-note a { color: var(--muted); }
+
+    .classes { display: grid; grid-template-columns: repeat(4, 1fr); background: var(--panel); border: 2px solid var(--keyline); border-radius: 14px; box-shadow: 4px 4px 0 var(--keyline); overflow: hidden; }
+    .class-card { padding: 15px 16px 14px; border-right: 1px solid var(--hair); }
+    .class-card:last-child { border-right: 0; }
+    .class-card .name { font-family: var(--display); font-size: 27px; line-height: 1; color: var(--gold); }
+    .class-card .stat { color: var(--muted); font-size: 12.5px; font-weight: 700; margin-top: 4px; }
+    .class-card p { color: var(--muted); font-size: 13.5px; margin: 7px 0 0; }
+
+    .combat { margin: 8px 0 0; border-radius: 10px; border: 2px solid var(--keyline); background: var(--screen); padding: 12px 14px; color: var(--muted); font-family: var(--mono); font-size: 12.5px; line-height: 1.75; white-space: pre-wrap; overflow: auto; }
+    .plain-list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 20px; color: var(--muted); font-size: 14px; }
+    .plain-list li { border-bottom: 1px dashed var(--hair); padding-bottom: 6px; }
+    .plain-list b { color: var(--ink); }
+    .loot-examples { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 14px; }
+    .charm-example { background: var(--paper); color: var(--paper-ink); border: 2px solid var(--keyline); border-radius: 12px; box-shadow: 4px 4px 0 #090610; padding: 13px 14px; }
+    .charm-example b { display: block; font-family: var(--display); font-weight: 400; font-size: 22px; line-height: 1.05; }
+    .charm-example span { display: block; color: var(--paper-muted); font-size: 12.5px; margin-top: 4px; }
+    .commands { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .commands pre { margin: 0; padding: 14px 16px; border-radius: 10px; background: var(--screen); border: 2px solid var(--keyline); overflow: auto; font-family: var(--mono); font-size: 12.5px; line-height: 1.7; }
+    .status-grid { display: grid; grid-template-columns: 1.1fr .9fr; gap: 14px; }
+    .check-list, .test-list, .commit-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; min-width: 0; }
+    .check-list li, .test-list li, .commit-list li { display: flex; justify-content: space-between; gap: 14px; font-size: 13.5px; color: var(--muted); min-width: 0; padding: 6px 0; border-bottom: 1px dashed var(--hair); }
+    .check-list li:last-child, .test-list li:last-child, .commit-list li:last-child { border-bottom: 0; }
+    .check-list b, .test-list b { color: var(--ink); font-weight: 700; }
+    .pass { color: var(--mint); }
+    .fail { color: var(--coral); }
+    .commit-list li { justify-content: flex-start; gap: 10px; }
+    .commit-list code { color: var(--gold); flex: 0 0 auto; }
+    .commit-list span { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .status-grid .card p { font-size: 13.5px; }
+    .status-grid .card .tag { margin-top: 12px; }
+    .status-grid .card .tag:first-child { margin-top: 0; }
+
+    footer { border-top: 2px solid var(--keyline); background: var(--bg-2); padding: 20px 0 28px; color: var(--faint); font-size: 13px; }
+    footer .wrap { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+    footer a { color: var(--muted); }
+    footer .credit { flex-basis: 100%; font-size: 12px; }
+    .build-stamp { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0; font-size: 12px; color: var(--faint); }
+    .build-stamp .label { margin-right: 8px; color: var(--muted); font-weight: 700; }
+    .badges { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0; }
+    .badge { font-size: 12px; color: var(--faint); }
+    .badge + .badge::before { content: "·"; margin: 0 7px; color: var(--faint); }
+    .badge.good { color: var(--mint); }
+    .badge.bad { color: var(--coral); }
+
+    @media (max-width: 1020px) {
+      .local { display: none; }
+      .hero-grid { grid-template-columns: 1fr; gap: 30px; }
+    }
+    @media (max-width: 940px) {
+      header.top nav a:not(.nav-cta) { display: none; }
+      .hero { padding-top: 30px; }
+      h1 { font-size: clamp(52px, 13vw, 76px); }
+      .spec { grid-template-columns: repeat(2, 1fr); }
+      .spec div:nth-child(2) { border-right: 0; }
+      .spec div:nth-child(1), .spec div:nth-child(2) { border-bottom: 1px solid var(--hair); }
+      .hero-extras { grid-template-columns: 1fr; gap: 30px; }
+      .hero-extras .field-card { max-width: 560px; }
+      .grid-3, .grid-2, .install-grid, .loot-examples, .commands, .status-grid, .plain-list { grid-template-columns: 1fr; }
+      .classes { grid-template-columns: repeat(2, 1fr); }
+      .class-card:nth-child(2) { border-right: 0; }
+      .class-card:nth-child(1), .class-card:nth-child(2) { border-bottom: 1px solid var(--hair); }
+      h2 { font-size: 34px; }
+      section { padding: 30px 0; }
+    }
+    @media (max-width: 520px) {
+      .wrap { padding: 0 16px; }
+      header.top .wrap { padding: 10px 16px; }
+      .btn { font-size: 19px; padding: 10px 14px 9px; }
+      .cab { padding: 9px; box-shadow: 5px 5px 0 #090610; }
+      .cab-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .cab-head .boss-tag { text-align: left; }
+      .screen { padding: 16px 12px 14px; }
+      .arena { gap: 8px; }
+      .fighter img { width: 58px; height: 58px; }
+      .fighter b { font-size: 13px; }
+      .fighter .sub { font-size: 10.5px; }
+      .reels { gap: 4px; }
+      .reel { width: 30px; height: 42px; font-size: 22px; }
+      .loot { flex-direction: column; align-items: flex-start; }
+      .field-card { padding: 17px; box-shadow: 5px 5px 0 #090610; }
+      .fc-title h3 { font-size: 29px; }
+      .fc-power .num { font-size: 58px; }
+      .fc-medals { flex-wrap: wrap; justify-content: flex-end; }
+      .steps li { grid-template-columns: 38px 1fr; }
+      .classes { grid-template-columns: 1fr; }
+      .class-card { border-right: 0; border-bottom: 1px solid var(--hair); }
+      .class-card:last-child { border-bottom: 0; }
+      .status-grid .card { min-width: 0; }
+      .install-code, .commands pre { white-space: pre-wrap; overflow-wrap: anywhere; }
     }
   </style>
 </head>
@@ -206,98 +325,115 @@
 <header class="top">
   <div class="wrap">
     <img src="icon.png" alt="">
-    <div><b>Vibe Pets</b><div class="sub">living docs</div></div>
+    <div class="brand"><b>Vibe Pets</b><span>living docs</span></div>
     <nav>
       <a href="#install">Install</a><a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
       <a href="#moments">Results</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
+      <span class="local">local only</span>
+      <a class="nav-cta" href="#install">Install</a>
     </nav>
   </div>
 </header>
 
 <main class="wrap">
-  <section class="hero" style="border:0">
+  <section class="hero" style="border:0;padding-bottom:0">
     <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="kicker">Claude Code + OpenCode · one pet · local only</div>
+      <div>
+        <p class="eyebrow">A tiny game for Claude Code + OpenCode</p>
         <h1>One pet.<br>One boss.<br><span class="gold">Three reels.</span></h1>
         <p class="lead">Every real work turn is one arcade boss fight. Your pet spins three reels until the boss drops or escapes, loot falls, and you choose: equip it, fuse it, or Evolve forever.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Install in 10 seconds</a>
           <a class="btn" href="duel.html" data-sample-duel>Sample duel</a>
-          <a class="btn" href="card.html" data-sample-card>Sample card</a>
+          <a class="btn quiet" href="card.html" data-sample-card>Sample card →</a>
         </div>
-        <div class="hero-meta">
-          <span><b>1</b> pet</span>
-          <span><b>1</b> charm slot</span>
-          <span><b>20</b> bosses per cycle</span>
-          <span><b>∞</b> Evolve stars</span>
+        <div class="spec" aria-label="Game facts">
+          <div><b>1</b><span>pet, never a collection</span></div>
+          <div><b>1</b><span>charm slot</span></div>
+          <div><b>20</b><span>bosses per cycle</span></div>
+          <div><b>∞</b><span>Evolve stars</span></div>
         </div>
-        <div class="badges" id="badges"></div>
       </div>
 
-      <div class="arcade-card" aria-label="Sample work turn">
-        <div class="arcade-head"><span>Work turn · live result</span><b>BOSS 2 · THE GRUMPY MUSHROOM</b></div>
-        <div class="arena">
-          <div class="fighter pet">
-            <img src="pets/fox-baby.png" alt="Mochi the Fox">
-            <b>Mochi the Fox</b>
-            <span>Lv.3 · power 11</span>
-            <div class="hp xp"><i style="width:78%"></i></div>
+      <div class="cab" aria-label="Sample work turn">
+        <div class="cab-head">
+          <span class="turn">Work turn</span>
+          <span class="boss-tag">BOSS 2 · THE GRUMPY MUSHROOM</span>
+        </div>
+        <div class="screen">
+          <div class="arena">
+            <div class="fighter">
+              <img src="pets/fox-baby.png" alt="Mochi the Fox">
+              <b>Mochi the Fox</b>
+              <span class="sub">Lv.3 · power 11</span>
+              <span class="pips" aria-label="XP 2 of 6"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></span>
+            </div>
+            <div class="reels" aria-hidden="true">
+              <span class="reel">⚔</span><span class="reel">⚔</span><span class="reel">⚔</span>
+            </div>
+            <div class="fighter">
+              <img src="pets/boss-02.png" alt="The Grumpy Mushroom">
+              <b>The Grumpy Mushroom</b>
+              <span class="sub">Slippery · 4 spins</span>
+              <span class="pips hp" aria-label="Boss HP 0"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+            </div>
           </div>
-          <div class="reels" aria-hidden="true">
-            <span class="reel">⚔</span><span class="reel">⚔</span><span class="reel">⚔</span>
+          <div class="result">
+            <b>BOSS DOWN</b>
+            <span>2 spins · 55 dmg · <span class="tri-cue">✦✦✦ TRIPLE! ✦✦✦</span></span>
           </div>
-          <div class="fighter boss">
-            <img src="pets/boss-02.png" alt="The Grumpy Mushroom">
-            <b>The Grumpy Mushroom</b>
-            <span>Slippery · 4 spins</span>
-            <div class="hp"><i style="width:0%"></i></div>
+          <div class="loot">
+            <div>
+              <b>Strong Copper Bell of the Fox</b>
+              <span class="loot-meta"><span class="rarity">RARE CHARM</span> · Jingle · +2 power · +5% hit chance</span>
+            </div>
+            <div class="mini-actions" aria-hidden="true">
+              <span class="primary">Equip</span><span>Fuse +1</span><span>Discard</span>
+            </div>
           </div>
         </div>
-        <div class="arcade-result">
-          <b>BOSS DOWN</b>
-          <span>2 spins · 55 dmg · ✦✦✦ TRIPLE! ✦✦✦</span>
-        </div>
-        <div class="arcade-loot">
-          <div>
-            <b>Strong Copper Bell of the Fox</b>
-            <span>RARE CHARM · Jingle · +2 power · +5% hit chance</span>
-          </div>
-          <div class="mini-actions" aria-hidden="true">
-            <span class="primary">Equip</span><span>Fuse +1</span><span>Discard</span>
-          </div>
-        </div>
+        <div class="cab-note">Each work turn plays one whole fight. The pet never dies.</div>
       </div>
     </div>
 
     <div class="hero-extras">
-      <div class="card">
-        <div class="tag">The idea</div>
-        <h3 style="font-size:22px;margin:6px 0 8px">Work is the clock. The charm is the build.</h3>
-        <p>Every meaningful work turn earns XP and plays one whole boss fight until the boss drops or escapes. Level-ups are automatic. Choose the charm in the slot; unwanted drops become permanent keepsakes.</p>
-        <div class="tri" style="margin-top:16px">edit 1 · failed test 1 · passing test 2 · commit 3 · big delete 3 · cap 6</div>
+      <div class="field-card" aria-label="Sample field card">
+        <div class="fc-top">
+          <div class="fc-sigil"><img src="pets/fox-baby.png" alt="Mochi the Fox"></div>
+          <div class="fc-title">
+            <h3>Mochi the Fox · Lv.2</h3>
+            <div class="fc-sub"><b>baby ★1</b> · The Rattlebones · boss 6</div>
+          </div>
+        </div>
+        <hr class="fc-rule">
+        <div class="fc-power">
+          <div class="num">53<span>Power</span></div>
+          <div class="fc-medals">12 wins · best streak 3</div>
+        </div>
+        <div class="fc-rows">
+          <div class="fc-row"><span>Evolve</span><span>1 · saved +35 power</span></div>
+          <div class="fc-row"><span>Keepsakes</span><span>+4 power</span></div>
+          <div class="fc-row"><span>Owner</span><span>You</span></div>
+          <div class="fc-row"><span>Project</span><span>repo</span></div>
+        </div>
+        <div class="fc-boss">
+          <img src="pets/boss-06.png" alt="">
+          <div><small>Next boss</small><b>The Rattlebones</b></div>
+        </div>
+        <div class="fc-charm">
+          <div class="head"><span class="name">Mighty Iron Bell of the Star</span><span class="rar">MYTHIC</span></div>
+          <div class="ab">Jingle: triples deal 4x damage</div>
+          <div class="ab">Wild: the first reel is always a hit</div>
+          <div class="ab boon">Giant: triples deal +1x damage</div>
+          <div class="meta">sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.1%</div>
+        </div>
       </div>
 
-      <div class="sample-card">
-        <div class="sample-top">
-          <div class="sample-sigil baby"><img src="pets/fox-baby.png" alt=""></div>
-          <div><h2>Mochi the Fox · Lv.2</h2><div class="sample-sub"><span class="sample-stage">baby ★1</span> 🦴 The Rattlebones · boss 6</div></div>
-        </div>
-        <div class="sample-power"><b>53</b><span>Power</span></div>
-        <div class="sample-rows">
-          <div class="sample-row"><span>Evolve</span><span>1 · saved +35 power</span></div>
-          <div class="sample-row"><span>Keepsakes</span><span>+4 power</span></div>
-          <div class="sample-row"><span>Boss</span><span><img src="pets/boss-06.png" alt="" width="16" height="16" style="image-rendering:pixelated;vertical-align:-3px;margin-right:3px">The Rattlebones · 6</span></div>
-          <div class="sample-row"><span>Owner</span><span>You</span></div>
-          <div class="sample-row"><span>Project</span><span>repo</span></div>
-        </div>
-        <div class="sample-charm r-mythic">
-          <div class="head"><b>Mighty Iron Bell of the Star</b><span class="rarity">mythic</span></div>
-          <span class="ability">Jingle: triples deal 4x damage</span>
-          <span class="ability">Wild: the first reel is always a hit</span>
-          <span class="ability boon">Giant: triples deal +1x damage</span>
-          <span>sword symbol · +3 power · +2 work XP · +15% hit chance · rarity 0.1%</span>
-        </div>
+      <div class="idea">
+        <span class="tag">The idea</span>
+        <h2 style="margin-top:6px">Work is the clock.<br>The charm is the build.</h2>
+        <p>Every meaningful work turn earns XP and plays one whole boss fight until the boss drops or escapes. Level-ups are automatic. Choose the charm in the slot; unwanted drops become permanent keepsakes.</p>
+        <div class="tri">edit 1 · failed test 1 · passing test 2 · commit 3 · big delete 3 · cap 6</div>
       </div>
     </div>
   </section>
@@ -307,7 +443,7 @@
     <p class="section-lead">Free and open source (MIT). Runs locally in Claude Code and OpenCode with no model calls and no network while you play.</p>
     <div class="install-grid">
       <div class="card install-card">
-        <div class="tag">Claude Code</div>
+        <span class="tag">Claude Code</span>
         <h3>Claude Code plugin</h3>
         <pre class="install-code" id="install-claude">/plugin marketplace add tolgasumer/vibe-pets
 /plugin install vibe-pets@vibe-pets-market</pre>
@@ -315,7 +451,7 @@
         <p class="combat-note">Requires Claude Code 2.1.299 or later. Restart the session after install, then type <code>/pets</code> to open the pet pane.</p>
       </div>
       <div class="card install-card">
-        <div class="tag">OpenCode</div>
+        <span class="tag">OpenCode</span>
         <h3>OpenCode plugin</h3>
         <pre class="install-code" id="install-opencode">opencode plugin add vibe-pets</pre>
         <button class="copy-btn" type="button" data-copy="install-opencode">Copy</button>
@@ -328,11 +464,11 @@
   <section id="loop">
     <h2>Work feeds the pet</h2>
     <p class="section-lead">A turn is the unit. Reads and chat do nothing. A failed test still pays a little for effort.</p>
-    <div class="grid grid-3">
-      <div class="card"><div class="tag">Earn</div><h3>Work gives XP</h3><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div>
-      <div class="card"><div class="tag">Fight</div><h3>A fight every turn</h3><p>Each work turn auto-plays the whole boss fight in three-reel spins, win or escape. Your first fight is a warm-up win with a rare charm. Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each, and a triple draws a gold TRIPLE! cue.</p></div>
-      <div class="card"><div class="tag">Grow</div><h3>Automatic levels</h3><p>+2 power per level, plus +1 at each new form. Forms change at levels 5, 10 and 15. Evolve at Lv.15 for +10% damage per star, forever.</p></div>
-    </div>
+    <ol class="steps">
+      <li><span class="n">01</span><div><b>Earn · Work gives XP</b><p>Edits 1, failed tests 1, passing tests 2, commits and 100+ line deletes 3. Distinct kinds sum once, capped at 6.</p></div></li>
+      <li><span class="n">02</span><div><b>Fight · A fight every turn</b><p>Each work turn auto-plays the whole boss fight in three-reel spins, win or escape. Your first fight is a warm-up win with a rare charm. Each hit deals your full power; a miss deals nothing and three hits deal 3x damage. Jingle and Giant add +1x each, and a triple draws a gold TRIPLE! cue.</p></div></li>
+      <li><span class="n">03</span><div><b>Grow · Automatic levels</b><p>+2 power per level, plus +1 at each new form. Forms change at levels 5, 10 and 15. Evolve at Lv.15 for +10% damage per star, forever.</p></div></li>
+    </ol>
   </section>
 
   <section id="pets">
@@ -360,7 +496,7 @@
       <div class="card"><h3>Endless cycles</h3><p>Every 20th boss is a cycle champion with extra HP and a special drop. Beat it and the next cycle begins with higher tiers. There is no final boss.</p></div>
     </div>
 
-    <h3 id="combat" style="margin-top:20px;font-size:16px">What a turn looks like</h3>
+    <h3 id="combat" style="margin:22px 0 0;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em">What a turn looks like</h3>
     <!-- Keep this mock in sync with PetBand in opencode/src/gui.tsx. -->
     <pre class="combat">🦊 Mochi the Fox · Lv.3 · power 11   ████░░░░░░ 2/6 XP · 🍄 The Grumpy Mushroom   ██████████ 52/52 · 5 hits left · 4 spins left
 BOSS DOWN · The Grumpy Mushroom · next: The Stone Hand
@@ -378,7 +514,7 @@ BOSS ESCAPED · The Stone Hand · rematch
       <div class="card"><h3>Start a duel</h3><p>Run <code>/pets duel</code> for your code. Send it, or your card link, to a friend. They run <code>/pets duel &lt;code or link&gt;</code> and get a result link. The link plays the same fight in the browser with an animated replay, offers a rematch and can save a PNG.</p></div>
       <div class="card"><h3>Same boss, same spins</h3><p>Both pets get a fresh copy of the boss at the middle of their two boss numbers. Duel codes are self-reported — fun with friends, not a ranked ladder.</p></div>
     </div>
-    <p style="margin-top:14px"><a href="duel.html" id="sample-duel-link" data-sample-duel>Open a sample duel →</a></p>
+    <p style="margin:16px 0 0"><a class="btn" href="duel.html" id="sample-duel-link" data-sample-duel>Open a sample duel →</a></p>
   </section>
 
   <section id="moments">
@@ -409,17 +545,17 @@ BOSS ESCAPED · The Stone Hand · rematch
       <li><b>Medallion / Clover · Lucky</b> — a triple gives one extra spin before escape.</li>
       <li><b>Bandana / Sock · Wild</b> — the first reel is always a hit.</li>
     </ul>
-    <h3 style="margin-top:18px;font-size:14px">Mythic boons</h3>
+    <h3 style="margin:20px 0 8px;font-family:var(--display);font-weight:400;font-size:26px;letter-spacing:.01em">Mythic boons</h3>
     <ul class="plain-list">
       <li><b>Fury</b> — two hits deal 3x damage instead of 2x.</li>
       <li><b>Giant</b> — triples deal +1x damage.</li>
       <li><b>Bounty</b> — fuses for +2 extra power.</li>
     </ul>
-    <div class="loot-examples" style="margin-top:14px">
+    <div class="loot-examples" style="margin-top:16px">
       <div class="charm-example"><b>Strong Copper Bell of the Fox</b><span>rare · Jingle · dagger symbol · +2 power, +5% hit chance · rarity 22%</span></div>
       <div class="charm-example"><b>Mighty Iron Bell of the Star</b><span>mythic · Jingle + Wild · Giant boon · sword symbol · +3 power, +2 work XP, +15% hit chance · rarity 0.1%</span></div>
     </div>
-    <div class="grid grid-3" style="margin-top:14px">
+    <div class="grid grid-3" style="margin-top:16px">
       <div class="card"><h3>One slot</h3><p>Equip, fuse or discard a waiting charm. Fusing turns it into permanent power: common +1, rare +1, epic +2, mythic +3, plus +1 every two tiers. Keepsakes add to every hit and survive Evolve.</p></div>
       <div class="card"><h3>Rarity and tier</h3><p>Common: 1 ability + 1 stat. Rare: 1 ability + 2 stats. Epic: 2 abilities + 2 stats. Mythic: 2 abilities + 3 stats + 1 boon. The first boss drops rare or better. Each cycle raises charm tier: +1 power and +1% hit chance per tier, plus +1 fuse power every two tiers. Mythic chance: 0.1% normal, 0.2% elite, 10% champion.</p></div>
       <div class="card"><h3>Names mean stats</h3><p>Prefixes and suffixes match the stats: Sturdy / Strong / Mighty is power, Keen / Sharp / Eagle is hit chance, Curious / Wise is work XP. Suffixes like of Grit, of the Fox and of Learning match the same stats.</p></div>
@@ -428,7 +564,7 @@ BOSS ESCAPED · The Stone Hand · rematch
 
   <section id="commands">
     <h2>Commands</h2>
-    <div class="commands">
+    <div class="commands" style="margin-top:14px">
       <pre>/pets
 /pets equip
 /pets fuse
@@ -437,7 +573,7 @@ BOSS ESCAPED · The Stone Hand · rematch
 /pets pet cat|fox|owl
 /pets name Mochi
 /pets duel
-/pets duel <code>
+/pets duel &lt;code&gt;
 /card
 /card --footer
 /card --link</pre>
@@ -448,7 +584,7 @@ opencode plugin add vibe-pets
 
 claude --plugin-dir ./plugins/vibe-pets</pre>
     </div>
-    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-pets/blob/main/opencode/README.md">OpenCode README</a>. `/card --link` and duel links point at the public Pages site. The card and duel pages can save a PNG in the browser.</p>
+    <p class="section-lead" style="margin-top:14px">The OpenCode adapter ships the same loop as a server, TUI and Desktop GUI. See the <a href="https://github.com/tolgasumer/vibe-pets/blob/main/opencode/README.md">OpenCode README</a>. <code>/card --link</code> and duel links point at the public Pages site. The card and duel pages can save a PNG in the browser.</p>
   </section>
 
   <section id="status">
@@ -456,16 +592,16 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
     <p class="section-lead" id="status-lead">Read from the repository at build time.</p>
     <div class="status-grid">
       <div class="card">
-        <div class="tag">Checks</div>
+        <span class="tag">Checks</span>
         <ul class="check-list" id="checks"></ul>
-        <div class="tag" style="margin-top:14px">Tests</div>
+        <span class="tag">Tests</span>
         <ul class="test-list" id="tests"></ul>
       </div>
       <div class="card">
-        <div class="tag">Last commit</div>
-        <p id="last-commit" style="margin:6px 0 14px"></p>
-        <div class="tag">Build</div>
-        <p id="build" style="margin:6px 0 0"></p>
+        <span class="tag">Last commit</span>
+        <p id="last-commit" style="margin:4px 0 14px"></p>
+        <span class="tag">Build</span>
+        <p id="build" style="margin:4px 0 0"></p>
       </div>
     </div>
   </section>
@@ -475,17 +611,21 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
     <p class="section-lead">The latest commits, from the repository log.</p>
     <ul class="commit-list" id="commits"></ul>
   </section>
+</main>
 
-  <footer>
+<footer>
+  <div class="wrap">
     <span>Vibe Pets · MIT</span>
     <a href="https://github.com/tolgasumer/vibe-pets">source</a>
     <a href="card.html" id="sample-card-link" data-sample-card>a field card</a>
+    <a href="#duel">duel a friend</a>
     <span>no model calls · no network · no tokens spent on play</span>
-    <span>sprites: <a href="https://opengameart.org/content/tiny-creatures">Tiny Creatures</a> by Clint Bellanger (CC0) &middot; fox adapted from <a href="https://opengameart.org/content/fox-animated">HDST</a> (CC0)</span>
-  </footer>
-</main>
+    <div class="build-stamp"><span class="label">Build</span><span class="badges" id="badges"></span></div>
+    <span class="credit">sprites: <a href="https://opengameart.org/content/tiny-creatures">Tiny Creatures</a> by Clint Bellanger (CC0) &middot; fox adapted from <a href="https://opengameart.org/content/fox-animated">HDST</a> (CC0)</span>
+  </div>
+</footer>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T15:55:24.966Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},"tests":{"declared":105,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":88}]},"checks":{"checkedAt":"2026-12-24T15:55:24.817Z","commit":"a5347d4","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"105 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},{"hash":"58475ce","date":"2026-12-24","subject":"Rebuild docs with sprite credits"},{"hash":"18eb777","date":"2026-12-24","subject":"Credit sprite sources in the docs footer"},{"hash":"3f6249f","date":"2026-12-24","subject":"Rebuild docs after boss trait-order swap"},{"hash":"4f3e4b6","date":"2026-12-24","subject":"Fit boss traits to names by swapping Pebble Titan and Bubble Wave"},{"hash":"b6e060b","date":"2026-12-24","subject":"Rebuild docs with the new fox sprite and Snow Golem name"},{"hash":"16d2c66","date":"2026-12-24","subject":"Give the fox line a proper fox sprite and tidy boss names"},{"hash":"0cce450","date":"2026-12-24","subject":"Rebuild docs for the cast review pass"},{"hash":"7d21c05","date":"2026-12-24","subject":"Polish Tiny Creatures cast names, glyphs, fox tail and sprite scaling"},{"hash":"a6edeac","date":"2026-12-24","subject":"Rebuild docs with Tiny Creatures cast and boss names"},{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},{"hash":"f38f7b7","date":"2026-12-24","subject":"Rebuild docs with 24x24 pet and boss sprites"},{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"},{"hash":"a64c078","date":"2026-12-24","subject":"Add arcade hero, display font and visual polish to docs templates"},{"hash":"cc7dd58","date":"2026-12-24","subject":"Rebuild docs with boss sprites, traits and first-run copy"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-24T16:48:49.359Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"55c4305","date":"2026-12-24","subject":"Apply Cartridge + Field Card design to docs pages"},"tests":{"declared":105,"files":[{"name":"hooks.test.ts","count":17},{"name":"pets.test.ts","count":88}]},"checks":{"checkedAt":"2026-12-24T16:48:49.205Z","commit":"55c4305","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"105 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"55c4305","date":"2026-12-24","subject":"Apply Cartridge + Field Card design to docs pages"},{"hash":"3aa447c","date":"2026-12-24","subject":"Rebuild docs with Jersey 15 display font"},{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},{"hash":"58475ce","date":"2026-12-24","subject":"Rebuild docs with sprite credits"},{"hash":"18eb777","date":"2026-12-24","subject":"Credit sprite sources in the docs footer"},{"hash":"3f6249f","date":"2026-12-24","subject":"Rebuild docs after boss trait-order swap"},{"hash":"4f3e4b6","date":"2026-12-24","subject":"Fit boss traits to names by swapping Pebble Titan and Bubble Wave"},{"hash":"b6e060b","date":"2026-12-24","subject":"Rebuild docs with the new fox sprite and Snow Golem name"},{"hash":"16d2c66","date":"2026-12-24","subject":"Give the fox line a proper fox sprite and tidy boss names"},{"hash":"0cce450","date":"2026-12-24","subject":"Rebuild docs for the cast review pass"},{"hash":"7d21c05","date":"2026-12-24","subject":"Polish Tiny Creatures cast names, glyphs, fox tail and sprite scaling"},{"hash":"a6edeac","date":"2026-12-24","subject":"Rebuild docs with Tiny Creatures cast and boss names"},{"hash":"6af0ca2","date":"2026-12-24","subject":"Switch the pet and boss cast to Tiny Creatures CC0 sprites"},{"hash":"f38f7b7","date":"2026-12-24","subject":"Rebuild docs with 24x24 pet and boss sprites"},{"hash":"6406b2d","date":"2026-12-24","subject":"Redraw pet and boss sprites at 24x24 with clearer forms"},{"hash":"f56dc5f","date":"2026-12-24","subject":"Rebuild docs with collectible field card treatment"},{"hash":"085eba9","date":"2026-12-24","subject":"Give field cards medals, rarity ribbons, foil and boss tiles"},{"hash":"0a10eee","date":"2026-12-24","subject":"Rebuild docs with animated duel arena"},{"hash":"aaa5e48","date":"2026-12-24","subject":"Turn duel links into an animated arena replay"},{"hash":"dee1730","date":"2026-12-24","subject":"Rebuild docs with arcade hero and display typography"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
