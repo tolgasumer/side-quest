@@ -5,11 +5,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vibe Pets — Duel</title>
-  <meta name="description" content="Vibe Pets Duel: two pets fight the same boss with the same rolls. First to beat the boss wins.">
+  <meta name="description" content="Vibe Pets Duel: two pets fight the same boss with the same spins. First to beat the boss wins.">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://tolgasumer.github.io/vibe-pets/duel.html">
   <meta property="og:title" content="Vibe Pets — Duel a friend">
-  <meta property="og:description" content="Two pets fight the same boss with the same rolls. First to beat the boss wins.">
+  <meta property="og:description" content="Two pets fight the same boss with the same spins. First to beat the boss wins.">
   <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/icon.png">
   <meta name="twitter:card" content="summary">
   <style>
@@ -80,6 +80,7 @@
       background: rgba(255,255,255,.02);
     }
     .boss b { color: var(--ink); }
+    .boss img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: -6px; margin-right: 4px; }
     .fighters { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
     .vs {
       display: grid;
@@ -210,12 +211,12 @@
 
   <section class="empty" id="empty" hidden>
     <h1>No duel in this link.</h1>
-    <p>Run <code>/pets duel</code> in Claude Code or OpenCode, send the code to a friend, and they run <code>/pets duel &lt;code&gt;</code>.</p>
+    <p>Run <code>/pets duel</code> in Claude Code or OpenCode, send the code or a card link to a friend, and they run <code>/pets duel &lt;code or link&gt;</code>.</p>
   </section>
 
   <section class="make">
     <h2>Start a duel</h2>
-    <p>Both pets fight the same boss with the same 8 roll seeds. First to beat the boss wins. If both beat it on the same turn, or neither does, more damage wins. A tie is a draw.</p>
+    <p>Both pets fight the same boss with the same 8 spin seeds. First to beat the boss wins. If both beat it on the same turn, or neither does, more damage wins. A tie is a draw.</p>
     <pre>/pets duel
 /pets duel &lt;code&gt;</pre>
   </section>
@@ -384,7 +385,13 @@
     $('winner').textContent = VibePetsDuel.duelHeadlineOf(result);
     $('winner-detail').textContent = detail;
     $('boss').textContent = '';
+    const bossArt = document.createElement('img');
+    const bossNumber = String(((Math.max(1, Math.floor(boss.depth)) - 1) % 20) + 1).padStart(2, '0');
+    bossArt.src = `pets/boss-${bossNumber}.png`;
+    bossArt.alt = '';
+    bossArt.addEventListener('error', () => bossArt.remove(), { once: true });
     $('boss').append(
+      bossArt,
       el('b', '', `Boss ${boss.depth}${boss.champion ? ' · CHAMPION' : boss.elite ? ' · ELITE' : ''}${boss.cycle > 1 ? ` · Cycle ${boss.cycle}` : ''} · ${boss.name}`),
       document.createTextNode(` · ${boss.maxHp} HP`),
     );

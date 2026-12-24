@@ -55,6 +55,7 @@
       flex: 0 0 auto;
     }
     .sigil img { width: 68%; height: 68%; display: block; image-rendering: pixelated; }
+    #boss img { width: 18px; height: 18px; display: inline-block; vertical-align: -4px; margin-right: 3px; image-rendering: pixelated; }
     .title { min-width: 0; }
     .title h1 { margin: 0; font-size: 30px; letter-spacing: -.03em; line-height: 1.1; }
     .title .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
@@ -143,6 +144,7 @@
       <div class="row" id="evolve-row" hidden><span>Evolve</span><span id="evolve">0</span></div>
       <div class="row" id="keepsake-row" hidden><span>Keepsakes</span><span id="keepsake">+0 power</span></div>
       <div class="row"><span>Boss</span><span id="boss">0</span></div>
+      <div class="row" id="record-row" hidden><span>Record</span><span id="record"></span></div>
       <div class="row"><span>Owner</span><span id="keeper">You</span></div>
       <div class="row"><span>Project</span><span id="project">—</span></div>
     </div>
@@ -182,14 +184,14 @@
   };
   const SYMBOLS = { heavy: 'sword', precise: 'dagger', wild: 'spark' };
   const ABILITIES = {
-    guard: ['Guard', "a miss doesn't count toward escape"],
+    guard: ['Guard', "a missed spin doesn't count toward escape"],
     jingle: ['Jingle', 'triples deal 4x damage'],
-    fetch: ['Fetch', 'after a miss, roll all three again once'],
-    snack: ['Snack', 'a miss gives +2 XP'],
-    tease: ['Tease', 'one miss gets a second chance every roll'],
+    fetch: ['Fetch', 'after a miss, spin all three reels again once'],
+    snack: ['Snack', 'every missed spin gives +2 XP'],
+    tease: ['Tease', 'one missed reel gets a second chance every spin'],
     mark: ['Mark', 'a single hit deals double damage'],
-    lucky: ['Lucky', 'a triple gives one extra roll before escape'],
-    wild: ['Wild', 'the first roll is always a hit'],
+    lucky: ['Lucky', 'a triple gives one extra spin before escape'],
+    wild: ['Wild', 'the first reel is always a hit'],
   };
   const BOONS = {
     fury: ['Fury', 'two hits deal 3x damage instead of 2x'],
@@ -264,10 +266,35 @@
       $('keepsake-row').hidden = false;
       $('keepsake').textContent = `+${keepsakes} power`;
     }
+    if (card.rec && typeof card.rec === 'object') {
+      const wins = Number.isFinite(card.rec.w) ? Math.max(0, Math.floor(card.rec.w)) : 0;
+      const best = Number.isFinite(card.rec.b) ? Math.max(0, Math.floor(card.rec.b)) : 0;
+      const champs = Number.isFinite(card.rec.c) ? Math.max(0, Math.floor(card.rec.c)) : 0;
+      const mythics = Number.isFinite(card.rec.m) ? Math.max(0, Math.floor(card.rec.m)) : 0;
+      const parts = [];
+      if (wins > 0) parts.push(`${wins} win${wins === 1 ? '' : 's'}`);
+      if (best >= 2) parts.push(`best streak ${best}`);
+      if (champs > 0) parts.push(`${champs} champion${champs === 1 ? '' : 's'}`);
+      if (mythics > 0) parts.push(`${mythics} mythic${mythics === 1 ? '' : 's'}`);
+      if (parts.length > 0) {
+        $('record-row').hidden = false;
+        $('record').textContent = parts.join(' · ');
+      }
+    }
     const bossDepth = card.boss ?? 1;
     const bossCycle = Math.floor((bossDepth - 1) / 20) + 1;
     const champion = bossDepth % 20 === 0;
-    $('boss').textContent = `${card.bg || '•'} ${card.bn || 'Boss'} · boss ${bossDepth}${champion ? ' · champion' : card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
+    const bossLine = `${card.bn || 'Boss'} · boss ${bossDepth}${champion ? ' · champion' : card.be ? ' · elite' : ''}${bossCycle > 1 ? ` · cycle ${bossCycle}` : ''}`;
+    $('boss').textContent = '';
+    const bossSprite = document.createElement('img');
+    const bossNumber = String(((Math.max(1, Math.floor(bossDepth)) - 1) % 20) + 1).padStart(2, '0');
+    bossSprite.src = `pets/boss-${bossNumber}.png`;
+    bossSprite.alt = '';
+    bossSprite.addEventListener('error', () => {
+      bossSprite.remove();
+      $('boss').prepend(`${card.bg || '•'} `);
+    }, { once: true });
+    $('boss').append(bossSprite, document.createTextNode(bossLine));
     if (champion) $('boss').style.color = 'var(--gold)';
     $('keeper').textContent = card.k || 'You';
     $('project').textContent = card.p || '—';
