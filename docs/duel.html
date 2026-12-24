@@ -88,7 +88,7 @@
       background: rgba(255,255,255,.02);
     }
     .boss b { color: var(--ink); }
-    .boss img { width: 22px; height: 22px; image-rendering: pixelated; vertical-align: -6px; margin-right: 4px; }
+    .boss img { width: 16px; height: 16px; image-rendering: pixelated; vertical-align: -3px; margin-right: 4px; }
     .arena {
       position: relative; overflow: hidden;
       display: grid; grid-template-columns: 1fr minmax(118px, 150px) 1fr;
@@ -107,7 +107,7 @@
       position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
       gap: 4px; min-width: 0; text-align: center; padding-top: 14px;
     }
-    .arena-side img { width: 66px; height: 66px; image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
+    .arena-side img { width: 64px; height: 64px; image-rendering: pixelated; filter: drop-shadow(0 6px 10px rgba(0,0,0,.4)); }
     .arena-name { font-family: var(--display); font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arena-reels { display: flex; gap: 3px; min-height: 26px; align-items: center; justify-content: center; }
     .arena-reel {
@@ -129,7 +129,7 @@
     .arena-hpnum { color: var(--faint); font-size: 10px; font-variant-numeric: tabular-nums; }
     .arena-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding-top: 6px; }
     .arena-turn { font-family: var(--display); color: var(--gold); font-size: 13px; letter-spacing: .06em; white-space: nowrap; }
-    .arena-boss { width: 84px; height: 84px; image-rendering: pixelated; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
+    .arena-boss { width: 80px; height: 80px; image-rendering: pixelated; filter: drop-shadow(0 8px 14px rgba(0,0,0,.45)); }
     .arena-boss-name { color: var(--muted); font-size: 10px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arena.resetting .arena-hp i { transition: none; }
     .arena-boss.hit { animation: arena-boss-hit .34s ease; }
@@ -180,8 +180,8 @@
     .fighter:nth-of-type(2) { animation-delay: .06s; }
     .fighter.win { border-color: rgba(255,214,107,.5); box-shadow: 0 0 34px rgba(255,214,107,.1); }
     .fighter .top { display: flex; gap: 10px; align-items: center; }
-    .glyph { width: 48px; height: 48px; display: grid; place-items: center; font-size: 34px; line-height: 1; flex: 0 0 auto; }
-    .glyph img { width: 46px; height: 46px; display: block; image-rendering: pixelated; }
+    .glyph { width: 52px; height: 52px; display: grid; place-items: center; font-size: 34px; line-height: 1; flex: 0 0 auto; }
+    .glyph img { width: 48px; height: 48px; display: block; image-rendering: pixelated; }
     .fighter h2 { margin: 0; font-family: var(--display); font-size: 23px; letter-spacing: .01em; overflow-wrap: anywhere; }
     .tag { color: var(--faint); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; margin-top: 2px; }
     .power { display: flex; align-items: baseline; gap: 7px; margin: 14px 0 8px; }
@@ -253,7 +253,7 @@
       body { padding: 16px; }
       .arena { grid-template-columns: 1fr minmax(96px, 116px) 1fr; gap: 6px; padding: 16px 8px 11px; }
       .arena-side { padding-top: 12px; }
-      .arena-side img { width: 56px; height: 56px; }
+      .arena-side img { width: 48px; height: 48px; }
       .arena-boss { width: 64px; height: 64px; }
       .arena-name { font-size: 13px; }
       .arena-turn { font-size: 11px; }
