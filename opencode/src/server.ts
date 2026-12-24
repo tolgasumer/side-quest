@@ -176,6 +176,7 @@ export default Plugin.define({
     let isDirty = false
     let turnActions: Action[] = []
     let lastStrike: Strike | null = null
+    let strikeSerial = 0
     let emitRpc: ((name: 'changed', data: Record<string, unknown>) => Promise<void>) | null = null
     let queue: Promise<void> = Promise.resolve()
 
@@ -308,6 +309,7 @@ export default Plugin.define({
 
       if (settled.outcome !== null) {
         lastStrike = settled.outcome.strike
+        strikeSerial += 1
         greeting = null
       }
 
@@ -326,6 +328,7 @@ export default Plugin.define({
         queuedTurns: current.queuedTurns.length,
         mood: petMoodOf(current.pet, lastStrike, current.pendingCharm !== null),
         lastStrike: strikeView(lastStrike),
+        strikeSerial,
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
       }
     }
@@ -457,6 +460,7 @@ export default Plugin.define({
           if (outcome !== null) {
             save = outcome.save
             lastStrike = outcome.strike
+            strikeSerial += 1
             greeting = null
             isDirty = true
           }

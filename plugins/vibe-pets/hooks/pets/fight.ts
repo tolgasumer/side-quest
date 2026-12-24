@@ -124,6 +124,28 @@ export function fightReelStripOf(strike: Pick<FightLike, 'style' | 'reels' | 'ro
   return reelStripTextOf(strike.style, strike.rounds.at(-1)?.reels ?? strike.reels, ascii)
 }
 
+export type SpinHistoryLine = {
+  spin: number
+  frame: string
+  hit: boolean
+  damage: number
+  triple: boolean
+}
+
+/** Every spin of the last fight, for slot-window panes and terminal readers. */
+export function spinHistoryOf(
+  strike: Pick<FightLike, 'style' | 'rounds'>,
+  ascii = false,
+): SpinHistoryLine[] {
+  return strike.rounds.map((round, index) => ({
+    spin: index + 1,
+    frame: reelFrame(strike.style, round.reels, ascii),
+    hit: round.reels.some(Boolean),
+    damage: round.damage,
+    triple: isTriple(round.reels),
+  }))
+}
+
 /** A visible win streak cue, or null until two wins in a row. */
 export function streakTextOf(record: Pick<PetRecord, 'streak'>): string | null {
   return record.streak >= 2 ? `WIN STREAK ×${record.streak}` : null

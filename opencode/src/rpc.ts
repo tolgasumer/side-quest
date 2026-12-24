@@ -140,6 +140,8 @@ export type PetState = {
   queuedTurns: number
   mood: string | null
   lastStrike: StrikeView | null
+  /** Bumps only when a new fight lands, so the GUI restarts the slot reels once. */
+  strikeSerial: number
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }
 }
 

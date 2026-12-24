@@ -6,7 +6,7 @@ import type { Elements, RenderElement } from 'claude-code'
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
 import { canEvolve, powerOf } from './engine'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
-import { fightLineTextOf, streakTextOf } from './fight'
+import { fightLineTextOf, spinHistoryOf, streakTextOf, type SpinHistoryLine } from './fight'
 import { petMoodOf } from './mood'
 import {
   chanceText,
@@ -80,6 +80,10 @@ function growthLineOf(save: PetSave): string {
   if (save.pet.keepsakes > 0) powerParts.push(`+${save.pet.keepsakes} fused`)
 
   return `Evolve ${save.pet.evolutions} · ${growth}${powerParts.length === 0 ? '' : ` · ${powerParts.join(' · ')} power`}`
+}
+
+function slotHistoryLineTextOf(line: SpinHistoryLine): string {
+  return `  ${line.spin}. ${line.frame}  ${line.hit ? `HIT ${line.damage}` : 'MISS'}${line.triple ? ' · TRIPLE' : ''}`
 }
 
 function queuedTurnTextOf(count: number): string {
@@ -271,6 +275,16 @@ export function paneView(
         <Text color={lastStrike.killed ? 'success' : lastStrike.escaped ? 'warning' : undefined}>
           {fightLineOf(lastStrike, options, save.pet.level, 'Last: ')}
         </Text>
+      )}
+      {lastStrike === null || lastStrike.rounds.length === 0 ? null : (
+        <Box marginTop={1} flexDirection="column">
+          <Text bold color={lastStrike.escaped ? 'warning' : 'success'}>{`Last slot · ${lastStrike.rounds.length} spin${lastStrike.rounds.length === 1 ? '' : 's'}`}</Text>
+          {spinHistoryOf(lastStrike, ascii).map(line => (
+            <Text color={line.triple ? 'warning' : line.hit ? undefined : 'inactive'}>
+              {slotHistoryLineTextOf(line)}
+            </Text>
+          ))}
+        </Box>
       )}
 
       {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, save.charm)}

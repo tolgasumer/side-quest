@@ -5,7 +5,7 @@ import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightLineTextOf } from '../../plugins/vibe-pets/hooks/pets/fight'
+import { fightLineTextOf, spinHistoryOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
@@ -260,6 +260,16 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                     <text fg={strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8'}>
                       {fightLineOf(state(), strike(), 'Last: ')}
                     </text>
+                    <Show when={strike().rounds.length > 0}>
+                      <box flexDirection="column">
+                        <text fg="#9386a5">{`Slots · ${strike().rounds.length} spin${strike().rounds.length === 1 ? '' : 's'}`}</text>
+                        {spinHistoryOf(strike(), state().options.glyphs === 'ascii').map(line => (
+                          <text fg={line.triple ? '#ffd66b' : line.hit ? '#f4eef8' : '#6f6382'}>
+                            {`  ${line.spin}. ${line.frame}  ${line.hit ? `HIT ${line.damage}` : 'MISS'}${line.triple ? ' · TRIPLE' : ''}`}
+                          </text>
+                        ))}
+                      </box>
+                    </Show>
                   </>
                 )}
               </Show>

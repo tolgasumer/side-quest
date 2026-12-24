@@ -25,8 +25,10 @@ All notable changes to Vibe Pets are listed here. The format follows
   link works as a duel opponent.
 - Fight summaries now carry spins played, total damage, the final spin's reels,
   `NEW FORM` and `TRIPLE!` cues on top of the result banner, and deduped charm
-  notes. The Desktop GUI panel lists every spin as a small chip, with the final
-  spin highlighted and staggered in.
+  notes. The Desktop GUI renders the final spin as a rolling three-reel slot
+  window and every spin as a slot-window chip with a **Replay spin** button
+  (triple windows glow gold), while Claude Code and TUI panes list each spin's
+  reel strip, hit or miss and `TRIPLE` cue.
 - A balance simulation report for the new cadence: win share, evolved runs and
   first Evolve turn alongside level, depth, cycle, power and loot stats.
 - A new cast of 16×16 pixel pets and bosses: cat, owl and 20 bosses from the

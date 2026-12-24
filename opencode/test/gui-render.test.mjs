@@ -35,6 +35,7 @@ let state = {
   queuedTurns: 0,
   mood: 'Mochi did a little wiggle.',
   lastStrike: null,
+  strikeSerial: 0,
   options: { keeperName: 'You', glyphs: 'emoji' },
 }
 let changed = () => {}
@@ -149,6 +150,7 @@ await refresh({
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'mythic', tier: 2, power: 3, xp: 1, luck: 0.1, dropChance: 0.001, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 4 },
   drop: null,
   queuedTurns: 0,
+  strikeSerial: 1,
   lastStrike: {
     damage: 50,
     reels: [true, true, true],
@@ -185,6 +187,14 @@ assert.match(panelHost.textContent, /✦✦✦ TRIPLE! ✦✦✦/)
 assert.equal(panelHost.querySelectorAll('.vp-round').length, 3)
 assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /Spin 3.*HIT 32/)
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
+assert.ok(panelHost.querySelector('.vp-slot--normal'))
+assert.ok(slotHost.querySelector('.vp-slot--compact'))
+assert.ok(panelHost.querySelector('.vp-slot.is-triple'))
+assert.equal(panelHost.querySelectorAll('.vp-round .vp-slot').length, 3)
+assert.equal(panelHost.querySelectorAll('.vp-slot-face').length, 4 * 15)
+assert.ok(panelHost.querySelector('.vp-replay'))
+panelHost.querySelector('.vp-replay').click()
+assert.ok(panelHost.querySelector('.vp-slot'))
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Bone King · Cycle 2 begins/)

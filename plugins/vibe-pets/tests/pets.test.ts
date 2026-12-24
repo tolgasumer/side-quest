@@ -48,6 +48,7 @@ import {
   fightMedalTextOf,
   fightNotesOf,
   fightSummaryOf,
+  spinHistoryOf,
   streakTextOf,
 } from '../hooks/pets/fight'
 import {
@@ -1439,6 +1440,24 @@ test('the rolls draw as one slot window', () => {
   expect(reelFrame(null, [true, false, false], true)).toBe('[*|.|.]')
   expect(hitTextOf([true, false, false], 9)).toBe('HIT 9')
   expect(hitTextOf([false, false, false], 0)).toBe('MISS')
+})
+
+test('spin history lists every spin with its frame and result', () => {
+  const rounds = [
+    { damage: 0, reels: [false, false, false], note: null, hp: 36 },
+    { damage: 12, reels: [true, true, true], note: null, hp: 24 },
+    { damage: 4, reels: [true, false, false], note: null, hp: 20 },
+  ]
+
+  expect(spinHistoryOf({ style: 'heavy', rounds }, false)).toEqual([
+    { spin: 1, frame: '[·│·│·]', hit: false, damage: 0, triple: false },
+    { spin: 2, frame: '[⚔│⚔│⚔]', hit: true, damage: 12, triple: true },
+    { spin: 3, frame: '[⚔│·│·]', hit: true, damage: 4, triple: false },
+  ])
+  expect(spinHistoryOf({ style: 'precise', rounds: [rounds[1]!] }, true)).toEqual([
+    { spin: 1, frame: '[P|P|P]', hit: true, damage: 12, triple: true },
+  ])
+  expect(spinHistoryOf({ style: null, rounds: [] }, false)).toEqual([])
 })
 
 test('three hits make a triple', () => {

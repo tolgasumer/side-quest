@@ -70,11 +70,13 @@ the Claude Code plugin.
   `mod+alt+p` keybind. The GUI and the card and duel pages draw 16×16 pixel pet
   and boss sprites from the CC0 Tiny Creatures pack and the adapted HDST fox;
   the terminal surfaces keep their emoji glyphs.
-- Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line
-  and each spin chip, per-spin fight chips with the final spin highlighted, a
-  slide-in drop compare, a mythic glow, an Evolve-ready pulse, a champion-down
-  splash card, a cycle accent stripe, a boss intro and trait line, and
-  reduced-motion support.
+- Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line,
+  a rolling three-reel slot window for the final spin in the band and a
+  slot-window chip with rolling reels for every spin of the last fight, a
+  **Replay spin** button, a slide-in drop compare, a mythic glow, an
+  Evolve-ready pulse, a champion-down splash card, a cycle accent stripe, a
+  boss intro and trait line, and reduced-motion support. The TUI pane lists the
+  same spin history as text rows.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.

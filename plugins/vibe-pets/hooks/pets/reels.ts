@@ -23,6 +23,16 @@ function markOf(style: CharmStyle | null, ascii: boolean): string {
   return style === null ? PLAIN[ascii ? 'ascii' : 'emoji'] : MARKS[style][ascii ? 'ascii' : 'emoji']
 }
 
+/** The single hit mark for a reel tile. */
+export function reelMarkOf(style: CharmStyle | null, ascii = false): string {
+  return markOf(style, ascii)
+}
+
+/** The single miss mark for a reel tile. */
+export function reelBlankOf(ascii = false): string {
+  return BLANK[ascii ? 'ascii' : 'emoji']
+}
+
 /** A compact three-reel strip: the skin's mark for hits, dots for misses. */
 export function reelText(style: CharmStyle | null, reels: readonly boolean[], ascii = false): string {
   const mark = markOf(style, ascii)

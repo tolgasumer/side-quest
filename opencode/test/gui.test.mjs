@@ -29,6 +29,7 @@ const state = {
   charm: null,
   drop: null,
   queuedTurns: 0,
+  strikeSerial: 0,
   mood: null,
   lastStrike: null,
   options: { keeperName: 'You', glyphs: 'emoji' },

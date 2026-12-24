@@ -173,7 +173,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the pet panel also lists every spin in the fight as a small chip, with the final spin highlighted. The composer pill opens quick Equip, Fuse, Discard and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the final spin is a small slot window with rolling reels, every spin of the last fight is listed as a slot-window chip, and a **Replay spin** button reruns the reel roll. The band and panel highlight a triple with a gold window. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss and `TRIPLE` cue. The composer pill opens quick Equip, Fuse, Discard and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -359,7 +359,8 @@ The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
 last fight and banner, a composer pill whose popover has quick Equip, Fuse,
 Discard and Evolve actions, a welcome card for new pets, a pet panel with
-per-spin fight chips, `/pets` and `/card`. `/pets` has a default `mod+alt+p`
+per-spin slot-window history, `/pets` and `/card`. `/pets` has a default
+`mod+alt+p`
 keybind you can change in Settings > Shortcuts.
 
 From npm:

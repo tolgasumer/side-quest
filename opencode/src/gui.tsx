@@ -6,11 +6,11 @@ import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightHighlightsOf, fightNotesOf, fightSummaryOf, reelStripTextOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { hitTextOf } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { hitTextOf, reelBlankOf, reelMarkOf } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
 import type { Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
 import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
@@ -41,7 +41,7 @@ const GUI_CSS = `
 @keyframes vp-drop-in { 0% { transform: translateY(6px); opacity: 0; } 100% { transform: translateY(0); opacity: 1; } }
 @keyframes vp-glow { 0%, 100% { box-shadow: 0 0 16px rgba(255,214,107,.10); } 50% { box-shadow: 0 0 30px rgba(255,214,107,.26); } }
 @keyframes vp-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
-@keyframes vp-reel { 0% { transform: translateY(3px) scale(.92); opacity: .2; } 55% { transform: translateY(-1px) scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes vp-slot-roll { 0% { transform: translateY(0); } 72% { transform: translateY(calc(-80% - 2px)); } 100% { transform: translateY(-80%); } }
 @keyframes vp-level-up { 0% { transform: translateY(4px) scale(.88); opacity: 0; } 60% { transform: translateY(-2px) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes vp-hit-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 @keyframes vp-splash { 0% { transform: scale(.96) translateY(4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -50,8 +50,18 @@ const GUI_CSS = `
 .vp-drop-in { animation: vp-drop-in .32s ease-out; }
 .vp-mythic { animation: vp-glow 2.4s ease-in-out infinite; }
 .vp-evolve-ready { animation: vp-pulse 1.6s ease-in-out infinite; }
-.vp-reel { display: inline-block; animation: vp-reel .36s ease-out; }
 .vp-round { animation: vp-pop .24s ease-out both; }
+.vp-slot { --vp-cell-w: 18px; --vp-cell-h: 22px; --vp-face: 12px; display: inline-flex; align-items: center; gap: 2px; padding: 2px; box-sizing: border-box; background: #0b0812; border: 1px solid rgba(255,214,107,.42); border-radius: 6px; box-shadow: inset 0 0 10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); vertical-align: middle; flex: 0 0 auto; }
+.vp-slot--normal { --vp-cell-w: 24px; --vp-cell-h: 30px; --vp-face: 16px; gap: 3px; padding: 3px; }
+.vp-slot.is-triple { border-color: #ffd66b; box-shadow: inset 0 0 14px rgba(255,214,107,.18), 0 0 16px rgba(255,214,107,.3); }
+.vp-slot.is-blank { border-color: rgba(255,255,255,.2); box-shadow: inset 0 0 10px rgba(0,0,0,.55); }
+.vp-slot-reel { display: block; width: var(--vp-cell-w); height: var(--vp-cell-h); box-sizing: border-box; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; background: #07050d; flex: 0 0 auto; }
+.vp-slot-reel.hit { border-color: rgba(255,214,107,.4); background: #110d1b; }
+.vp-slot-strip { display: flex; flex-direction: column; transform: translateY(-80%); animation: vp-slot-roll .52s cubic-bezier(.2,.75,.25,1) both; will-change: transform; }
+.vp-slot-face { display: flex; align-items: center; justify-content: center; height: calc(var(--vp-cell-h) - 2px); font-size: var(--vp-face); font-weight: 700; line-height: 1; color: #ffd66b; }
+.vp-slot-reel.miss .vp-slot-face { color: #6f6382; }
+.vp-replay { background: rgba(255,255,255,.04); color: #b4a9d2; border: 1px solid rgba(255,214,107,.28); border-radius: 999px; padding: 2px 8px; font: inherit; font-size: 10px; cursor: pointer; white-space: nowrap; }
+.vp-replay:hover { color: #ffd66b; border-color: rgba(255,214,107,.55); }
 .vp-level-up { display: inline-block; color: #8ee6a8; font-weight: 800; animation: vp-level-up .45s cubic-bezier(.2,.8,.2,1); }
 .vp-hit-flash { position: absolute; inset: 0; border-radius: 12px; pointer-events: none; border: 2px solid rgba(255,214,107,.65); box-shadow: 0 0 22px rgba(255,214,107,.22); animation: vp-hit-flash .55s ease-out forwards; }
 .vp-champion-down { border: 1px solid rgba(255,214,107,.55) !important; background: linear-gradient(120deg, rgba(255,214,107,.18), rgba(198,168,255,.10)) !important; padding: 2px 7px; border-radius: 7px; }
@@ -66,7 +76,7 @@ const GUI_CSS = `
 .vp-name-input { flex: 1 1 120px; min-width: 100px; background: rgba(255,255,255,.05); color: #f4eef8; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; }
 .vp-name-input:focus { outline: none; border-color: rgba(255,214,107,.6); }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-reel, .vp-round, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-round, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
   .vp-meter > i { transition: none !important; }
 }
 `
@@ -134,8 +144,46 @@ function petTitleOf(state: PetState): string {
   return state.pet.name === '' ? label : `${state.pet.name} the ${label}`
 }
 
-function finalReelOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
-  return reelStripTextOf(strike.style, strike.rounds.at(-1)?.reels ?? strike.reels, state.options.glyphs === 'ascii')
+const SLOT_FILL = {
+  emoji: ['⚔', '✦', '·', '🗡'],
+  ascii: ['H', '*', '.', 'P'],
+}
+
+function lastReelsOf(strike: NonNullable<PetState['lastStrike']>): boolean[] {
+  return strike.rounds.at(-1)?.reels ?? strike.reels
+}
+
+function strikeKeyOf(state: PetState, strike: NonNullable<PetState['lastStrike']>): string {
+  return `${state.strikeSerial ?? 0}:${strike.rolls}:${strike.damage}:${strike.xp}:${strike.bossName}`
+}
+
+/** Three physical-feeling reel windows that roll into place and settle left to right. */
+function SlotWindow(props: {
+  reels: readonly boolean[]
+  style: NonNullable<PetState['lastStrike']>['style']
+  ascii: boolean
+  size?: 'compact' | 'normal'
+  delay?: number
+}) {
+  const hits = props.reels.filter(Boolean).length
+  const fill = props.ascii ? SLOT_FILL.ascii : SLOT_FILL.emoji
+  const mark = reelMarkOf(props.style, props.ascii)
+  const blank = reelBlankOf(props.ascii)
+  const classes = `vp-slot vp-slot--${props.size ?? 'compact'}${hits === 3 ? ' is-triple' : hits === 0 ? ' is-blank' : ''}`
+
+  return (
+    <span class={classes} role="img" aria-label={`Slot reels: ${hits} of 3 hit`}>
+      {props.reels.map((hit, index) => (
+        <span class={`vp-slot-reel ${hit ? 'hit' : 'miss'}`}>
+          <span class="vp-slot-strip" style={{ 'animation-delay': `${(props.delay ?? 0) + index * 65}ms` }}>
+            {[...fill, hit ? mark : blank].map(face => (
+              <span class="vp-slot-face">{face}</span>
+            ))}
+          </span>
+        </span>
+      ))}
+    </span>
+  )
 }
 
 const STAGE_FG: Record<string, string> = {
@@ -348,10 +396,16 @@ function PetBand(props: { state: PetState | null }) {
                     )}
                   </Show>
                   <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{fightSummaryOf(strike())}</span>
-                  <Show when={strike()} keyed>
-                    {(current: NonNullable<PetState['lastStrike']>) => (
-                      <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
-                        {`last ${finalReelOf(state(), current)}`}
+                  <Show when={strikeKeyOf(state(), strike())} keyed>
+                    {() => (
+                      <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '4px' }}>
+                        <span style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.05em' }}>last</span>
+                        <SlotWindow
+                          reels={lastReelsOf(strike())}
+                          style={strike().style}
+                          ascii={state().options.glyphs === 'ascii'}
+                          size="compact"
+                        />
                       </span>
                     )}
                   </Show>
@@ -563,6 +617,8 @@ function PetPanel(props: {
   onSpecies: (species: PetSpecies) => void
   onName: (name: string) => void
 }) {
+  const [replayNonce, setReplayNonce] = createSignal(0)
+
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', gap: '6px', 'min-width': 0 }}>
       <style>{GUI_CSS}</style>
@@ -688,12 +744,18 @@ function PetPanel(props: {
                       </div>
                     )}
                   </Show>
-                  <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'baseline', gap: '4px 7px', 'font-size': '12px' }}>
+                  <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '4px 7px', 'font-size': '12px' }}>
                     <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
-                    <Show when={strike()} keyed>
-                      {(current: NonNullable<PetState['lastStrike']>) => (
-                        <span class="vp-reel" style={{ color: '#ffd66b', 'letter-spacing': '.06em' }}>
-                          {`last ${finalReelOf(state(), current)}`}
+                    <Show when={`${strikeKeyOf(state(), strike())}:${replayNonce()}`} keyed>
+                      {() => (
+                        <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '5px' }}>
+                          <span style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.05em' }}>last</span>
+                          <SlotWindow
+                            reels={lastReelsOf(strike())}
+                            style={strike().style}
+                            ascii={state().options.glyphs === 'ascii'}
+                            size="normal"
+                          />
                         </span>
                       )}
                     </Show>
@@ -706,37 +768,54 @@ function PetPanel(props: {
                     <Show when={strike().leveled ? state().pet.level : null} keyed>
                       {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
                     </Show>
+                    <button
+                      type="button"
+                      class="vp-replay"
+                      title="Replay the slot reels"
+                      onClick={() => setReplayNonce(nonce => nonce + 1)}
+                    >
+                      ↻ Replay spin
+                    </button>
                   </div>
                   <Show when={strike().rounds.length > 0}>
-                    <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '4px 6px', 'font-size': '10px' }}>
-                      {strike().rounds.map((round: NonNullable<PetState['lastStrike']>['rounds'][number], index: number) => {
-                        const last = index === strike().rounds.length - 1
+                    <Show when={`${strikeKeyOf(state(), strike())}:${replayNonce()}`} keyed>
+                      {() => (
+                        <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '4px 6px', 'font-size': '10px' }}>
+                          {strike().rounds.map((round: NonNullable<PetState['lastStrike']>['rounds'][number], index: number) => {
+                            const last = index === strike().rounds.length - 1
+                            const delay = Math.min(index, 6) * 80
 
-                        return (
-                          <span
-                            class="vp-round"
-                            style={{
-                              display: 'inline-flex',
-                              'align-items': 'center',
-                              gap: '4px',
-                              border: last ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)',
-                              'border-radius': '7px',
-                              padding: '1px 5px',
-                              background: last ? 'rgba(255,214,107,.06)' : 'rgba(255,255,255,.025)',
-                              'animation-delay': `${Math.min(index, 8) * 45}ms`,
-                            }}
-                          >
-                            <span style={{ color: FAINT }}>{`Spin ${index + 1}`}</span>
-                            <span style={{ color: '#ffd66b', 'letter-spacing': '.04em' }}>
-                              {reelStripTextOf(strike().style, round.reels, state().options.glyphs === 'ascii')}
-                            </span>
-                            <span style={{ color: round.damage > 0 ? '#ffd66b' : FAINT, 'font-weight': 700 }}>
-                              {hitTextOf(round.reels, round.damage)}
-                            </span>
-                          </span>
-                        )
-                      })}
-                    </div>
+                            return (
+                              <span
+                                class="vp-round"
+                                style={{
+                                  display: 'inline-flex',
+                                  'align-items': 'center',
+                                  gap: '5px',
+                                  border: last ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)',
+                                  'border-radius': '8px',
+                                  padding: '2px 6px',
+                                  background: last ? 'rgba(255,214,107,.06)' : 'rgba(255,255,255,.025)',
+                                  'animation-delay': `${delay}ms`,
+                                }}
+                              >
+                                <span style={{ color: FAINT }}>{`Spin ${index + 1}`}</span>
+                                <SlotWindow
+                                  reels={round.reels}
+                                  style={strike().style}
+                                  ascii={state().options.glyphs === 'ascii'}
+                                  size="compact"
+                                  delay={delay}
+                                />
+                                <span style={{ color: round.damage > 0 ? '#ffd66b' : FAINT, 'font-weight': 700 }}>
+                                  {hitTextOf(round.reels, round.damage)}
+                                </span>
+                              </span>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </Show>
                   </Show>
                   <Show when={fightNotesOf(strike())}>
                     {(note: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '11px', 'font-weight': 700 }}>{note()}</div>}
