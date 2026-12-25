@@ -1,8 +1,8 @@
 import { charmAbilitiesOf } from './abilities'
-import { appendNote, strikeOf } from './battle'
+import { appendNote, expectedSpinDamageOf, strikeOf } from './battle'
 import { FIGHT_ROLL_CAP, MAX_QUEUED_TURNS, bossDisplayNameOf, bossOf, bossSpinLimitOf, cycleOf } from './boss'
 import { roundNotesTextOf } from './fight'
-import { activeLuck, activePower, activeXp, charmOf, fuseValueOf } from './loot'
+import { activeLuck, activePower, activeXp, charmOf, fuseValueOf, redrawCharmOf } from './loot'
 import {
   EVOLVE_LEVEL,
   LEVEL_POWER,
@@ -234,6 +234,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       bossName: boss.name,
       bossStartHp: boss.hp,
       bossMaxHp: boss.maxHp,
+      spinLimit: fight.limit,
       rolls: fight.rounds.length,
       rounds: fight.rounds,
       medals,
@@ -254,13 +255,52 @@ export function equipCharm(save: PetSave, charm: Charm, now: number): PetSave {
   return next
 }
 
-/** Dismiss a drop without equipping or fusing it. */
-export function discardCharm(save: PetSave, now: number): PetSave {
+/**
+ * Redraw swaps a waiting charm for a fresh one of the same rarity and cycle.
+ * Each drop can be redrawn once; the new charm carries the redrawn mark.
+ */
+export function redrawCharm(save: PetSave, seed: string, now: number): PetSave {
+  const drop = save.pendingCharm
+
+  if (drop === null || drop.redrawn === true) return save
+
   const next = cloneSave(save)
-  next.pendingCharm = null
+  next.pendingCharm = redrawCharmOf(drop, seed)
   next.updatedAt = now
 
   return next
+}
+
+export type SpinPreview = {
+  /** Average damage per spin with the equipped charm right now. */
+  now: number
+  /** Average damage per spin if the waiting charm is equipped. */
+  equip: number
+  /** Average damage per spin if the waiting charm is fused instead. */
+  fuse: number
+}
+
+/** Expected damage per spin now, if the waiting charm is equipped, and if it is fused. */
+export function spinPreviewOf(save: PetSave, drop: Charm): SpinPreview {
+  const nowPower = attackPowerOf(save.pet, activePower(save.charm))
+  const equipPower = attackPowerOf(save.pet, activePower(drop))
+  const fusePower = attackPowerOf(save.pet, activePower(save.charm) + fuseValueOf(drop))
+
+  return {
+    now: Math.round(expectedSpinDamageOf(nowPower, save.charm)),
+    equip: Math.round(expectedSpinDamageOf(equipPower, drop)),
+    fuse: Math.round(expectedSpinDamageOf(fusePower, save.charm)),
+  }
+}
+
+/** Average damage per spin with the charm equipped right now. */
+export function averageSpinOf(save: PetSave): number {
+  return Math.round(expectedSpinDamageOf(attackPowerOf(save.pet, activePower(save.charm)), save.charm))
+}
+
+/** One plain line for the drop compare in the panes. */
+export function spinPreviewTextOf(preview: SpinPreview): string {
+  return `Avg spin: ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} dmg if fused`
 }
 
 /** Bank one work turn while a charm waits for a choice. Each turn keeps its own fight. */

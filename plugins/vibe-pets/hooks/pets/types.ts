@@ -48,6 +48,8 @@ export type Charm = {
   luck: number
   /** The table chance of this rarity at the moment it dropped, 0 to 1. */
   dropChance: number
+  /** A waiting charm that has already used its one redraw. */
+  redrawn?: boolean
 }
 
 export type Pet = {
@@ -123,7 +125,7 @@ export type PetSave = {
   schemaVersion: 2
   pet: Pet
   charm: Charm | null
-  /** A charm waiting for equip/fuse/discard, persisted so a restart cannot lose it. */
+  /** A charm waiting for equip, fuse or redraw, persisted so a restart cannot lose it. */
   pendingCharm: Charm | null
   /** Work done while a charm is waiting, one turn at a time, oldest first. */
   queuedTurns: QueuedTurn[]
@@ -163,6 +165,8 @@ export type Strike = {
   /** Boss HP when the fight started and its full health bar. */
   bossStartHp: number
   bossMaxHp: number
+  /** Counted spins allowed in this fight, for the per-spin escape clock. */
+  spinLimit?: number
   rolls: number
   rounds: StrikeRound[]
   /** Cosmetic fight medals earned by the winning spin pattern. */

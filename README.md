@@ -25,9 +25,10 @@ retiring pets, no second currency. No model calls and no network while you play.
   hits deal 2x power; a triple deals 3x power. Evolve stars add +10% each.
 - **Charm** — the one accessory in your slot. It adds power, hit chance or XP
   and carries an ability (and a boon at mythic rarity).
-- **Equip / Fuse / Discard** — choose what to do with a waiting charm. Equip
+- **Equip / Fuse / Redraw** — choose what to do with a waiting charm. Equip
   replaces the charm in your slot. Fuse gives permanent **fused power** and
-  keeps your equipped charm. Discard gives nothing.
+  keeps your equipped charm. Redraw swaps the waiting charm for a new charm of
+  the same rarity and cycle, once per drop.
 - **Evolve** — at Elder Lv.15, once no charm is waiting: back to Lv.1 Baby, keep
   boss progress and fused power, gain a permanent star (+10% damage forever).
 - **Boss down / Escape** - a fight ends in one of the two. Boss down drops a
@@ -94,7 +95,9 @@ BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
   fifth boss; a champion every twentieth. The pet never dies.
 - **Loot is a real choice.** 16 charms, 8 abilities, rarity stats, second
   abilities and mythic boons. One slot: equip it, fuse it for permanent power,
-  or discard it.
+  or redraw it once for another charm of the same rarity. The drop compare
+  shows the average spin before and after: equip and fuse each show the damage
+  you would really deal with your current power.
 - **Endless by design.** 20-boss cycles with rising charm power, no final boss,
   and repeatable Evolve at Elder Lv.15 (back to Lv.1 Baby) for +10% damage
   forever. Early levels are quick, so the first Evolve arrives in a few
@@ -114,7 +117,7 @@ BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
 /pets                         open the pet pane
 /pets equip                   equip the waiting charm
 /pets fuse                    fuse the waiting charm into permanent power
-/pets discard                 discard the waiting charm
+/pets redraw                  swap the waiting charm for a new one (once)
 /pets evolve                  evolve at Elder Lv.15
 /pets pet cat|fox|owl         choose the pet's look before the first turn
 /pets name Mochi              name the pet (rename anytime)
@@ -173,7 +176,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the final spin is a small slot window with rolling reels, every spin of the last fight is listed as a slot-window chip, and a **Replay spin** button reruns the reel roll. The band and panel highlight a triple with a gold window. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss and `TRIPLE` cue. The composer pill opens quick Equip, Fuse, Discard and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, the hit and damage, trigger chips where a charm rule fired (such as `JINGLE ×4` or `WILD locked`), the boss HP bar, and the spins left before escape. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light. A **Replay spin** button plays the stage again, and triple windows glow gold. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -181,9 +184,16 @@ A returning owner gets a nap greeting such as `Mochi napped 4h: +4 XP.` A new
 charm gets a simple stat comparison: **BETTER STATS / MIXED STATS / WEAKER
 STATS / SAME STATS** (or **FIRST CHARM**), with only the stat moves (such as
 `+1 power` or `-5% hit chance`). Labels judge stats only; **NEW ABILITY** or a
-boon note is listed beside them when the rules change. The pane puts the Equip,
-Fuse and Discard keys above the card so they stay visible in smaller windows,
-and shows a line when the next boss is a cycle champion.
+boon note is listed beside them when the rules change. The same compare adds
+the payout math: `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused`. The
+pane puts the Equip, Fuse and Redraw keys above the card so they stay visible
+in smaller windows, and shows a line when the next boss is a cycle champion.
+
+**Redraw** is the third choice. It swaps the waiting charm for a fresh charm of
+the same rarity, cycle tier and table chance, with new stats, ability and boon.
+Each drop can be redrawn once; after that the button reads `Redraw used`. A
+redraw leaves the new charm waiting, so held work turns still wait for Equip or
+Fuse.
 
 When Evolve is ready, the band and panel show `★ Evolve ready · resets to Lv.1
 · +10% damage forever`, and the pane button explains that it goes back to Lv.1
@@ -198,8 +208,13 @@ always allowed. After the first work turn the look stays. The species is only
 for looks; the charm is what makes your pet strong. Your first work turn is a
 warm-up fight that always wins and drops a rare or better charm.
 
-The pane shows a short mood line after turns, such as `Mochi pounces!` after a
-triple win or `Mochi needs a minute.` after an escape.
+The pane shows a short mood line after turns, with a little species flavor: a
+cat stays dry (such as `Mochi is very proud.`), a fox is quick to show feelings
+(such as `Mochi bounces in a happy circle!` after a triple win) and an owl keeps
+calm (such as `Mochi gives a slow, proud nod.`). In the Desktop GUI the pet
+sprite hops on a win or triple, droops on an escape and sparkles on a level-up,
+Evolve or new form; the boss sprite shakes when its HP drops and wobbles at low
+HP. Moods are only for fun and never change a fight.
 
 The pet grows through four forms, each with its own mark in the band, pane and
 card. In the Desktop GUI and on the card and duel pages it also has a 16×16 pixel
@@ -228,13 +243,15 @@ no retiring pets, no breeding and no second pet to raise.
 ## Fuse, Evolve and naps
 
 Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power,
-or **Discard** it. Fusing clears the waiting charm and keeps your equipped charm.
+or **Redraw** it once for a new charm of the same rarity and cycle. Fusing
+clears the waiting charm and keeps your equipped charm. Redraw keeps the rarity,
+cycle tier and table chance, rolls new stats and rules, and leaves the new charm
+waiting with its one redraw used.
 
 A waiting charm pauses the next fight. Each work turn done while it waits is
 saved as its own held work turn (`1 work turn waiting`, or `N work turns
-waiting`; at 8 it reads `(full)`). When you equip, fuse or discard the charm,
-held turns play oldest first; if one drops a new charm, the rest wait for that
-choice.
+waiting`; at 8 it reads `(full)`). When you equip or fuse the charm, held turns
+play oldest first; if one drops a new charm, the rest wait for that choice.
 
 | Rarity | Fused power |
 |---|---:|
@@ -245,8 +262,8 @@ choice.
 
 Charms from later cycles gain +1 fuse power every two cycles. **Fused power**
 (the power from fused charms, shown as `Fused` on the card and panel) adds to
-every hit, appears in the pane and card, and survives Evolve. Discard gives no
-bonus.
+every hit, appears in the pane and card, and survives Evolve. Redraw gives no
+fused power, only another chance at a charm you want to equip or fuse.
 
 While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
 It never moves the boss. The greeting on return shows the XP earned. Naps start
@@ -309,9 +326,9 @@ Strong Copper Bell of the Fox    rare    Jingle              dagger  +2 power, +
 Mighty Iron Bell of the Star     mythic  Jingle + Wild       sword   Giant boon · +3 power, +2 work XP, +15% hit chance   rarity 0.1%
 ```
 
-The pane shows the equipped charm in its rarity color, with its abilities, boon
-and drop chance (like 1 in 4). A waiting charm pauses the next fight until you
-equip, fuse or discard it.
+The pane shows the equipped charm in its rarity color, with its abilities, boon,
+drop chance (like 1 in 4) and average spin damage. A waiting charm pauses the
+next fight until you equip or fuse it; you can redraw it once before choosing.
 
 The static card page is a collectible field card with the pet sprite, medal chips for your record, a boss portrait, a rarity ribbon and the charm panel. The card and duel pages each have a **Save PNG** button.
 
@@ -358,9 +375,9 @@ there are no accounts, no network call and no rewards. No pet is hurt.
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
 last fight and banner, a composer pill whose popover has quick Equip, Fuse,
-Discard and Evolve actions, a welcome card for new pets, a pet panel with
-per-spin slot-window history, `/pets` and `/card`. `/pets` has a default
-`mod+alt+p`
+Redraw and Evolve actions, a welcome card for new pets, a pet panel with the
+slot stage, per-spin history, trigger chips, average-spin compare, `/pets` and
+`/card`. `/pets` has a default `mod+alt+p`
 keybind you can change in Settings > Shortcuts.
 
 From npm:

@@ -97,7 +97,10 @@ await mkdir(project, { recursive: true })
   assert.equal(state.lastStrike.moment?.kind, state.lastStrike.killed ? 'boss-down' : 'escape')
   assert.equal(state.lastStrike.form, null)
   assert.equal(state.lastStrike.warmUp, true)
+  assert.ok(state.lastStrike.spinLimit >= 1)
   assert.deepEqual(state.lastStrike.medals, [])
+  assert.ok(state.avgSpin > 0)
+  assert.equal(state.spinPreview === null, state.drop === null)
   assert.equal(state.boss.trait.name, 'Slippery')
   assert.match(state.boss.intro, /grumpy and ready to pop/)
   assert.equal(state.boss.limit, 4)
@@ -244,15 +247,75 @@ await mkdir(project, { recursive: true })
   const before = await game.handlers.getState({})
 
   assert.equal(before.drop?.fuse, 1)
+  assert.equal(before.drop?.redrawn, false)
+  assert.ok(before.avgSpin > 0)
+  assert.equal(before.spinPreview?.now, before.avgSpin)
+  assert.ok(Number.isFinite(before.spinPreview?.equip))
+  assert.ok(Number.isFinite(before.spinPreview?.fuse))
 
   await game.handlers.fuse({})
 
   const after = await game.handlers.getState({})
 
   assert.equal(after.drop, null)
+  assert.equal(after.spinPreview, null)
   assert.equal(after.charm, null)
   assert.equal(after.pet.keepsakes, 1)
   assert.equal(after.pet.power, 5)
+
+  await game.cleanup()
+}
+
+// Redraw swaps a waiting charm for a new one of the same rarity, once.
+{
+  const shared = new Map()
+  const charm = {
+    id: 'redraw-me',
+    name: 'Waiting Bell',
+    style: 'heavy',
+    ability: 'jingle',
+    rarity: 'rare',
+    tier: 2,
+    power: 2,
+    xp: 1,
+    luck: 0.1,
+    dropChance: 0.25,
+  }
+
+  shared.set('save-v2', {
+    revision: 1,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', level: 1, xp: 0, threshold: 10, power: 4, evolutions: 0, evolvedPower: 0, keepsakes: 0 },
+      charm: null,
+      pendingCharm: charm,
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: Date.now(),
+    },
+  })
+
+  const game = await makeGame(shared)
+  const before = await game.handlers.getState({})
+
+  assert.equal(before.drop?.redrawn, false)
+
+  await game.handlers.redraw({})
+
+  const after = await game.handlers.getState({})
+
+  assert.equal(after.drop?.redrawn, true)
+  assert.equal(after.drop?.rarity, 'rare')
+  assert.equal(after.drop?.tier, 2)
+  assert.equal(after.drop?.name === charm.name && after.drop?.ability === charm.ability && after.drop?.power === charm.power && after.drop?.xp === charm.xp && after.drop?.luck === charm.luck, false)
+  assert.ok(Number.isFinite(after.spinPreview?.equip))
+  assert.equal(JSON.parse(JSON.stringify(game.storage.get('save-v2'))).save.pendingCharm.redrawn, true)
+
+  await game.handlers.redraw({})
+
+  const again = await game.handlers.getState({})
+
+  assert.deepEqual(again.drop, after.drop)
 
   await game.cleanup()
 }

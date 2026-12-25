@@ -62,6 +62,7 @@ function charmOf(value: unknown): Charm | null {
     xp: whole(source.xp, 0, 0, 1_000_000),
     luck: fraction(source.luck, 0, 0, 0.25),
     dropChance: fraction(source.dropChance, 0, 0, 1, 6),
+    ...(source.redrawn === true ? { redrawn: true } : {}),
   }
 }
 

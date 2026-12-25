@@ -142,26 +142,8 @@ function secondAbilityFor(ability: CharmAbilityId, seed: string): CharmAbilityId
   return pick(pool, `${seed}:second-ability`)
 }
 
-/**
- * A random charm. The same seed always gives the same item, so a turn can be
- * replayed and the share card can carry the exact drop. Higher rarities add
- * real affixes, then a second ability, then a mythic boon. Higher boss cycles
- * raise the charm tier and gently scale its stats and fuse value.
- */
-export function charmOf(
-  seed: string,
-  guaranteed = false,
-  luck = 0,
-  tier = 1,
-  champion = false,
-  first = false,
-): Charm {
-  const safeTier = Number.isFinite(tier) ? Math.max(1, Math.floor(tier)) : 1
-  const tierBonus = safeTier - 1
-  const mode: RarityMode = champion ? 'champion' : first ? 'first' : guaranteed ? 'elite' : 'normal'
+function buildCharm(seed: string, rarity: Rarity, tier: number, dropChance: number, redrawn = false): Charm {
   const style = pick(STYLES, `${seed}:style`)
-  const rolled = rarityOf(seed, mode, luck)
-  const rarity = rolled.rarity
   const base = pick(BASE, `${seed}:base`)
   const ability = abilityForBase(base)
   const secondAbility = rarity === 'epic' || rarity === 'mythic' ? secondAbilityFor(ability, seed) : null
@@ -192,12 +174,62 @@ export function charmOf(
     secondAbility,
     boon,
     rarity,
-    tier: safeTier,
-    power: basePower > 0 ? basePower + tierBonus : 0,
+    tier,
+    power: basePower > 0 ? basePower + tier - 1 : 0,
     xp: baseXp,
-    luck: baseLuck > 0 ? Math.min(MAX_CHARM_LUCK, Number((baseLuck + tierBonus * 0.01).toFixed(2))) : 0,
-    dropChance: rolled.chance,
+    luck: baseLuck > 0 ? Math.min(MAX_CHARM_LUCK, Number((baseLuck + (tier - 1) * 0.01).toFixed(2))) : 0,
+    dropChance,
+    ...(redrawn ? { redrawn: true } : {}),
   }
+}
+
+/**
+ * A random charm. The same seed always gives the same item, so a turn can be
+ * replayed and the share card can carry the exact drop. Higher rarities add
+ * real affixes, then a second ability, then a mythic boon. Higher boss cycles
+ * raise the charm tier and gently scale its stats and fuse value.
+ */
+export function charmOf(
+  seed: string,
+  guaranteed = false,
+  luck = 0,
+  tier = 1,
+  champion = false,
+  first = false,
+): Charm {
+  const safeTier = Number.isFinite(tier) ? Math.max(1, Math.floor(tier)) : 1
+  const mode: RarityMode = champion ? 'champion' : first ? 'first' : guaranteed ? 'elite' : 'normal'
+  const rolled = rarityOf(seed, mode, luck)
+
+  return buildCharm(seed, rolled.rarity, safeTier, rolled.chance)
+}
+
+/** True when a redraw would hand back the exact same charm. */
+function sameCharmAs(previous: Charm, next: Charm): boolean {
+  return previous.name === next.name
+    && previous.style === next.style
+    && previous.ability === next.ability
+    && previous.secondAbility === next.secondAbility
+    && previous.boon === next.boon
+    && previous.power === next.power
+    && previous.xp === next.xp
+    && previous.luck === next.luck
+}
+
+/**
+ * One redraw: a fresh charm of the same rarity and cycle, marked as redrawn.
+ * The seed is deterministic, so a turn can replay the same swap, and a
+ * fallback attempt keeps the new charm from being a twin of the old one.
+ */
+export function redrawCharmOf(previous: Charm, seed: string): Charm {
+  const safeTier = Number.isFinite(previous.tier) ? Math.max(1, Math.floor(previous.tier)) : 1
+  let next = buildCharm(seed, previous.rarity, safeTier, previous.dropChance, true)
+
+  for (let attempt = 1; attempt < 8 && sameCharmAs(previous, next); attempt += 1) {
+    next = buildCharm(`${seed}:${attempt}`, previous.rarity, safeTier, previous.dropChance, true)
+  }
+
+  return next
 }
 
 export type CharmStats = Pick<Charm, 'power' | 'xp' | 'luck'>

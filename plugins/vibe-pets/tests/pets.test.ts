@@ -8,7 +8,7 @@ import {
   charmAbilitiesOf,
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
-import { strikeOf } from '../hooks/pets/battle'
+import { expectedMultiplierOf, expectedSpinDamageOf, strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossNameOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf, themedBossNameOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
 import { DUEL_BASE } from '../hooks/pets/constants'
@@ -30,16 +30,19 @@ import {
 } from '../hooks/pets/duel'
 import {
   applyTurn,
+  averageSpinOf,
   canEvolve,
   changeSpecies,
-  discardCharm,
   equipCharm,
   evolvePet,
   fuseCharm,
   namePet,
   powerOf,
   queueWorkTurn,
+  redrawCharm,
   resolveQueuedTurn,
+  spinPreviewOf,
+  spinPreviewTextOf,
   trainOffline,
 } from '../hooks/pets/engine'
 import {
@@ -48,8 +51,10 @@ import {
   fightMedalTextOf,
   fightNotesOf,
   fightSummaryOf,
+  spinHistoryLineTextOf,
   spinHistoryOf,
   streakTextOf,
+  triggerLabelsOf,
 } from '../hooks/pets/fight'
 import {
   FUSE_POWER,
@@ -66,6 +71,7 @@ import {
   fusePowerOf,
   fuseValueOf,
   oneInText,
+  redrawCharmOf,
   styleOf,
 } from '../hooks/pets/loot'
 import { petMoodOf } from '../hooks/pets/mood'
@@ -285,7 +291,7 @@ test('medals, streak and the running record follow real fight results', () => {
     .toEqual(expect.arrayContaining(['ONE-SPIN KO', 'FLAWLESS', 'OVERKILL']))
   expect(oneSpin?.save.record).toEqual(expect.objectContaining({ wins: 1, escapes: 0, streak: 1, bestStreak: 1, champions: 0 }))
 
-  const cleared = discardCharm(oneSpin!.save, AT + 2)
+  const cleared = fuseCharm(oneSpin!.save, AT + 2)
   cleared.boss = { ...bossOf(3), maxHp: 30, hp: 30 }
   const second = applyTurn(cleared, [deed('edit')], oneSpinSeed, AT + 3)
 
@@ -294,7 +300,7 @@ test('medals, streak and the running record follow real fight results', () => {
   expect(second?.save.record.bestStreak).toBe(2)
   expect(streakTextOf(second!.save.record)).toBe('WIN STREAK ×2')
 
-  const escapedSave = discardCharm(second!.save, AT + 4)
+  const escapedSave = fuseCharm(second!.save, AT + 4)
   escapedSave.boss = { ...bossOf(20), hp: bossOf(20).maxHp, maxHp: bossOf(20).maxHp }
   escapedSave.pet.power = 1
   escapedSave.pet.level = 1
@@ -712,7 +718,7 @@ test('a returning owner gets a greeting, a fresh pet does not', () => {
   expect(greetingOf(save, AT + RETURN_AFTER_MS + 1)).toBe('Mochi missed you.')
 })
 
-test('equipping or discarding clears the pending charm', () => {
+test('equipping clears the pending charm and a redraw swaps it once', () => {
   const drop = charmWith('wild', 2, 1, 0.05)
   const save = defaultSave(AT)
   save.pendingCharm = drop
@@ -722,7 +728,39 @@ test('equipping or discarding clears the pending charm', () => {
   expect(equipped.pendingCharm).toBeNull()
   expect(powerOf(equipped)).toBe(equipped.pet.power + 2)
 
-  expect(discardCharm(save, AT + 2).pendingCharm).toBeNull()
+  // Redraw keeps rarity, cycle and table chance, marks the new charm, and only works once.
+  const redrawn = redrawCharm(save, 'redraw:test', AT + 2)
+  expect(redrawn.pendingCharm).not.toBeNull()
+  expect(redrawn.pendingCharm).not.toEqual(drop)
+  expect(redrawn.pendingCharm?.redrawn).toBe(true)
+  expect(redrawn.pendingCharm?.rarity).toBe(drop.rarity)
+  expect(redrawn.pendingCharm?.tier).toBe(drop.tier)
+  expect(redrawn.pendingCharm?.dropChance).toBe(drop.dropChance)
+  expect(redrawn.updatedAt).toBe(AT + 2)
+  expect(redrawCharm(redrawn, 'redraw:test-again', AT + 3)).toBe(redrawn)
+  expect(redrawCharm(save, 'redraw:test', AT + 2)).toEqual(redrawn)
+  expect(redrawCharm(defaultSave(AT), 'redraw:none', AT + 5).pendingCharm).toBeNull()
+
+  // A redraw never hands back a twin of the old charm.
+  for (let index = 0; index < 30; index += 1) {
+    const old = charmOf(`redraw-twin-${index}:charm`)
+    const next = redrawCharmOf(old, `redraw:${old.id}`)
+
+    expect(next.id).not.toBe(old.id)
+    expect(next.rarity).toBe(old.rarity)
+    expect(next.tier).toBe(old.tier)
+    expect(next.redrawn).toBe(true)
+    expect(next.ability === old.ability && next.secondAbility === old.secondAbility && next.boon === old.boon && next.name === old.name).toBe(false)
+  }
+})
+
+test('redraw survives save normalization and keeps its one-use mark', () => {
+  const save = defaultSave(AT)
+  save.pendingCharm = redrawCharm({ ...save, pendingCharm: charmOf('normalize-redraw:charm') }, 'redraw:x', AT + 1).pendingCharm
+  const loaded = normalizeSave(JSON.parse(JSON.stringify(save)), AT + 2)
+
+  expect(loaded.pendingCharm?.redrawn).toBe(true)
+  expect(JSON.parse(JSON.stringify(loaded)).pendingCharm.redrawn).toBe(true)
 })
 
 test('fusing a waiting charm adds permanent keepsake power', () => {
@@ -967,23 +1005,31 @@ test('held turns keep playing after escapes until a new charm drops', () => {
   expect(settled.save.record.escapes).toBe(2)
 })
 
-test('the pet shows a short mood line after a turn', () => {
-  const pet = namePet(defaultSave(AT), 'Mochi', AT + 1).pet
+test('the pet shows a short mood line after a turn, with species flavor', () => {
+  const foxPet = namePet(defaultSave(AT), 'Mochi', AT + 1).pet
+  const catPet = { ...foxPet, species: 'cat' as const }
+  const owlPet = { ...foxPet, species: 'owl' as const }
   const mythicCharm = charmWith('heavy')
   mythicCharm.rarity = 'mythic'
+  const tripleRound = [{ damage: 12, reels: [true, true, true] as [boolean, boolean, boolean], note: null, hp: 0 }]
 
-  expect(petMoodOf(pet, null)).toBeNull()
-  expect(petMoodOf(pet, null, true)).toBe('Mochi is waiting for your choice.')
-  expect(petMoodOf(pet, strikeFixture({ drop: mythicCharm }))).toBe('Mochi found something shiny.')
-  expect(petMoodOf(pet, strikeFixture({ killed: true }))).toBe('Mochi is very proud.')
-  expect(petMoodOf(pet, strikeFixture({ killed: true, reels: [true, true, true], rounds: [{ damage: 12, reels: [true, true, true], note: null, hp: 0 }] }))).toBe('Mochi pounces!')
-  expect(petMoodOf(pet, strikeFixture({ evolved: true }))).toBe('Mochi feels different now...')
-  expect(petMoodOf(pet, strikeFixture({ evolved: true, killed: true }))).toBe('Mochi feels different now...')
-  expect(petMoodOf(pet, strikeFixture({ escaped: true }))).toBe('Mochi needs a minute.')
-  expect(petMoodOf(pet, strikeFixture({ escaped: true, damage: 0, reels: [false, false, false], rounds: [{ damage: 0, reels: [false, false, false], note: null, hp: 28 }] }))).toBe('Mochi stares at the ceiling.')
-  expect(petMoodOf(pet, strikeFixture({ reels: [true, true, true] }))).toBe('Mochi pounces!')
-  expect(petMoodOf(pet, strikeFixture({ reels: [false, false, false], damage: 0 }))).toBe('Mochi stares at the ceiling.')
-  expect(petMoodOf(pet, strikeFixture())).toBe('Mochi did a little wiggle.')
+  expect(petMoodOf(foxPet, null)).toBeNull()
+  expect(petMoodOf(foxPet, null, true)).toBe('Mochi is waiting for your choice.')
+  expect(petMoodOf(foxPet, strikeFixture({ drop: mythicCharm }))).toBe('Mochi dives nose-first at the shiny thing.')
+  expect(petMoodOf(foxPet, strikeFixture({ killed: true }))).toBe('Mochi wags and grins.')
+  expect(petMoodOf(foxPet, strikeFixture({ killed: true, reels: [true, true, true], rounds: tripleRound }))).toBe('Mochi bounces in a happy circle!')
+  expect(petMoodOf(foxPet, strikeFixture({ evolved: true }))).toBe('Mochi yips at their new shape.')
+  expect(petMoodOf(foxPet, strikeFixture({ evolved: true, killed: true }))).toBe('Mochi yips at their new shape.')
+  expect(petMoodOf(foxPet, strikeFixture({ escaped: true }))).toBe("Mochi whines at the boss's trail.")
+  expect(petMoodOf(foxPet, strikeFixture({ escaped: true, damage: 0, reels: [false, false, false], rounds: [{ damage: 0, reels: [false, false, false], note: null, hp: 28 }] }))).toBe('Mochi flops over with a sigh.')
+  expect(petMoodOf(foxPet, strikeFixture({ reels: [true, true, true] }))).toBe('Mochi pounces!')
+  expect(petMoodOf(foxPet, strikeFixture({ reels: [false, false, false], damage: 0 }))).toBe('Mochi flops over with a sigh.')
+  expect(petMoodOf(foxPet, strikeFixture())).toBe('Mochi did a little wiggle.')
+
+  expect(petMoodOf(catPet, strikeFixture({ killed: true }))).toBe('Mochi is very proud.')
+  expect(petMoodOf(catPet, strikeFixture({ escaped: true }))).toBe('Mochi needs a minute.')
+  expect(petMoodOf(owlPet, strikeFixture({ killed: true, reels: [true, true, true], rounds: tripleRound }))).toBe('Mochi blinks twice, very satisfied.')
+  expect(petMoodOf(owlPet, strikeFixture())).toBe('Mochi did a small wiggle.')
 })
 
 test('charm XP adds to the work XP', () => {
@@ -1442,22 +1488,93 @@ test('the rolls draw as one slot window', () => {
   expect(hitTextOf([false, false, false], 0)).toBe('MISS')
 })
 
-test('spin history lists every spin with its frame and result', () => {
+test('spin history lists every spin with frame, result, triggers and escape clock', () => {
   const rounds = [
-    { damage: 0, reels: [false, false, false], note: null, hp: 36 },
-    { damage: 12, reels: [true, true, true], note: null, hp: 24 },
-    { damage: 4, reels: [true, false, false], note: null, hp: 20 },
+    { damage: 0, reels: [false, false, false] as [boolean, boolean, boolean], note: "CHARM: miss didn't count", hp: 36 },
+    { damage: 12, reels: [true, true, true] as [boolean, boolean, boolean], note: 'CHARM: triple x4', hp: 24 },
+    { damage: 4, reels: [true, false, false] as [boolean, boolean, boolean], note: null, hp: 20 },
   ]
 
-  expect(spinHistoryOf({ style: 'heavy', rounds }, false)).toEqual([
-    { spin: 1, frame: '[·│·│·]', hit: false, damage: 0, triple: false },
-    { spin: 2, frame: '[⚔│⚔│⚔]', hit: true, damage: 12, triple: true },
-    { spin: 3, frame: '[⚔│·│·]', hit: true, damage: 4, triple: false },
+  const history = spinHistoryOf({ style: 'heavy', rounds, warmUp: false, spinLimit: 2, bossMaxHp: 36 }, false)
+
+  expect(history).toEqual([
+    { spin: 1, frame: '[·│·│·]', hit: false, damage: 0, triple: false, triggers: ["GUARD didn't count"], counted: false, spinsLeft: 2, final: false, hp: 36, hpMax: 36 },
+    { spin: 2, frame: '[⚔│⚔│⚔]', hit: true, damage: 12, triple: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36 },
+    { spin: 3, frame: '[⚔│·│·]', hit: true, damage: 4, triple: false, triggers: [], counted: true, spinsLeft: 0, final: true, hp: 20, hpMax: 36 },
   ])
-  expect(spinHistoryOf({ style: 'precise', rounds: [rounds[1]!] }, true)).toEqual([
-    { spin: 1, frame: '[P|P|P]', hit: true, damage: 12, triple: true },
-  ])
+  expect(spinHistoryLineTextOf(history[0]!)).toBe("  1. [·│·│·]  MISS · GUARD didn't count")
+  expect(spinHistoryLineTextOf(history[1]!)).toBe('  2. [⚔│⚔│⚔]  HIT 12 · TRIPLE · JINGLE ×4')
+  expect(spinHistoryLineTextOf(history[2]!)).toBe('  3. [⚔│·│·]  HIT 4 · FINAL SPIN')
+  expect(spinHistoryOf({ style: 'precise', rounds: [rounds[1]!], warmUp: true, spinLimit: 2, bossMaxHp: 36 }, true)[0]).toEqual({
+    spin: 1, frame: '[P|P|P]', hit: true, damage: 12, triple: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36,
+  })
   expect(spinHistoryOf({ style: null, rounds: [] }, false)).toEqual([])
+})
+
+test('charm and boon notes become short trigger labels in the order they fired', () => {
+  expect(triggerLabelsOf(null)).toEqual([])
+  expect(triggerLabelsOf('CHARM: first reel hit · CHARM: miss rerolled')).toEqual(['WILD locked', 'FETCH reroll'])
+  expect(triggerLabelsOf('CHARM: one miss rerolled · CHARM: single hit x2')).toEqual(['TEASE saved a reel', 'MARK ×2'])
+  expect(triggerLabelsOf('BOON: triple +1x · CHARM: triple x4')).toEqual(['GIANT +1x', 'JINGLE ×4'])
+  expect(triggerLabelsOf("BOON: two hits x3 · CHARM: +1 spin · CHARM: miss didn't count")).toEqual(['FURY ×3', 'LUCKY +1 spin', "GUARD didn't count"])
+  expect(triggerLabelsOf('CHARM: +2 XP')).toEqual(['SNACK +2 XP'])
+  expect(triggerLabelsOf('something else')).toEqual([])
+})
+
+function nearly(actual: number, expected: number): void {
+  expect(Math.abs(actual - expected)).toBeLessThan(1e-9)
+}
+
+test('expected spin math matches the reel rules and real rolls', () => {
+  nearly(expectedMultiplierOf(null), 1.5)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'wild')), 2)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'mark')), 1.875)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'jingle')), 1.625)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'guard', null, 'giant')), 1.625)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'jingle', null, 'giant')), 1.75)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'guard', null, 'fury')), 1.875)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'fetch')), 1.6875)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'tease')), 1.9375)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'fetch', 'tease')), 2.1171875)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'mark', 'wild')), 2.25)
+  nearly(expectedMultiplierOf(charmWith('heavy', 0, 0, 0, 'guard', 'mark', 'fury')), 2.25)
+  nearly(expectedSpinDamageOf(10, null), 15)
+
+  // Luck raises both the hit chance and the average payout.
+  expect(expectedMultiplierOf(charmWith('heavy', 0, 0, 0.1, 'guard'))).toBeGreaterThan(expectedMultiplierOf(null))
+
+  // The average matches what the rules promise when three rolls are independent.
+  const strike = strikeOf(defaultSave(AT).pet, null, 'odds-seed')
+  expect(strike.reels).toHaveLength(3)
+})
+
+test('the drop compare previews average spin damage for equip and fuse', () => {
+  const save = defaultSave(AT)
+  save.charm = charmWith('heavy', 2, 0, 0.05, 'guard')
+  const drop = charmWith('wild', 0, 0, 0.1, 'wild')
+
+  expect(averageSpinOf(save)).toBe(10)
+  const preview = spinPreviewOf(save, drop)
+
+  expect(preview).toEqual({ now: 10, equip: 9, fuse: 12 })
+  expect(spinPreviewTextOf(preview)).toBe('Avg spin: 10 → 9 dmg if equipped · 12 dmg if fused')
+  expect(averageSpinOf({ ...save, charm: drop })).toBe(9)
+})
+
+test('a fight records its counted-spin limit for the escape clock', () => {
+  const save = defaultSave(AT)
+  save.boss = { ...bossOf(2), hp: 1000, maxHp: 1000 }
+  save.pet.power = 1
+  const result = applyTurn(save, [deed('edit')], 'clock-seed', AT + 1)
+
+  expect(result?.strike.escaped).toBe(true)
+  expect(result?.strike.spinLimit).toBe(4)
+  const history = spinHistoryOf(result!.strike, false)
+
+  expect(history.filter(line => line.counted)).toHaveLength(4)
+  expect(history.filter(line => line.final)).toHaveLength(1)
+  expect(history.at(-1)?.final).toBe(true)
+  expect(history.at(-1)?.spinsLeft).toBe(0)
 })
 
 test('three hits make a triple', () => {

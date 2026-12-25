@@ -12,7 +12,7 @@ export const VibePetsRpc = Rpc.define({
     getState: { input: empty, output: object },
     equip: { input: empty, output: empty },
     fuse: { input: empty, output: empty },
-    discard: { input: empty, output: empty },
+    redraw: { input: empty, output: empty },
     evolve: { input: empty, output: empty },
     duel: {
       input: {
@@ -62,6 +62,8 @@ export type CharmView = {
   effect: string
   /** Permanent power gained if this charm is fused. */
   fuse: number
+  /** True once this waiting charm has used its one redraw. */
+  redrawn: boolean
 }
 
 export type StrikeRoundView = {
@@ -85,6 +87,8 @@ export type StrikeView = {
   bossName: string
   bossStartHp: number
   bossMaxHp: number
+  /** Counted spins allowed in this fight. */
+  spinLimit: number
   rolls: number
   rounds: StrikeRoundView[]
   medals: FightMedal[]
@@ -131,12 +135,22 @@ export type BossView = {
   intro: string
 }
 
+export type SpinPreviewView = {
+  now: number
+  equip: number
+  fuse: number
+}
+
 export type PetState = {
   pet: PetView
   boss: BossView
   greeting: string | null
   charm: CharmView | null
   drop: CharmView | null
+  /** Average damage per spin with the equipped charm. */
+  avgSpin: number
+  /** Average-spin compare for a waiting drop, or null when none waits. */
+  spinPreview: SpinPreviewView | null
   queuedTurns: number
   mood: string | null
   lastStrike: StrikeView | null

@@ -8,12 +8,12 @@ import {
   applyTurn,
   canEvolve,
   changeSpecies,
-  discardCharm,
   equipCharm,
   evolvePet,
   fuseCharm,
   namePet,
   queueWorkTurn,
+  redrawCharm,
   resolveQueuedTurn,
   trainOffline,
 } from './pets/engine'
@@ -323,7 +323,7 @@ export function register(on: On, raw: PluginOptions): void {
         .registerCommand({
           name: 'pets',
           description: 'Open the Vibe Pets pane',
-          argumentHint: '[equip|fuse|discard|evolve|pet|name|duel]',
+          argumentHint: '[equip|fuse|redraw|evolve|pet|name|duel]',
           immediate: true,
         })
         .catch(() => undefined),
@@ -500,15 +500,21 @@ export function register(on: On, raw: PluginOptions): void {
       return {}
     }
 
-    if (verb === 'discard') {
+    if (verb === 'redraw') {
       if (current.pendingCharm === null) {
         toast(`no charm is waiting`)
+      } else if (current.pendingCharm.redrawn === true) {
+        toast(`this charm was already redrawn`)
       } else {
-        save = settleCharm(discardCharm(current, nowMs()))
-        isDirty = true
-        draw()
-        persist()
-        toast(`charm discarded`)
+        const redrawn = redrawCharm(current, `redraw:${current.pendingCharm.id}`, nowMs())
+
+        if (redrawn !== current) {
+          save = redrawn
+          isDirty = true
+          draw()
+          persist()
+          toast(`new charm drawn · same rarity, one redraw per drop`)
+        }
       }
 
       return {}
@@ -516,7 +522,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     if (verb === 'evolve') {
       if (current.pendingCharm !== null) {
-        toast(`equip, fuse or discard the waiting charm first`)
+        toast(`equip or fuse the waiting charm first`)
       } else if (!canEvolve(current)) {
         toast(`you can Evolve at Elder Lv.15`)
       } else {
@@ -638,12 +644,16 @@ export function register(on: On, raw: PluginOptions): void {
         draw()
         persist()
       },
-      discard: () => {
+      redraw: () => {
         const current = ensureSave()
 
-        if (current.pendingCharm === null) return
+        if (current.pendingCharm === null || current.pendingCharm.redrawn === true) return
 
-        save = settleCharm(discardCharm(current, nowMs()))
+        const redrawn = redrawCharm(current, `redraw:${current.pendingCharm.id}`, nowMs())
+
+        if (redrawn === current) return
+
+        save = redrawn
         isDirty = true
         draw()
         persist()

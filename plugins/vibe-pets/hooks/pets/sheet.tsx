@@ -4,9 +4,9 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
-import { canEvolve, powerOf } from './engine'
+import { canEvolve, powerOf, spinPreviewOf, spinPreviewTextOf } from './engine'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
-import { fightLineTextOf, spinHistoryOf, streakTextOf, type SpinHistoryLine } from './fight'
+import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf, streakTextOf } from './fight'
 import { petMoodOf } from './mood'
 import {
   chanceText,
@@ -29,7 +29,7 @@ export type Kit = Pick<Elements['terminal'], 'Box' | 'Text' | 'Button'>
 export type PetActions = {
   equip: () => void
   fuse: () => void
-  discard: () => void
+  redraw: () => void
   evolve: () => void
   pet: (species: PetSpecies) => void
 }
@@ -82,16 +82,12 @@ function growthLineOf(save: PetSave): string {
   return `Evolve ${save.pet.evolutions} · ${growth}${powerParts.length === 0 ? '' : ` · ${powerParts.join(' · ')} power`}`
 }
 
-function slotHistoryLineTextOf(line: SpinHistoryLine): string {
-  return `  ${line.spin}. ${line.frame}  ${line.hit ? `HIT ${line.damage}` : 'MISS'}${line.triple ? ' · TRIPLE' : ''}`
-}
-
 function queuedTurnTextOf(count: number): string {
   const full = count >= MAX_QUEUED_TURNS ? ' (full)' : ''
   const turns = `${count} work turn${count === 1 ? '' : 's'} waiting${full}`
   const play = count === 1 ? 'it' : 'them'
 
-  return `${turns} · equip, fuse or discard the charm to play ${play}`
+  return `${turns} · equip or fuse the charm to play ${play}`
 }
 
 function xpBarOf(save: PetSave, options: Options): string {
@@ -172,9 +168,10 @@ export function bandView(
           <Text color="suggestion" wrap="truncate-end">
             {`${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
           </Text>
+          <Text color="success" wrap="truncate-end">{spinPreviewTextOf(spinPreviewOf(save, drop))}</Text>
         </Box>
       )}
-      {drop === null ? null : <Text color="warning">Charm ready · /pets equip, fuse or discard</Text>}
+      {drop === null ? null : <Text color="warning">{drop.redrawn === true ? 'Charm ready · /pets equip or fuse' : 'Charm ready · /pets equip, fuse or redraw'}</Text>}
       {canEvolve(save) ? (
         <Text bold color="warning" wrap="truncate-end">★ Evolve ready · resets to Lv.1 · +10% damage forever · /pets evolve</Text>
       ) : null}
@@ -248,7 +245,7 @@ export function paneView(
         </Box>
       ) : null}
       {!ready && nextStage === null && save.pendingCharm !== null ? (
-        <Text dimColor>Equip, fuse or discard the waiting charm first, then Evolve.</Text>
+        <Text dimColor>Equip or fuse the waiting charm first, then Evolve.</Text>
       ) : null}
       <Box marginTop={1} flexDirection="column">
         <Text bold color={save.boss.champion ? 'warning' : save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
@@ -281,13 +278,13 @@ export function paneView(
           <Text bold color={lastStrike.escaped ? 'warning' : 'success'}>{`Last slot · ${lastStrike.rounds.length} spin${lastStrike.rounds.length === 1 ? '' : 's'}`}</Text>
           {spinHistoryOf(lastStrike, ascii).map(line => (
             <Text color={line.triple ? 'warning' : line.hit ? undefined : 'inactive'}>
-              {slotHistoryLineTextOf(line)}
+              {spinHistoryLineTextOf(line)}
             </Text>
           ))}
         </Box>
       )}
 
-      {dropBox(kit, options, drop, actions.equip, actions.fuse, actions.discard, save.charm)}
+      {dropBox(kit, options, save, drop, actions.equip, actions.fuse, actions.redraw)}
       {save.queuedTurns.length === 0 ? null : <Text color="warning">{queuedTurnTextOf(save.queuedTurns.length)}</Text>}
 
       {drop === null && !ready ? (
@@ -303,11 +300,11 @@ export function paneView(
 function dropBox(
   kit: Kit,
   options: Options,
+  save: PetSave,
   drop: Charm | null,
   equip: () => void,
   fuse: () => void,
-  discard: () => void,
-  equipped: Charm | null,
+  redraw: () => void,
 ): RenderElement | null {
   const { Box, Text, Button } = kit
 
@@ -315,12 +312,13 @@ function dropBox(
 
   const ascii = options.glyphs === 'ascii'
   const tone = RARITY_COLORS[drop.rarity]
-  const change = charmChangeOf(drop, equipped)
+  const change = charmChangeOf(drop, save.charm)
   const cycleText = drop.tier > 1 ? ` · CYCLE ${drop.tier}` : ''
   const statLine = `${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`
   const ruleLine = [change.abilityChange, change.boonChange]
     .filter((part): part is string => part !== null && part !== '')
     .join(' · ')
+  const canRedraw = drop.redrawn !== true
 
   return (
     <Box flexDirection="column" marginTop={1}>
@@ -328,11 +326,15 @@ function dropBox(
       <Text bold color={VERDICT_COLORS[change.verdict]}>{statLine}</Text>
       {ruleLine === '' ? null : <Text color="suggestion">{ruleLine}</Text>}
       <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
+      <Text color="success">{spinPreviewTextOf(spinPreviewOf(save, drop))}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="f" onPress={fuse}>{` Fuse +${fuseValueOf(drop)} `}</Button>
-        <Button plain hotkey="d" onPress={discard}>{' Discard '}</Button>
+        {canRedraw
+          ? <Button plain hotkey="r" onPress={redraw}>{' Redraw '}</Button>
+          : <Text dimColor>{' Redraw used '}</Text>}
       </Box>
+      <Text dimColor>{canRedraw ? 'Redraw swaps it for a new charm of the same rarity, once.' : 'This charm was already redrawn.'}</Text>
       <Text color={tone}>{charmDetailText(drop, ascii)}</Text>
     </Box>
   )

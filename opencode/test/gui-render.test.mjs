@@ -32,6 +32,8 @@ let state = {
   },
   charm: null,
   drop: null,
+  avgSpin: 7,
+  spinPreview: null,
   queuedTurns: 0,
   mood: 'Mochi did a little wiggle.',
   lastStrike: null,
@@ -53,7 +55,7 @@ const ctx = {
       getState: async () => JSON.parse(JSON.stringify(state)),
       equip: async () => calls.push('equip'),
       fuse: async () => calls.push('fuse'),
-      discard: async () => calls.push('discard'),
+      redraw: async () => calls.push('redraw'),
       evolve: async () => calls.push('evolve'),
       pet: async input => { calls.push(`pet:${input.species}`) },
       name: async input => { calls.push(`name:${input.name}`) },
@@ -112,8 +114,10 @@ assert.match(panelHost.textContent, /Steady · escapes at 5 spins/)
 
 // Drop compare with stat moves and action buttons above the card.
 await refresh({
-  charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'rare', tier: 1, power: 2, xp: 1, luck: 0.05, dropChance: 0.3, effect: '+2 power · +1 work XP · +5% hit chance', fuse: 1 },
-  drop: { name: 'Shiny Bell', style: 'heavy', ability: 'jingle', secondAbility: 'wild', boon: null, rarity: 'epic', tier: 1, power: 3, xp: 1, luck: 0.1, dropChance: 0.07, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 2 },
+  charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'rare', tier: 1, power: 2, xp: 1, luck: 0.05, dropChance: 0.3, effect: '+2 power · +1 work XP · +5% hit chance', fuse: 1, redrawn: false },
+  drop: { name: 'Shiny Bell', style: 'heavy', ability: 'jingle', secondAbility: 'wild', boon: null, rarity: 'epic', tier: 1, power: 3, xp: 1, luck: 0.1, dropChance: 0.07, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 2, redrawn: false },
+  avgSpin: 7,
+  spinPreview: { now: 7, equip: 9, fuse: 8 },
   queuedTurns: 1,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
@@ -122,10 +126,17 @@ assert.match(panelHost.textContent, /BETTER STATS/)
 assert.match(panelHost.textContent, /\+1 power/)
 assert.match(panelHost.textContent, /New ability/i)
 assert.match(panelHost.textContent, /Fuse for \+2 permanent power/)
-for (const label of ['Equip', 'Fuse +2', 'Discard']) {
+assert.match(panelHost.textContent, /Avg spin: 7 → 9 dmg if equipped · 8 dmg if fused/)
+assert.match(panelHost.textContent, /avg spin 7 dmg/)
+for (const label of ['Equip', 'Fuse +2', 'Redraw']) {
   assert.ok([...panelHost.querySelectorAll('button')].some(button => button.textContent === label), label)
 }
+const redrawButton = [...panelHost.querySelectorAll('button')].find(button => button.textContent === 'Redraw')
+redrawButton.click()
+await new Promise(resolve => setTimeout(resolve, 20))
+assert.ok(calls.includes('redraw'))
 assert.match(panelHost.querySelector('.vp-drop-in').textContent, /Shiny Bell/)
+assert.match(slotHost.textContent, /Avg spin: 7 → 9 dmg if equipped · 8 dmg if fused/)
 await refresh({ queuedTurns: 8 })
 assert.match(panelHost.textContent, /8 work turns waiting \(full\)/)
 assert.match(slotHost.textContent, /8 work turns waiting \(full\)/)
@@ -137,11 +148,19 @@ const disposeMenu = render(() => contributions.pill[0].menu({ close: () => calls
 assert.match(menuHost.textContent, /NEW EPIC CHARM · Shiny Bell/)
 assert.match(menuHost.textContent, /Steady · escapes at 5 spins/)
 assert.match(menuHost.textContent, /8 work turns waiting \(full\)/)
+assert.match(menuHost.textContent, /Avg spin: 7 → 9 dmg if equipped · 8 dmg if fused/)
+assert.ok([...menuHost.querySelectorAll('button')].some(button => button.textContent === 'Redraw'))
 const menuFuse = [...menuHost.querySelectorAll('button')].find(button => button.textContent === 'Fuse +2')
 menuFuse.click()
 assert.ok(calls.includes('fuse'))
 assert.ok(calls.includes('close'))
 disposeMenu()
+
+// A redrawn charm shows its used mark instead of a second redraw button.
+await refresh({ drop: { ...state.drop, redrawn: true } })
+assert.match(panelHost.querySelector('.vp-drop-in').textContent, /Redraw used/)
+assert.match(panelHost.querySelector('.vp-drop-in').textContent, /already redrawn/)
+assert.ok(![...panelHost.querySelectorAll('button')].some(button => button.textContent === 'Redraw'))
 
 // Mythic glow, evolve cue and champion splash with cycle accent.
 await refresh({
@@ -165,9 +184,10 @@ await refresh({
     bossName: 'The Bone King',
     bossStartHp: 50,
     bossMaxHp: 50,
+    spinLimit: 3,
     rolls: 3,
     rounds: [
-      { damage: 8, reels: [true, false, false], note: null, hp: 42 },
+      { damage: 8, reels: [true, false, false], note: 'CHARM: first reel hit', hp: 42 },
       { damage: 10, reels: [true, true, false], note: null, hp: 32 },
       { damage: 32, reels: [true, true, true], note: 'CHARM: triple x4', hp: 0 },
     ],
@@ -184,17 +204,30 @@ assert.match(panelHost.querySelector('.vp-splash').textContent, /Cycle 2 begins/
 assert.match(panelHost.querySelector('.vp-splash').textContent, /Charms from Cycle 2 are stronger/)
 assert.match(panelHost.textContent, /Last: 3 spins · 50 dmg/)
 assert.match(panelHost.textContent, /✦✦✦ TRIPLE! ✦✦✦/)
-assert.equal(panelHost.querySelectorAll('.vp-round').length, 3)
-assert.match(panelHost.querySelectorAll('.vp-round')[2].textContent, /Spin 3.*HIT 32/)
+assert.ok(panelHost.querySelector('.vp-stage'))
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame').length, 3)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /Spin 1 of 3.*2 spins left/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /WILD locked/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /42\/50 boss HP/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[1].textContent, /Spin 2 of 3.*1 spin left/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[2].textContent, /Spin 3 of 3.*BOSS DOWN/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[2].textContent, /HIT 32/)
+assert.ok(panelHost.querySelector('.vp-stage-frame.is-final .vp-final-spin'))
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame.is-last').length, 1)
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
 assert.ok(panelHost.querySelector('.vp-slot--normal'))
 assert.ok(slotHost.querySelector('.vp-slot--compact'))
 assert.ok(panelHost.querySelector('.vp-slot.is-triple'))
-assert.equal(panelHost.querySelectorAll('.vp-round .vp-slot').length, 3)
-assert.equal(panelHost.querySelectorAll('.vp-slot-face').length, 4 * 15)
+assert.ok(panelHost.querySelector('.vp-trigger'))
+assert.match(panelHost.textContent, /JINGLE ×4/)
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame .vp-slot').length, 3)
+assert.equal(panelHost.querySelectorAll('.vp-slot-face').length, 3 * 15)
+assert.ok(panelHost.querySelector('.vp-pet-react.vp-react-sparkle'))
+assert.ok(panelHost.querySelector('.vp-boss-shake'))
 assert.ok(panelHost.querySelector('.vp-replay'))
 panelHost.querySelector('.vp-replay').click()
 assert.ok(panelHost.querySelector('.vp-slot'))
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame').length, 3)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Bone King · Cycle 2 begins/)

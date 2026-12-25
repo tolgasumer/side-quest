@@ -78,8 +78,8 @@ const ctx = {
 
         return undefined
       },
-      discard: async () => {
-        calls.push({ method: 'discard' })
+      redraw: async () => {
+        calls.push({ method: 'redraw' })
 
         return undefined
       },
@@ -205,10 +205,10 @@ await new Promise(resolve => setImmediate(resolve))
 
 assert.ok(calls.some(call => call.method === 'fuse'))
 
-pets.run('discard')
+pets.run('redraw')
 await new Promise(resolve => setImmediate(resolve))
 
-assert.ok(calls.some(call => call.method === 'discard'))
+assert.ok(calls.some(call => call.method === 'redraw'))
 
 state.pet.canEvolve = true
 state.pet.evolutions = 1

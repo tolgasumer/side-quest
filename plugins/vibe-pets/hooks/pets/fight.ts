@@ -130,20 +130,102 @@ export type SpinHistoryLine = {
   hit: boolean
   damage: number
   triple: boolean
+  /** Short labels for the charm and boon rules that fired on this spin. */
+  triggers: string[]
+  /** True when the spin counted toward the boss's escape limit. */
+  counted: boolean
+  /** Counted spins left after this spin. */
+  spinsLeft: number
+  /** True when this counted spin was the last one allowed before escape. */
+  final: boolean
+  /** Boss HP left after this spin and its full bar. */
+  hp: number
+  hpMax: number
 }
 
-/** Every spin of the last fight, for slot-window panes and terminal readers. */
-export function spinHistoryOf(
-  strike: Pick<FightLike, 'style' | 'rounds'>,
-  ascii = false,
-): SpinHistoryLine[] {
-  return strike.rounds.map((round, index) => ({
-    spin: index + 1,
-    frame: reelFrame(strike.style, round.reels, ascii),
-    hit: round.reels.some(Boolean),
-    damage: round.damage,
-    triple: isTriple(round.reels),
-  }))
+export type SpinHistoryStrike = Pick<FightLike, 'style' | 'rounds'> & {
+  warmUp?: boolean
+  spinLimit?: number
+  bossMaxHp?: number
+}
+
+const TRIGGER_LABELS: readonly (readonly [string, string])[] = [
+  ['first reel hit', 'WILD locked'],
+  ['one miss rerolled', 'TEASE saved a reel'],
+  ['miss rerolled', 'FETCH reroll'],
+  ['single hit x2', 'MARK ×2'],
+  ['triple x4', 'JINGLE ×4'],
+  ['triple +1x', 'GIANT +1x'],
+  ['two hits x3', 'FURY ×3'],
+  ["miss didn't count", "GUARD didn't count"],
+  ['+1 spin', 'LUCKY +1 spin'],
+  ['+2 XP', 'SNACK +2 XP'],
+]
+
+/** Short rule labels for the notes a spin carries, in the order they fired. */
+export function triggerLabelsOf(note: string | null): string[] {
+  if (note === null || note.trim() === '') return []
+
+  const labels: string[] = []
+
+  for (const part of note.split(' · ')) {
+    const text = part.trim()
+
+    if (text === '') continue
+
+    const match = TRIGGER_LABELS.find(([needle]) => text.includes(needle))
+
+    if (match !== undefined && !labels.includes(match[1])) labels.push(match[1])
+  }
+
+  return labels
+}
+
+function spinCountedOf(note: string | null): boolean {
+  const text = note ?? ''
+
+  return !text.includes("miss didn't count") && !text.includes('+1 spin')
+}
+
+/** Every spin of the last fight: reels, result, triggers and escape clock. */
+export function spinHistoryOf(strike: SpinHistoryStrike, ascii = false): SpinHistoryLine[] {
+  const limit = strike.spinLimit
+  let countedSoFar = 0
+
+  return strike.rounds.map((round, index) => {
+    const triggers = triggerLabelsOf(round.note)
+    const counted = spinCountedOf(round.note)
+
+    if (counted) countedSoFar += 1
+
+    const spinsLeft = limit === undefined ? 0 : Math.max(0, limit - countedSoFar)
+    const final = strike.warmUp !== true && limit !== undefined && counted && spinsLeft === 0
+
+    return {
+      spin: index + 1,
+      frame: reelFrame(strike.style, round.reels, ascii),
+      hit: round.reels.some(Boolean),
+      damage: round.damage,
+      triple: isTriple(round.reels),
+      triggers,
+      counted,
+      spinsLeft,
+      final,
+      hp: round.hp,
+      hpMax: strike.bossMaxHp ?? Math.max(1, round.hp),
+    }
+  })
+}
+
+/** One terminal row for a spin: number, reels, result, triggers and FINAL SPIN. */
+export function spinHistoryLineTextOf(line: SpinHistoryLine): string {
+  const parts = [line.hit ? `HIT ${line.damage}` : 'MISS']
+
+  if (line.triple) parts.push('TRIPLE')
+  for (const trigger of line.triggers) parts.push(trigger)
+  if (line.final) parts.push('FINAL SPIN')
+
+  return `  ${line.spin}. ${line.frame}  ${parts.join(' · ')}`
 }
 
 /** A visible win streak cue, or null until two wins in a row. */

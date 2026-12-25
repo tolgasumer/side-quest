@@ -6,20 +6,20 @@ import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightHighlightsOf, fightNotesOf, fightSummaryOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { hitTextOf, reelBlankOf, reelMarkOf } from '../../plugins/vibe-pets/hooks/pets/reels'
+import { reelBlankOf, reelMarkOf } from '../../plugins/vibe-pets/hooks/pets/reels'
 import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
 import type { Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type DuelReply, type PetCard, type PetState } from './rpc'
+import { VibePetsRpc, type DuelReply, type PetCard, type PetState, type SpinPreviewView } from './rpc'
 
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
   equip(input: Record<string, never>): Promise<unknown>
   fuse(input: Record<string, never>): Promise<unknown>
-  discard(input: Record<string, never>): Promise<unknown>
+  redraw(input: Record<string, never>): Promise<unknown>
   evolve(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
@@ -46,11 +46,29 @@ const GUI_CSS = `
 @keyframes vp-hit-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 @keyframes vp-splash { 0% { transform: scale(.96) translateY(4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
 @keyframes vp-pet-idle { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1px); } }
+@keyframes vp-react-hop { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-5px) scale(1.08); } 60% { transform: translateY(0) scale(.98); } 80% { transform: translateY(-2px) scale(1.02); } }
+@keyframes vp-react-droop { 0%, 100% { transform: translateY(0) rotate(0); } 40% { transform: translateY(3px) rotate(-4deg) scale(.96); } 75% { transform: translateY(2px) rotate(3deg) scale(.98); } }
+@keyframes vp-react-sparkle { 0% { transform: scale(1); filter: brightness(1); } 35% { transform: scale(1.14) rotate(-3deg); filter: brightness(1.35) drop-shadow(0 0 8px rgba(255,214,107,.8)); } 70% { transform: scale(1.04) rotate(2deg); } 100% { transform: none; filter: brightness(1); } }
+@keyframes vp-boss-shake { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-4px) rotate(-3deg); } 45% { transform: translateX(4px) rotate(3deg); } 70% { transform: translateX(-2px); } }
+@keyframes vp-boss-wobble { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
+@keyframes vp-stage-frame { 0% { opacity: 0; transform: translateY(6px); visibility: visible; } 14% { opacity: 1; transform: none; } 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); visibility: hidden; } }
+@keyframes vp-stage-frame-last { 0% { opacity: 0; transform: translateY(6px); } 14% { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
 .vp-band-moment { animation: vp-pop .28s ease-out; }
 .vp-drop-in { animation: vp-drop-in .32s ease-out; }
 .vp-mythic { animation: vp-glow 2.4s ease-in-out infinite; }
 .vp-evolve-ready { animation: vp-pulse 1.6s ease-in-out infinite; }
-.vp-round { animation: vp-pop .24s ease-out both; }
+.vp-stage { display: grid; }
+.vp-stage-frame { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 5px; opacity: 0; animation-name: vp-stage-frame; animation-timing-function: ease; animation-fill-mode: both; }
+.vp-stage-frame.is-last { animation-name: vp-stage-frame-last; }
+.vp-stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9386a5; }
+.vp-final-spin { color: #ffd66b; border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; animation: vp-pulse .6s ease-in-out infinite; }
+.vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: #8fc7ff; font-size: 10px; font-weight: 700; white-space: nowrap; }
+.vp-pet-react { display: inline-flex; }
+.vp-pet-react.vp-react-hop { animation: vp-react-hop .6s ease-out; }
+.vp-pet-react.vp-react-droop { animation: vp-react-droop .7s ease-out; }
+.vp-pet-react.vp-react-sparkle { animation: vp-react-sparkle .65s ease-out; }
+.vp-boss-shake { display: inline-flex; flex: 0 0 auto; animation: vp-boss-shake .45s ease-out; }
+.vp-boss-sprite.is-low { animation: vp-boss-wobble 1.4s ease-in-out infinite; }
 .vp-slot { --vp-cell-w: 18px; --vp-cell-h: 22px; --vp-face: 12px; display: inline-flex; align-items: center; gap: 2px; padding: 2px; box-sizing: border-box; background: #0b0812; border: 1px solid rgba(255,214,107,.42); border-radius: 6px; box-shadow: inset 0 0 10px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.06); vertical-align: middle; flex: 0 0 auto; }
 .vp-slot--normal { --vp-cell-w: 24px; --vp-cell-h: 30px; --vp-face: 16px; gap: 3px; padding: 3px; }
 .vp-slot.is-triple { border-color: #ffd66b; box-shadow: inset 0 0 14px rgba(255,214,107,.18), 0 0 16px rgba(255,214,107,.3); }
@@ -76,7 +94,9 @@ const GUI_CSS = `
 .vp-name-input { flex: 1 1 120px; min-width: 100px; background: rgba(255,255,255,.05); color: #f4eef8; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; }
 .vp-name-input:focus { outline: none; border-color: rgba(255,214,107,.6); }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-round, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-boss-shake, .vp-boss-sprite { animation: none !important; }
+  .vp-stage-frame { display: none; animation: none !important; }
+  .vp-stage-frame.is-last { display: flex; opacity: 1 !important; }
   .vp-meter > i { transition: none !important; }
 }
 `
@@ -98,7 +118,11 @@ function queuedCountTextOf(count: number): string {
 }
 
 function queuedHelpTextOf(count: number): string {
-  return `${queuedCountTextOf(count)} · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
+  return `${queuedCountTextOf(count)} · equip or fuse the charm to play ${count === 1 ? 'it' : 'them'}`
+}
+
+function spinPreviewTextOf(preview: SpinPreviewView): string {
+  return `Avg spin: ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} dmg if fused`
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -186,6 +210,117 @@ function SlotWindow(props: {
   )
 }
 
+function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: boolean }) {
+  const lines = spinHistoryOf(props.strike, props.ascii)
+  const step = Math.min(520, Math.max(260, Math.floor(5200 / Math.max(1, lines.length))))
+
+  return (
+    <div class="vp-stage" role="list" aria-label="Every spin of the last fight">
+      {lines.map((line, index) => {
+        const last = index === lines.length - 1
+        const result = last ? (props.strike.killed ? 'BOSS DOWN' : 'BOSS ESCAPED') : null
+        const clock = line.counted ? `${line.spinsLeft} spin${line.spinsLeft === 1 ? '' : 's'} left` : 'free spin · not counted'
+
+        return (
+          <div
+            class={`vp-stage-frame${last ? ' is-last' : ''}${line.final ? ' is-final' : ''}`}
+            role="listitem"
+            style={{
+              'animation-delay': `${index * step}ms`,
+              'animation-duration': `${last ? Math.max(520, step) : step}ms`,
+            }}
+          >
+            <div class="vp-stage-meta">
+              <span>{`Spin ${line.spin} of ${lines.length}`}</span>
+              <span style={{ color: line.counted ? undefined : '#8fc7ff' }}>{result ?? clock}</span>
+              <Show when={line.final}>
+                <span class="vp-final-spin">FINAL SPIN</span>
+              </Show>
+            </div>
+            <div style={{ display: 'flex', 'align-items': 'center', gap: '10px', 'flex-wrap': 'wrap' }}>
+              <SlotWindow
+                reels={props.strike.rounds[index]?.reels ?? []}
+                style={props.strike.style}
+                ascii={props.ascii}
+                size="normal"
+                delay={index * step}
+              />
+              <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', 'min-width': 0, flex: '1 1 140px' }}>
+                <div style={{ display: 'flex', 'align-items': 'baseline', gap: '6px', 'flex-wrap': 'wrap' }}>
+                  <span style={{ color: line.hit ? '#ffd66b' : FAINT, 'font-weight': 800, 'font-size': '14px' }}>
+                    {line.hit ? `HIT ${line.damage}` : 'MISS'}
+                  </span>
+                  <Show when={line.triple}>
+                    <span style={{ color: '#ffd66b', 'font-weight': 800, 'font-size': '11px' }}>TRIPLE!</span>
+                  </Show>
+                </div>
+                <Show when={line.triggers.length > 0}>
+                  <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '3px' }}>
+                    {line.triggers.map(trigger => <span class="vp-trigger">{trigger}</span>)}
+                  </div>
+                </Show>
+                <span class="vp-bar-row" style={{ opacity: .9, 'font-size': '10px' }}>
+                  <Meter value={line.hpMax > 0 ? line.hp / line.hpMax : 0} color="#ff8b9a" width={92} />
+                  <span style={{ color: FAINT }}>{`${line.hp}/${line.hpMax} boss HP`}</span>
+                </span>
+              </div>
+            </div>
+          </div>
+        )
+      })}
+    </div>
+  )
+}
+
+function petReactionOf(strike: NonNullable<PetState['lastStrike']>): string {
+  if (strike.evolved || strike.leveled) return ' vp-react-sparkle'
+  if (strike.escaped) return ' vp-react-droop'
+  if (strike.killed || fightTripleCountOf(strike) > 0) return ' vp-react-hop'
+
+  return ''
+}
+
+function PetSprite(props: { state: PetState; size: number }) {
+  const key = () => (props.state.lastStrike === null ? 'idle' : strikeKeyOf(props.state, props.state.lastStrike))
+  const reaction = () => (props.state.lastStrike === null ? '' : petReactionOf(props.state.lastStrike))
+
+  return (
+    <Show when={key()} keyed>
+      {() => (
+        <span class={`vp-pet-react${reaction()}`}>
+          <img class="vp-pet-sprite" src={petSpriteDataUrl(props.state.pet.species, props.state.pet.stage)} width={props.size} height={props.size} alt="" />
+        </span>
+      )}
+    </Show>
+  )
+}
+
+function BossSprite(props: { state: PetState; size: number }) {
+  const key = () => {
+    const strike = props.state.lastStrike
+
+    return `${strike === null ? 'idle' : strikeKeyOf(props.state, strike)}:${props.state.boss.hp}:${props.state.boss.depth}`
+  }
+  const hit = () => props.state.lastStrike !== null && props.state.boss.hp > 0
+  const low = () => props.state.boss.hp > 0 && props.state.boss.hp / Math.max(1, props.state.boss.maxHp) <= 0.25
+
+  return (
+    <Show when={key()} keyed>
+      {() => (
+        <span class={hit() ? 'vp-boss-shake' : undefined}>
+          <img
+            class={`vp-boss-sprite${low() ? ' is-low' : ''}`}
+            src={bossSpriteDataUrl(props.state.boss.depth)}
+            width={props.size}
+            height={props.size}
+            alt=""
+          />
+        </span>
+      )}
+    </Show>
+  )
+}
+
 const STAGE_FG: Record<string, string> = {
   baby: '#f4eef8',
   young: '#8ee6a8',
@@ -255,7 +390,7 @@ function buttonStyle(): Record<string, string> {
   }
 }
 
-function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
+function CharmCard(props: { charm: PetState['charm']; empty?: string; avgSpin?: number }) {
   return (
     <Show
       when={props.charm}
@@ -292,7 +427,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string }) {
               {`${styleLabelOf(charm().style)} symbol · ${charm().effect}`}
             </div>
             <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
-              {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops`}
+              {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops${props.avgSpin === undefined ? '' : ` · avg spin ${props.avgSpin} dmg`}`}
             </div>
           </div>
         )
@@ -326,7 +461,7 @@ function PetBand(props: { state: PetState | null }) {
                 fallback={<strong style={{ color: stageFg(state().pet.stage) }}>{`${petMark(state())} ${petTitleOf(state())}`}</strong>}
               >
                 <strong style={{ display: 'inline-flex', 'align-items': 'center', gap: '5px', color: stageFg(state().pet.stage) }}>
-                  <img class="vp-pet-sprite" src={petSpriteDataUrl(state().pet.species, state().pet.stage)} width="22" height="22" alt="" />
+                  <PetSprite state={state()} size={22} />
                   {petTitleOf(state())}
                 </strong>
               </Show>
@@ -347,7 +482,7 @@ function PetBand(props: { state: PetState | null }) {
               <span style={{ opacity: .3 }}>·</span>
               <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '3px', color: state().boss.elite ? '#ffd66b' : '#f4eef8' }}>
                 <Show when={state().options.glyphs !== 'ascii'}>
-                  <img class="vp-boss-sprite" src={bossSpriteDataUrl(state().boss.depth)} width="16" height="16" alt="" />
+                  <BossSprite state={state()} size={16} />
                 </Show>
                 {bossLineOf(state(), state().options.glyphs === 'ascii')}
               </span>
@@ -375,6 +510,9 @@ function PetBand(props: { state: PetState | null }) {
                     <span style={{ color: '#f4eef8' }}>{drop().name}</span>
                     <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
                     <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
+                    <Show when={state().spinPreview}>
+                      {(preview: () => NonNullable<PetState['spinPreview']>) => <span style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</span>}
+                    </Show>
                     <Show when={state().queuedTurns > 0}>
                       <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{queuedCountTextOf(state().queuedTurns)}</span>
                     </Show>
@@ -498,7 +636,7 @@ function PetPillMenu(props: {
   close: () => void
   onEquip: () => void
   onFuse: () => void
-  onDiscard: () => void
+  onRedraw: () => void
   onEvolve: () => void
   onOpen: () => void
   onSpecies: (species: PetSpecies) => void
@@ -561,10 +699,18 @@ function PetPillMenu(props: {
                         {`${pending.label}${pending.deltaText === '' ? '' : ` · ${pending.deltaText}`}`}
                       </div>
                       <div style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop)} · Fuse +${drop.fuse} · ${drop.effect}`}</div>
+                      <Show when={current.spinPreview}>
+                        {(preview: () => NonNullable<PetState['spinPreview']>) => <div style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</div>}
+                      </Show>
                       <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
                         <button type="button" style={buttonStyle()} onClick={() => { props.onEquip(); props.close() }}>Equip</button>
                         <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={() => { props.onFuse(); props.close() }}>{`Fuse +${drop.fuse}`}</button>
-                        <button type="button" style={buttonStyle()} onClick={() => { props.onDiscard(); props.close() }}>Discard</button>
+                        {drop.redrawn
+                          ? <span style={{ color: FAINT, 'font-size': '11px', 'align-self': 'center' }}>Redraw used</span>
+                          : <button type="button" style={buttonStyle()} title="Swap for a new charm of the same rarity, once" onClick={() => { props.onRedraw(); props.close() }}>Redraw</button>}
+                      </div>
+                      <div style={{ color: FAINT, 'font-size': '10px' }}>
+                        {drop.redrawn ? 'This charm was already redrawn.' : 'Redraw swaps it for a new charm of the same rarity, once.'}
                       </div>
                       <Show when={current.queuedTurns > 0}>
                         <div style={{ color: '#ffd66b' }}>{queuedCountTextOf(current.queuedTurns)}</div>
@@ -612,7 +758,7 @@ function PetPanel(props: {
   state: PetState | null
   onEquip: () => void
   onFuse: () => void
-  onDiscard: () => void
+  onRedraw: () => void
   onEvolve: () => void
   onSpecies: (species: PetSpecies) => void
   onName: (name: string) => void
@@ -639,7 +785,7 @@ function PetPanel(props: {
                   when={state().options.glyphs !== 'ascii'}
                   fallback={<span style={{ color: stageFg(state().pet.stage), 'font-size': '20px' }}>{petMark(state())}</span>}
                 >
-                  <img class="vp-pet-sprite" src={petSpriteDataUrl(state().pet.species, state().pet.stage)} width="36" height="36" alt="" />
+                  <PetSprite state={state()} size={36} />
                 </Show>
               </div>
               <strong style={{ color: stageFg(state().pet.stage), 'font-size': '14px', overflow: 'hidden', 'text-overflow': 'ellipsis', 'white-space': 'nowrap' }}>
@@ -666,7 +812,7 @@ function PetPanel(props: {
               {state().pet.canEvolve
                 ? '★ Evolve ready · back to Lv.1 Baby · +10% damage forever'
                 : nextStageAt(state().pet.level) === null
-                  ? `Evolve ${state().pet.evolutions} · equip, fuse or discard the waiting charm first · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
+                  ? `Evolve ${state().pet.evolutions} · equip or fuse the waiting charm first · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
                   : `Evolve ${state().pet.evolutions} · next form at Lv.${nextStageAt(state().pet.level)} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
             </div>
             <Show when={streakTextOf(state().pet.record)}>
@@ -692,7 +838,7 @@ function PetPanel(props: {
               <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'center' }}>
                 <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '6px', 'min-width': 0 }}>
                   <Show when={state().options.glyphs !== 'ascii'}>
-                    <img class="vp-boss-sprite" src={bossSpriteDataUrl(state().boss.depth)} width="30" height="30" alt="" />
+                    <BossSprite state={state()} size={30} />
                   </Show>
                   <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
                     {bossLineOf(state(), state().options.glyphs === 'ascii')}
@@ -733,7 +879,7 @@ function PetPanel(props: {
               )}
             </Show>
             <div style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
-            <CharmCard charm={state().charm} />
+            <CharmCard charm={state().charm} avgSpin={state().avgSpin} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
@@ -746,19 +892,6 @@ function PetPanel(props: {
                   </Show>
                   <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '4px 7px', 'font-size': '12px' }}>
                     <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
-                    <Show when={`${strikeKeyOf(state(), strike())}:${replayNonce()}`} keyed>
-                      {() => (
-                        <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '5px' }}>
-                          <span style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.05em' }}>last</span>
-                          <SlotWindow
-                            reels={lastReelsOf(strike())}
-                            style={strike().style}
-                            ascii={state().options.glyphs === 'ascii'}
-                            size="normal"
-                          />
-                        </span>
-                      )}
-                    </Show>
                     {fightHighlightsOf(strike()).map(highlight => (
                       <span style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
                         {highlight.text}
@@ -771,7 +904,7 @@ function PetPanel(props: {
                     <button
                       type="button"
                       class="vp-replay"
-                      title="Replay the slot reels"
+                      title="Replay the fight spins"
                       onClick={() => setReplayNonce(nonce => nonce + 1)}
                     >
                       ↻ Replay spin
@@ -779,42 +912,7 @@ function PetPanel(props: {
                   </div>
                   <Show when={strike().rounds.length > 0}>
                     <Show when={`${strikeKeyOf(state(), strike())}:${replayNonce()}`} keyed>
-                      {() => (
-                        <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '4px 6px', 'font-size': '10px' }}>
-                          {strike().rounds.map((round: NonNullable<PetState['lastStrike']>['rounds'][number], index: number) => {
-                            const last = index === strike().rounds.length - 1
-                            const delay = Math.min(index, 6) * 80
-
-                            return (
-                              <span
-                                class="vp-round"
-                                style={{
-                                  display: 'inline-flex',
-                                  'align-items': 'center',
-                                  gap: '5px',
-                                  border: last ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)',
-                                  'border-radius': '8px',
-                                  padding: '2px 6px',
-                                  background: last ? 'rgba(255,214,107,.06)' : 'rgba(255,255,255,.025)',
-                                  'animation-delay': `${delay}ms`,
-                                }}
-                              >
-                                <span style={{ color: FAINT }}>{`Spin ${index + 1}`}</span>
-                                <SlotWindow
-                                  reels={round.reels}
-                                  style={strike().style}
-                                  ascii={state().options.glyphs === 'ascii'}
-                                  size="compact"
-                                  delay={delay}
-                                />
-                                <span style={{ color: round.damage > 0 ? '#ffd66b' : FAINT, 'font-weight': 700 }}>
-                                  {hitTextOf(round.reels, round.damage)}
-                                </span>
-                              </span>
-                            )
-                          })}
-                        </div>
-                      )}
+                      {() => <SlotStage strike={strike()} ascii={state().options.glyphs === 'ascii'} />}
                     </Show>
                   </Show>
                   <Show when={fightNotesOf(strike())}>
@@ -846,10 +944,29 @@ function PetPanel(props: {
                       </div>
                     </Show>
                     <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>{`Fuse for +${drop().fuse} permanent power`}</div>
-                    <div style={{ display: 'flex', gap: '7px', 'flex-wrap': 'wrap' }}>
+                    <Show when={state().spinPreview}>
+                      {(preview: () => NonNullable<PetState['spinPreview']>) => (
+                        <div style={{ color: '#8ee6a8', 'font-size': '11px' }}>{spinPreviewTextOf(preview())}</div>
+                      )}
+                    </Show>
+                    <div style={{ display: 'flex', gap: '7px', 'flex-wrap': 'wrap', 'align-items': 'center' }}>
                       <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
                       <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={props.onFuse}>{`Fuse +${drop().fuse}`}</button>
-                      <button type="button" style={buttonStyle()} onClick={props.onDiscard}>Discard</button>
+                      {drop().redrawn
+                        ? <span style={{ color: FAINT, 'font-size': '11px' }}>Redraw used</span>
+                        : (
+                          <button
+                            type="button"
+                            style={buttonStyle()}
+                            title="Swap for a new charm of the same rarity, once"
+                            onClick={props.onRedraw}
+                          >
+                            Redraw
+                          </button>
+                        )}
+                    </div>
+                    <div style={{ color: FAINT, 'font-size': '10px' }}>
+                      {drop().redrawn ? 'This charm was already redrawn.' : 'Redraw swaps it for a new charm of the same rarity, once.'}
                     </div>
                     <Show when={state().queuedTurns > 0}>
                       <div style={{ color: '#ffd66b', 'font-size': '11px' }}>{queuedHelpTextOf(state().queuedTurns)}.</div>
@@ -861,7 +978,7 @@ function PetPanel(props: {
             </Show>
             <Show when={state().drop === null}>
               <div style={{ color: FAINT, 'font-size': '11px', 'line-height': 1.45 }}>
-                {'Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6). One slot: fuse for permanent power, or Evolve at Lv.15 (+10% forever).'}
+                {'Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6). One charm slot: equip, fuse or redraw a drop once. Evolve at Lv.15 (+10% forever).'}
               </div>
             </Show>
           </>
@@ -916,12 +1033,20 @@ export default Plugin.define({
       }
     }
 
-    const discard = async (): Promise<void> => {
+    const redraw = async (): Promise<void> => {
+      const current = state()
+
+      if (current !== null && current.drop !== null && current.drop.redrawn) {
+        ctx.toast.show({ title: 'Vibe Pets', description: 'This charm was already redrawn', variant: 'default' })
+
+        return
+      }
+
       try {
-        await pets.discard({})
+        await pets.redraw({})
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not discard the charm', variant: 'error' })
+        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not redraw the charm', variant: 'error' })
       }
     }
 
@@ -1044,8 +1169,8 @@ export default Plugin.define({
           onFuse={() => {
             void fuse()
           }}
-          onDiscard={() => {
-            void discard()
+          onRedraw={() => {
+            void redraw()
           }}
           onEvolve={() => {
             void evolve()
@@ -1078,8 +1203,8 @@ export default Plugin.define({
           onFuse={() => {
             void fuse()
           }}
-          onDiscard={() => {
-            void discard()
+          onRedraw={() => {
+            void redraw()
           }}
           onEvolve={() => {
             void evolve()
@@ -1123,8 +1248,8 @@ export default Plugin.define({
           return
         }
 
-        if (verb === 'discard') {
-          void discard()
+        if (verb === 'redraw') {
+          void redraw()
           return
         }
 

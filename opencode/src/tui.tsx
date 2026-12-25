@@ -5,7 +5,8 @@ import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightLineTextOf, spinHistoryOf } from '../../plugins/vibe-pets/hooks/pets/fight'
+import { spinPreviewTextOf } from '../../plugins/vibe-pets/hooks/pets/engine'
+import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
 import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
@@ -25,7 +26,7 @@ type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
   equip(input: Record<string, never>): Promise<unknown>
   fuse(input: Record<string, never>): Promise<unknown>
-  discard(input: Record<string, never>): Promise<unknown>
+  redraw(input: Record<string, never>): Promise<unknown>
   evolve(input: Record<string, never>): Promise<unknown>
   pet(input: { species: string }): Promise<unknown>
   name(input: { name: string }): Promise<unknown>
@@ -120,7 +121,7 @@ function verdictFg(drop: CharmView, equipped: CharmView | null): string {
 function queuedHelpTextOf(count: number): string {
   const full = count >= MAX_QUEUED_TURNS ? ' (full)' : ''
 
-  return `${count} work turn${count === 1 ? '' : 's'} waiting${full} · equip, fuse or discard the charm to play ${count === 1 ? 'it' : 'them'}`
+  return `${count} work turn${count === 1 ? '' : 's'} waiting${full} · equip or fuse the charm to play ${count === 1 ? 'it' : 'them'}`
 }
 
 function bossLineOf(state: PetState): string {
@@ -174,6 +175,12 @@ function Band(props: { state: PetState | null }) {
                   <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().rarity.toUpperCase()} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
                   <text fg={verdictFg(drop(), state().charm)}>{`${dropChangeLine(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
+                  <Show when={state().spinPreview}>
+                    {(preview: () => NonNullable<PetState['spinPreview']>) => <text fg="#8ee6a8">{spinPreviewTextOf(preview())}</text>}
+                  </Show>
+                  <Show when={drop().redrawn === true}>
+                    <text fg="#a89bb8">Redraw used on this charm.</text>
+                  </Show>
                 </>
               )}
             </Show>
@@ -181,7 +188,7 @@ function Band(props: { state: PetState | null }) {
               <text fg="#ffd66b">{queuedHelpTextOf(state().queuedTurns)}</text>
             </Show>
             <Show when={state().drop}>
-              <text fg="#ffd66b">Charm ready · /pets equip, fuse or discard</text>
+              <text fg="#ffd66b">{state().drop?.redrawn === true ? 'Charm ready · /pets equip or fuse' : 'Charm ready · /pets equip, fuse or redraw'}</text>
             </Show>
             <Show when={state().pet.canEvolve}>
               <text fg="#ffd66b">{'★ Evolve ready · resets to Lv.1 · +10% damage forever · /pets evolve'}</text>
@@ -225,7 +232,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                 {`Evolve ${state().pet.evolutions} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage · ${state().pet.canEvolve
                   ? 'ready: /pets evolve (back to Lv.1, +10% forever)'
                   : nextStageAt(state().pet.level) === null
-                    ? 'equip, fuse or discard the waiting charm first'
+                    ? 'equip or fuse the waiting charm first'
                     : `next form at Lv.${nextStageAt(state().pet.level)}`}`}
               </text>
               <Show when={state().pet.canChangeSpecies}>
@@ -265,7 +272,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                         <text fg="#9386a5">{`Slots · ${strike().rounds.length} spin${strike().rounds.length === 1 ? '' : 's'}`}</text>
                         {spinHistoryOf(strike(), state().options.glyphs === 'ascii').map(line => (
                           <text fg={line.triple ? '#ffd66b' : line.hit ? '#f4eef8' : '#6f6382'}>
-                            {`  ${line.spin}. ${line.frame}  ${line.hit ? `HIT ${line.damage}` : 'MISS'}${line.triple ? ' · TRIPLE' : ''}`}
+                            {spinHistoryLineTextOf(line)}
                           </text>
                         ))}
                       </box>
@@ -279,7 +286,11 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                     <text fg={rarityFg(drop().rarity)}>{`New ${drop().rarity} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
                     <text fg={verdictFg(drop(), state().charm)}>{dropChangeLine(drop(), state().charm)}</text>
                     <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
-                    <text>{'/pets equip, /pets fuse or /pets discard'}</text>
+                    <Show when={state().spinPreview}>
+                      {(preview: () => NonNullable<PetState['spinPreview']>) => <text fg="#8ee6a8">{spinPreviewTextOf(preview())}</text>}
+                    </Show>
+                    <text>{drop().redrawn === true ? '/pets equip or /pets fuse' : '/pets equip, /pets fuse or /pets redraw'}</text>
+                    <text fg="#a89bb8">{drop().redrawn === true ? 'Redraw used on this charm.' : 'Redraw swaps it for a new charm of the same rarity, once.'}</text>
                     <text fg={rarityFg(drop().rarity)}>
                       {charmDetailText(drop(), state().options.glyphs === 'ascii')}
                     </text>
@@ -341,12 +352,20 @@ export default Plugin.define({
       }
     }
 
-    const discard = async (): Promise<void> => {
+    const redraw = async (): Promise<void> => {
+      const current = state()
+
+      if (current !== null && current.drop !== null && current.drop.redrawn) {
+        context.ui.toast.show({ message: 'This charm was already redrawn.', variant: 'info' })
+
+        return
+      }
+
       try {
-        await pets.discard({})
+        await pets.redraw({})
         await refresh()
       } catch {
-        context.ui.toast.show({ message: 'Could not discard the charm.', variant: 'error' })
+        context.ui.toast.show({ message: 'Could not redraw the charm.', variant: 'error' })
       }
     }
 
@@ -472,8 +491,8 @@ export default Plugin.define({
               return
             }
 
-            if (verb === 'discard') {
-              void discard()
+            if (verb === 'redraw') {
+              void redraw()
 
               return
             }

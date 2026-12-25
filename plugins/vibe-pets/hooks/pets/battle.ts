@@ -3,7 +3,7 @@ import { activeLuck, activePower } from './loot'
 import { attackPowerOf } from './pet'
 import { isTriple } from './reels'
 import { rollOf } from './rng'
-import type { Charm, Pet, Strike } from './types'
+import type { Charm, CharmAbilityId, CharmBoonId, Pet, Strike } from './types'
 
 export const REEL_COUNT = 3
 export const REEL_BASE = 0.5
@@ -77,4 +77,89 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
     style: charm?.style ?? null,
     note,
   }
+}
+
+type OddsCharm = Pick<Charm, 'ability' | 'secondAbility' | 'boon' | 'luck'>
+
+function multiplierOfHits(hits: number, abilities: ReadonlySet<CharmAbilityId>, boon: CharmBoonId | null): number {
+  if (hits <= 0) return 0
+
+  let multiplier = hits
+
+  if (abilities.has('mark') && hits === 1) multiplier = 2
+  if (abilities.has('jingle') && hits === 3) multiplier = 4
+  if (boon === 'giant' && hits === 3) multiplier += 1
+  if (boon === 'fury' && hits === 2) multiplier = 3
+
+  return multiplier
+}
+
+const REEL_PATTERNS: readonly (readonly [number, number, number])[] = [
+  [0, 0, 0], [0, 0, 1], [0, 1, 0], [0, 1, 1],
+  [1, 0, 0], [1, 0, 1], [1, 1, 0], [1, 1, 1],
+]
+
+function patternChance(pattern: readonly [number, number, number], chance: number): number {
+  return pattern.reduce<number>((total, bit) => total * (bit === 1 ? chance : 1 - chance), 1)
+}
+
+function afterTease(
+  reels: readonly boolean[],
+  abilities: ReadonlySet<CharmAbilityId>,
+  boon: CharmBoonId | null,
+  chance: number,
+): number {
+  const hits = reels.filter(Boolean).length
+
+  if (!abilities.has('tease')) return multiplierOfHits(hits, abilities, boon)
+
+  const blank = reels.findIndex(hit => !hit)
+
+  if (blank === -1) return multiplierOfHits(hits, abilities, boon)
+
+  const next = [...reels]
+  next[blank] = true
+
+  return chance * multiplierOfHits(hits + 1, abilities, boon) + (1 - chance) * multiplierOfHits(hits, abilities, boon)
+}
+
+/**
+ * The exact average damage multiplier of one spin for a charm, over every
+ * coin-flip outcome. It mirrors strikeOf: Wild locks the first reel, Fetch
+ * rerolls all three after a blank roll, Tease rerolls the first miss, then
+ * Mark, Jingle, Giant and Fury change the payout. The preview uses it so the
+ * player can compare a drop's real damage with the equipped charm and Fuse.
+ */
+export function expectedMultiplierOf(charm: OddsCharm | null): number {
+  const abilities = new Set<CharmAbilityId>(charm === null ? [] : charmAbilitiesOf(charm))
+  const boon = charm?.boon ?? null
+  const chance = Math.min(REEL_LUCK_CAP, Math.max(0, REEL_BASE + (charm?.luck ?? 0)))
+  let total = 0
+
+  for (const pattern of REEL_PATTERNS) {
+    const chanceOfPattern = patternChance(pattern, chance)
+    const reels: boolean[] = [pattern[0] === 1, pattern[1] === 1, pattern[2] === 1]
+
+    if (abilities.has('wild')) reels[0] = true
+
+    const hits = reels.filter(Boolean).length
+
+    if (abilities.has('fetch') && hits === 0) {
+      for (const reroll of REEL_PATTERNS) {
+        const rerolled: boolean[] = [reroll[0] === 1, reroll[1] === 1, reroll[2] === 1]
+        total += chanceOfPattern * patternChance(reroll, chance) * afterTease(rerolled, abilities, boon, chance)
+      }
+
+      continue
+    }
+
+    total += chanceOfPattern * afterTease(reels, abilities, boon, chance)
+  }
+
+  return total
+}
+
+/** Expected damage of one spin at a given attack power. */
+export function expectedSpinDamageOf(power: number, charm: OddsCharm | null): number {
+  return power * expectedMultiplierOf(charm)
 }

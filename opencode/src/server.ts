@@ -9,16 +9,18 @@ import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/
 import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/vibe-pets/hooks/pets/duel'
 import {
   applyTurn,
+  averageSpinOf,
   canEvolve,
   changeSpecies,
-  discardCharm,
   equipCharm,
   evolvePet,
   fuseCharm,
   namePet,
   powerOf,
   queueWorkTurn,
+  redrawCharm,
   resolveQueuedTurn,
+  spinPreviewOf,
   trainOffline,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText, fuseValueOf } from '../../plugins/vibe-pets/hooks/pets/loot'
@@ -96,6 +98,7 @@ const charmView = (charm: Charm | null): CharmView | null =>
         dropChance: charm.dropChance ?? 0,
         effect: charmEffectText(charm),
         fuse: fuseValueOf(charm),
+        redrawn: charm.redrawn === true,
       }
 
 const strikeView = (strike: Strike | null): StrikeView | null =>
@@ -115,6 +118,7 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         bossName: strike.bossName,
         bossStartHp: strike.bossStartHp,
         bossMaxHp: strike.bossMaxHp,
+        spinLimit: strike.spinLimit ?? Math.max(strike.rounds.length, 1),
         rolls: strike.rolls,
         rounds: strike.rounds.map(round => ({
           damage: round.damage,
@@ -318,15 +322,18 @@ export default Plugin.define({
 
     const stateOf = (): PetState => {
       const current = save ?? defaultSave(now())
+      const drop = current.pendingCharm
 
       return {
         pet: petView(current),
         boss: bossView(current),
         greeting,
         charm: charmView(current.charm),
-        drop: charmView(current.pendingCharm),
+        drop: charmView(drop),
+        avgSpin: averageSpinOf(current),
+        spinPreview: drop === null ? null : spinPreviewOf(current, drop),
         queuedTurns: current.queuedTurns.length,
-        mood: petMoodOf(current.pet, lastStrike, current.pendingCharm !== null),
+        mood: petMoodOf(current.pet, lastStrike, drop !== null),
         lastStrike: strikeView(lastStrike),
         strikeSerial,
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
@@ -545,13 +552,18 @@ export default Plugin.define({
 
         return {}
       },
-      discard: async () => {
+      redraw: async () => {
         const current = save ?? defaultSave(now())
 
-        if (current.pendingCharm !== null) {
-          settleCharm(discardCharm(current, now()))
-          await persist()
-          await emitRpc?.('changed', {})
+        if (current.pendingCharm !== null && current.pendingCharm.redrawn !== true) {
+          const next = redrawCharm(current, `redraw:${current.pendingCharm.id}`, now())
+
+          if (next !== current) {
+            save = next
+            isDirty = true
+            await persist()
+            await emitRpc?.('changed', {})
+          }
         }
 
         return {}

@@ -5,9 +5,10 @@ A tiny work-fed pet game for Claude Code.
 Your edits, tests, commits and big deletes earn XP and play one whole boss
 fight per work turn. The fight spins three reels at a time until the boss drops
 or escapes. Defeated bosses drop random charms. You have one charm slot: equip
-the drop, fuse it into permanent power, or discard it. Bosses run in endless
-20-boss cycles with a champion every twentieth boss. At Elder Lv.15 you can
-Evolve for +10% damage forever, as many times as you like.
+the drop, fuse it into permanent power, or redraw it once for a new charm of
+the same rarity. Bosses run in endless 20-boss cycles with a champion every
+twentieth boss. At Elder Lv.15 you can Evolve for +10% damage forever, as many
+times as you like.
 
 One pet, one charm, one boss, three reels. No classes, no pet collection, no
 retiring pets, no second currency.
@@ -30,7 +31,7 @@ win with a rare charm.
 /pets                         open the pet pane
 /pets equip                   equip the waiting charm
 /pets fuse                    fuse the waiting charm into permanent power
-/pets discard                 discard the waiting charm
+/pets redraw                  swap the waiting charm for a new one (once)
 /pets evolve                  evolve at Elder Lv.15
 /pets pet cat|fox|owl         choose the look before the first turn
 /pets name Mochi              name the pet

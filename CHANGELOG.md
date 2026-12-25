@@ -26,9 +26,25 @@ All notable changes to Vibe Pets are listed here. The format follows
 - Fight summaries now carry spins played, total damage, the final spin's reels,
   `NEW FORM` and `TRIPLE!` cues on top of the result banner, and deduped charm
   notes. The Desktop GUI renders the final spin as a rolling three-reel slot
-  window and every spin as a slot-window chip with a **Replay spin** button
-  (triple windows glow gold), while Claude Code and TUI panes list each spin's
-  reel strip, hit or miss and `TRIPLE` cue.
+  window and the pet panel plays the last fight as a **slot stage**: one spin at
+  a time with rolling reels, the hit and damage, trigger chips when a charm rule
+  fires, the boss HP bar, the spins left before escape and a gold **FINAL SPIN**
+  light on the counted spin that uses the last allowed spin. A **Replay spin**
+  button plays it again, and triple windows glow gold. Claude Code and TUI
+  panes list each spin with its reel strip, hit or miss, trigger labels,
+  `TRIPLE` and `FINAL SPIN` cues.
+- Drops show the payout math: the compare adds average spin damage before and
+  after, such as `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused`, using
+  the real hit chance and the charm's rules; the equipped charm card shows its
+  current average spin.
+- **Redraw** replaces Discard as the third choice on a drop. It swaps the
+  waiting charm for a fresh charm of the same rarity, cycle tier and table
+  chance, once per drop, then marks it `Redrawn` so it cannot be redrawn again.
+  `/pets redraw` works in Claude Code, the TUI and the Desktop GUI.
+- Pet moods now have species flavor: cats stay dry, foxes are eager and owls
+  keep calm. In the Desktop GUI the pet sprite hops on a win or triple, droops
+  on an escape and sparkles on a level-up, Evolve or new form, while the boss
+  sprite shakes when its HP drops and wobbles at low HP.
 - A balance simulation report for the new cadence: win share, evolved runs and
   first Evolve turn alongside level, depth, cycle, power and loot stats.
 - A new cast of 16×16 pixel pets and bosses: cat, owl and 20 bosses from the
@@ -87,12 +103,12 @@ All notable changes to Vibe Pets are listed here. The format follows
   the same work turn. A rematch adds two spins.
 - The Desktop composer pill is a compact pet name, level and charm/Evolve cue
   instead of a second band, and its popover now offers quick Equip, Fuse,
-  Discard, Evolve, species and Open panel actions. `/pets` has a default
+  Redraw, Evolve, species and Open panel actions. `/pets` has a default
   `mod+alt+p` keybind in OpenCode.
 - The Desktop GUI boss card shows a boss sprite, intro and trait line; the card
   and duel pages show boss sprites and the card shows record stats.
-- Pane and TUI keep the Equip, Fuse and Discard keys above the compact charm
-  card and hide the long help copy while a drop is waiting.
+- Pane and TUI keep the Equip, Fuse and Redraw keys (or `Redraw used`) above
+  the compact charm card and hide the long help copy while a drop is waiting.
 - Drop lines stop repeating the boss-down word already shown in the moment
   banner; labels use `NEW <RARITY> CHARM` and `LEVEL UP · Lv.N`.
 - Evolve-ready cues appear in the bands and pill, and panes show the next

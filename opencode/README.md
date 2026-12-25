@@ -30,12 +30,13 @@ the Claude Code plugin.
   mythics. Fight medals such as CLUTCH, FLAWLESS, ONE-SPIN KO, TRIPLE THREAT and
   OVERKILL appear on the fight line and the card carries the record.
 - Drops one random charm from 16 charm names: one to three stats, one or two abilities, and a mythic boon at the top rarity. Charms found in later cycles are stronger.
-- Keeps one charm slot. Equip, fuse or discard the waiting charm. Fusing gives
+- Keeps one charm slot. Equip, fuse or redraw the waiting charm. Redraw swaps
+  it for a fresh charm of the same rarity and cycle, once per drop. Fusing gives
   permanent fused power: common +1, rare +1, epic +2, mythic +3, plus +1 every
   two cycles. Work done while a charm waits is saved one turn at a time (up to
   8 held turns, shown as `N work turns waiting`) and played oldest first when
-  you equip, fuse or discard the charm; a new drop pauses the rest for your next
-  choice.
+  you equip or fuse the charm; a redraw leaves the new charm waiting, and a new
+  drop pauses the rest for your next choice.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It goes back to Lv.1
   Baby, resets XP, saves the current level power for good, adds a star for +10%
   damage forever, and keeps boss progress, fused power, charm, name and species.
@@ -49,12 +50,16 @@ the Claude Code plugin.
 - Compares a drop with the equipped charm on stats alone: BETTER STATS, MIXED
   STATS, WEAKER STATS, SAME STATS or FIRST CHARM, with NEW ABILITY when the
   ability pair differs, or BOON when the mythic boon differs. Labels judge stats
-  only; shows only the stat moves, and keeps the Equip, Fuse and Discard keys
-  above the card so they stay visible in small windows.
+  only; shows only the stat moves, and keeps the Equip, Fuse and Redraw keys
+  above the card so they stay visible in small windows. The compare also shows
+  the average spin damage: `Avg spin: N → M dmg if equipped · K dmg if fused`.
+  Redraw swaps the charm for a new one of the same rarity and cycle, once per
+  drop, and the charm then shows `Redraw used`.
 - Calls out `★ Evolve ready` in the band and pill, and shows a line when the
   next boss is the cycle champion.
 - Greets a returning owner with the nap reward after a long break.
-- Shows a short pet mood line in the panel after turns.
+- Shows a short pet mood line in the panel after turns, with a little species
+  flavor: a cat stays dry, a fox is eager and an owl is calm.
 - Lets you duel a friend's pet with `/pets duel` and `/pets duel <code or card link>`. The duel page has replay, rematch and PNG saving.
 - Gives a new save a welcome card in the panel: pick Cat, Fox or Owl with sprite
   buttons and name the pet with the name field. The look locks after the first
@@ -65,18 +70,24 @@ the Claude Code plugin.
   pet and boss intro/trait lines.
 - Ships the Desktop GUI: a compact header band with the pet, boss, last fight
   and result banner, a compact composer pill (pet name, level and any charm or
-  Evolve cue) whose popover has quick Equip, Fuse, Discard, Evolve and species
+  Evolve cue) whose popover has quick Equip, Fuse, Redraw, Evolve and species
   actions, the pet panel, `/pets` and `/card`. `/pets` has a default
   `mod+alt+p` keybind. The GUI and the card and duel pages draw 16×16 pixel pet
   and boss sprites from the CC0 Tiny Creatures pack and the adapted HDST fox;
   the terminal surfaces keep their emoji glyphs.
 - Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line,
-  a rolling three-reel slot window for the final spin in the band and a
-  slot-window chip with rolling reels for every spin of the last fight, a
-  **Replay spin** button, a slide-in drop compare, a mythic glow, an
-  Evolve-ready pulse, a champion-down splash card, a cycle accent stripe, a
-  boss intro and trait line, and reduced-motion support. The TUI pane lists the
-  same spin history as text rows.
+  a rolling three-reel slot window for the final spin in the band, and a slot
+  stage in the panel that plays the last fight one spin at a time: rolling
+  reels, hit and damage, trigger chips when a charm rule fires, the boss HP bar,
+  the spins left before escape and a gold **FINAL SPIN** light on a counted spin
+  that uses the last allowed spin. A **Replay spin** button plays it again.
+  Drops slide in with compare and average-spin lines, mythic charms glow,
+  Evolve readies with a pulse, a champion-down splash appears, and the cycle
+  accent stripe, boss intro and trait line stay. The pet sprite hops on a win or
+  triple, droops on an escape and sparkles on a level-up, Evolve or new form;
+  the boss sprite shakes on a hit and wobbles at low HP. Reduced-motion shows
+  the settled final spin without rolling. The TUI pane lists the same spin
+  history as text rows with trigger labels and a `FINAL SPIN` cue.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
   plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
   `save` key is untouched.
@@ -116,7 +127,7 @@ Then use:
 /pets
 /pets equip
 /pets fuse
-/pets discard
+/pets redraw
 /pets evolve
 /pets pet cat|fox|owl
 /pets name Mochi
@@ -127,8 +138,9 @@ Then use:
 /card --link
 ```
 
-`/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets discard` handle
-the waiting charm. `/pets evolve` works at Elder Lv.15 once no charm is waiting.
+`/pets` opens the pane. `/pets equip`, `/pets fuse` and `/pets redraw` handle
+the waiting charm; redraw works once per drop. `/pets evolve` works at Elder
+Lv.15 once no charm is waiting.
 `/pets pet` changes the pet's look (only for show). `/pets duel` copies your duel
 code in the Desktop GUI (or shows it in a TUI toast). `/pets duel <code or card
 link>` runs the duel and copies the result link. `/card --footer` copies the one-line footer
