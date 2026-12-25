@@ -76,27 +76,72 @@ Second-pass rejections: `SlotPal` (1 GitHub), `SlotBuddy` (4), `ReelBuddy` (6),
 I left out every `Pup` / `Puppy` name as a main brand: the game's pets are Cat,
 Fox and Owl — there is no dog in it.
 
-## Recommendation
+## Third pass — catchy, wide-audience names
 
-1. **SlotSprite** — clearest description of the game (slot machine + pixel pet)
-   with clean checks everywhere. Package `slotsprite`, repo `slotsprite` (or
-   `slot-sprite`).
-2. **SlotWisp** — most brandable of the new picks; same "slot" clarity with a
-   softer, more ownable creature word. Package and repo `slotwisp`.
-3. **ReelSprite** — safest alternative if "slot" feels too casino-like.
-4. **TurnKin** — most distinctive: ties to "one work turn" plus a creature;
-   pick this if you want a unique brand over a literal one.
-5. **Charmkin** — cute creature name from the charm system; `.dev`/`.app` free.
-6. **ShiftPet** — clear work-shift pet; `.dev`/`.app` free.
+The earlier passes leaned literal and a bit technical (slot, reel, sprite,
+turn). This pass is aimed at consumer game/app style: two short, bouncy words,
+fun to say out loud, cute-food or cute-sound energy, with the tagline carrying
+the work/slot details. Checked 2026-12-25; every npm name below is free.
 
-Suggested taglines to test with the name:
+| Name | GitHub repos in name | Domains | Notes |
+|---|---|---|---|
+| **MochiBop** (`mochibop`) | 0 | `.com`, `.dev`, `.app` free | **Top pick.** "Mochi" is the cute, globally known food and already the example pet name in the docs; "Bop" is punchy, musical and energetic. Sounds like a real casual game. |
+| **MochiBoop** (`mochiboop`) | 0 | `.com`, `.dev`, `.app` free | Softest and cutest: "boop" is affectionate internet pet language. Very fun to say. |
+| **MochiBoss** (`mochiboss`) | 0 | `.com`, `.dev`, `.app` free | Keeps the boss-fight meaning in the name: cute mochi pet + boss. Slightly more literal, still playful. |
+| **MochiPop** (`mochipop`) | 5 (tiny, 0 stars) | `.com` taken; `.dev`, `.app` free | Classic cute + pop; reads like a snack or a casual mobile game. |
+| **SquishPop** (`squishpop`) | 1 (tiny, 0 stars) | `.com`, `.dev`, `.app` free | Squishy-toy energy plus pop; very playful and ownable. |
+| **BloopBoss** (`bloopboss`) | 0 | `.com`, `.dev`, `.app` free | "Bloop" sounds like a little blob pet and pairs with boss; funny and original. |
+| **BossBop** (`bossbop`) | 0 | `.com`, `.dev`, `.app` free | Crisp rhyme, instantly game-like; less pet-specific, more punchy. |
+| **BossBoop** (`bossboop`) | 0 | `.com`, `.dev`, `.app` free | Playful boop + boss; cute and friendly. |
+| **PuniPop** (`punipop`) | 0 | `.com`, `.dev` free; `.app` taken | "Puni" is Japanese for squishy; sounds like a cute mobile game. |
+| **SnugPop** (`snugpop`) | 0 | `.com`, `.dev` free; `.app` taken | Plain-English cozy + pop; warm, easy for any audience. |
+| **TomoPop** (`tomopop`) | 0 | `.com`, `.dev`, `.app` free | "Tomo" means friend in Japanese; friendly and bouncy. |
+| **MofuPop** (`mofupop`) | 0 | `.com`, `.dev`, `.app` free | "Mofu" means fluffy; very kawaii, cute sound. |
+| **BoopPop** (`booppop`) | 0 | `.com` taken; `.dev`, `.app` free | Internet pet "boop" + pop; playful, though `booppop` is a little awkward to spell. |
+| **MochiSlots** (`mochislots`) | 0 | `.com`, `.dev`, `.app` free | Most literal of the mochi names; "slots" may read more gambling than cute pet. |
 
-- SlotSprite: "A work-fed slot-machine pet for Claude Code and OpenCode."
-- SlotWisp: "A work-fed slot-machine pet for Claude Code and OpenCode."
-- ReelSprite: "Three reels, one pet, one boss — fed by real coding work."
-- TurnKin: "One work turn, one slot-machine boss fight, one tiny pet."
-- Charmkin: "A tiny work-fed pet game with slot-machine boss fights."
-- ShiftPet: "Your coding work feeds a slot-machine pet."
+Also clean on npm and GitHub but less punchy: `NibblePop` (`.com` taken),
+`WigglePop` (3 tiny repos, `.com` taken), `WobblePop` (4 tiny repos, `.com`
+taken), `PomPop` (4 tiny repos, `.com` taken), `BobaPop` (10 tiny repos, `.com`
+taken), `TofuBoss` (all free), `TofuPop` (1 tiny repo), `SuzuPop`, `MugiPop`,
+`KiboPop`, `PokuPop`, `BunBoss`, `BaoBoss`, `BaoPop`, `MochiPals` (`.com`/`.io`
+taken), `CozyReels` (`Reels` reads as video), `WiggleBoss`, `WobbleBoss`,
+`HappiBoss`.
+
+Rejected in this pass: `MochiPaw` (47-star repo), `CozyPet` (83 repos),
+`HappyPet` / `HappiPet` (common existing names), `PocketPal` (10.7k-star repo),
+`PocketPet` (114), `PocketPop` (8), `TinyBoss` (28), `TinyPop` (14),
+`TinyTamer` (3), `MochiPet` (14), `MochiPaws` (3), `BubblyPop` (7),
+`SparklePop` (5), `CozyPop` (2), `BouncyPop` (2), `NoodlePop` (2),
+`LuckyMochi` (1 existing tiny repo), `PocketMochi` (1 existing tiny repo),
+`BobaBoss` (1 existing tiny repo), `GigglePop` (1 existing tiny repo).
+(Tiny 0-star repos do not block a GitHub repo name, but I kept names with an
+existing product-level or well-starred project out of the top list.)
+
+## Recommendation (updated)
+
+1. **MochiBop** — catchiest and most wide-audience of every pass; clean on npm,
+   GitHub and all three main domains. Sounds like a game people would repeat.
+2. **MochiBoop** — softest, cutest alternative; same clean checks.
+3. **MochiBoss** — clearest link to the boss fights while staying cute.
+4. **MochiPop** — familiar cute + pop; `.com` taken, `.dev`/`.app` free.
+5. **SquishPop** — playful squishy-toy energy; all free.
+6. **BloopBoss** — funny blob creature + boss; all free.
+7. **BossBop** — punchy, game-like rhyme; all free.
+8. **SnugPop** — plain-English cozy pick; `.com`/`.dev` free.
+
+Suggested taglines:
+
+- MochiBop: "A tiny work-fed pet that fights slot-machine bosses while you code."
+- MochiBoop: "Boop the pet. Beat the boss. Feed it real work."
+- MochiBoss: "A work-fed pet with a slot-machine boss problem."
+- MochiPop: "Work turns, slot-machine bosses, one very cute pet."
+- SquishPop: "A squishy work-fed pet with slot-machine boss fights."
+- BloopBoss: "Your coding work feeds a little blob and its boss fights."
+
+The earlier literal picks (SlotSprite, SlotWisp, ReelSprite, TurnKin) remain
+available if a more descriptive dev-tool name is ever preferred, but the mochi
+names are the stronger bet for a wide audience.
 
 ## If a new name is chosen
 
