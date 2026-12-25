@@ -6,12 +6,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Vibe Pets — one pet, one boss, three reels</title>
   <meta name="description" content="Vibe Pets: one work-fed pet, one visible boss, endless cycles and one charm slot for Claude Code and OpenCode. Free, local only and no tokens spent on play.">
+  <meta name="theme-color" content="#15111e">
+  <link rel="icon" href="icon.png" type="image/png">
+  <link rel="canonical" href="https://tolgasumer.github.io/vibe-pets/">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Vibe Pets">
   <meta property="og:url" content="https://tolgasumer.github.io/vibe-pets/">
   <meta property="og:title" content="Vibe Pets — one pet, one boss, three reels">
   <meta property="og:description" content="A tiny work-fed pet game for Claude Code and OpenCode. Free, local only and no tokens spent on play.">
-  <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/icon.png">
-  <meta name="twitter:card" content="summary">
+  <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Vibe Pets: one pet, one boss, three reels. A fox and a boss fight beside a three-reel slot window.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Vibe Pets — one pet, one boss, three reels">
+  <meta name="twitter:description" content="A tiny work-fed pet game for Claude Code and OpenCode. Free, local only and no tokens spent on play.">
+  <meta name="twitter:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
+  <meta name="twitter:image:alt" content="Vibe Pets: one pet, one boss, three reels.">
   <style>
     @font-face {
       font-family: 'Jersey 15';
@@ -92,7 +103,15 @@
     .local::before { content: ""; width: 8px; height: 8px; background: var(--gold); display: inline-block; }
 
     /* hero: cartridge screen + field card */
+    section[id] { scroll-margin-top: 72px; }
     .hero { padding: 44px 0 32px; }
+    .demo-section { padding: 8px 0 44px; }
+    .demo-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 16px; }
+    .demo-head .section-lead { margin: 6px 0 0; max-width: 62ch; }
+    .demo-frame { margin: 0; background: var(--panel); border: 2px solid var(--keyline); border-radius: 18px; padding: 12px; box-shadow: 8px 8px 0 #090610; }
+    .demo-frame video { display: block; width: 100%; height: auto; border-radius: 10px; border: 2px solid var(--keyline); background: var(--screen); }
+    .demo-frame figcaption { display: flex; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; color: var(--faint); font-size: 12.5px; padding: 10px 4px 0; }
+    .demo-frame figcaption b { color: var(--muted); }
     .hero-grid { display: grid; grid-template-columns: 1.02fr .98fr; gap: 38px; align-items: center; }
     .eyebrow { margin: 0 0 14px; color: var(--gold); font-weight: 700; font-size: 15px; }
     h1 { margin: 0 0 16px; font-family: var(--display); font-weight: 400; font-size: clamp(56px, 7.6vw, 88px); line-height: .9; letter-spacing: .005em; }
@@ -327,7 +346,7 @@
     <img src="icon.png" alt="">
     <div class="brand"><b>Vibe Pets</b><span>living docs</span></div>
     <nav>
-      <a href="#install">Install</a><a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
+      <a href="#watch">Watch</a><a href="#install">Install</a><a href="#loop">Loop</a><a href="#pets">Pets</a><a href="#boss">Boss</a><a href="#duel">Duel</a>
       <a href="#moments">Results</a><a href="#charms">Charms</a><a href="#commands">Commands</a><a href="#status">Status</a><a href="#changelog">Changelog</a>
       <span class="local">local only</span>
       <a class="nav-cta" href="#install">Install</a>
@@ -344,7 +363,8 @@
         <p class="lead">Every real work turn is one arcade boss fight. Your pet spins three reels until the boss drops or escapes, loot falls, and you choose: equip it, fuse it, redraw it once, or Evolve forever.</p>
         <div class="cta">
           <a class="btn primary" href="#install">Install in 10 seconds</a>
-          <a class="btn" href="duel.html" data-sample-duel>Sample duel</a>
+          <a class="btn" href="#watch">Watch the 13s demo</a>
+          <a class="btn quiet" href="duel.html" data-sample-duel>Sample duel</a>
           <a class="btn quiet" href="card.html" data-sample-card>Sample card →</a>
         </div>
         <div class="spec" aria-label="Game facts">
@@ -438,6 +458,23 @@
     </div>
   </section>
 
+  <section id="watch" class="demo-section">
+    <div class="demo-head">
+      <div>
+        <h2>Watch a work turn</h2>
+        <p class="section-lead">One real work turn in 13 seconds: XP lands, the slot stage plays the boss fight, the charm compare shows its real odds, and the pet prints a field card.</p>
+      </div>
+      <a class="btn quiet" href="demo.mp4">Open the MP4</a>
+    </div>
+    <figure class="demo-frame">
+      <video autoplay muted loop playsinline preload="metadata" poster="demo-poster.png" width="960" height="600" aria-label="A Vibe Pets work turn: a slot stage fights The Flame Skull, a jackpot drops an epic charm with average spin and win chance previews, and Mochi's field card appears.">
+        <source src="demo.mp4" type="video/mp4">
+        <img src="demo-poster.png" alt="Vibe Pets slot stage showing a jackpot spell and a charm compare">
+      </video>
+      <figcaption><span><b>One work turn</b> · work XP, a three-reel boss fight, a charm choice and a shareable card</span><span>Demo is silent and loops · rendered by tools/marketing/render.py</span></figcaption>
+    </figure>
+  </section>
+
   <section id="install">
     <h2>Install in 10 seconds</h2>
     <p class="section-lead">Free and open source (MIT). Runs locally in Claude Code and OpenCode with no model calls and no network while you play.</p>
@@ -453,9 +490,9 @@
       <div class="card install-card">
         <span class="tag">OpenCode</span>
         <h3>OpenCode plugin</h3>
-        <pre class="install-code" id="install-opencode">opencode plugin add vibe-pets</pre>
+        <pre class="install-code" id="install-opencode">opencode plugin add github:tolgasumer/vibe-pets</pre>
         <button class="copy-btn" type="button" data-copy="install-opencode">Copy</button>
-        <p class="combat-note">Requires OpenCode V2 2.5.1 or later. The package ships the server, terminal TUI and Desktop GUI, all sharing the same save.</p>
+        <p class="combat-note">Requires OpenCode V2 2.5.1 or later. Installs from GitHub for now; the package ships the server, terminal TUI and Desktop GUI, all sharing the same save.</p>
       </div>
     </div>
     <p class="combat-note" style="margin-top:12px">From a checkout: <code>claude --plugin-dir ./plugins/vibe-pets</code>. Full setup and commands are in the <a href="https://github.com/tolgasumer/vibe-pets#readme">README</a>.</p>
@@ -580,7 +617,7 @@ BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
       <pre>/plugin marketplace add tolgasumer/vibe-pets
 /plugin install vibe-pets@vibe-pets-market
 
-opencode plugin add vibe-pets
+opencode plugin add github:tolgasumer/vibe-pets
 
 claude --plugin-dir ./plugins/vibe-pets</pre>
     </div>
@@ -625,7 +662,7 @@ claude --plugin-dir ./plugins/vibe-pets</pre>
   </div>
 </footer>
 
-<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-25T01:18:25.436Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"6bd033e","date":"2026-12-25","subject":"Only merge stored saves when the store has one"},"tests":{"declared":125,"files":[{"name":"hooks.test.ts","count":18},{"name":"pets.test.ts","count":107}]},"checks":{"checkedAt":"2026-12-25T01:18:25.288Z","commit":"6bd033e","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"125 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"6bd033e","date":"2026-12-25","subject":"Only merge stored saves when the store has one"},{"hash":"de1a3f7","date":"2026-12-25","subject":"Rebuild docs with win chance and equip refund"},{"hash":"39d88f6","date":"2026-12-25","subject":"Fix reel RNG, add win-chance forecast and equip refund"},{"hash":"9c3f845","date":"2026-12-25","subject":"Rebuild docs with slot stage and redraw copy"},{"hash":"f734c13","date":"2026-12-25","subject":"Add slot stage, redraw, average-spin preview and species moods"},{"hash":"66fa938","date":"2026-12-25","subject":"Rebuild docs with tactile slot presentation"},{"hash":"97a652a","date":"2026-12-25","subject":"Make slot spins tactile with reel windows and spin history"},{"hash":"ed01cb3","date":"2026-12-24","subject":"Rebuild docs after bugfix pass"},{"hash":"4765f93","date":"2026-12-24","subject":"Fix save merge pairing of pending charm and held turns"},{"hash":"3a23a8d","date":"2026-12-24","subject":"Rebuild docs after polish pass"},{"hash":"a9504b6","date":"2026-12-24","subject":"Polish held-turn full state, rule highlights and cycle copy"},{"hash":"18c1c85","date":"2026-12-24","subject":"Rebuild docs with mechanics polish"},{"hash":"87987e9","date":"2026-12-24","subject":"Tune rematch escape, compare labels, held turns and cycle themes"},{"hash":"974f61b","date":"2026-12-24","subject":"Rebuild docs with clearer mechanics terms"},{"hash":"505855c","date":"2026-12-24","subject":"Clarify mechanics terms and rule wording"},{"hash":"3e5d21d","date":"2026-12-24","subject":"Rebuild docs with Cartridge + Field Card design"},{"hash":"55c4305","date":"2026-12-24","subject":"Apply Cartridge + Field Card design to docs pages"},{"hash":"3aa447c","date":"2026-12-24","subject":"Rebuild docs with Jersey 15 display font"},{"hash":"a5347d4","date":"2026-12-24","subject":"Replace Pixelify Sans with readable Jersey 15 display font"},{"hash":"58475ce","date":"2026-12-24","subject":"Rebuild docs with sprite credits"}]}</script>
+<script id="vibe-pets-data" type="application/json">{"generatedAt":"2026-12-25T01:52:31.439Z","sampleCode":"eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0","sampleDuel":"eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjYsImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwibCI6MC4xNX19LCJiIjp7Im4iOiJCaXNjdWl0Iiwic3AiOiJjYXQiLCJzdCI6ImJhYnkiLCJldiI6MCwicHciOjI5LCJkcCI6NCwiY2giOnsibiI6IlN0cm9uZyBDb3BwZXIgUmF0dGxlIG9mIHRoZSBGb3giLCJzIjoicHJlY2lzZSIsImEiOiJqaW5nbGUiLCJyIjoicmFyZSIsImwiOjAuMDV9fSwicyI6ImRvY3Mtc2FtcGxlLWR1ZWwifQ","status":{"version":"0.1.0","description":"A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.","license":"MIT","branch":"main","dirty":false,"lastCommit":{"hash":"c77f9dd","date":"2026-12-25","subject":"Add demo media, social cards, marketing plan and name research"},"tests":{"declared":125,"files":[{"name":"hooks.test.ts","count":18},{"name":"pets.test.ts","count":107}]},"checks":{"checkedAt":"2026-12-25T01:52:31.293Z","commit":"c77f9dd","items":[{"name":"TypeScript","status":"pass","summary":"clean","command":"tsc -p tsconfig.json"},{"name":"Tests","status":"pass","summary":"125 passed, 0 failed","command":"plugin test ."},{"name":"Plugin validate","status":"pass","summary":"passed","command":"plugin validate ."}]},"adapters":[{"name":"Claude Code","version":"0.1.0","note":"Band, pet pane, /pets, /card and duel"},{"name":"OpenCode","version":"0.1.0","note":"Server, TUI, Desktop GUI and duel"}]},"commits":[{"hash":"c77f9dd","date":"2026-12-25","subject":"Add demo media, social cards, marketing plan and name research"},{"hash":"6d0c0d0","date":"2026-12-25","subject":"Rebuild docs checks"},{"hash":"6bd033e","date":"2026-12-25","subject":"Only merge stored saves when the store has one"},{"hash":"de1a3f7","date":"2026-12-25","subject":"Rebuild docs with win chance and equip refund"},{"hash":"39d88f6","date":"2026-12-25","subject":"Fix reel RNG, add win-chance forecast and equip refund"},{"hash":"9c3f845","date":"2026-12-25","subject":"Rebuild docs with slot stage and redraw copy"},{"hash":"f734c13","date":"2026-12-25","subject":"Add slot stage, redraw, average-spin preview and species moods"},{"hash":"66fa938","date":"2026-12-25","subject":"Rebuild docs with tactile slot presentation"},{"hash":"97a652a","date":"2026-12-25","subject":"Make slot spins tactile with reel windows and spin history"},{"hash":"ed01cb3","date":"2026-12-24","subject":"Rebuild docs after bugfix pass"},{"hash":"4765f93","date":"2026-12-24","subject":"Fix save merge pairing of pending charm and held turns"},{"hash":"3a23a8d","date":"2026-12-24","subject":"Rebuild docs after polish pass"},{"hash":"a9504b6","date":"2026-12-24","subject":"Polish held-turn full state, rule highlights and cycle copy"},{"hash":"18c1c85","date":"2026-12-24","subject":"Rebuild docs with mechanics polish"},{"hash":"87987e9","date":"2026-12-24","subject":"Tune rematch escape, compare labels, held turns and cycle themes"},{"hash":"974f61b","date":"2026-12-24","subject":"Rebuild docs with clearer mechanics terms"},{"hash":"505855c","date":"2026-12-24","subject":"Clarify mechanics terms and rule wording"},{"hash":"3e5d21d","date":"2026-12-24","subject":"Rebuild docs with Cartridge + Field Card design"},{"hash":"55c4305","date":"2026-12-24","subject":"Apply Cartridge + Field Card design to docs pages"},{"hash":"3aa447c","date":"2026-12-24","subject":"Rebuild docs with Jersey 15 display font"}]}</script>
 <script>
   const data = JSON.parse(document.getElementById('vibe-pets-data').textContent);
   const status = data.status;
