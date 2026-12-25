@@ -40,25 +40,61 @@ remember and search for.
 | **BossReel** (`bossreel` free) | Free | 0 | `.com` taken; `.dev`, `.app` had no DNS | Boss + reel; direct for players, but "reel" is ambiguous without context. |
 | **SpinPaw** (`spinpaw` free) | Free | 1 (an unrelated casino repo) | `.com` taken; `.dev`, `.app` had no DNS | Cute and spin/paw is memorable; more casino-flavoured and has a small repo collision. |
 
-Names rejected because of collisions: `ReelPets` (1 GitHub), `ReelPaw` (1),
-`PawSlot` (2), `PawSpin` (1), `ReelKin` (6), `PetShift` (1), `Shiftling` (3),
-`Deskling` (52), `Slotling` (13), `JackPaw` (9), `ReelPet` (3), `ReelBoss` (1),
-`JackPets` (6), `Workling` (37 + older npm uses), `Taskling` (npm published),
-`ClaudePets` (npm published as `claude-pets`).
+First-pass names rejected because of collisions: `ReelPets` (1 GitHub),
+`ReelPaw` (1), `PawSlot` (2), `PawSpin` (1), `ReelKin` (6), `PetShift` (1),
+`Shiftling` (3), `Deskling` (52), `Slotling` (13), `JackPaw` (9), `ReelPet` (3),
+`ReelBoss` (1), `JackPets` (6), `Workling` (37 + older npm uses), `Taskling`
+(npm published), `ClaudePets` (npm published as `claude-pets`).
+
+## Second pass
+
+More candidates, checked the same way on 2026-12-25. All npm names below were
+free.
+
+| Name | GitHub repos in name | Domains | Fit |
+|---|---|---|---|
+| **SlotWisp** (`slotwisp`) | 0 | `.com`, `.dev`, `.app` free | Best new pick. A wisp is a small, cute creature and "slot" is the game's hook; friendly, brandable, all-clean checks. |
+| **TurnKin** (`turnkin`) | 0 | `.com`, `.dev`, `.app` free | Ties to the game's own phrase, "one work turn = one fight", plus "-kin" creature. Unique and ownable; needs the tagline to explain. |
+| **SpinWisp** (`spinwisp`) | 0 | `.com` taken; `.dev`, `.app` free | Cute alliteration, spin + wisp; slightly less literal about slots than SlotWisp. |
+| **ShiftWisp** (`shiftwisp`) | 0 | `.com`, `.dev`, `.app` free | Work shift + creature; clear work-pet angle, no slot hint. |
+| **ReelFed** (`reelfed`) | 0 | `.com`, `.dev`, `.app` free | Reels + work-fed; short concept brand, reads a little like a past-tense verb. |
+| **TurnFed** (`turnfed`) | 0 | `.com`, `.dev`, `.app` free | Work turn + fed; concept name, less obviously a pet. |
+| **TurnSprite** (`turnsprite`) | 0 | `.com`, `.dev`, `.app` free | Turn + pixel sprite; clear and friendly, misses the slot angle. |
+| **LootWisp** (`lootwisp`) | 0 | `.com`, `.dev`, `.app` free | Loot + creature; hints at drops and charm loot, not slots or work. |
+| **SlotSprout** (`slotsprout`) | 0 | `.com` and `.app` taken; `.dev` free | Slot + sprout (grows with work); nice meaning, awkward "slotsprout" reading and fewer free domains. |
+| **CharmWisp** (`charmwisp`) | 0 | `.com` taken; `.dev`, `.app` free | Charm + creature; cute, no slot/work hint. |
+| **BossSprite** (`bosssprite`) | 0 | `.com`, `.dev`, `.app` free | Boss + pixel sprite; reads like a general game-dev asset and misses the pet and slot. |
+| **SlotImp** / **WorkGoblin** / **MergeGremlin** | 0 | all free | Playful dev-mascot names; memorable, but the goblin/gremlin tone is a different world from the friendly fox/cat/owl and the rest of the game. |
+
+Second-pass rejections: `SlotPal` (1 GitHub), `SlotBuddy` (4), `ReelBuddy` (6),
+`ReelWisp` (2), `ReelSprout` (1), `ReelSmith` (78), `SpinPal` (6), `SpinBuddy`
+(1), `SpinPup` (1), `SpinLet` (7), `CharmLet` (4), `CharmWick` (1), `LootLing`
+(5), `LootPal` (1), `TurnLing` (6), `ShiftPal` (13), `ShiftBoss` (5),
+`DeskSprite` (6), `WorkWisp` (1), `WorkSprout` (2), `PawPal` (1405), `PawWisp`
+(1), `LootLoop` (13), `WorkFed` (1 small unrelated repo and `.com` taken).
+
+I left out every `Pup` / `Puppy` name as a main brand: the game's pets are Cat,
+Fox and Owl — there is no dog in it.
 
 ## Recommendation
 
-1. **SlotSprite** — best combination of relevance, distinctiveness and clean
-   checks. Package `slotsprite`, repo `slotsprite` (or `slot-sprite`).
-2. **ReelSprite** — safest alternative if "slot" feels too casino-like.
-3. **Charmkin** — pick this if the goal is a more brandable, less literal name
-   and you are happy to teach the slot-machine angle through the tagline.
-4. **ShiftPet** — pick this if the work-shift angle matters more than the slots.
+1. **SlotSprite** — clearest description of the game (slot machine + pixel pet)
+   with clean checks everywhere. Package `slotsprite`, repo `slotsprite` (or
+   `slot-sprite`).
+2. **SlotWisp** — most brandable of the new picks; same "slot" clarity with a
+   softer, more ownable creature word. Package and repo `slotwisp`.
+3. **ReelSprite** — safest alternative if "slot" feels too casino-like.
+4. **TurnKin** — most distinctive: ties to "one work turn" plus a creature;
+   pick this if you want a unique brand over a literal one.
+5. **Charmkin** — cute creature name from the charm system; `.dev`/`.app` free.
+6. **ShiftPet** — clear work-shift pet; `.dev`/`.app` free.
 
 Suggested taglines to test with the name:
 
 - SlotSprite: "A work-fed slot-machine pet for Claude Code and OpenCode."
+- SlotWisp: "A work-fed slot-machine pet for Claude Code and OpenCode."
 - ReelSprite: "Three reels, one pet, one boss — fed by real coding work."
+- TurnKin: "One work turn, one slot-machine boss fight, one tiny pet."
 - Charmkin: "A tiny work-fed pet game with slot-machine boss fights."
 - ShiftPet: "Your coding work feeds a slot-machine pet."
 
