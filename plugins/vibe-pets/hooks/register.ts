@@ -190,7 +190,10 @@ export function register(on: On, raw: PluginOptions): void {
         }
 
         version = read.version
-        save = mergeSaves(save ?? target, normalizeSave(read.value, nowMs()))
+        // Only merge with a real stored save; an empty slot has nothing to add.
+        save = read.value === undefined || read.value === null
+          ? (save ?? target)
+          : mergeSaves(save ?? target, normalizeSave(read.value, nowMs()))
         isDirty = true
         draw()
         persist()

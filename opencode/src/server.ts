@@ -236,7 +236,8 @@ export default Plugin.define({
 
         if (stored === null) return
 
-        const merged = mergeSaves(save, stored.save)
+        // An empty store has nothing to merge with; write the live save as-is.
+        const merged = stored.exists ? mergeSaves(save, stored.save) : save
         const nextRevision = Math.max(revision, stored.revision) + 1
 
         await ctx.storage.set(SAVE_KEY, { revision: nextRevision, save: merged })
