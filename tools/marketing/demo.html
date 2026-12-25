@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Vibe Pets - demo frames</title>
+  <style>
+    @font-face {
+      font-family: 'Jersey 15';
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+      src: url('../../docs/fonts/jersey15.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Atkinson Hyperlegible';
+      font-style: normal;
+      font-weight: 400;
+      font-display: block;
+      src: url('../../docs/fonts/atkinson-400.woff2') format('woff2');
+    }
+    @font-face {
+      font-family: 'Atkinson Hyperlegible';
+      font-style: normal;
+      font-weight: 700;
+      font-display: block;
+      src: url('../../docs/fonts/atkinson-700.woff2') format('woff2');
+    }
+    :root {
+      --bg: #14101c;
+      --bg-2: #1c1628;
+      --panel: #251d35;
+      --panel-2: #2e2440;
+      --screen: #0f0c16;
+      --keyline: #0a0711;
+      --hair: rgba(248,241,228,.13);
+      --ink: #f4eef8;
+      --muted: #b9acc9;
+      --faint: #9386a5;
+      --gold: #ffd66b;
+      --gold-deep: #a86f10;
+      --paper: #f6eedb;
+      --paper-2: #ece0c6;
+      --paper-ink: #2b2130;
+      --paper-muted: #6f6179;
+      --ochre: #9a5600;
+      --mint: #8ee6a8;
+      --coral: #ff8b9a;
+      --sky: #8fc7ff;
+      --violet: #c6a8ff;
+      --display: 'Jersey 15', ui-monospace, monospace;
+      --text: 'Atkinson Hyperlegible', system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; width: 960px; height: 600px; overflow: hidden; }
+    body {
+      position: relative;
+      background:
+        radial-gradient(520px 360px at 84% 22%, rgba(255,214,107,.12), transparent 70%),
+        radial-gradient(480px 380px at 4% 100%, rgba(143,199,255,.08), transparent 70%),
+        var(--bg);
+      color: var(--ink);
+      font: 13px/1.45 var(--text);
+    }
+    .bg-grid {
+      position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+      background-size: 32px 32px;
+      mask-image: radial-gradient(80% 80% at 50% 45%, rgba(0,0,0,.9), transparent);
+    }
+    .scene { position: absolute; inset: 0; opacity: 0; }
+    .scene .glow { position: absolute; inset: 0; pointer-events: none; }
+
+    /* Scene A and D: title cards */
+    .title-card { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; padding: 0 74px; }
+    .eyebrow { margin: 0 0 14px; color: var(--gold); font-weight: 700; font-size: 14px; letter-spacing: .14em; }
+    .title-card h1 { margin: 0 0 18px; font-family: var(--display); font-weight: 400; font-size: 96px; line-height: .84; letter-spacing: .005em; }
+    .title-card h1 span { color: var(--gold); }
+    .title-card .sub { margin: 0; max-width: 40ch; color: var(--muted); font-size: 20px; line-height: 1.35; }
+    .title-card .proof { display: flex; gap: 9px; margin-top: 22px; }
+    .title-card .proof span { font-family: var(--display); font-size: 21px; line-height: 1; letter-spacing: .02em; color: var(--ink); background: var(--panel-2); border: 2px solid var(--keyline); border-radius: 8px; padding: 7px 10px 5px; box-shadow: 0 3px 0 var(--keyline); }
+    .title-card .proof span.gold { background: var(--gold); color: var(--keyline); box-shadow: 0 3px 0 var(--gold-deep); }
+    .title-sprites { position: absolute; right: 60px; bottom: 52px; display: flex; align-items: flex-end; gap: 14px; opacity: .95; }
+    .title-sprites img { image-rendering: pixelated; filter: drop-shadow(0 6px 0 rgba(0,0,0,.4)); }
+    .end-card { align-items: center; text-align: center; padding: 0 60px; }
+    .end-card .eyebrow { margin-bottom: 10px; }
+    .end-card h1 { font-size: 106px; margin-bottom: 6px; color: var(--gold); }
+    .end-card .tag { font-family: var(--display); font-weight: 400; font-size: 40px; line-height: 1; letter-spacing: .02em; margin-bottom: 18px; }
+    .end-card .sub { max-width: none; font-size: 19px; }
+    .end-card .proof { justify-content: center; }
+    .end-card .urls { margin-top: 20px; color: var(--faint); font-size: 15px; letter-spacing: .02em; }
+    .end-card .urls b { color: var(--ink); font-weight: 700; }
+
+    /* Scene B: work turn + game panel */
+    .work-panel { position: absolute; left: 50px; top: 30px; width: 282px; display: flex; flex-direction: column; gap: 10px; }
+    .work-panel .label { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 26px; line-height: 1; color: var(--gold); letter-spacing: .03em; }
+    .work-panel .label::before { content: ""; width: 9px; height: 9px; background: var(--gold); display: block; }
+    .term { background: var(--screen); border: 2px solid var(--keyline); border-radius: 12px; padding: 13px 13px 12px; box-shadow: 6px 6px 0 #090610; min-height: 238px; }
+    .term .cmd { color: var(--faint); font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; margin-bottom: 9px; }
+    .term .cmd b { color: var(--muted); font-weight: 700; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 9px; }
+    .wchip { font-family: var(--display); font-size: 20px; line-height: 1; letter-spacing: .02em; padding: 6px 9px 4px; border-radius: 8px; border: 2px solid var(--keyline); background: var(--panel-2); color: var(--ink); box-shadow: 0 2px 0 var(--keyline); }
+    .wchip.gold { background: var(--gold); color: var(--keyline); box-shadow: 0 2px 0 var(--gold-deep); }
+    .wchip.mint { background: rgba(142,230,168,.14); color: var(--mint); border-color: rgba(142,230,168,.4); box-shadow: none; }
+    .term .rule { border: 0; border-top: 1px solid var(--hair); margin: 10px 0; }
+    .term .line { color: var(--muted); font-size: 12.5px; margin: 4px 0; }
+    .term .line b { color: var(--ink); font-weight: 700; }
+    .term .line.gold { color: var(--gold); font-weight: 700; }
+    .term .line.mint { color: var(--mint); font-weight: 700; }
+    .term .line.blue { color: var(--sky); }
+    .term .small { color: var(--faint); font-size: 11px; margin-top: 8px; }
+
+    .vp-panel {
+      position: absolute; left: 360px; top: 22px; width: 548px;
+      background: rgba(20,16,26,.86); border: 1px solid rgba(255,255,255,.1); border-radius: 14px;
+      padding: 12px 14px 12px; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 10px 12px 0 rgba(0,0,0,.25);
+    }
+    .vp-panel-top { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .vp-pet-frame { width: 40px; height: 40px; border-radius: 11px; border: 1px solid rgba(142,230,168,.45); background: rgba(255,255,255,.035); display: grid; place-items: center; flex: 0 0 auto; }
+    .vp-pet-sprite { image-rendering: pixelated; display: block; }
+    .vp-panel-top .name { color: var(--mint); font-weight: 700; font-size: 14px; white-space: nowrap; }
+    .vp-stage-pill { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--mint); border: 1px solid var(--mint); border-radius: 999px; padding: 1px 6px; }
+    .vp-panel-top .lv { margin-left: auto; color: var(--faint); font-size: 11.5px; white-space: nowrap; }
+    .vp-bar-row { display: inline-flex; align-items: center; gap: 6px; }
+    .vp-meter { display: inline-flex; height: 7px; border-radius: 999px; background: rgba(255,255,255,.10); overflow: hidden; flex: 0 0 auto; }
+    .vp-meter i { display: block; height: 100%; border-radius: 999px; }
+    .xp-row { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 11px; }
+    .boss-card { border: 1px solid rgba(255,255,255,.08); border-radius: 12px; padding: 8px 10px; background: rgba(255,255,255,.025); margin-top: 1px; }
+    .boss-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
+    .boss-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink); }
+    .boss-cycle { color: var(--faint); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .boss-intro { color: var(--faint); font-size: 11px; margin-top: 1px; }
+    .boss-trait { color: var(--sky); font-size: 11px; }
+    .boss-hp { margin-top: 4px; font-size: 12px; color: var(--muted); }
+    .boss-clock { color: var(--faint); font-size: 10px; margin-top: 2px; }
+    .boss-clock b { color: var(--sky); }
+    .last-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: 12px; min-height: 22px; }
+    .last-row .sum { color: var(--gold); font-weight: 700; }
+    .last-row .xp { color: var(--mint); }
+    .vp-jackpot { display: inline-block; color: var(--gold); font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; }
+    .stage-wrap { min-height: 96px; position: relative; }
+    .stage-frame { display: flex; flex-direction: column; gap: 5px; }
+    .stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+    .stage-meta .free { color: var(--sky); }
+    .final-spin { color: var(--gold); border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; }
+    .stage-main { display: flex; align-items: center; gap: 12px; }
+    .vp-slot { display: inline-flex; align-items: center; gap: 3px; padding: 3px; background: #0b0812; border: 1px solid rgba(255,214,107,.42); border-radius: 7px; box-shadow: inset 0 0 10px rgba(0,0,0,.6); flex: 0 0 auto; }
+    .vp-slot.is-triple { border-color: var(--gold); box-shadow: inset 0 0 14px rgba(255,214,107,.2), 0 0 18px rgba(255,214,107,.32); }
+    .vp-slot.is-blank { border-color: rgba(255,255,255,.2); }
+    .vp-slot-reel { display: grid; place-items: center; width: 26px; height: 32px; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 5px; background: #07050d; }
+    .vp-slot-reel.hit { border-color: rgba(255,214,107,.42); background: #110d1b; }
+    .reel-face { font-size: 17px; font-weight: 700; line-height: 1; color: var(--gold); }
+    .vp-slot-reel.miss .reel-face { color: #6f6382; }
+    .vp-slot-reel.rolling .reel-face { color: var(--sky); opacity: .85; }
+    .stage-right { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 auto; }
+    .stage-hit { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+    .stage-hit .big { font-size: 15px; font-weight: 800; color: var(--gold); }
+    .stage-hit .big.miss { color: var(--faint); }
+    .stage-hit .triple { font-size: 10.5px; font-weight: 800; color: var(--gold); }
+    .stage-hit .rolling-label { font-size: 12px; color: var(--faint); font-weight: 700; letter-spacing: .05em; }
+    .triggers { display: flex; flex-wrap: wrap; gap: 3px; min-height: 17px; }
+    .vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: var(--sky); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .stage-hp { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--faint); }
+    .stage-boss { image-rendering: pixelated; display: block; flex: 0 0 auto; }
+    .stage-boss.is-down { opacity: .45; transform: rotate(8deg); }
+    .vp-drop { margin-top: 2px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 7px; }
+    .drop-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+    .drop-head .new { color: var(--violet); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
+    .drop-head .verdict { color: var(--mint); font-size: 10.5px; font-weight: 700; }
+    .deltas { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 11px; }
+    .deltas .good { color: var(--mint); font-weight: 700; }
+    .deltas .newab { color: var(--sky); }
+    .drop-hint { color: var(--sky); font-size: 11px; }
+    .preview { color: var(--mint); font-size: 11px; }
+    .drop-buttons { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 2px; position: relative; }
+    .dbtn { background: rgba(255,255,255,.06); color: inherit; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 11.5px; cursor: pointer; }
+    .dbtn.fuse { border-color: rgba(255,214,107,.45); color: var(--gold); }
+    .dbtn.pressed { background: var(--gold); color: var(--keyline); border-color: var(--gold); }
+    .drop-note { color: var(--faint); font-size: 10px; min-height: 14px; }
+    .cursor { position: fixed; z-index: 30; width: 22px; height: 26px; pointer-events: none; filter: drop-shadow(0 3px 2px rgba(0,0,0,.5)); }
+    .click-ring { position: fixed; z-index: 29; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--gold); pointer-events: none; }
+    .stage-frame.is-jackpot .vp-slot { border-color: var(--gold); box-shadow: inset 0 0 14px rgba(255,214,107,.25), 0 0 20px rgba(255,214,107,.4); }
+
+    /* Scene C: field card */
+    .share-wrap { position: absolute; inset: 0; display: grid; grid-template-columns: .84fr 1.16fr; gap: 36px; align-items: center; padding: 0 64px 0 68px; }
+    .share-copy .eyebrow { margin-bottom: 10px; }
+    .share-copy h2 { margin: 0 0 12px; font-family: var(--display); font-weight: 400; font-size: 58px; line-height: .92; letter-spacing: .01em; }
+    .share-copy p { margin: 0 0 14px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+    .share-copy .url { color: var(--faint); font-size: 12.5px; }
+    .field-card { background: var(--paper); color: var(--paper-ink); border: 2px solid var(--keyline); border-radius: 16px; padding: 19px 21px; box-shadow: 8px 8px 0 #090610; position: relative; }
+    .fc-top { display: flex; align-items: center; gap: 12px; }
+    .fc-sigil { width: 64px; height: 64px; flex: 0 0 auto; display: grid; place-items: center; background: var(--paper-2); border: 2px solid var(--paper-ink); border-radius: 10px; }
+    .fc-sigil img { width: 50px; height: 50px; image-rendering: pixelated; display: block; }
+    .fc-title h3 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 33px; line-height: .98; letter-spacing: .005em; }
+    .fc-sub { color: var(--paper-muted); font-size: 11.5px; margin-top: 3px; }
+    .fc-sub b { color: var(--paper-ink); }
+    .fc-rule { border: 0; border-top: 2px solid var(--paper-ink); margin: 11px 0 9px; }
+    .fc-power { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+    .fc-power .num { font-family: var(--display); font-size: 56px; line-height: .82; color: var(--ochre); }
+    .fc-power .num span { font-family: var(--text); font-size: 11px; font-weight: 700; color: var(--paper-muted); margin-left: 6px; }
+    .fc-power .medals { color: var(--paper-muted); font-size: 11.5px; font-weight: 700; text-align: right; }
+    .fc-rows { margin: 9px 0 9px; border-top: 1px solid rgba(43,33,48,.16); border-bottom: 1px solid rgba(43,33,48,.16); padding: 6px 0; display: flex; flex-direction: column; gap: 3px; font-size: 11.5px; }
+    .fc-row { display: flex; justify-content: space-between; gap: 10px; }
+    .fc-row span:first-child { color: var(--paper-muted); font-weight: 700; }
+    .fc-row span:last-child { color: var(--paper-ink); font-weight: 700; }
+    .fc-boss-line { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: 11.5px; color: var(--paper-muted); }
+    .fc-boss-line img { width: 26px; height: 26px; image-rendering: pixelated; background: var(--paper-2); border: 1px solid var(--paper-ink); border-radius: 6px; padding: 2px; }
+    .fc-boss-line b { color: var(--paper-ink); }
+    .fc-charm { background: var(--paper-2); border: 2px solid var(--paper-ink); border-radius: 10px; padding: 8px 10px; }
+    .fc-charm .head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .fc-charm .name { font-weight: 700; font-size: 13px; }
+    .fc-charm .rar { font-family: var(--display); font-size: 17px; line-height: 1; color: var(--ochre); letter-spacing: .03em; }
+    .fc-charm .ab { font-size: 11px; margin-top: 2px; color: #3a2e44; }
+    .fc-charm .ab b { color: var(--paper-ink); }
+    .fc-charm .meta { font-size: 10px; color: var(--paper-muted); margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div id="scenes"></div>
+  <script>
+    const assets = {
+      fox: '../../docs/pets/fox-young.png',
+      boss: '../../docs/pets/boss-07.png',
+      nextBoss: '../../docs/pets/boss-08.png',
+    }
+    const params = new URLSearchParams(location.search)
+    const t = parseFloat(params.get('t') || '0')
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
+    const ease = x => { const c = clamp(x, 0, 1); return 1 - Math.pow(1 - c, 3) }
+    const fadeInOut = (time, start, inDur, outStart, outDur) => {
+      const a = clamp((time - start) / inDur, 0, 1)
+      const b = outStart === undefined ? 1 : clamp((outStart + outDur - time) / outDur, 0, 1)
+      return Math.min(a, b)
+    }
+    const esc = s => String(s)
+
+    /* ---------- Scene A: hook ---------- */
+    function renderA(op) {
+      return `<div class="scene" style="opacity:${op}">
+        <div class="title-card">
+          <p class="eyebrow">A TINY GAME FOR CLAUDE CODE + OPENCODE</p>
+          <h1>ONE PET.<br>ONE BOSS.<br><span>THREE REELS.</span></h1>
+          <p class="sub">Your real coding work feeds a slot-machine pet. Bosses drop charms. One slot: equip, fuse, or redraw.</p>
+          <div class="proof"><span class="gold">FREE · MIT</span><span>LOCAL ONLY</span><span>NO TOKENS ON PLAY</span></div>
+        </div>
+        <div class="title-sprites">
+          <img src="${assets.fox}" width="84" height="84" alt="">
+          <img src="${assets.boss}" width="92" height="92" alt="">
+        </div>
+      </div>`
+    }
+
+    /* ---------- Scene B: work turn + panel ---------- */
+    const BOSS_HP = 132
+    const SPINS = [
+      { start: 2.55, roll: 0.5, reels: [false, false, false], dmg: 0, hpBefore: 132, hpAfter: 132, counted: false, triggers: ["GUARD didn't count"], triple: false, jackpot: false, final: false, beforeLeft: 4, afterLeft: 4 },
+      { start: 3.5, roll: 0.5, reels: [true, true, false], dmg: 38, hpBefore: 132, hpAfter: 94, counted: true, triggers: [], triple: false, jackpot: false, final: false, beforeLeft: 4, afterLeft: 3 },
+      { start: 4.45, roll: 0.5, reels: [true, false, false], dmg: 19, hpBefore: 94, hpAfter: 75, counted: true, triggers: [], triple: false, jackpot: false, final: false, beforeLeft: 3, afterLeft: 2 },
+      { start: 5.4, roll: 0.5, reels: [false, true, false], dmg: 19, hpBefore: 75, hpAfter: 56, counted: true, triggers: [], triple: false, jackpot: false, final: false, beforeLeft: 2, afterLeft: 1 },
+      { start: 6.35, roll: 0.85, reels: [true, true, true], dmg: 76, hpBefore: 56, hpAfter: 0, counted: true, triggers: ['JINGLE ×4'], triple: true, jackpot: true, final: true, beforeLeft: 1, afterLeft: 0 },
+    ]
+    const FILL = ['⚔', '✦', '·', '🗡']
+    const ROLL_END = SPINS[SPINS.length - 1].start + SPINS[SPINS.length - 1].roll
+    const DROP_SHOW = 7.85
+    const CLICK_AT = 9.02
+
+    function activeSpin(time) {
+      let idx = 0
+      for (let i = 0; i < SPINS.length; i += 1) if (time >= SPINS[i].start) idx = i
+      return { index: idx, spin: SPINS[idx] }
+    }
+
+    function spinSettled(spin, time) {
+      return time >= spin.start + spin.roll
+    }
+
+    function slotHtml(spin, time) {
+      const active = time >= spin.start && time < (SPINS[SPINS.indexOf(spin) + 1]?.start ?? 99)
+      const hits = spin.reels.filter(Boolean).length
+      const cls = `vp-slot${spin.triple ? ' is-triple' : hits === 0 ? ' is-blank' : ''}${active && !spinSettled(spin, time) ? ' is-rolling' : ''}`
+      const stagger = spin.roll > 0.7 ? 0.11 : 0.065
+      const faces = spin.reels.map((hit, r) => {
+        const settleAt = spin.start + spin.roll - (2 - r) * stagger
+        const settled = time >= settleAt
+        if (!settled) {
+          const face = FILL[(Math.floor((time - spin.start) / 0.07) + r * 2 + 1) % FILL.length]
+          return `<span class="vp-slot-reel rolling"><span class="reel-face">${face}</span></span>`
+        }
+        return `<span class="vp-slot-reel ${hit ? 'hit' : 'miss'}"><span class="reel-face">${hit ? '⚔' : '·'}</span></span>`
+      }).join('')
+      return `<span class="${cls}">${faces}</span>`
+    }
+
+    function stageHtml(time) {
+      const { index, spin } = activeSpin(time)
+      const settled = spinSettled(spin, time)
+      const rolling = time < spin.start + spin.roll
+      const isLast = index === SPINS.length - 1
+      const hp = settled ? spin.hpAfter : spin.hpBefore
+      const hpPct = Math.round((hp / BOSS_HP) * 100)
+      const total = SPINS.length
+      const tSettle = spin.start + spin.roll
+
+      const metaClock = !settled
+        ? `${spin.beforeLeft} spin${spin.beforeLeft === 1 ? '' : 's'} left`
+        : isLast
+          ? 'BOSS DOWN'
+          : `${spin.afterLeft} spin${spin.afterLeft === 1 ? '' : 's'} left`
+      const clockClass = !settled && !spin.counted ? ' class="free"' : settled && !spin.counted ? ' class="free"' : ''
+      const finalBadge = spin.final ? '<span class="final-spin">FINAL SPIN</span>' : ''
+
+      let hitHtml = '<span class="rolling-label">ROLLING…</span>'
+      if (settled) {
+        hitHtml = spin.dmg > 0
+          ? `<span class="big">HIT ${spin.dmg}</span>${spin.triple ? '<span class="triple">TRIPLE!</span>' : ''}${spin.jackpot ? '<span class="vp-jackpot" style="font-size:10px">JACKPOT!</span>' : ''}`
+          : '<span class="big miss">MISS</span>'
+      }
+      const triggers = settled ? spin.triggers.map(x => `<span class="vp-trigger">${esc(x)}</span>`).join('') : ''
+      const shake = settled && spin.dmg > 0 && time < tSettle + 0.24 ? 'is-shake' : ''
+      const down = isLast && settled ? ' is-down' : ''
+      const shakeTransform = shake ? `transform: translateX(${Math.sin((time - tSettle) / 0.035) * 3}px);` : ''
+      const frameClass = `stage-frame${spin.jackpot && time >= spin.start ? ' is-jackpot' : ''}`
+
+      return `<div class="${frameClass}">
+        <div class="stage-meta">
+          <span>Spin ${index + 1} of ${total}</span>
+          <span${clockClass}>${metaClock}</span>
+          ${finalBadge}
+        </div>
+        <div class="stage-main">
+          ${slotHtml(spin, time)}
+          <div class="stage-right">
+            <div class="stage-hit">${hitHtml}</div>
+            <div class="triggers">${triggers}</div>
+            <div class="stage-hp">
+              <img class="stage-boss${down}" src="${assets.boss}" width="24" height="24" alt="" style="${shakeTransform}">
+              <span class="vp-meter" style="width:74px"><i style="width:${hpPct}%;background:var(--coral)"></i></span>
+              <span>${hp}/${BOSS_HP} HP</span>
+            </div>
+          </div>
+        </div>
+      </div>`
+    }
+
+    function workColumnHtml(time) {
+      const chip = (at, cls, text) => time >= at ? `<span class="wchip ${cls}">${text}</span>` : ''
+      const line = (at, cls, html) => time >= at ? `<div class="line ${cls}">${html}</div>` : ''
+      return `<div class="work-panel">
+        <div class="label">WORK TURN</div>
+        <div class="term">
+          <div class="cmd"><b>&gt;</b> a real turn in Claude Code</div>
+          <div class="chip-row">
+            ${chip(1.55, '', 'edit +1')}
+            ${chip(1.72, '', 'tests +2')}
+            ${chip(1.89, '', 'commit +3')}
+            ${chip(2.1, 'gold', '+6 XP')}
+          </div>
+          ${line(2.25, '', 'Reads and chat do nothing. One capped work turn = <b>one boss fight</b>.')}
+          <hr class="rule">
+          ${line(7.55, 'gold', 'BOSS DOWN · The Flame Skull')}
+          ${line(7.68, '', 'One charm drop. <b>+6 XP</b> to Mochi.')}
+          ${line(8.85, 'blue', 'New drop · Avg spin 35 → 56 · Win chance 73% → 99%')}
+          <hr class="rule">
+          ${line(9.02, 'mint', 'Equipped: Shiny Iron Bell of the Star')}
+          ${line(9.08, 'mint', 'Old charm fused for +2 permanent power')}
+          ${time < 9.0 ? `<div class="small">No model calls while you play. No network. No tokens spent on the game.</div>` : `<div class="small">Your pet keeps every fuse forever, even after Evolve.</div>`}
+        </div>
+      </div>`
+    }
+
+    function panelHtml(time) {
+      const { spin } = activeSpin(time)
+      const settled = spinSettled(spin, time)
+      const hp = settled ? spin.hpAfter : spin.hpBefore
+      const hpPct = Math.round((hp / BOSS_HP) * 100)
+      const spinsLeft = settled ? spin.afterLeft : spin.beforeLeft
+      const lastShown = time >= 7.55
+      const dropShown = time >= DROP_SHOW
+      const equipped = time >= CLICK_AT + 0.06
+      const xp = clamp((time - 2.05) / 0.35, 0, 1) * 6
+      const xpPct = Math.round((xp / 10) * 100)
+      const stage = time < 2.45 ? '' : stageHtml(time)
+      const jackpotRow = time >= 7.6
+      const dropHtml = dropShown ? `
+        <div class="vp-drop">
+          <div class="drop-head">
+            <span class="new">New epic charm</span>
+            <span class="verdict">${equipped ? 'BETTER STATS' : 'BETTER STATS'}</span>
+          </div>
+          <div class="deltas">
+            <span class="good">+1 power</span>
+            <span class="good">+5% hit chance</span>
+            <span class="newab">NEW ABILITY · Jingle + Wild</span>
+          </div>
+          <div class="drop-hint">Fuse for +2 permanent power · Equip also fuses your old charm for +2 power</div>
+          <div class="preview">Avg spin: 35 → 56 dmg if equipped · 38 dmg if fused</div>
+          <div class="preview">Win chance vs this boss: 73% → 99% if equipped · 73% if fused</div>
+          <div class="drop-buttons">
+            <button type="button" id="equip-btn" class="dbtn${time >= CLICK_AT && !equipped ? ' pressed' : ''}">Equip</button>
+            <button type="button" class="dbtn fuse">Fuse +2</button>
+            <button type="button" class="dbtn">Redraw</button>
+            ${time >= 8.25 && !equipped ? '<span class="cursor" id="cursor"><svg viewBox="0 0 22 26" width="22" height="26"><path d="M2 2 L2 21 L7.5 16 L11.5 24 L15 22.4 L11 14.8 L19 14 Z" fill="#fff" stroke="#0a0711" stroke-width="2"/></svg></span>' : ''}
+            ${time >= CLICK_AT && time < CLICK_AT + 0.22 ? '<span class="click-ring" id="click-ring"></span>' : ''}
+          </div>
+          <div class="drop-note">${equipped ? 'Equipped · old charm fused for +2 power' : 'Redraw swaps it for a new charm of the same rarity, once.'}</div>
+        </div>` : ''
+      const powerNow = equipped ? 22 : 19
+      const xpText = equipped ? '6/10 XP' : `${Math.round(xp)}/10 XP`
+      const equippedName = equipped ? '<span class="gold" style="color:var(--gold);font-weight:700">Shiny Iron Bell of the Star</span>' : 'Strong Copper Bell of the Fox'
+
+      const bossClock = hp === 0
+        ? `<span>Win chance <b>73%</b> · BOSS DOWN</span>`
+        : `<span><b>Win chance 73%</b> · ${spinsLeft} spin${spinsLeft === 1 ? '' : 's'} left</span>`
+
+      return `<div class="vp-panel">
+        <div class="vp-panel-top">
+          <div class="vp-pet-frame"><img class="vp-pet-sprite" src="${assets.fox}" width="34" height="34" alt=""></div>
+          <span class="name">Mochi the Fox</span>
+          <span class="vp-stage-pill">young</span>
+          <span class="lv">Lv.7 · power ${powerNow}</span>
+        </div>
+        <div class="xp-row">
+          <span class="vp-bar-row"><span class="vp-meter" style="width:84px"><i style="width:${xpPct}%;background:var(--sky)"></i></span></span>
+          <span>${xpText}</span>
+          <span style="color:var(--gold);margin-left:auto">${equipped ? 'Equipped · ' + equippedName : 'Equipped · ' + equippedName}</span>
+        </div>
+        <div class="boss-card">
+          <div class="boss-top">
+            <span class="boss-name">The Flame Skull</span>
+            <span class="boss-cycle">Cycle 1 · boss 7</span>
+          </div>
+          <div class="boss-intro">Its smile glows in the dark.</div>
+          <div class="boss-trait">Slippery · escapes at 4 spins</div>
+          <div class="boss-hp vp-bar-row">
+            <span class="vp-meter" style="width:104px"><i style="width:${hpPct}%;background:${hp === 0 ? 'var(--gold)' : 'var(--coral)'}"></i></span>
+            <span>${hp}/${BOSS_HP}${hp === 0 ? ' · BOSS DOWN' : ''}</span>
+          </div>
+          <div class="boss-clock">${bossClock}</div>
+        </div>
+        <div class="last-row">${lastShown ? `<span class="sum">Last: 5 spins · 152 dmg</span>${jackpotRow ? '<span class="vp-jackpot">✦ JACKPOT! 4x POWER ✦</span>' : ''}<span class="xp">+6 XP</span>` : '&nbsp;'}</div>
+        <div class="stage-wrap">${stage}</div>
+        ${dropHtml}
+      </div>`
+    }
+
+    function renderB(op, time) {
+      return `<div class="scene" style="opacity:${op}">
+        ${workColumnHtml(time)}
+        ${panelHtml(time)}
+      </div>`
+    }
+
+    function placeCursor(time) {
+      const cursor = document.getElementById('cursor')
+      const btn = document.getElementById('equip-btn')
+      if (!cursor || !btn) return
+      const r = btn.getBoundingClientRect()
+      const target = { x: r.left + r.width * 0.58, y: r.top + r.height * 0.55 }
+      const p = ease((time - 8.25) / 0.7)
+      const start = { x: target.x + 112, y: target.y + 96 }
+      cursor.style.left = `${start.x + (target.x - start.x) * p}px`
+      cursor.style.top = `${start.y + (target.y - start.y) * p}px`
+      const ring = document.getElementById('click-ring')
+      if (ring) {
+        ring.style.left = `${target.x - 10}px`
+        ring.style.top = `${target.y - 10}px`
+        const q = clamp((time - CLICK_AT) / 0.22, 0, 1)
+        ring.style.transform = `scale(${1 + q * 2.2})`
+        ring.style.opacity = `${1 - q}`
+      }
+    }
+
+    /* ---------- Scene C: field card ---------- */
+    function renderC(op) {
+      return `<div class="scene" style="opacity:${op}">
+        <div class="share-wrap">
+          <div class="share-copy">
+            <p class="eyebrow">SHARE THE RESULT</p>
+            <h2>YOUR PET.<br>ON A CARD.</h2>
+            <p>Every pet prints as a field card and fights friendly duels on the same boss and spins. Save it as a PNG, or send the link to a friend.</p>
+            <div class="url">Sample card and duel at tolgasumer.github.io/vibe-pets</div>
+          </div>
+          <div class="field-card">
+            <div class="fc-top">
+              <div class="fc-sigil"><img src="${assets.fox}" alt=""></div>
+              <div class="fc-title">
+                <h3>Mochi the Fox · Lv.7</h3>
+                <div class="fc-sub"><b>young</b> · The Hungry Plant · boss 8</div>
+              </div>
+            </div>
+            <hr class="fc-rule">
+            <div class="fc-power">
+              <div class="num">22<span>POWER</span></div>
+              <div class="medals">2 wins · best streak 2</div>
+            </div>
+            <div class="fc-rows">
+              <div class="fc-row"><span>Evolve</span><span>0 · next form at Lv.10</span></div>
+              <div class="fc-row"><span>Fused power</span><span>+2</span></div>
+              <div class="fc-row"><span>Owner</span><span>You</span></div>
+            </div>
+            <div class="fc-boss-line">
+              <img src="${assets.nextBoss}" alt="">
+              <span>Next boss <b>The Hungry Plant</b> · 148 HP</span>
+            </div>
+            <div class="fc-charm">
+              <div class="head"><span class="name">Shiny Iron Bell of the Star</span><span class="rar">EPIC</span></div>
+              <div class="ab"><b>Jingle:</b> a triple deals 4x power</div>
+              <div class="ab"><b>Wild:</b> the first reel is always a hit</div>
+              <div class="meta">+3 power · +10% hit chance · rarity 7% · 1 in 14 drops</div>
+            </div>
+          </div>
+        </div>
+      </div>`
+    }
+
+    /* ---------- Scene D: end card ---------- */
+    function renderD(op) {
+      return `<div class="scene" style="opacity:${op}">
+        <div class="title-card end-card">
+          <p class="eyebrow">A TINY WORK-FED PET GAME</p>
+          <h1>VIBE PETS</h1>
+          <div class="tag">One pet. One boss. Three reels.</div>
+          <p class="sub">Your coding work feeds the pet. Every work turn plays one slot-machine boss fight, drops a charm, and moves you on.</p>
+          <div class="proof"><span class="gold">FREE · MIT</span><span>LOCAL ONLY</span><span>NO TOKENS ON PLAY</span></div>
+          <div class="urls"><b>github.com/tolgasumer/vibe-pets</b> · tolgasumer.github.io/vibe-pets</div>
+        </div>
+      </div>`
+    }
+
+    const scenesRoot = document.getElementById('scenes')
+    const opA = fadeInOut(t, 0, 0.01, 1.28, 0.22)
+    const opB = fadeInOut(t, 1.42, 0.18, 9.34, 0.2)
+    const opC = fadeInOut(t, 9.4, 0.2, 11.34, 0.2)
+    const opD = fadeInOut(t, 11.44, 0.2, 99, 0.01)
+    let html = ''
+    if (opA > 0) html += renderA(opA)
+    if (opB > 0) html += renderB(opB, t)
+    if (opC > 0) html += renderC(opC)
+    if (opD > 0) html += renderD(opD)
+    scenesRoot.innerHTML = html
+    placeCursor(t)
+  </script>
+</body>
+</html>

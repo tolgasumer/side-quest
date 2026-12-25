@@ -148,12 +148,16 @@ const sampleResult = core.simulateDuel(sampleMatch)
   const doc = window.document
 
   assert.match(doc.getElementById('install-claude').textContent, /plugin marketplace add tolgasumer\/vibe-pets/)
-  assert.match(doc.getElementById('install-opencode').textContent, /opencode plugin add vibe-pets/)
+  assert.match(doc.getElementById('install-opencode').textContent, /opencode plugin add github:tolgasumer\/vibe-pets/)
   assert.equal(doc.querySelectorAll('.copy-btn').length, 2)
   assert.match(doc.querySelector('.cta [data-sample-card]').getAttribute('href'), /^card\.html\?d=/)
   assert.match(doc.querySelector('.cta [data-sample-duel]').getAttribute('href'), /^duel\.html\?d=/)
-  assert.equal(doc.querySelector('#demo'), null)
-  assert.equal(doc.querySelector('video'), null)
+  assert.ok(doc.querySelector('#watch video'))
+  assert.equal(doc.querySelector('#watch video source').getAttribute('src'), 'demo.mp4')
+  assert.equal(doc.querySelector('#watch video').getAttribute('poster'), 'demo-poster.png')
+  assert.equal(doc.querySelector('meta[property="og:image"]').getAttribute('content'), 'https://tolgasumer.github.io/vibe-pets/og.png')
+  assert.equal(doc.querySelector('meta[property="og:image:width"]').getAttribute('content'), '1200')
+  assert.equal(doc.querySelector('meta[name="twitter:card"]').getAttribute('content'), 'summary_large_image')
   assert.doesNotMatch(doc.body.textContent, /escape counter reaches 8/)
 }
 

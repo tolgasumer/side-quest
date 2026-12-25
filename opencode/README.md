@@ -110,13 +110,14 @@ the Claude Code plugin.
 
 ## Install
 
-From npm:
+From GitHub (until the npm package is published):
 
 ```sh
-opencode plugin add vibe-pets
+opencode plugin add github:tolgasumer/vibe-pets
 ```
 
-The repo root is the publishable npm package for OpenCode. It exports the
+Once the npm package is published, `opencode plugin add vibe-pets` is the shorter
+form. The repo root is the publishable npm package for OpenCode. It exports the
 server, TUI, GUI and RPC parts and includes the shared engine.
 
 From a checkout of this project, add the local package to the project's

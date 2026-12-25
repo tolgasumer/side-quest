@@ -5,6 +5,10 @@
 
 A tiny work-fed pet game for Claude Code and OpenCode.
 
+[![Vibe Pets demo: one work turn plays a slot-machine boss fight, drops an epic charm and prints a field card](docs/demo.gif)](docs/demo.mp4)
+
+*13 second loop of one work turn. Higher quality clip: [docs/demo.mp4](docs/demo.mp4).*
+
 Your commits, tests and edits earn XP. The XP grows one pet. Every work turn
 plays one full boss fight in three-reel spins until the boss drops or escapes;
 each defeated boss drops a random charm. Bosses run in endless 20-boss cycles
@@ -62,9 +66,10 @@ with a rare or better charm.
 Requires OpenCode V2 2.5.1 or later.
 
 ```sh
-opencode plugin add vibe-pets
+opencode plugin add github:tolgasumer/vibe-pets
 ```
 
+The package installs from GitHub for now; the npm package is not published yet.
 The package ships the server, terminal TUI and Desktop GUI. See
 [OpenCode](#opencode) below.
 
@@ -391,13 +396,14 @@ slot stage, per-spin history, trigger chips, jackpot cues, average-spin and
 win-chance compare, `/pets` and `/card`. `/pets` has a default `mod+alt+p`
 keybind you can change in Settings > Shortcuts.
 
-From npm:
+Install:
 
 ```sh
-opencode plugin add vibe-pets
+opencode plugin add github:tolgasumer/vibe-pets
 ```
 
-From a checkout, add the local package to `opencode.json(c)`:
+Once the npm package is published, `opencode plugin add vibe-pets` is the shorter
+form. From a checkout, add the local package to `opencode.json(c)`:
 
 ```jsonc
 {
