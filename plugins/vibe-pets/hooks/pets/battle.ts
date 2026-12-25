@@ -23,7 +23,8 @@ export function appendNote(current: string | null, next: string): string {
 export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
   const chance = Math.min(REEL_LUCK_CAP, REEL_BASE + activeLuck(charm))
   const abilities = new Set(charm === null ? [] : charmAbilitiesOf(charm))
-  let reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}`) < chance) as [boolean, boolean, boolean]
+  // The trailing :roll keeps each reel's hash independent of its neighbours.
+  let reels = [0, 1, 2].map(index => rollOf(`${seed}:reel:${index}:roll`) < chance) as [boolean, boolean, boolean]
   let note: string | null = null
 
   if (abilities.has('wild')) {
@@ -79,7 +80,14 @@ export function strikeOf(pet: Pet, charm: Charm | null, seed: string): Attack {
   }
 }
 
-type OddsCharm = Pick<Charm, 'ability' | 'secondAbility' | 'boon' | 'luck'>
+export type SpinOddsCharm = Pick<Charm, 'ability' | 'secondAbility' | 'boon' | 'luck'>
+
+/** One possible spin result: damage in units of power and whether it counts. */
+export type SpinOutcome = {
+  multiplier: number
+  counted: boolean
+  probability: number
+}
 
 function multiplierOfHits(hits: number, abilities: ReadonlySet<CharmAbilityId>, boon: CharmBoonId | null): number {
   if (hits <= 0) return 0
@@ -103,38 +111,52 @@ function patternChance(pattern: readonly [number, number, number], chance: numbe
   return pattern.reduce<number>((total, bit) => total * (bit === 1 ? chance : 1 - chance), 1)
 }
 
-function afterTease(
-  reels: readonly boolean[],
-  abilities: ReadonlySet<CharmAbilityId>,
-  boon: CharmBoonId | null,
-  chance: number,
-): number {
-  const hits = reels.filter(Boolean).length
-
-  if (!abilities.has('tease')) return multiplierOfHits(hits, abilities, boon)
-
-  const blank = reels.findIndex(hit => !hit)
-
-  if (blank === -1) return multiplierOfHits(hits, abilities, boon)
-
-  const next = [...reels]
-  next[blank] = true
-
-  return chance * multiplierOfHits(hits + 1, abilities, boon) + (1 - chance) * multiplierOfHits(hits, abilities, boon)
+function chanceOfCharm(charm: SpinOddsCharm | null): number {
+  return Math.min(REEL_LUCK_CAP, Math.max(0, REEL_BASE + (charm?.luck ?? 0)))
 }
 
 /**
- * The exact average damage multiplier of one spin for a charm, over every
- * coin-flip outcome. It mirrors strikeOf: Wild locks the first reel, Fetch
- * rerolls all three after a blank roll, Tease rerolls the first miss, then
- * Mark, Jingle, Giant and Fury change the payout. The preview uses it so the
- * player can compare a drop's real damage with the equipped charm and Fuse.
+ * Every possible spin result, grouped by damage multiplier and whether the
+ * spin counts toward escape. It mirrors strikeOf: Wild locks the first reel,
+ * Fetch rerolls all three after a blank roll, Tease rerolls the first miss,
+ * then Mark, Jingle, Giant and Fury set the payout. Guard misses and Lucky
+ * triples do not count. Both the average-spin preview and the win-chance
+ * forecast read this table, so they always agree with the fight rules.
  */
-export function expectedMultiplierOf(charm: OddsCharm | null): number {
+export function spinOutcomesOf(charm: SpinOddsCharm | null): SpinOutcome[] {
   const abilities = new Set<CharmAbilityId>(charm === null ? [] : charmAbilitiesOf(charm))
   const boon = charm?.boon ?? null
-  const chance = Math.min(REEL_LUCK_CAP, Math.max(0, REEL_BASE + (charm?.luck ?? 0)))
-  let total = 0
+  const chance = chanceOfCharm(charm)
+  const totals = new Map<string, SpinOutcome>()
+
+  const add = (reels: readonly boolean[], probability: number): void => {
+    const hits = reels.filter(Boolean).length
+    const multiplier = multiplierOfHits(hits, abilities, boon)
+    const counted = !((abilities.has('guard') && hits === 0) || (abilities.has('lucky') && hits === 3))
+    const key = `${multiplier}:${counted ? 1 : 0}`
+    const prior = totals.get(key)
+
+    if (prior === undefined) {
+      totals.set(key, { multiplier, counted, probability })
+    } else {
+      prior.probability += probability
+    }
+  }
+
+  const addAfterTease = (reels: readonly boolean[], probability: number): void => {
+    const blank = abilities.has('tease') ? reels.findIndex(hit => !hit) : -1
+
+    if (blank === -1) {
+      add(reels, probability)
+
+      return
+    }
+
+    const next = [...reels]
+    next[blank] = true
+    add(next, probability * chance)
+    add(reels, probability * (1 - chance))
+  }
 
   for (const pattern of REEL_PATTERNS) {
     const chanceOfPattern = patternChance(pattern, chance)
@@ -147,19 +169,24 @@ export function expectedMultiplierOf(charm: OddsCharm | null): number {
     if (abilities.has('fetch') && hits === 0) {
       for (const reroll of REEL_PATTERNS) {
         const rerolled: boolean[] = [reroll[0] === 1, reroll[1] === 1, reroll[2] === 1]
-        total += chanceOfPattern * patternChance(reroll, chance) * afterTease(rerolled, abilities, boon, chance)
+        addAfterTease(rerolled, chanceOfPattern * patternChance(reroll, chance))
       }
 
       continue
     }
 
-    total += chanceOfPattern * afterTease(reels, abilities, boon, chance)
+    addAfterTease(reels, chanceOfPattern)
   }
 
-  return total
+  return [...totals.values()]
+}
+
+/** The exact average damage multiplier of one spin for a charm. */
+export function expectedMultiplierOf(charm: SpinOddsCharm | null): number {
+  return spinOutcomesOf(charm).reduce((total, outcome) => total + outcome.probability * outcome.multiplier, 0)
 }
 
 /** Expected damage of one spin at a given attack power. */
-export function expectedSpinDamageOf(power: number, charm: OddsCharm | null): number {
+export function expectedSpinDamageOf(power: number, charm: SpinOddsCharm | null): number {
   return power * expectedMultiplierOf(charm)
 }

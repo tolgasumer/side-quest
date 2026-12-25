@@ -53,7 +53,7 @@ export function styleOf(value: unknown): CharmStyle | null {
   return typeof value === 'string' && (STYLES as readonly string[]).includes(value) ? (value as CharmStyle) : null
 }
 
-/** The user-facing reel mark. The stored style stays stable for old saves. */
+/** The user-facing reel mark. */
 export const STYLE_LABELS: Record<CharmStyle, string> = {
   heavy: 'sword',
   precise: 'dagger',
@@ -117,8 +117,11 @@ function rarityOf(seed: string, mode: RarityMode, luck = 0): RarityRoll {
 }
 
 function affixKindsOf(seed: string, count: number): AffixKind[] {
-  return AFFIX_KINDS
-    .map((kind, index) => ({ kind, index, roll: rollOf(`${seed}:affix:${index}`) }))
+  return AFFIX_KINDS.map((kind, index) => ({
+    kind,
+    index,
+    roll: rollOf(`${seed}:affix:${index}:kind`),
+  }))
     .sort((a, b) => a.roll - b.roll || a.index - b.index)
     .slice(0, count)
     .map(entry => entry.kind)

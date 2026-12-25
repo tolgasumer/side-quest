@@ -5,7 +5,7 @@ import { Plugin } from '@opencode/plugin/tui'
 
 import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { spinPreviewTextOf } from '../../plugins/vibe-pets/hooks/pets/engine'
+import { spinPreviewTextOf, winPreviewTextOf, winPercentOf } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf } from '../../plugins/vibe-pets/hooks/pets/fight'
 import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
@@ -124,6 +124,14 @@ function queuedHelpTextOf(count: number): string {
   return `${count} work turn${count === 1 ? '' : 's'} waiting${full} · equip or fuse the charm to play ${count === 1 ? 'it' : 'them'}`
 }
 
+function oldFuseNoteOf(state: PetState): string {
+  return state.charm === null ? '' : ` · EQUIP FUSES OLD +${state.charm.fuse}`
+}
+
+function equipOldHelpOf(state: PetState): string {
+  return state.charm === null ? '' : ` · Equip also fuses your old charm for +${state.charm.fuse} power`
+}
+
 function bossLineOf(state: PetState): string {
   const sigil = bossGlyph(state.boss.name, state.options.glyphs === 'ascii')
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
@@ -167,16 +175,19 @@ function Band(props: { state: PetState | null }) {
               )}
             </Show>
             <text fg={state().boss.champion || state().boss.elite || hitsLeftFor(state()) === 1 ? '#ffd66b' : '#a89bb8'}>
-              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
+              {`${bossLineOf(state())} · ${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · win ${winPercentOf(state().winChance)}% · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
             </text>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => (
                 <>
                   <text fg={rarityFg(drop().rarity)}>{`◆ New ${drop().rarity.toUpperCase()} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
-                  <text fg={verdictFg(drop(), state().charm)}>{`${dropChangeLine(drop(), state().charm)} · FUSE +${drop().fuse}`}</text>
+                  <text fg={verdictFg(drop(), state().charm)}>{`${dropChangeLine(drop(), state().charm)} · FUSE +${drop().fuse}${oldFuseNoteOf(state())}`}</text>
                   <text fg="#8fc7ff">{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`} · ${styleLabelOf(drop().style)} symbol · ${drop().effect} · ${chanceText(drop().dropChance)}`}</text>
                   <Show when={state().spinPreview}>
                     {(preview: () => NonNullable<PetState['spinPreview']>) => <text fg="#8ee6a8">{spinPreviewTextOf(preview())}</text>}
+                  </Show>
+                  <Show when={state().winPreview}>
+                    {(preview: () => NonNullable<PetState['winPreview']>) => <text fg="#8ee6a8">{winPreviewTextOf(preview())}</text>}
                   </Show>
                   <Show when={drop().redrawn === true}>
                     <text fg="#a89bb8">Redraw used on this charm.</text>
@@ -246,7 +257,7 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
               <text fg={state().boss.champion || state().boss.elite ? '#ffd66b' : '#f4eef8'}>{bossLineOf(state())}</text>
               <text fg="#a89bb8">{state().boss.intro}</text>
               <text fg={state().boss.champion ? '#ffd66b' : '#8fc7ff'}>{`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +2 spins)' : ''}`}</text>
-              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</text>
+              <text>{`${bossBarOf(state())} ${state().boss.hp}/${state().boss.maxHp} · win ${winPercentOf(state().winChance)}% · ${hitsTextFor(state())} · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</text>
               <Show when={state().pet.record.streak >= 2}>
                 <text fg="#ffd66b">{`WIN STREAK ×${state().pet.record.streak} · best ${state().pet.record.bestStreak}`}</text>
               </Show>
@@ -285,9 +296,12 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
                   <box flexDirection="column">
                     <text fg={rarityFg(drop().rarity)}>{`New ${drop().rarity} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''} · ${drop().name}`}</text>
                     <text fg={verdictFg(drop(), state().charm)}>{dropChangeLine(drop(), state().charm)}</text>
-                    <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power`}</text>
+                    <text fg="#8fc7ff">{`Fuse for +${drop().fuse} permanent power${equipOldHelpOf(state())}`}</text>
                     <Show when={state().spinPreview}>
                       {(preview: () => NonNullable<PetState['spinPreview']>) => <text fg="#8ee6a8">{spinPreviewTextOf(preview())}</text>}
+                    </Show>
+                    <Show when={state().winPreview}>
+                      {(preview: () => NonNullable<PetState['winPreview']>) => <text fg="#8ee6a8">{winPreviewTextOf(preview())}</text>}
                     </Show>
                     <text>{drop().redrawn === true ? '/pets equip or /pets fuse' : '/pets equip, /pets fuse or /pets redraw'}</text>
                     <text fg="#a89bb8">{drop().redrawn === true ? 'Redraw used on this charm.' : 'Redraw swaps it for a new charm of the same rarity, once.'}</text>

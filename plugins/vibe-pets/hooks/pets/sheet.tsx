@@ -4,7 +4,7 @@
 import type { Elements, RenderElement } from 'claude-code'
 
 import { charmAbilityTextOf, charmBoonTextOf } from './abilities'
-import { canEvolve, powerOf, spinPreviewOf, spinPreviewTextOf } from './engine'
+import { canEvolve, currentWinChanceOf, powerOf, spinPreviewOf, spinPreviewTextOf, winPreviewOf, winPreviewTextOf, winPercentOf } from './engine'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossIntroOf, bossMilestoneOf, bossSpinsLeftOf, bossTraitLineOf, cycleOf, hitsLeftOf } from './boss'
 import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf, streakTextOf } from './fight'
 import { petMoodOf } from './mood'
@@ -125,6 +125,7 @@ export function bandView(
   const power = powerOf(save)
   const hits = hitsLeftOf(save.boss.hp, power)
   const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
+  const winText = `win ${winPercentOf(currentWinChanceOf(save))}%`
   const evolvePct = evolveBonusPercentOf(save.pet.evolutions)
   const change = drop === null ? null : charmChangeOf(drop, save.charm)
   const changeColor = change !== null && (change.abilityChange !== null || change.boonChange !== null)
@@ -154,7 +155,7 @@ export function bandView(
         </Text>
       )}
       <Text color={save.boss.elite || hits === 1 ? 'warning' : undefined} wrap="truncate-end">
-        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}
+        {`${bossLineOf(save, options)} · ${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${winText} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}
       </Text>
       {save.queuedTurns.length === 0 ? null : <Text color="warning">{queuedTurnTextOf(save.queuedTurns.length)}</Text>}
       {drop === null || change === null ? null : (
@@ -163,12 +164,13 @@ export function bandView(
             {`NEW ${rarityLabel(drop.rarity).toUpperCase()} CHARM${cycleText} · ${drop.name}`}
           </Text>
           <Text color={changeColor} wrap="truncate-end">
-            {`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}${change.abilityChange === null ? '' : ` · ${change.abilityChange}`}${change.boonChange === null ? '' : ` · ${change.boonChange}`} · fuse +${fuseValueOf(drop)}`}
+            {`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}${change.abilityChange === null ? '' : ` · ${change.abilityChange}`}${change.boonChange === null ? '' : ` · ${change.boonChange}`} · fuse +${fuseValueOf(drop)}${save.charm === null ? '' : ` · equip fuses old +${fuseValueOf(save.charm)}`}`}
           </Text>
           <Text color="suggestion" wrap="truncate-end">
             {`${charmAbilityTextOf(drop)}${charmBoonTextOf(drop) === '' ? '' : ` · ${charmBoonTextOf(drop)} boon`} · ${styleLabelOf(drop.style)} symbol · ${charmEffectText(drop)} · ${chanceText(drop.dropChance)}`}
           </Text>
           <Text color="success" wrap="truncate-end">{spinPreviewTextOf(spinPreviewOf(save, drop))}</Text>
+          <Text color="success" wrap="truncate-end">{winPreviewTextOf(winPreviewOf(save, drop))}</Text>
         </Box>
       )}
       {drop === null ? null : <Text color="warning">{drop.redrawn === true ? 'Charm ready · /pets equip or fuse' : 'Charm ready · /pets equip, fuse or redraw'}</Text>}
@@ -207,6 +209,7 @@ export function paneView(
   const power = powerOf(save)
   const hits = hitsLeftOf(save.boss.hp, power)
   const hitsText = hits === 1 ? '1 hit left · FINISH IT' : `${hits} hits left`
+  const winText = `win ${winPercentOf(currentWinChanceOf(save))}%`
   const mood = petMoodOf(save.pet, lastStrike, save.pendingCharm !== null)
   const ascii = options.glyphs === 'ascii'
   const nextStage = nextStageAt(save.pet.level)
@@ -251,7 +254,7 @@ export function paneView(
         <Text bold color={save.boss.champion ? 'warning' : save.boss.elite ? 'warning' : undefined}>{bossLineOf(save, options)}</Text>
         <Text dimColor>{bossIntroOf(save.boss.depth)}</Text>
         <Text color={save.boss.champion ? 'warning' : 'suggestion'}>{bossTraitLineOf(save.boss.depth, save.boss.retry)}</Text>
-        <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}</Text>
+        <Text color={hits === 1 ? 'warning' : undefined}>{`${bossBarOf(save, options)} ${save.boss.hp}/${save.boss.maxHp} · ${winText} · ${hitsText} · ${bossSpinsLeftOf(save.boss)} spins left`}</Text>
         {streak === null ? null : <Text bold color="warning">{streak}</Text>}
         {milestone === null ? null : (
           <Text color={save.boss.champion ? 'warning' : 'suggestion'}>{milestone}</Text>
@@ -326,7 +329,11 @@ function dropBox(
       <Text bold color={VERDICT_COLORS[change.verdict]}>{statLine}</Text>
       {ruleLine === '' ? null : <Text color="suggestion">{ruleLine}</Text>}
       <Text color="suggestion">{`Fuse for +${fuseValueOf(drop)} permanent power`}</Text>
+      {save.charm === null ? null : (
+        <Text color="suggestion">{`Equip also fuses your old charm for +${fuseValueOf(save.charm)} power`}</Text>
+      )}
       <Text color="success">{spinPreviewTextOf(spinPreviewOf(save, drop))}</Text>
+      <Text color="success">{winPreviewTextOf(winPreviewOf(save, drop))}</Text>
       <Box flexDirection="row">
         <Button plain hotkey="e" onPress={equip}>{' Equip '}</Button>
         <Button plain hotkey="f" onPress={fuse}>{` Fuse +${fuseValueOf(drop)} `}</Button>

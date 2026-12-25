@@ -85,6 +85,8 @@ export type StrikeView = {
   killed: boolean
   escaped: boolean
   bossName: string
+  /** Boss number of the fight, for its portrait and sprite. */
+  bossDepth: number
   bossStartHp: number
   bossMaxHp: number
   /** Counted spins allowed in this fight. */
@@ -141,6 +143,12 @@ export type SpinPreviewView = {
   fuse: number
 }
 
+export type WinPreviewView = {
+  now: number
+  equip: number
+  fuse: number
+}
+
 export type PetState = {
   pet: PetView
   boss: BossView
@@ -151,6 +159,10 @@ export type PetState = {
   avgSpin: number
   /** Average-spin compare for a waiting drop, or null when none waits. */
   spinPreview: SpinPreviewView | null
+  /** Chance to beat the current boss with the equipped charm, 0 to 1. */
+  winChance: number
+  /** Win-chance compare vs the current boss for a waiting drop, or null. */
+  winPreview: WinPreviewView | null
   queuedTurns: number
   mood: string | null
   lastStrike: StrikeView | null

@@ -37,6 +37,16 @@ All notable changes to Vibe Pets are listed here. The format follows
   after, such as `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused`, using
   the real hit chance and the charm's rules; the equipped charm card shows its
   current average spin.
+- Boss win-chance forecast: the boss card and band show the exact chance to
+  beat the current boss, and the drop compare shows `Win chance vs this boss:
+  47% → 63% if equipped · 58% if fused`. The number uses the boss's HP, trait
+  spin limit, rematch bonus, 40-spin cap and every charm rule (Guard, Lucky,
+  Wild, Fetch, Tease, Jingle, Giant, Mark, Fury and hit chance).
+- Slot stage polish: each stage frame now shows the defeated boss's sprite
+  flinching on hits and slumping on the final blow, the last spin rolls slower
+  for suspense, and a jackpot triple (4x or 5x power from Jingle or Giant) gets
+  a gold burst and `JACKPOT!` tag, with `✦ JACKPOT! 4x POWER ✦` cues on the
+  fight line and terminal spin rows.
 - **Redraw** replaces Discard as the third choice on a drop. It swaps the
   waiting charm for a fresh charm of the same rarity, cycle tier and table
   chance, once per drop, then marks it `Redrawn` so it cannot be redrawn again.
@@ -74,6 +84,9 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Changed
 
+- Equipping a new charm now also fuses your old charm for its fuse value, so
+  changing charms never wastes the one it replaces. The average-spin and
+  win-chance "if equipped" previews include that fused power.
 - Mechanics and feel polish: a rematch now gives +2 spins and the escape
   banner shows the boss's HP left; charm compares judge stats only
   (`BETTER STATS` / `MIXED STATS` / `WEAKER STATS` / `SAME STATS`) with rule
@@ -81,8 +94,7 @@ All notable changes to Vibe Pets are listed here. The format follows
   held one turn at a time (up to 8, oldest first, marked `(full)` at the cap,
   pausing when a new charm drops) instead of merging into one turn; and later
   cycles repeat a five-cycle theme (`Frosted`, `Moonlit`, `Ember`, `Emerald`)
-  with themed boss titles and a second intro per boss. Existing single
-  `queuedTurn` saves still load as one held turn.
+  with themed boss titles and a second intro per boss.
 - Plain-language pass on terms and rules: Fuse turns a charm into **fused
   power** (no separate keepsake stat), charms from later cycles show `cycle N`
   instead of `tier N`, charm rules and docs say `power` for hit multipliers
@@ -121,6 +133,21 @@ All notable changes to Vibe Pets are listed here. The format follows
   survives, so a newer charm with queued work is never paired with an empty
   queue or with another save's held turns. Rule-changing drops now also use the
   highlighted rule tone in the Claude band, matching the pane and TUI.
+- The three reels now roll independently: reel seeds got a fixed suffix so
+  their hashes no longer move together. Before, an all-miss or all-hit roll
+  was far too common, which secretly boosted Jingle, Giant and Fetch, weakened
+  Mark and Fury, and made the average-spin and win-chance previews drift from
+  real rolls. Charm stat picks use the same fix, so power, XP and hit chance
+  appear evenly. Duel and docs sample results were refreshed.
+- Passing and failing test commands now pay XP when runner options come
+  before `test`, such as `npm --prefix opencode test`, `npm -w pkg test`,
+  `yarn --cwd dir test`, `pnpm -C dir test` and `pnpm --filter app test`.
+  `python -m unittest` counts too.
+- Merging saves on equal progress now prefers the newer save, and records keep
+  the best wins, escapes, best streak, champions and mythics from both saves.
+- The champion splash and fight banners no longer replay their entrance
+  animation on every state refresh, and the GUI panel no longer repeats the old
+  raw charm notes under the spin trigger chips.
 
 ## [0.1.0] - 2026-12-19
 

@@ -64,15 +64,6 @@ export function abilityForBase(base: string): CharmAbilityId {
   return BASE_ABILITIES[base] ?? 'guard'
 }
 
-/** Old charms have no saved ability; infer it from the accessory in the name. */
-export function abilityFromName(name: string): CharmAbilityId {
-  for (const [base, ability] of Object.entries(BASE_ABILITIES)) {
-    if (name.includes(base)) return ability
-  }
-
-  return 'guard'
-}
-
 export function abilityOf(id: CharmAbilityId): CharmAbility {
   return ABILITIES[id]
 }

@@ -12,6 +12,7 @@ import {
   averageSpinOf,
   canEvolve,
   changeSpecies,
+  currentWinChanceOf,
   equipCharm,
   evolvePet,
   fuseCharm,
@@ -22,6 +23,7 @@ import {
   resolveQueuedTurn,
   spinPreviewOf,
   trainOffline,
+  winPreviewOf,
 } from '../../plugins/vibe-pets/hooks/pets/engine'
 import { charmEffectText, fuseValueOf } from '../../plugins/vibe-pets/hooks/pets/loot'
 import { petMoodOf } from '../../plugins/vibe-pets/hooks/pets/mood'
@@ -116,6 +118,7 @@ const strikeView = (strike: Strike | null): StrikeView | null =>
         killed: strike.killed,
         escaped: strike.escaped,
         bossName: strike.bossName,
+        bossDepth: strike.bossDepth ?? 1,
         bossStartHp: strike.bossStartHp,
         bossMaxHp: strike.bossMaxHp,
         spinLimit: strike.spinLimit ?? Math.max(strike.rounds.length, 1),
@@ -332,6 +335,8 @@ export default Plugin.define({
         drop: charmView(drop),
         avgSpin: averageSpinOf(current),
         spinPreview: drop === null ? null : spinPreviewOf(current, drop),
+        winChance: currentWinChanceOf(current),
+        winPreview: drop === null ? null : winPreviewOf(current, drop),
         queuedTurns: current.queuedTurns.length,
         mood: petMoodOf(current.pet, lastStrike, drop !== null),
         lastStrike: strikeView(lastStrike),

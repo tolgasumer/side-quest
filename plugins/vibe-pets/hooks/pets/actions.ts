@@ -44,9 +44,10 @@ const WRAPPERS = new Set(['command', 'env', 'exec', 'nohup', 'sudo', 'time'])
  * `echo pytest` and a test name inside an argument from paying out.
  */
 const TEST_COMMANDS: readonly RegExp[] = [
-  /^(?:npm|pnpm|yarn|bun)\s+(?:(?:--?\S+)\s+)*(?:run\s+)?test(?::[A-Za-z0-9:_-]+)?(?:\s|$)/i,
+  // Package runners may put value flags before the script: npm --prefix dir test, yarn --cwd dir test, pnpm -C dir test.
+  /^(?:npm|pnpm|yarn|bun)\s+(?:(?:--?\S+)(?:\s+(?!run(?:\s|$)|test(?::[A-Za-z0-9:_-]+)?(?:\s|$))(?:"[^"]*"|'[^']*'|[^\s-]\S*))?\s+)*(?:run\s+)?test(?::[A-Za-z0-9:_-]+)?(?:\s|$)/i,
   /^(?:npx|pnpx|bunx)\s+(?:(?:--?\S+)\s+)*(?:vitest|jest|mocha|ava|tap|playwright|cypress)(?:\s|$)/i,
-  /^(?:python(?:3)?\s+-m\s+)?(?:vitest|jest|mocha|ava|tap|pytest|tox|phpunit|rspec|ctest|playwright|cypress)(?:\s|$)/i,
+  /^(?:python(?:3)?\s+-m\s+)?(?:vitest|jest|mocha|ava|tap|pytest|unittest|tox|phpunit|rspec|ctest|playwright|cypress)(?:\s|$)/i,
   /^(?:bundle\s+exec\s+)?rspec(?:\s|$)/i,
   /^(?:go|cargo|dotnet|mix|deno|make)\s+test(?:\s|$)/i,
   /^(?:mvn|gradlew?|mise|nix)\b[^\n]*\b(?:test|verify|check|it)\b/i,

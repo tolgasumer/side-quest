@@ -34,6 +34,8 @@ let state = {
   drop: null,
   avgSpin: 7,
   spinPreview: null,
+  winChance: 0.72,
+  winPreview: null,
   queuedTurns: 0,
   mood: 'Mochi did a little wiggle.',
   lastStrike: null,
@@ -118,6 +120,8 @@ await refresh({
   drop: { name: 'Shiny Bell', style: 'heavy', ability: 'jingle', secondAbility: 'wild', boon: null, rarity: 'epic', tier: 1, power: 3, xp: 1, luck: 0.1, dropChance: 0.07, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 2, redrawn: false },
   avgSpin: 7,
   spinPreview: { now: 7, equip: 9, fuse: 8 },
+  winChance: 0.72,
+  winPreview: { now: 0.72, equip: 0.81, fuse: 0.78 },
   queuedTurns: 1,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
@@ -126,8 +130,14 @@ assert.match(panelHost.textContent, /BETTER STATS/)
 assert.match(panelHost.textContent, /\+1 power/)
 assert.match(panelHost.textContent, /New ability/i)
 assert.match(panelHost.textContent, /Fuse for \+2 permanent power/)
+assert.match(panelHost.textContent, /Equip also fuses your old charm for \+1 power/)
 assert.match(panelHost.textContent, /Avg spin: 7 → 9 dmg if equipped · 8 dmg if fused/)
+assert.match(panelHost.textContent, /Win chance vs this boss: 72% → 81% if equipped · 78% if fused/)
+assert.match(panelHost.textContent, /Win chance 72%/)
 assert.match(panelHost.textContent, /avg spin 7 dmg/)
+assert.match(slotHost.textContent, /win 72%/)
+assert.match(slotHost.textContent, /EQUIP FUSES OLD \+1/)
+assert.match(slotHost.textContent, /Win chance vs this boss: 72% → 81% if equipped · 78% if fused/)
 for (const label of ['Equip', 'Fuse +2', 'Redraw']) {
   assert.ok([...panelHost.querySelectorAll('button')].some(button => button.textContent === label), label)
 }
@@ -149,6 +159,8 @@ assert.match(menuHost.textContent, /NEW EPIC CHARM · Shiny Bell/)
 assert.match(menuHost.textContent, /Steady · escapes at 5 spins/)
 assert.match(menuHost.textContent, /8 work turns waiting \(full\)/)
 assert.match(menuHost.textContent, /Avg spin: 7 → 9 dmg if equipped · 8 dmg if fused/)
+assert.match(menuHost.textContent, /Win chance vs this boss: 72% → 81% if equipped · 78% if fused/)
+assert.match(menuHost.textContent, /Equip fuses old \+1/)
 assert.ok([...menuHost.querySelectorAll('button')].some(button => button.textContent === 'Redraw'))
 const menuFuse = [...menuHost.querySelectorAll('button')].find(button => button.textContent === 'Fuse +2')
 menuFuse.click()
@@ -168,6 +180,7 @@ await refresh({
   boss: { ...state.boss, depth: 20, cycle: 1, champion: true },
   charm: { name: 'Old Bell', style: 'heavy', ability: 'jingle', secondAbility: null, boon: null, rarity: 'mythic', tier: 2, power: 3, xp: 1, luck: 0.1, dropChance: 0.001, effect: '+3 power · +1 work XP · +10% hit chance', fuse: 4 },
   drop: null,
+  winPreview: null,
   queuedTurns: 0,
   strikeSerial: 1,
   lastStrike: {
@@ -182,6 +195,7 @@ await refresh({
     killed: true,
     escaped: false,
     bossName: 'The Bone King',
+    bossDepth: 20,
     bossStartHp: 50,
     bossMaxHp: 50,
     spinLimit: 3,
@@ -203,15 +217,16 @@ assert.ok(panelHost.querySelector('.vp-splash'))
 assert.match(panelHost.querySelector('.vp-splash').textContent, /Cycle 2 begins/)
 assert.match(panelHost.querySelector('.vp-splash').textContent, /Charms from Cycle 2 are stronger/)
 assert.match(panelHost.textContent, /Last: 3 spins · 50 dmg/)
-assert.match(panelHost.textContent, /✦✦✦ TRIPLE! ✦✦✦/)
+assert.match(panelHost.textContent, /✦ JACKPOT! 4x POWER ✦/)
 assert.ok(panelHost.querySelector('.vp-stage'))
 assert.equal(panelHost.querySelectorAll('.vp-stage-frame').length, 3)
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame.is-jackpot').length, 1)
 assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /Spin 1 of 3.*2 spins left/)
 assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /WILD locked/)
-assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /42\/50 boss HP/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[0].textContent, /42\/50 HP/)
 assert.match(panelHost.querySelectorAll('.vp-stage-frame')[1].textContent, /Spin 2 of 3.*1 spin left/)
 assert.match(panelHost.querySelectorAll('.vp-stage-frame')[2].textContent, /Spin 3 of 3.*BOSS DOWN/)
-assert.match(panelHost.querySelectorAll('.vp-stage-frame')[2].textContent, /HIT 32/)
+assert.match(panelHost.querySelectorAll('.vp-stage-frame')[2].textContent, /HIT 32.*TRIPLE!.*JACKPOT!/)
 assert.ok(panelHost.querySelector('.vp-stage-frame.is-final .vp-final-spin'))
 assert.equal(panelHost.querySelectorAll('.vp-stage-frame.is-last').length, 1)
 assert.match(panelHost.textContent, /LEVEL UP · Lv\.15/)
@@ -219,15 +234,24 @@ assert.ok(panelHost.querySelector('.vp-slot--normal'))
 assert.ok(slotHost.querySelector('.vp-slot--compact'))
 assert.ok(panelHost.querySelector('.vp-slot.is-triple'))
 assert.ok(panelHost.querySelector('.vp-trigger'))
+assert.ok(panelHost.querySelector('.vp-jackpot'))
 assert.match(panelHost.textContent, /JINGLE ×4/)
 assert.equal(panelHost.querySelectorAll('.vp-stage-frame .vp-slot').length, 3)
+assert.equal(panelHost.querySelectorAll('.vp-slot.is-critical').length, 1)
+assert.ok(panelHost.querySelector('.vp-stage-frame.is-last .vp-slot.is-critical'))
+assert.equal(panelHost.querySelectorAll('.vp-stage-frame:not(.is-last) .vp-slot.is-critical').length, 0)
+assert.equal(panelHost.querySelectorAll('.vp-stage-boss').length, 3)
+assert.ok(panelHost.querySelector('.vp-stage-frame.is-last .vp-stage-boss.is-down'))
+assert.match(panelHost.querySelector('.vp-stage-boss').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
 assert.equal(panelHost.querySelectorAll('.vp-slot-face').length, 3 * 15)
 assert.ok(panelHost.querySelector('.vp-pet-react.vp-react-sparkle'))
 assert.ok(panelHost.querySelector('.vp-boss-shake'))
 assert.ok(panelHost.querySelector('.vp-replay'))
+const splashBefore = panelHost.querySelector('.vp-splash')
 panelHost.querySelector('.vp-replay').click()
 assert.ok(panelHost.querySelector('.vp-slot'))
 assert.equal(panelHost.querySelectorAll('.vp-stage-frame').length, 3)
+assert.equal(panelHost.querySelector('.vp-splash'), splashBefore)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Bone King · Cycle 2 begins/)

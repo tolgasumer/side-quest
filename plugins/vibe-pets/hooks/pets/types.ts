@@ -120,7 +120,7 @@ export type QueuedTurn = {
   at: number
 }
 
-/** The whole game. The old collection save is not read or migrated. */
+/** The whole game. */
 export type PetSave = {
   schemaVersion: 2
   pet: Pet
@@ -162,6 +162,7 @@ export type Strike = {
   escaped: boolean
   drop: Charm | null
   bossName: string
+  bossDepth: number
   /** Boss HP when the fight started and its full health bar. */
   bossStartHp: number
   bossMaxHp: number

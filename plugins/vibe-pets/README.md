@@ -54,8 +54,7 @@ Vibe Pets runs only inside Claude Code and only when you work.
   before the change so it can spot a 100+ line delete. It does not read other
   files or scan your project.
 - It stores one versioned save in Claude Code plugin storage under the
-  `save-v2` key. It does not write anywhere else and leaves older save keys
-  untouched.
+  `save-v2` key. It does not write anywhere else.
 - It registers the `/pets` and `/card` commands and opens the pet pane when you
   ask.
 

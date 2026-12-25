@@ -42,6 +42,8 @@ const GUI_CSS = `
 @keyframes vp-glow { 0%, 100% { box-shadow: 0 0 16px rgba(255,214,107,.10); } 50% { box-shadow: 0 0 30px rgba(255,214,107,.26); } }
 @keyframes vp-pulse { 0%, 100% { opacity: .78; } 50% { opacity: 1; } }
 @keyframes vp-slot-roll { 0% { transform: translateY(0); } 72% { transform: translateY(calc(-80% - 2px)); } 100% { transform: translateY(-80%); } }
+@keyframes vp-slot-roll-slow { 0% { transform: translateY(0); } 60% { transform: translateY(calc(-80% - 8px)); } 74% { transform: translateY(calc(-80% + 3px)); } 86% { transform: translateY(calc(-80% - 1px)); } 100% { transform: translateY(-80%); } }
+@keyframes vp-jackpot-glow { 0%, 100% { box-shadow: 0 0 0 rgba(255,214,107,0); } 45% { box-shadow: 0 0 18px rgba(255,214,107,.55); } }
 @keyframes vp-level-up { 0% { transform: translateY(4px) scale(.88); opacity: 0; } 60% { transform: translateY(-2px) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
 @keyframes vp-hit-flash { 0% { opacity: .9; } 100% { opacity: 0; } }
 @keyframes vp-splash { 0% { transform: scale(.96) translateY(4px); opacity: 0; } 100% { transform: none; opacity: 1; } }
@@ -60,7 +62,11 @@ const GUI_CSS = `
 .vp-stage { display: grid; }
 .vp-stage-frame { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 5px; opacity: 0; animation-name: vp-stage-frame; animation-timing-function: ease; animation-fill-mode: both; }
 .vp-stage-frame.is-last { animation-name: vp-stage-frame-last; }
+.vp-stage-frame.is-jackpot .vp-slot { border-color: #ffd66b; box-shadow: inset 0 0 14px rgba(255,214,107,.25), 0 0 22px rgba(255,214,107,.45); }
+.vp-stage-boss { image-rendering: pixelated; display: block; flex: 0 0 auto; }
+.vp-stage-boss.is-down { opacity: .45; transform: rotate(8deg); }
 .vp-stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9386a5; }
+.vp-jackpot { display: inline-block; color: #ffd66b; font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; animation: vp-jackpot-glow .9s ease-out 2; }
 .vp-final-spin { color: #ffd66b; border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; animation: vp-pulse .6s ease-in-out infinite; }
 .vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: #8fc7ff; font-size: 10px; font-weight: 700; white-space: nowrap; }
 .vp-pet-react { display: inline-flex; }
@@ -73,9 +79,11 @@ const GUI_CSS = `
 .vp-slot--normal { --vp-cell-w: 24px; --vp-cell-h: 30px; --vp-face: 16px; gap: 3px; padding: 3px; }
 .vp-slot.is-triple { border-color: #ffd66b; box-shadow: inset 0 0 14px rgba(255,214,107,.18), 0 0 16px rgba(255,214,107,.3); }
 .vp-slot.is-blank { border-color: rgba(255,255,255,.2); box-shadow: inset 0 0 10px rgba(0,0,0,.55); }
+.vp-slot.is-critical { border-color: #ffd66b; box-shadow: inset 0 0 12px rgba(0,0,0,.6), 0 0 12px rgba(255,214,107,.22); }
 .vp-slot-reel { display: block; width: var(--vp-cell-w); height: var(--vp-cell-h); box-sizing: border-box; overflow: hidden; border: 1px solid rgba(255,255,255,.12); border-radius: 4px; background: #07050d; flex: 0 0 auto; }
 .vp-slot-reel.hit { border-color: rgba(255,214,107,.4); background: #110d1b; }
 .vp-slot-strip { display: flex; flex-direction: column; transform: translateY(-80%); animation: vp-slot-roll .52s cubic-bezier(.2,.75,.25,1) both; will-change: transform; }
+.vp-slot.is-critical .vp-slot-strip { animation-name: vp-slot-roll-slow; animation-duration: .9s; animation-timing-function: cubic-bezier(.16,.8,.22,1); }
 .vp-slot-face { display: flex; align-items: center; justify-content: center; height: calc(var(--vp-cell-h) - 2px); font-size: var(--vp-face); font-weight: 700; line-height: 1; color: #ffd66b; }
 .vp-slot-reel.miss .vp-slot-face { color: #6f6382; }
 .vp-replay { background: rgba(255,255,255,.04); color: #b4a9d2; border: 1px solid rgba(255,214,107,.28); border-radius: 999px; padding: 2px 8px; font: inherit; font-size: 10px; cursor: pointer; white-space: nowrap; }
@@ -94,7 +102,7 @@ const GUI_CSS = `
 .vp-name-input { flex: 1 1 120px; min-width: 100px; background: rgba(255,255,255,.05); color: #f4eef8; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; }
 .vp-name-input:focus { outline: none; border-color: rgba(255,214,107,.6); }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-boss-shake, .vp-boss-sprite { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-boss-shake, .vp-boss-sprite, .vp-jackpot { animation: none !important; }
   .vp-stage-frame { display: none; animation: none !important; }
   .vp-stage-frame.is-last { display: flex; opacity: 1 !important; }
   .vp-meter > i { transition: none !important; }
@@ -123,6 +131,16 @@ function queuedHelpTextOf(count: number): string {
 
 function spinPreviewTextOf(preview: SpinPreviewView): string {
   return `Avg spin: ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} dmg if fused`
+}
+
+function winPercentOf(chance: number): number {
+  if (!Number.isFinite(chance)) return 0
+
+  return Math.round(Math.min(1, Math.max(0, chance)) * 100)
+}
+
+function winPreviewTextOf(preview: { now: number; equip: number; fuse: number }): string {
+  return `Win chance vs this boss: ${winPercentOf(preview.now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -188,18 +206,20 @@ function SlotWindow(props: {
   ascii: boolean
   size?: 'compact' | 'normal'
   delay?: number
+  critical?: boolean
 }) {
   const hits = props.reels.filter(Boolean).length
   const fill = props.ascii ? SLOT_FILL.ascii : SLOT_FILL.emoji
   const mark = reelMarkOf(props.style, props.ascii)
   const blank = reelBlankOf(props.ascii)
-  const classes = `vp-slot vp-slot--${props.size ?? 'compact'}${hits === 3 ? ' is-triple' : hits === 0 ? ' is-blank' : ''}`
+  const classes = `vp-slot vp-slot--${props.size ?? 'compact'}${hits === 3 ? ' is-triple' : hits === 0 ? ' is-blank' : ''}${props.critical === true ? ' is-critical' : ''}`
+  const stagger = props.critical === true ? 90 : 65
 
   return (
     <span class={classes} role="img" aria-label={`Slot reels: ${hits} of 3 hit`}>
       {props.reels.map((hit, index) => (
         <span class={`vp-slot-reel ${hit ? 'hit' : 'miss'}`}>
-          <span class="vp-slot-strip" style={{ 'animation-delay': `${(props.delay ?? 0) + index * 65}ms` }}>
+          <span class="vp-slot-strip" style={{ 'animation-delay': `${(props.delay ?? 0) + index * stagger}ms` }}>
             {[...fill, hit ? mark : blank].map(face => (
               <span class="vp-slot-face">{face}</span>
             ))}
@@ -223,7 +243,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
 
         return (
           <div
-            class={`vp-stage-frame${last ? ' is-last' : ''}${line.final ? ' is-final' : ''}`}
+            class={`vp-stage-frame${last ? ' is-last' : ''}${line.final ? ' is-final' : ''}${line.jackpot ? ' is-jackpot' : ''}`}
             role="listitem"
             style={{
               'animation-delay': `${index * step}ms`,
@@ -244,6 +264,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
                 ascii={props.ascii}
                 size="normal"
                 delay={index * step}
+                critical={last}
               />
               <div style={{ display: 'flex', 'flex-direction': 'column', gap: '3px', 'min-width': 0, flex: '1 1 140px' }}>
                 <div style={{ display: 'flex', 'align-items': 'baseline', gap: '6px', 'flex-wrap': 'wrap' }}>
@@ -253,15 +274,27 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
                   <Show when={line.triple}>
                     <span style={{ color: '#ffd66b', 'font-weight': 800, 'font-size': '11px' }}>TRIPLE!</span>
                   </Show>
+                  <Show when={line.jackpot}>
+                    <span class="vp-jackpot" style={{ 'font-size': '10px' }}>JACKPOT!</span>
+                  </Show>
                 </div>
                 <Show when={line.triggers.length > 0}>
                   <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '3px' }}>
                     {line.triggers.map(trigger => <span class="vp-trigger">{trigger}</span>)}
                   </div>
                 </Show>
-                <span class="vp-bar-row" style={{ opacity: .9, 'font-size': '10px' }}>
-                  <Meter value={line.hpMax > 0 ? line.hp / line.hpMax : 0} color="#ff8b9a" width={92} />
-                  <span style={{ color: FAINT }}>{`${line.hp}/${line.hpMax} boss HP`}</span>
+                <span class="vp-bar-row" style={{ opacity: .9, 'font-size': '10px', 'flex-wrap': 'wrap' }}>
+                  <Show when={!props.ascii}>
+                    <img
+                      class={`vp-stage-boss${last && props.strike.killed ? ' is-down' : ''}`}
+                      src={bossSpriteDataUrl(props.strike.bossDepth ?? 1)}
+                      width="24"
+                      height="24"
+                      alt=""
+                    />
+                  </Show>
+                  <Meter value={line.hpMax > 0 ? line.hp / line.hpMax : 0} color="#ff8b9a" width={72} />
+                  <span style={{ color: FAINT }}>{`${line.hp}/${line.hpMax} HP`}</span>
                 </span>
               </div>
             </div>
@@ -353,8 +386,12 @@ function momentFg(moment: Moment): string {
   return '#f4eef8'
 }
 
+function momentClassOf(moment: Moment | null): string {
+  return moment !== null && moment.kind === 'boss-down' && moment.champion ? ' vp-champion-down' : ''
+}
+
 function highlightFg(highlight: FightHighlight): string {
-  if (highlight.kind === 'triple') return '#ffd66b'
+  if (highlight.kind === 'triple' || highlight.kind === 'jackpot') return '#ffd66b'
   if (highlight.kind === 'medal') return '#c6a8ff'
   if (highlight.kind === 'warm-up') return '#ffd66b'
 
@@ -496,6 +533,7 @@ function PetBand(props: { state: PetState | null }) {
               <span style={{ color: hitsLeftIn(state()) === 1 ? '#ffd66b' : '#a89bb8', 'font-weight': hitsLeftIn(state()) === 1 ? 700 : undefined }}>
                 {hitsTextOf(state())}
               </span>
+              <span style={{ color: '#8fc7ff' }}>{`win ${winPercentOf(state().winChance)}%`}</span>
               <span style={{ opacity: .65 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</span>
             </div>
             <Show when={state().drop}>
@@ -507,11 +545,17 @@ function PetBand(props: { state: PetState | null }) {
                     <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()} CHARM${drop().tier > 1 ? ` · CYCLE ${drop().tier}` : ''}`}</strong>
                     <span style={{ color: verdictFg(change.verdict), 'font-weight': 700 }}>{`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`}</span>
                     <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`FUSE +${drop().fuse}`}</span>
+                    <Show when={state().charm}>
+                      {(charm: () => NonNullable<PetState['charm']>) => <span style={{ color: '#ffd66b' }}>{`EQUIP FUSES OLD +${charm().fuse}`}</span>}
+                    </Show>
                     <span style={{ color: '#f4eef8' }}>{drop().name}</span>
                     <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
                     <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
                     <Show when={state().spinPreview}>
                       {(preview: () => NonNullable<PetState['spinPreview']>) => <span style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</span>}
+                    </Show>
+                    <Show when={state().winPreview}>
+                      {(preview: () => NonNullable<PetState['winPreview']>) => <span style={{ color: '#8ee6a8' }}>{winPreviewTextOf(preview())}</span>}
                     </Show>
                     <Show when={state().queuedTurns > 0}>
                       <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{queuedCountTextOf(state().queuedTurns)}</span>
@@ -523,13 +567,13 @@ function PetBand(props: { state: PetState | null }) {
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
-                  <Show when={strike().moment} keyed>
-                    {(moment: Moment) => (
+                  <Show when={strike().moment ? momentTextOf(strike().moment!) : null} keyed>
+                    {(text: string) => (
                       <span
-                        class={`vp-band-moment${moment.kind === 'boss-down' && moment.champion ? ' vp-champion-down' : ''}`}
-                        style={{ color: momentFg(moment), 'font-weight': 700 }}
+                        class={`vp-band-moment${momentClassOf(strike().moment)}`}
+                        style={{ color: momentFg(strike().moment!), 'font-weight': 700 }}
                       >
-                        {momentTextOf(moment)}
+                        {text}
                       </span>
                     )}
                   </Show>
@@ -548,13 +592,13 @@ function PetBand(props: { state: PetState | null }) {
                     )}
                   </Show>
                   {fightHighlightsOf(strike()).map(highlight => (
-                    <span style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
+                    <span class={highlight.kind === 'jackpot' ? 'vp-jackpot' : undefined} style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
                       {highlight.text}
                     </span>
                   ))}
                   <span style={{ color: FAINT }}>{`+${strike().xp} XP`}</span>
-                  <Show when={strike().leveled ? state().pet.level : null} keyed>
-                    {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
+                  <Show when={strike().leveled ? `${strikeKeyOf(state(), strike())}:${state().pet.level}` : null} keyed>
+                    {() => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
                   </Show>
                   <Show when={fightNotesOf(strike())}>
                     {(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}
@@ -654,7 +698,7 @@ function PetPillMenu(props: {
                 {`${petTitleOf(current)} · Lv.${current.pet.level}`}
               </strong>
               <div style={{ color: '#a89bb8' }}>
-                {`Boss ${current.boss.depth} · ${bossDisplayNameOf(current.boss.depth)} · ${current.boss.hp}/${current.boss.maxHp} · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
+                {`Boss ${current.boss.depth} · ${bossDisplayNameOf(current.boss.depth)} · ${current.boss.hp}/${current.boss.maxHp} · win ${winPercentOf(current.winChance)}% · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
               </div>
               <div style={{ color: FAINT, 'font-size': '11px' }}>{current.boss.intro}</div>
               <div style={{ color: current.boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
@@ -698,9 +742,14 @@ function PetPillMenu(props: {
                       <div style={{ color: verdictFg(pending.verdict), 'font-weight': 700 }}>
                         {`${pending.label}${pending.deltaText === '' ? '' : ` · ${pending.deltaText}`}`}
                       </div>
-                      <div style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop)} · Fuse +${drop.fuse} · ${drop.effect}`}</div>
+                      <div style={{ color: '#8fc7ff' }}>
+                        {`${charmAbilityTextOf(drop)} · Fuse +${drop.fuse}${current.charm === null ? '' : ` · Equip fuses old +${current.charm.fuse}`} · ${drop.effect}`}
+                      </div>
                       <Show when={current.spinPreview}>
                         {(preview: () => NonNullable<PetState['spinPreview']>) => <div style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</div>}
+                      </Show>
+                      <Show when={current.winPreview}>
+                        {(preview: () => NonNullable<PetState['winPreview']>) => <div style={{ color: '#8ee6a8' }}>{winPreviewTextOf(preview())}</div>}
                       </Show>
                       <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
                         <button type="button" style={buttonStyle()} onClick={() => { props.onEquip(); props.close() }}>Equip</button>
@@ -857,49 +906,56 @@ function PetPanel(props: {
                 <span>{`${state().boss.hp}/${state().boss.maxHp} · ${hitsTextOf(state())}`}</span>
               </div>
               <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
-                {`${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
+                <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{`Win chance ${winPercentOf(state().winChance)}%`}</span>
+                {` · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
               </div>
               <Show when={bossMilestoneOf(state().boss.depth, state().boss.champion)}>
                 {(line: () => string) => <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>{line()}</div>}
               </Show>
             </div>
-            <Show when={championDownOf(state())} keyed>
-              {(moment: BossDownMoment) => (
-                <div class="vp-splash">
-                  <div style={{ color: '#ffd66b', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'font-weight': 700 }}>
-                    Cycle champion down
+            <Show when={championDownOf(state()) ? momentTextOf(championDownOf(state())!) : null} keyed>
+              {() => {
+                const moment = championDownOf(state())
+
+                if (moment === null) return null
+
+                return (
+                  <div class="vp-splash">
+                    <div style={{ color: '#ffd66b', 'font-size': '10px', 'letter-spacing': '.14em', 'text-transform': 'uppercase', 'font-weight': 700 }}>
+                      Cycle champion down
+                    </div>
+                    <div style={{ color: '#fff6d6', 'font-size': '14px', 'font-weight': 800 }}>
+                      {`${moment.boss} fell · Cycle ${moment.cycle + 1} begins`}
+                    </div>
+                    <div style={{ color: '#f4eef8', 'font-size': '11px' }}>
+                      {`Charms from Cycle ${moment.cycle + 1} are stronger${moment.mythic === null ? '' : ` · MYTHIC! ${moment.mythic}`}`}
+                    </div>
                   </div>
-                  <div style={{ color: '#fff6d6', 'font-size': '14px', 'font-weight': 800 }}>
-                    {`${moment.boss} fell · Cycle ${moment.cycle + 1} begins`}
-                  </div>
-                  <div style={{ color: '#f4eef8', 'font-size': '11px' }}>
-                    {`Charms from Cycle ${moment.cycle + 1} are stronger${moment.mythic === null ? '' : ` · MYTHIC! ${moment.mythic}`}`}
-                  </div>
-                </div>
-              )}
+                )
+              }}
             </Show>
             <div style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
             <CharmCard charm={state().charm} avgSpin={state().avgSpin} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>
-                  <Show when={bannerMomentOf(state())} keyed>
-                    {(moment: Moment) => (
-                      <div class="vp-band-moment" style={{ color: momentFg(moment), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>
-                        {momentTextOf(moment)}
+                  <Show when={bannerMomentOf(state()) ? momentTextOf(bannerMomentOf(state())!) : null} keyed>
+                    {(text: string) => (
+                      <div class="vp-band-moment" style={{ color: momentFg(bannerMomentOf(state())!), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>
+                        {text}
                       </div>
                     )}
                   </Show>
                   <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '4px 7px', 'font-size': '12px' }}>
                     <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
                     {fightHighlightsOf(strike()).map(highlight => (
-                      <span style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
+                      <span class={highlight.kind === 'jackpot' ? 'vp-jackpot' : undefined} style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
                         {highlight.text}
                       </span>
                     ))}
                     <span style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8' }}>{`+${strike().xp} XP`}</span>
-                    <Show when={strike().leveled ? state().pet.level : null} keyed>
-                      {(level: number) => <span class="vp-level-up">{`LEVEL UP · Lv.${level}`}</span>}
+                    <Show when={strike().leveled ? `${strikeKeyOf(state(), strike())}:${state().pet.level}` : null} keyed>
+                      {() => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
                     </Show>
                     <button
                       type="button"
@@ -915,7 +971,7 @@ function PetPanel(props: {
                       {() => <SlotStage strike={strike()} ascii={state().options.glyphs === 'ascii'} />}
                     </Show>
                   </Show>
-                  <Show when={fightNotesOf(strike())}>
+                  <Show when={strike().rounds.length === 0 ? fightNotesOf(strike()) : null}>
                     {(note: () => string) => <div style={{ color: '#8fc7ff', 'font-size': '11px', 'font-weight': 700 }}>{note()}</div>}
                   </Show>
                 </>
@@ -943,10 +999,17 @@ function PetPanel(props: {
                         <Show when={change.boonChange}>{(line: () => string) => <span style={{ color: '#ffd66b' }}>{line()}</span>}</Show>
                       </div>
                     </Show>
-                    <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>{`Fuse for +${drop().fuse} permanent power`}</div>
+                    <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>
+                      {`Fuse for +${drop().fuse} permanent power${state().charm === null ? '' : ` · Equip also fuses your old charm for +${state().charm!.fuse} power`}`}
+                    </div>
                     <Show when={state().spinPreview}>
                       {(preview: () => NonNullable<PetState['spinPreview']>) => (
                         <div style={{ color: '#8ee6a8', 'font-size': '11px' }}>{spinPreviewTextOf(preview())}</div>
+                      )}
+                    </Show>
+                    <Show when={state().winPreview}>
+                      {(preview: () => NonNullable<PetState['winPreview']>) => (
+                        <div style={{ color: '#8ee6a8', 'font-size': '11px' }}>{winPreviewTextOf(preview())}</div>
                       )}
                     </Show>
                     <div style={{ display: 'flex', gap: '7px', 'flex-wrap': 'wrap', 'align-items': 'center' }}>

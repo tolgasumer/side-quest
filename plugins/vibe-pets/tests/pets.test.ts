@@ -8,6 +8,7 @@ import {
   charmAbilitiesOf,
   charmAbilityTextOf,
 } from '../hooks/pets/abilities'
+import { actionOf } from '../hooks/pets/actions'
 import { expectedMultiplierOf, expectedSpinDamageOf, strikeOf } from '../hooks/pets/battle'
 import { BOSS_LIMIT, MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossHpOf, bossIntroOf, bossMilestoneOf, bossNameOf, bossOf, bossSpinLimitOf, bossTraitOf, cycleOf, hitsLeftOf, themedBossNameOf } from '../hooks/pets/boss'
 import { cardText, footerLine } from '../hooks/pets/card'
@@ -33,6 +34,7 @@ import {
   averageSpinOf,
   canEvolve,
   changeSpecies,
+  currentWinChanceOf,
   equipCharm,
   evolvePet,
   fuseCharm,
@@ -44,9 +46,14 @@ import {
   spinPreviewOf,
   spinPreviewTextOf,
   trainOffline,
+  winPercentOf,
+  winPreviewOf,
+  winPreviewTextOf,
 } from '../hooks/pets/engine'
+import { winChanceOf } from '../hooks/pets/forecast'
 import {
   fightHighlightsOf,
+  fightJackpotsOf,
   fightLineTextOf,
   fightMedalTextOf,
   fightNotesOf,
@@ -105,7 +112,7 @@ import { defaultSave, mergeSaves, normalizeSave } from '../hooks/pets/save'
 import { PET_SPRITE_STAGES, bossSpriteDataUrl, bossSpriteFileOf, petSpriteDataUrl, petSpriteFileOf } from '../hooks/pets/sprites'
 import { charmDetailText, charmSummaryText, charmTrophyText } from '../hooks/pets/trophy'
 import { optionsOf } from '../hooks/pets/settings'
-import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike } from '../hooks/pets/types'
+import type { Action, ActionKind, Charm, CharmAbilityId, CharmBoonId, CharmStyle, Strike, ToolEvent } from '../hooks/pets/types'
 
 const AT = 1_700_000_000_000
 
@@ -181,6 +188,7 @@ function strikeFixture(overrides: Partial<Strike> = {}): Strike {
     escaped: false,
     drop: null,
     bossName: 'The Sleepy Zombie',
+    bossDepth: 1,
     bossStartHp: 28,
     bossMaxHp: 28,
     rolls: 1,
@@ -1498,15 +1506,15 @@ test('spin history lists every spin with frame, result, triggers and escape cloc
   const history = spinHistoryOf({ style: 'heavy', rounds, warmUp: false, spinLimit: 2, bossMaxHp: 36 }, false)
 
   expect(history).toEqual([
-    { spin: 1, frame: '[·│·│·]', hit: false, damage: 0, triple: false, triggers: ["GUARD didn't count"], counted: false, spinsLeft: 2, final: false, hp: 36, hpMax: 36 },
-    { spin: 2, frame: '[⚔│⚔│⚔]', hit: true, damage: 12, triple: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36 },
-    { spin: 3, frame: '[⚔│·│·]', hit: true, damage: 4, triple: false, triggers: [], counted: true, spinsLeft: 0, final: true, hp: 20, hpMax: 36 },
+    { spin: 1, frame: '[·│·│·]', hit: false, damage: 0, triple: false, jackpot: false, triggers: ["GUARD didn't count"], counted: false, spinsLeft: 2, final: false, hp: 36, hpMax: 36 },
+    { spin: 2, frame: '[⚔│⚔│⚔]', hit: true, damage: 12, triple: true, jackpot: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36 },
+    { spin: 3, frame: '[⚔│·│·]', hit: true, damage: 4, triple: false, jackpot: false, triggers: [], counted: true, spinsLeft: 0, final: true, hp: 20, hpMax: 36 },
   ])
   expect(spinHistoryLineTextOf(history[0]!)).toBe("  1. [·│·│·]  MISS · GUARD didn't count")
-  expect(spinHistoryLineTextOf(history[1]!)).toBe('  2. [⚔│⚔│⚔]  HIT 12 · TRIPLE · JINGLE ×4')
+  expect(spinHistoryLineTextOf(history[1]!)).toBe('  2. [⚔│⚔│⚔]  HIT 12 · TRIPLE · JACKPOT · JINGLE ×4')
   expect(spinHistoryLineTextOf(history[2]!)).toBe('  3. [⚔│·│·]  HIT 4 · FINAL SPIN')
   expect(spinHistoryOf({ style: 'precise', rounds: [rounds[1]!], warmUp: true, spinLimit: 2, bossMaxHp: 36 }, true)[0]).toEqual({
-    spin: 1, frame: '[P|P|P]', hit: true, damage: 12, triple: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36,
+    spin: 1, frame: '[P|P|P]', hit: true, damage: 12, triple: true, jackpot: true, triggers: ['JINGLE ×4'], counted: true, spinsLeft: 1, final: false, hp: 24, hpMax: 36,
   })
   expect(spinHistoryOf({ style: null, rounds: [] }, false)).toEqual([])
 })
@@ -1556,9 +1564,9 @@ test('the drop compare previews average spin damage for equip and fuse', () => {
   expect(averageSpinOf(save)).toBe(10)
   const preview = spinPreviewOf(save, drop)
 
-  expect(preview).toEqual({ now: 10, equip: 9, fuse: 12 })
-  expect(spinPreviewTextOf(preview)).toBe('Avg spin: 10 → 9 dmg if equipped · 12 dmg if fused')
-  expect(averageSpinOf({ ...save, charm: drop })).toBe(9)
+  expect(preview).toEqual({ now: 10, equip: 11, fuse: 12 })
+  expect(spinPreviewTextOf(preview)).toBe('Avg spin: 10 → 11 dmg if equipped · 12 dmg if fused')
+  expect(averageSpinOf(equipCharm(save, drop, AT + 1))).toBe(11)
 })
 
 test('a fight records its counted-spin limit for the escape clock', () => {
@@ -1575,6 +1583,162 @@ test('a fight records its counted-spin limit for the escape clock', () => {
   expect(history.filter(line => line.final)).toHaveLength(1)
   expect(history.at(-1)?.final).toBe(true)
   expect(history.at(-1)?.spinsLeft).toBe(0)
+})
+
+test('equipping fuses the old charm for its fuse value', () => {
+  const save = defaultSave(AT)
+  const old = charmWith('heavy', 2, 0, 0.05, 'jingle')
+  const drop = charmWith('wild', 1, 0, 0, 'wild')
+
+  save.charm = old
+  save.pendingCharm = drop
+  const swapped = equipCharm(save, drop, AT + 1)
+
+  expect(swapped.charm).toEqual(drop)
+  expect(swapped.pendingCharm).toBeNull()
+  expect(swapped.pet.keepsakes).toBe(fuseValueOf(old))
+  expect(powerOf(swapped)).toBe(6)
+  expect(equipCharm(defaultSave(AT), drop, AT + 2).pet.keepsakes).toBe(0)
+})
+
+function nearly1(actual: number, expected: number): void {
+  expect(Math.abs(actual - expected)).toBeLessThan(1e-9)
+}
+
+test('win chance follows the boss limit, power and charm rules', () => {
+  nearly1(winChanceOf({ hp: 30, power: 10, limit: 1, charm: null }), 0.125)
+  nearly1(winChanceOf({ hp: 40, power: 10, limit: 1, charm: null }), 0)
+  nearly1(winChanceOf({ hp: 40, power: 10, limit: 1, charm: charmWith('heavy', 0, 0, 0, 'jingle') }), 0.125)
+  nearly1(winChanceOf({ hp: 50, power: 10, limit: 1, charm: charmWith('heavy', 0, 0, 0, 'jingle', null, 'giant') }), 0.125)
+  nearly1(winChanceOf({ hp: 50, power: 10, limit: 1, charm: charmWith('heavy', 0, 0, 0, 'jingle') }), 0)
+  nearly1(winChanceOf({ hp: 100, power: 10, limit: 1, charm: null }), 0)
+  expect(winChanceOf({ hp: 10, power: 10, limit: 1, charm: charmWith('heavy', 0, 0, 0, 'guard') })).toBeGreaterThan(0.999999)
+  expect(winChanceOf({ hp: 60, power: 10, limit: 1, charm: null, ignoreEscape: true })).toBeGreaterThan(0.9)
+  expect(winChanceOf({ hp: 60, power: 10, limit: 1, charm: null })).toBe(0)
+  // A fight can never win when the boss takes more hits than every remaining spin allows.
+  expect(winChanceOf({ hp: 100_000, power: 1, limit: 6, charm: null })).toBe(0)
+})
+
+test('win chance matches real fights with the seeded rolls', () => {
+  const save = defaultSave(AT)
+
+  save.pet.power = 10
+  save.charm = charmWith('heavy', 0, 0, 0, 'jingle')
+  save.boss = { ...bossOf(5), hp: 70, maxHp: 70 }
+  const expected = currentWinChanceOf(save)
+  let wins = 0
+  const runs = 1200
+
+  for (let index = 0; index < runs; index += 1) {
+    const out = applyTurn(save, [deed('edit')], `win-chance-${index}`, AT + index)
+
+    if (out?.strike.killed === true) wins += 1
+  }
+
+  expect(Math.abs(wins / runs - expected)).toBeLessThan(0.05)
+})
+
+test('the win preview matches real equip and fuse results', () => {
+  const save = defaultSave(AT)
+
+  save.pet.power = 8
+  save.boss = { ...bossOf(4), hp: 90, maxHp: 90 }
+  save.charm = charmWith('precise', 2, 0, 0.05, 'tease')
+  save.pendingCharm = charmWith('wild', 3, 0, 0.1, 'jingle')
+  const drop = save.pendingCharm
+  const now = currentWinChanceOf(save)
+  const preview = winPreviewOf(save, drop)
+
+  expect(preview.now).toBe(now)
+  expect(preview.equip).toBe(currentWinChanceOf(equipCharm(save, drop, AT + 1)))
+  expect(preview.fuse).toBe(currentWinChanceOf(fuseCharm(save, AT + 2)))
+  expect(winPreviewTextOf(preview)).toBe(`Win chance vs this boss: ${winPercentOf(now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`)
+  expect(winPercentOf(1.4)).toBe(100)
+  expect(winPercentOf(-1)).toBe(0)
+  expect(winPercentOf(Number.NaN)).toBe(0)
+
+  const stronger = { ...save, pet: { ...save.pet, power: 16 } }
+  expect(currentWinChanceOf(stronger)).toBeGreaterThanOrEqual(now)
+})
+
+test('the reels roll independently and affixes are picked evenly', () => {
+  const pet = defaultSave(AT).pet
+  const reelCounts = [0, 0, 0, 0]
+  const seeds = 5000
+
+  for (let index = 0; index < seeds; index += 1) {
+    const attack = strikeOf(pet, null, `reel-odds-${index}`)
+    reelCounts[attack.reels.filter(Boolean).length]! += 1
+  }
+
+  for (const [hits, wanted] of [[0, 0.125], [1, 0.375], [2, 0.375], [3, 0.125]] as const) {
+    expect(Math.abs(reelCounts[hits]! / seeds - wanted)).toBeLessThan(0.025)
+  }
+
+  const kinds = ['power', 'xp', 'luck']
+  const picked = [0, 0, 0]
+  let commons = 0
+
+  for (let index = 0; index < 6000; index += 1) {
+    const charm = charmOf(`affix-odds-${index}:charm`)
+
+    if (charm.rarity !== 'common') continue
+
+    commons += 1
+    const kind = charm.power > 0 ? 'power' : charm.xp > 0 ? 'xp' : 'luck'
+    picked[kinds.indexOf(kind)]! += 1
+  }
+
+  for (const count of picked) {
+    expect(Math.abs(count / commons - 1 / 3)).toBeLessThan(0.04)
+  }
+})
+
+test('a jackpot triple outshines a plain triple', () => {
+  const jackpotRound = { damage: 40, reels: [true, true, true] as [boolean, boolean, boolean], note: 'CHARM: triple x4', hp: 10 }
+  const plainTriple = { damage: 30, reels: [true, true, true] as [boolean, boolean, boolean], note: null, hp: 10 }
+  const doubleJackpot = { ...jackpotRound, note: 'CHARM: triple x4 · BOON: triple +1x' }
+
+  expect(fightJackpotsOf({ rounds: [jackpotRound], reels: [true, true, true] })).toEqual({ count: 1, top: 4 })
+  expect(fightJackpotsOf({ rounds: [jackpotRound, plainTriple], reels: [true, true, true] })).toEqual({ count: 1, top: 4 })
+  expect(fightJackpotsOf({ rounds: [doubleJackpot, jackpotRound], reels: [true, true, true] })).toEqual({ count: 2, top: 5 })
+  expect(fightHighlightsOf(strikeFixture({ rounds: [jackpotRound] })).map(highlight => highlight.text)).toContain('✦ JACKPOT! 4x POWER ✦')
+  expect(fightHighlightsOf(strikeFixture({ rounds: [jackpotRound] })).some(highlight => highlight.kind === 'triple')).toBe(false)
+  expect(fightHighlightsOf(strikeFixture({ rounds: [plainTriple] })).map(highlight => highlight.text)).toContain('✦✦✦ TRIPLE! ✦✦✦')
+  expect(fightHighlightsOf(strikeFixture({ rounds: [doubleJackpot, jackpotRound] })).map(highlight => highlight.text)).toContain('✦ JACKPOT! 5x POWER · 2 JACKPOTS ✦')
+})
+
+test('test runs pay XP whichever way the runner is invoked', () => {
+  const options = optionsOf({})
+  const event = (command: string, isError = false): ToolEvent => ({
+    tool: 'Bash', command, filePath: '', oldText: '', newText: '', edits: [], isError, at: AT,
+  })
+  const commands = [
+    'npm test',
+    'npm test --prefix opencode',
+    'npm --prefix opencode test',
+    'npm --prefix opencode run test',
+    'npm -w opencode test',
+    'yarn --cwd opencode test',
+    'pnpm -C opencode test',
+    'pnpm --filter app test',
+    'npx vitest run',
+    'python -m pytest -q',
+    'python -m unittest discover',
+    'cd opencode && npm test',
+    'npm run test:gui',
+  ]
+
+  for (const command of commands) {
+    expect(actionOf(event(command), options, 's')?.kind).toBe('test-green')
+    expect(actionOf(event(command, true), options, 's')?.kind).toBe('test-red')
+  }
+
+  for (const command of ['npm run build:test', 'echo npm test', 'cat package.json', 'ls test', 'git status']) {
+    const kind = actionOf(event(command), options, 's')?.kind ?? null
+
+    expect(kind === 'test-green' || kind === 'test-red').toBe(false)
+  }
 })
 
 test('three hits make a triple', () => {
@@ -1664,8 +1828,8 @@ test('a save is normalized and a foreign schema starts fresh', () => {
     {
       schemaVersion: 2,
       pet: { species: 'owl', name: '  Mochi  ', level: 6, xp: 3, threshold: 35, power: 14 },
-      charm: { name: 'Old Charm', style: 'precise', rarity: 'epic', power: 2, luck: 0.1 },
-      pendingCharm: { name: 'Waiting', style: 'wild', rarity: 'rare', power: 1 },
+      charm: { name: 'Old Charm', style: 'precise', rarity: 'epic', ability: 'lucky', power: 2, luck: 0.1 },
+      pendingCharm: { name: 'Waiting', style: 'wild', rarity: 'rare', ability: 'jingle', power: 1 },
       boss: { depth: 3, hp: 10, maxHp: 30, elite: false },
       createdAt: 1,
       updatedAt: 2,
@@ -1685,6 +1849,8 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.charm?.boon).toBeNull()
   expect(restored.charm?.tier).toBe(1)
   expect(restored.pendingCharm?.name).toBe('Waiting')
+  expect(restored.pendingCharm?.ability).toBe('jingle')
+  expect(normalizeSave({ ...restored, charm: { ...restored.charm, ability: 'nope' } }, AT).charm?.ability).toBe('guard')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)
   expect(restored.boss.maxHp).toBe(30)
@@ -1719,7 +1885,7 @@ test('a save keeps evolve and keepsake progress', () => {
   expect(restored.pet.keepsakes).toBe(9)
 })
 
-test('a save keeps held work turns one per turn and reads the old single slot', () => {
+test('a save keeps held work turns one per turn', () => {
   const firstTurn = {
     actions: [
       { kind: 'edit', tool: 'Edit', lines: 1, at: 1, seed: 'turn-1' },
@@ -1752,11 +1918,7 @@ test('a save keeps held work turns one per turn and reads the old single slot', 
   expect(normalizeSave(restored, AT)).toEqual(restored)
   expect(normalizeSave({ ...base, pendingCharm: null }, AT).queuedTurns).toEqual([])
   expect(normalizeSave({ ...base, queuedTurns: [{ actions: [{ kind: 'nope' }], seed: '', at: 1 }] }, AT).queuedTurns).toEqual([])
-
-  const legacy = normalizeSave({ ...base, queuedTurns: undefined, queuedTurn: firstTurn }, AT)
-
-  expect(legacy.queuedTurns).toHaveLength(1)
-  expect(legacy.queuedTurns[0]?.seed).toBe('queued-seed')
+  expect(normalizeSave({ ...base, queuedTurns: 'nope' }, AT).queuedTurns).toEqual([])
 
   const many = normalizeSave({
     ...base,
@@ -1853,6 +2015,30 @@ test('merge keeps the further pet and a newer pending charm', () => {
   pending.updatedAt = AT + 20
 
   expect(mergeSaves(local, pending).pendingCharm?.name).toBe('Test Charm')
+})
+
+test('merge keeps the newer save on a tie and keeps the best record', () => {
+  const local = defaultSave(AT)
+  local.updatedAt = AT + 10
+  local.record = { wins: 3, escapes: 1, streak: 0, bestStreak: 2, champions: 1, mythics: 0 }
+
+  const remote = defaultSave(AT)
+  remote.updatedAt = AT + 20
+  remote.record = { wins: 2, escapes: 4, streak: 1, bestStreak: 5, champions: 2, mythics: 1 }
+  remote.boss.retry = true
+
+  const merged = mergeSaves(local, remote)
+
+  expect(merged.updatedAt).toBe(AT + 20)
+  expect(merged.boss.retry).toBe(true)
+  expect(merged.record).toEqual({ wins: 3, escapes: 4, streak: 1, bestStreak: 5, champions: 2, mythics: 1 })
+
+  const localNewer = { ...local, updatedAt: AT + 30, boss: { ...local.boss } }
+  const mergedLocal = mergeSaves(localNewer, remote)
+
+  expect(mergedLocal.boss.retry).toBe(false)
+  expect(mergedLocal.record.streak).toBe(0)
+  expect(mergedLocal.record.escapes).toBe(4)
 })
 
 test('merge carries a pending charm and its held turns from the same save', () => {

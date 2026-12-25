@@ -26,9 +26,10 @@ retiring pets, no second currency. No model calls and no network while you play.
 - **Charm** — the one accessory in your slot. It adds power, hit chance or XP
   and carries an ability (and a boon at mythic rarity).
 - **Equip / Fuse / Redraw** — choose what to do with a waiting charm. Equip
-  replaces the charm in your slot. Fuse gives permanent **fused power** and
-  keeps your equipped charm. Redraw swaps the waiting charm for a new charm of
-  the same rarity and cycle, once per drop.
+  replaces the charm in your slot and fuses the old charm for its fuse value.
+  Fuse gives permanent **fused power** and keeps your equipped charm. Redraw
+  swaps the waiting charm for a new charm of the same rarity and cycle, once
+  per drop.
 - **Evolve** — at Elder Lv.15, once no charm is waiting: back to Lv.1 Baby, keep
   boss progress and fused power, gain a permanent star (+10% damage forever).
 - **Boss down / Escape** - a fight ends in one of the two. Boss down drops a
@@ -96,8 +97,10 @@ BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
 - **Loot is a real choice.** 16 charms, 8 abilities, rarity stats, second
   abilities and mythic boons. One slot: equip it, fuse it for permanent power,
   or redraw it once for another charm of the same rarity. The drop compare
-  shows the average spin before and after: equip and fuse each show the damage
-  you would really deal with your current power.
+  shows the average spin and the **win chance vs this boss** for equip and
+  fuse, using your real power, the boss's HP and its spin limit. Equipping
+  also fuses your old charm, so a better charm never wastes the one it
+  replaces.
 - **Endless by design.** 20-boss cycles with rising charm power, no final boss,
   and repeatable Evolve at Elder Lv.15 (back to Lv.1 Baby) for +10% damage
   forever. Early levels are quick, so the first Evolve arrives in a few
@@ -176,7 +179,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, `✦✦✦ TRIPLE! ✦✦✦` when any spin in the fight was a triple, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, the hit and damage, trigger chips where a charm rule fired (such as `JINGLE ×4` or `WILD locked`), the boss HP bar, and the spins left before escape. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light. A **Replay spin** button plays the stage again, and triple windows glow gold. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, a boss sprite that flinches on hits and slumps when it falls, the hit and damage, trigger chips where a charm rule fired (such as `JINGLE ×4` or `WILD locked`), the boss HP bar, and the spins left before escape. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light, and the last spin rolls slower for suspense. A **Replay spin** button plays the stage again, and triple windows glow gold; a jackpot gets an extra gold burst and `JACKPOT!` tag. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -185,7 +188,13 @@ charm gets a simple stat comparison: **BETTER STATS / MIXED STATS / WEAKER
 STATS / SAME STATS** (or **FIRST CHARM**), with only the stat moves (such as
 `+1 power` or `-5% hit chance`). Labels judge stats only; **NEW ABILITY** or a
 boon note is listed beside them when the rules change. The same compare adds
-the payout math: `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused`. The
+the payout math: `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused` and
+`Win chance vs this boss: 46% → 61% if equipped · 54% if fused`. The win
+chance uses the current boss's HP and trait spin limit (plus the rematch
+bonus) and every charm rule, so Guard, Lucky, Fetch, Tease, Wild, Jingle,
+Giant, Mark and Fury all count. The boss card and band also show the current
+`Win chance` against the boss. "If equipped" includes the old charm's fuse
+value, because **Equip also fuses your old charm for its fuse value**. The
 pane puts the Equip, Fuse and Redraw keys above the card so they stay visible
 in smaller windows, and shows a line when the next boss is a cycle champion.
 
@@ -244,9 +253,10 @@ no retiring pets, no breeding and no second pet to raise.
 
 Every drop is a real choice: **Equip** it, **Fuse** it into permanent pet power,
 or **Redraw** it once for a new charm of the same rarity and cycle. Fusing
-clears the waiting charm and keeps your equipped charm. Redraw keeps the rarity,
-cycle tier and table chance, rolls new stats and rules, and leaves the new charm
-waiting with its one redraw used.
+clears the waiting charm and keeps your equipped charm. Equipping swaps in the
+new charm, fuses your old charm for its fuse value, and adds that to your
+fused power. Redraw keeps the rarity, cycle tier and table chance, rolls new
+stats and rules, and leaves the new charm waiting with its one redraw used.
 
 A waiting charm pauses the next fight. Each work turn done while it waits is
 saved as its own held work turn (`1 work turn waiting`, or `N work turns
@@ -262,8 +272,9 @@ play oldest first; if one drops a new charm, the rest wait for that choice.
 
 Charms from later cycles gain +1 fuse power every two cycles. **Fused power**
 (the power from fused charms, shown as `Fused` on the card and panel) adds to
-every hit, appears in the pane and card, and survives Evolve. Redraw gives no
-fused power, only another chance at a charm you want to equip or fuse.
+every hit, appears in the pane and card, and survives Evolve. Equipping a new
+charm adds the old charm's fuse value to fused power; Redraw gives no fused
+power, only another chance at a charm you want to equip or fuse.
 
 While you are away, the pet naps: **1 XP per full hour away, capped at 8 XP**.
 It never moves the boss. The greeting on return shows the XP earned. Naps start
@@ -308,10 +319,10 @@ Names match the stats. A prefix or suffix tells you what the charm adds:
 match the same stats. Each stat appears at most once per charm.
 
 Each reel has a 50% base chance to hit, and the charm's hit chance adds to that
-roll before any ability (up to 75% per reel). Sword, Dagger and Spark are only
-hit icons: they change what you see, not your chance to hit. Every hit deals
-your **full power**; a miss deals nothing and three hits deal 3x power. Jingle
-and Giant add +1x power each.
+roll before any ability (up to 75% per reel). The three reels roll independently.
+Sword, Dagger and Spark are only hit icons: they change what you see, not your
+chance to hit. Every hit deals your **full power**; a miss deals nothing and
+three hits deal 3x power. Jingle and Giant add +1x power each.
 
 Charms found in later cycles are stronger: each cycle adds +1 power per power
 stat and +1% hit chance (hit chance caps at +25%), and their names stay clean.
@@ -376,8 +387,8 @@ The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
 the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
 last fight and banner, a composer pill whose popover has quick Equip, Fuse,
 Redraw and Evolve actions, a welcome card for new pets, a pet panel with the
-slot stage, per-spin history, trigger chips, average-spin compare, `/pets` and
-`/card`. `/pets` has a default `mod+alt+p`
+slot stage, per-spin history, trigger chips, jackpot cues, average-spin and
+win-chance compare, `/pets` and `/card`. `/pets` has a default `mod+alt+p`
 keybind you can change in Settings > Shortcuts.
 
 From npm:

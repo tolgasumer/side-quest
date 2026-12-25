@@ -30,13 +30,15 @@ the Claude Code plugin.
   mythics. Fight medals such as CLUTCH, FLAWLESS, ONE-SPIN KO, TRIPLE THREAT and
   OVERKILL appear on the fight line and the card carries the record.
 - Drops one random charm from 16 charm names: one to three stats, one or two abilities, and a mythic boon at the top rarity. Charms found in later cycles are stronger.
-- Keeps one charm slot. Equip, fuse or redraw the waiting charm. Redraw swaps
-  it for a fresh charm of the same rarity and cycle, once per drop. Fusing gives
-  permanent fused power: common +1, rare +1, epic +2, mythic +3, plus +1 every
-  two cycles. Work done while a charm waits is saved one turn at a time (up to
-  8 held turns, shown as `N work turns waiting`) and played oldest first when
-  you equip or fuse the charm; a redraw leaves the new charm waiting, and a new
-  drop pauses the rest for your next choice.
+- Keeps one charm slot. Equip, fuse or redraw the waiting charm. Equipping
+  also fuses the old charm for its fuse value, so changing charms never wastes
+  it. Redraw swaps the drop for a fresh charm of the same rarity and cycle,
+  once per drop. Fusing gives permanent fused power: common +1, rare +1, epic
+  +2, mythic +3, plus +1 every two cycles. Work done while a charm waits is
+  saved one turn at a time (up to 8 held turns, shown as `N work turns
+  waiting`) and played oldest first when you equip or fuse the charm; a redraw
+  leaves the new charm waiting, and a new drop pauses the rest for your next
+  choice.
 - Lets you Evolve at Elder Lv.15 once no charm is waiting. It goes back to Lv.1
   Baby, resets XP, saves the current level power for good, adds a star for +10%
   damage forever, and keeps boss progress, fused power, charm, name and species.
@@ -47,6 +49,11 @@ the Claude Code plugin.
   fight line beside it carries `N spins · X dmg`, the final spin's reels, medals,
   a win streak at 2+, XP, `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue
   and deduped charm notes.
+- Shows a boss win-chance forecast on the boss card and in the drop compare:
+  `Win chance vs this boss: 46% → 61% if equipped · 54% if fused`. The number
+  is exact for the current boss's HP, trait spin limit, rematch bonus and
+  every charm rule, so Guard, Lucky, Fetch, Tease, Wild, Jingle, Giant, Mark
+  and Fury all count. Equipping includes the old charm's fuse value.
 - Compares a drop with the equipped charm on stats alone: BETTER STATS, MIXED
   STATS, WEAKER STATS, SAME STATS or FIRST CHARM, with NEW ABILITY when the
   ability pair differs, or BOON when the mythic boon differs. Labels judge stats
@@ -78,21 +85,26 @@ the Claude Code plugin.
 - Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line,
   a rolling three-reel slot window for the final spin in the band, and a slot
   stage in the panel that plays the last fight one spin at a time: rolling
-  reels, hit and damage, trigger chips when a charm rule fires, the boss HP bar,
-  the spins left before escape and a gold **FINAL SPIN** light on a counted spin
-  that uses the last allowed spin. A **Replay spin** button plays it again.
-  Drops slide in with compare and average-spin lines, mythic charms glow,
-  Evolve readies with a pulse, a champion-down splash appears, and the cycle
-  accent stripe, boss intro and trait line stay. The pet sprite hops on a win or
-  triple, droops on an escape and sparkles on a level-up, Evolve or new form;
-  the boss sprite shakes on a hit and wobbles at low HP. Reduced-motion shows
-  the settled final spin without rolling. The TUI pane lists the same spin
-  history as text rows with trigger labels and a `FINAL SPIN` cue.
+  reels, a boss sprite that flinches on hits and slumps when it falls, the hit
+  and damage, trigger chips when a charm rule fires, the boss HP bar, the spins
+  left before escape and a gold **FINAL SPIN** light on a counted spin that
+  uses the last allowed spin. The last spin rolls slower for suspense, and a
+  jackpot triple (4x or 5x power from Jingle or Giant) gets a `JACKPOT!` tag
+  and gold burst on top of the triple glow. A **Replay spin** button plays the
+  stage again. Drops slide in with compare, average-spin and win-chance lines,
+  mythic charms glow, Evolve readies with a pulse, a champion-down splash
+  appears, and the cycle accent stripe, boss intro and trait line stay. The pet
+  sprite hops on a win or triple, droops on an escape and sparkles on a
+  level-up, Evolve or new form; the boss sprite shakes on a hit and wobbles at
+  low HP. Reduced-motion shows the settled final spin without rolling. The TUI
+  pane lists the same spin history as text rows with trigger labels, `JACKPOT`
+  and a `FINAL SPIN` cue.
 - Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
-  plugin ID and the `save-v2` key. The old Vibe Pets collection save at the
-  `save` key is untouched.
-- Keeps the old single `queuedTurn` save slot readable as one held turn, and
-  stores new held work in `queuedTurns` (oldest first, capped at 8).
+  plugin ID and the `save-v2` key.
+- Stores held work in `queuedTurns` (oldest first, capped at 8).
+- Works out the boss win chance exactly from the real rules: each spin's
+  outcome table feeds a small dynamic program over boss HP, counted spins and
+  the 40-spin safety cap. It matches the seeded fights in tests.
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
 

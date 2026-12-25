@@ -1,6 +1,7 @@
 import { charmAbilitiesOf } from './abilities'
 import { appendNote, expectedSpinDamageOf, strikeOf } from './battle'
 import { FIGHT_ROLL_CAP, MAX_QUEUED_TURNS, bossDisplayNameOf, bossOf, bossSpinLimitOf, cycleOf } from './boss'
+import { winChanceOf } from './forecast'
 import { roundNotesTextOf } from './fight'
 import { activeLuck, activePower, activeXp, charmOf, fuseValueOf, redrawCharmOf } from './loot'
 import {
@@ -143,6 +144,16 @@ function fightMedalsOf(fight: FightResult, boss: Boss): FightMedal[] {
   return medals
 }
 
+/** True while this save is on its first, unplayed warm-up fight. */
+function warmUpFightOf(save: PetSave): boolean {
+  const firstBoss = bossOf(1)
+
+  return isStarterSave(save)
+    && save.boss.name === firstBoss.name
+    && save.boss.maxHp === firstBoss.maxHp
+    && save.boss.hp === firstBoss.hp
+}
+
 /** One meaningful turn: work XP, one full boss fight and one possible charm drop. */
 export function applyTurn(save: PetSave, actions: readonly Action[], seed: string, now: number): TurnResult | null {
   if (save.pendingCharm !== null) return null
@@ -152,11 +163,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   if (workXp === 0) return null
 
   const next = cloneSave(save)
-  const firstBoss = bossOf(1)
-  const warmUp = isStarterSave(save)
-    && save.boss.name === firstBoss.name
-    && save.boss.maxHp === firstBoss.maxHp
-    && save.boss.hp === firstBoss.hp
+  const warmUp = warmUpFightOf(save)
   const abilities = new Set(next.charm === null ? [] : charmAbilitiesOf(next.charm))
   const baseXp = workXp + activeXp(next.charm)
   const firstGain = gainXp(next.pet, baseXp)
@@ -234,6 +241,7 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
       bossName: boss.name,
       bossStartHp: boss.hp,
       bossMaxHp: boss.maxHp,
+      bossDepth: boss.depth,
       spinLimit: fight.limit,
       rolls: fight.rounds.length,
       rounds: fight.rounds,
@@ -245,9 +253,16 @@ export function applyTurn(save: PetSave, actions: readonly Action[], seed: strin
   }
 }
 
-/** Equip one charm. The old charm is replaced; there is no inventory. */
+/**
+ * Equip one charm. The old charm is replaced and fused into permanent power,
+ * so swapping builds never wastes it. There is no inventory.
+ */
 export function equipCharm(save: PetSave, charm: Charm, now: number): PetSave {
   const next = cloneSave(save)
+  const old = save.charm
+
+  if (old !== null) next.pet.keepsakes += fuseValueOf(old)
+
   next.charm = { ...charm }
   next.pendingCharm = null
   next.updatedAt = now
@@ -283,14 +298,74 @@ export type SpinPreview = {
 /** Expected damage per spin now, if the waiting charm is equipped, and if it is fused. */
 export function spinPreviewOf(save: PetSave, drop: Charm): SpinPreview {
   const nowPower = attackPowerOf(save.pet, activePower(save.charm))
-  const equipPower = attackPowerOf(save.pet, activePower(drop))
-  const fusePower = attackPowerOf(save.pet, activePower(save.charm) + fuseValueOf(drop))
+  const equipPower = powerIfEquipped(save, drop)
+  const fusePower = powerIfFused(save, drop)
 
   return {
     now: Math.round(expectedSpinDamageOf(nowPower, save.charm)),
     equip: Math.round(expectedSpinDamageOf(equipPower, drop)),
     fuse: Math.round(expectedSpinDamageOf(fusePower, save.charm)),
   }
+}
+
+/** Attack power if the waiting charm is equipped (its old charm is fused too). */
+function powerIfEquipped(save: PetSave, drop: Charm): number {
+  const refund = save.charm === null ? 0 : fuseValueOf(save.charm)
+
+  return attackPowerOf({ ...save.pet, keepsakes: save.pet.keepsakes + refund }, activePower(drop))
+}
+
+/** Attack power if the waiting charm is fused instead. */
+function powerIfFused(save: PetSave, drop: Charm): number {
+  return attackPowerOf({ ...save.pet, keepsakes: save.pet.keepsakes + fuseValueOf(drop) }, activePower(save.charm))
+}
+
+function winChanceWithPower(save: PetSave, power: number, charm: Charm | null): number {
+  const boss = save.boss
+
+  return winChanceOf({
+    hp: boss.hp,
+    power,
+    limit: bossSpinLimitOf(boss.depth, boss.retry),
+    counted: boss.hits,
+    charm,
+    ignoreEscape: warmUpFightOf(save),
+  })
+}
+
+/** Chance to beat the current boss with the equipped charm right now. */
+export function currentWinChanceOf(save: PetSave): number {
+  return winChanceWithPower(save, attackPowerOf(save.pet, activePower(save.charm)), save.charm)
+}
+
+export type WinPreview = {
+  /** Win chance vs the current boss right now. */
+  now: number
+  /** Win chance if the waiting charm is equipped. */
+  equip: number
+  /** Win chance if the waiting charm is fused. */
+  fuse: number
+}
+
+/** Win chance vs the current boss now, if the drop is equipped, and if it is fused. */
+export function winPreviewOf(save: PetSave, drop: Charm): WinPreview {
+  return {
+    now: winChanceWithPower(save, attackPowerOf(save.pet, activePower(save.charm)), save.charm),
+    equip: winChanceWithPower(save, powerIfEquipped(save, drop), drop),
+    fuse: winChanceWithPower(save, powerIfFused(save, drop), save.charm),
+  }
+}
+
+/** A probability as a whole percent, safe for odd numbers. */
+export function winPercentOf(chance: number): number {
+  if (!Number.isFinite(chance)) return 0
+
+  return Math.round(Math.min(1, Math.max(0, chance)) * 100)
+}
+
+/** One plain line for the boss forecast in the panes. */
+export function winPreviewTextOf(preview: WinPreview): string {
+  return `Win chance vs this boss: ${winPercentOf(preview.now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`
 }
 
 /** Average damage per spin with the charm equipped right now. */

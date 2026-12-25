@@ -29,7 +29,7 @@ export type FightLike = {
 
 /** A short extra cue a fight earned on top of its win or escape banner. */
 export type FightHighlight = {
-  kind: 'form' | 'triple' | 'warm-up' | 'medal'
+  kind: 'form' | 'triple' | 'jackpot' | 'warm-up' | 'medal'
   text: string
 }
 
@@ -87,9 +87,36 @@ export function fightTripleCountOf(strike: Pick<FightLike, 'rounds' | 'reels'>):
   return isTriple(strike.reels) ? 1 : 0
 }
 
+export type FightJackpots = {
+  count: number
+  /** Highest power multiplier among the jackpot spins: 4 or 5. */
+  top: number
+}
+
+/** Jackpot spins: triples that paid at least 4x power (Jingle or Giant). */
+export function fightJackpotsOf(strike: Pick<FightLike, 'rounds' | 'reels'>): FightJackpots {
+  let count = 0
+  let top = 0
+
+  for (const round of strike.rounds) {
+    if (!isTriple(round.reels)) continue
+
+    const note = round.note ?? ''
+    const jingle = note.includes('triple x4')
+    const giant = note.includes('triple +1x')
+
+    if (!jingle && !giant) continue
+
+    count += 1
+    top = Math.max(top, jingle && giant ? 5 : 4)
+  }
+
+  return { count, top }
+}
+
 /** Secondary cues shown beside the win or escape banner, never instead of it. */
 export function fightHighlightsOf(
-  strike: Pick<FightLike, 'rounds' | 'evolved' | 'form' | 'reels' | 'medals' | 'warmUp' | 'killed'>,
+  strike: Pick<FightLike, 'rounds' | 'reels' | 'evolved' | 'form' | 'medals' | 'warmUp' | 'killed'>,
 ): FightHighlight[] {
   const highlights: FightHighlight[] = []
 
@@ -99,10 +126,23 @@ export function fightHighlightsOf(
     highlights.push({ kind: 'form', text: `NEW FORM · ${strike.form.toUpperCase()}` })
   }
 
-  const triples = fightTripleCountOf(strike)
+  const jackpots = fightJackpotsOf(strike)
 
-  if (triples > 0) {
-    highlights.push({ kind: 'triple', text: triples > 1 ? `✦✦✦ TRIPLE! ×${triples} ✦✦✦` : '✦✦✦ TRIPLE! ✦✦✦' })
+  if (jackpots.count > 0) {
+    const power = `${jackpots.top}x POWER`
+
+    highlights.push({
+      kind: 'jackpot',
+      text: jackpots.count > 1
+        ? `✦ JACKPOT! ${power} · ${jackpots.count} JACKPOTS ✦`
+        : `✦ JACKPOT! ${power} ✦`,
+    })
+  } else {
+    const triples = fightTripleCountOf(strike)
+
+    if (triples > 0) {
+      highlights.push({ kind: 'triple', text: triples > 1 ? `✦✦✦ TRIPLE! ×${triples} ✦✦✦` : '✦✦✦ TRIPLE! ✦✦✦' })
+    }
   }
 
   for (const medal of strike.medals) {
@@ -130,6 +170,8 @@ export type SpinHistoryLine = {
   hit: boolean
   damage: number
   triple: boolean
+  /** True for a triple that paid at least 4x power (Jingle or Giant). */
+  jackpot: boolean
   /** Short labels for the charm and boon rules that fired on this spin. */
   triggers: string[]
   /** True when the spin counted toward the boss's escape limit. */
@@ -194,6 +236,7 @@ export function spinHistoryOf(strike: SpinHistoryStrike, ascii = false): SpinHis
 
   return strike.rounds.map((round, index) => {
     const triggers = triggerLabelsOf(round.note)
+    const triple = isTriple(round.reels)
     const counted = spinCountedOf(round.note)
 
     if (counted) countedSoFar += 1
@@ -206,7 +249,8 @@ export function spinHistoryOf(strike: SpinHistoryStrike, ascii = false): SpinHis
       frame: reelFrame(strike.style, round.reels, ascii),
       hit: round.reels.some(Boolean),
       damage: round.damage,
-      triple: isTriple(round.reels),
+      triple,
+      jackpot: triple && (triggers.includes('JINGLE ×4') || triggers.includes('GIANT +1x')),
       triggers,
       counted,
       spinsLeft,
@@ -222,6 +266,7 @@ export function spinHistoryLineTextOf(line: SpinHistoryLine): string {
   const parts = [line.hit ? `HIT ${line.damage}` : 'MISS']
 
   if (line.triple) parts.push('TRIPLE')
+  if (line.jackpot) parts.push('JACKPOT')
   for (const trigger of line.triggers) parts.push(trigger)
   if (line.final) parts.push('FINAL SPIN')
 

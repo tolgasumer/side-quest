@@ -1,4 +1,4 @@
-import { abilityFromName, abilityIdOf, boonIdOf } from './abilities'
+import { abilityIdOf, boonIdOf } from './abilities'
 import { BOSS_MAX_DEPTH, MAX_QUEUED_TURNS, bossOf } from './boss'
 import { styleOf } from './loot'
 import {
@@ -45,7 +45,7 @@ function charmOf(value: unknown): Charm | null {
 
   if (name === '') return null
 
-  const ability = abilityIdOf(source.ability) ?? abilityFromName(name)
+  const ability = abilityIdOf(source.ability) ?? 'guard'
   const rawSecond = abilityIdOf(source.secondAbility)
   const secondAbility = rawSecond !== null && rawSecond !== ability ? rawSecond : null
 
@@ -141,8 +141,8 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
   return { actions, seed, at }
 }
 
-function queuedTurnsOf(rawTurns: unknown, rawLegacy: unknown): QueuedTurn[] {
-  const entries = Array.isArray(rawTurns) ? rawTurns : rawLegacy === undefined || rawLegacy === null ? [] : [rawLegacy]
+function queuedTurnsOf(rawTurns: unknown): QueuedTurn[] {
+  const entries = Array.isArray(rawTurns) ? rawTurns : []
   const turns: QueuedTurn[] = []
 
   for (const entry of entries) {
@@ -213,7 +213,7 @@ export function normalizeSave(raw: unknown, now: number): PetSave {
     pet: petOf(source.pet),
     charm: charmOf(source.charm),
     pendingCharm,
-    queuedTurns: pendingCharm === null ? [] : queuedTurnsOf(source.queuedTurns, source.queuedTurn),
+    queuedTurns: pendingCharm === null ? [] : queuedTurnsOf(source.queuedTurns),
     boss: bossOfSave(source.boss),
     record: recordOf(source.record),
     createdAt: whole(source.createdAt, now),
@@ -245,11 +245,18 @@ function isFurther(left: PetSave, right: PetSave): boolean {
 }
 
 /**
- * Two live sessions can add to the same pet. The further pet wins; the pending
- * charm only survives when it is newer than the winning save.
+ * Two live sessions can add to the same pet. The further pet wins, and an
+ * exact progress tie goes to the newer save. A pending charm only survives
+ * when it is newer than the winning save. Records keep the best of both.
  */
 export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
-  const winner = isFurther(remote, local) ? remote : local
+  const winner = isFurther(remote, local)
+    ? remote
+    : isFurther(local, remote)
+      ? local
+      : remote.updatedAt > local.updatedAt
+        ? remote
+        : local
   const other = winner === remote ? local : remote
   const newerPending = other.updatedAt > winner.updatedAt
   const pendingCharm = winner.pendingCharm ?? (newerPending ? other.pendingCharm : null)
@@ -263,7 +270,14 @@ export function mergeSaves(local: PetSave, remote: PetSave): PetSave {
     pendingCharm: pendingCharm === null ? null : { ...pendingCharm },
     queuedTurns: queued.map(turn => ({ ...turn, actions: turn.actions.map(action => ({ ...action })) })),
     boss: { ...winner.boss },
-    record: { ...winner.record },
+    record: {
+      wins: Math.max(winner.record.wins, other.record.wins),
+      escapes: Math.max(winner.record.escapes, other.record.escapes),
+      streak: winner.record.streak,
+      bestStreak: Math.max(winner.record.bestStreak, other.record.bestStreak),
+      champions: Math.max(winner.record.champions, other.record.champions),
+      mythics: Math.max(winner.record.mythics, other.record.mythics),
+    },
     createdAt: Math.min(winner.createdAt, other.createdAt),
     updatedAt: Math.max(winner.updatedAt, other.updatedAt),
   }
