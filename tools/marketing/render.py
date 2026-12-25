@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render the Vibe Pets marketing images and demo clip.
 
-Needs Chrome or Edge, ffmpeg and Pillow. Run from the repo root or anywhere:
+Needs Chrome or Edge and ffmpeg. Run from the repo root or anywhere:
 
     python tools/marketing/render.py           # OG images, demo.mp4, demo.gif, poster
     python tools/marketing/render.py --only og

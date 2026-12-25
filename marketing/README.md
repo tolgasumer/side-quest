@@ -49,7 +49,7 @@ Manual gates (need the account owner):
 Media notes:
 
 - The earlier 38 s Claude Code demo and launch drafts were removed in `58270da`. The old clip predates the slot stage, redraw, win chance and equip refund, so do not restore it as-is. Cached search pages still show the old "rolls / discard" copy; refresh directory listings after launch.
-- `tools/marketing/render.py` needs Chrome or Edge, `ffmpeg` and Pillow. It starts a local server, screenshots deterministic `?t=<seconds>` frames and builds the MP4 and GIF. Pass `--only og` or `--only demo` to rebuild one group.
+- `tools/marketing/render.py` needs Chrome or Edge and `ffmpeg`. It starts a local server, screenshots deterministic `?t=<seconds>` frames and builds the MP4 and GIF. Pass `--only og` or `--only demo` to rebuild one group.
 - If the name changes, update brand text in `tools/marketing/og.html` and `tools/marketing/demo.html`, re-run `render.py`, then update the links and meta tags in the docs templates.
 
 ## Channels, ranked by fit
