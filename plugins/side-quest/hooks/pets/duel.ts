@@ -598,7 +598,7 @@ export function duelResultText(result: DuelResult): string {
 
 export function duelIntroText(code: string, petName: string): string {
   return [
-    `Vibe Pets duel code for ${petName}:`,
+    `Side Quest duel code for ${petName}:`,
     code,
     `Send it to a friend. They run /pets duel ${code}. A shared /card link works too.`,
   ].join('\n')

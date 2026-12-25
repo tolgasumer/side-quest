@@ -1,11 +1,11 @@
-# Vibe Pets
+# Side Quest
 
-[![CI](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgasumer/vibe-pets/actions/workflows/ci.yml)
+[![CI](https://github.com/tolgasumer/side-quest/actions/workflows/ci.yml/badge.svg)](https://github.com/tolgasumer/side-quest/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-8ee6a8.svg)](LICENSE)
 
 A tiny work-fed pet game for Claude Code and OpenCode.
 
-[![Vibe Pets demo: one work turn plays a slot-machine boss fight, drops an epic charm and prints a field card](docs/demo.gif)](docs/demo.mp4)
+[![Side Quest demo: one work turn plays a slot-machine boss fight, drops an epic charm and prints a field card](docs/demo.gif)](docs/demo.mp4)
 
 *13 second loop of one work turn. Higher quality clip: [docs/demo.mp4](docs/demo.mp4).*
 
@@ -41,9 +41,9 @@ retiring pets, no second currency. No model calls and no network while you play.
   boss waits for a rematch with +2 spins, and the banner shows the HP it had
   left. The pet never dies.
 
-**Try it:** [living docs](https://tolgasumer.github.io/vibe-pets/) ·
-[sample card](https://tolgasumer.github.io/vibe-pets/card.html) ·
-[sample duel](https://tolgasumer.github.io/vibe-pets/duel.html)
+**Try it:** [living docs](https://tolgasumer.github.io/side-quest/) ·
+[sample card](https://tolgasumer.github.io/side-quest/card.html) ·
+[sample duel](https://tolgasumer.github.io/side-quest/duel.html)
 
 ## Try it in 10 seconds
 
@@ -52,8 +52,8 @@ retiring pets, no second currency. No model calls and no network while you play.
 Requires Claude Code 2.1.299 or later.
 
 ```text
-/plugin marketplace add tolgasumer/vibe-pets
-/plugin install vibe-pets@vibe-pets-market
+/plugin marketplace add tolgasumer/side-quest
+/plugin install side-quest@side-quest-market
 ```
 
 Restart the session. A band appears above the prompt with your pet, the boss and
@@ -66,7 +66,7 @@ with a rare or better charm.
 Requires OpenCode V2 2.5.1 or later.
 
 ```sh
-opencode plugin add github:tolgasumer/vibe-pets
+opencode plugin add github:tolgasumer/side-quest
 ```
 
 The package installs from GitHub for now; the npm package is not published yet.
@@ -76,7 +76,7 @@ The package ships the server, terminal TUI and Desktop GUI. See
 ### From a checkout
 
 ```bash
-claude --plugin-dir ./plugins/vibe-pets
+claude --plugin-dir ./plugins/side-quest
 ```
 
 ## See it in action
@@ -399,10 +399,10 @@ keybind you can change in Settings > Shortcuts.
 Install:
 
 ```sh
-opencode plugin add github:tolgasumer/vibe-pets
+opencode plugin add github:tolgasumer/side-quest
 ```
 
-Once the npm package is published, `opencode plugin add vibe-pets` is the shorter
+Once the npm package is published, `opencode plugin add side-quest` is the shorter
 form. From a checkout, add the local package to `opencode.json(c)`:
 
 ```jsonc
@@ -422,7 +422,7 @@ and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with
 
 ## Support
 
-Vibe Pets is free and always will be. If you enjoy it, you can buy me a coffee:
+Side Quest is free and always will be. If you enjoy it, you can buy me a coffee:
 
 - 💖 **[Ko-fi](https://ko-fi.com/48070)** — tips via PayPal, 0% platform fee (Free plan)
 

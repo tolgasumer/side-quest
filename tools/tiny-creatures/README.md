@@ -7,7 +7,7 @@ The cat, owl and boss sprites come from **Tiny Creatures** by Clint Bellanger.
 - Tile size: 16 × 16 pixels, thick dark outline.
 - The pack is an expansion of Kenney's Tiny Dungeon and was made with Kenney's permission.
 
-Only the 28 tiles used by Vibe Pets are stored in `Tiles/`. File names keep the
+Only the 28 tiles used by Side Quest are stored in `Tiles/`. File names keep the
 original pack tile numbers so they can be checked against the full pack.
 
 - Cat: baby 24, young 94, adult 158, elder 157

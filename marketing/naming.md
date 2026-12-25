@@ -1,5 +1,11 @@
 # Name research
 
+**Chosen: Side Quest** (2026-12-25, picked outside the shortlist below). Package
+`side-quest`, repo `side-quest`, brand "Side Quest". `sidequest` (no hyphen) is
+already taken on npm, so the hyphenated package name is the one to use.
+"Vibe Pets" was dropped because it collided with `vibepets.dev`, `claude-pets`
+and several `vibe-pet` projects and sounded like a generic AI gimmick.
+
 Checked 2026-12-25. Availability was checked against the public npm registry
 (package name lookup) and GitHub repository search (`<name> in:name`), plus a
 quick DNS check for `.com`, `.dev` and `.app` domains. These are snapshots, not
@@ -143,7 +149,7 @@ The earlier literal picks (SlotSprite, SlotWisp, ReelSprite, TurnKin) remain
 available if a more descriptive dev-tool name is ever preferred, but the mochi
 names are the stronger bet for a wide audience.
 
-## If a new name is chosen
+## Rename checklist (applied for Side Quest)
 
 The game is unreleased, so rename cleanly rather than carrying aliases. Checklist:
 

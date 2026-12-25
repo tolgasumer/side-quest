@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the Vibe Pets marketing images and demo clip.
+"""Render the Side Quest marketing images and demo clip.
 
 Needs Chrome or Edge and ffmpeg. Run from the repo root or anywhere:
 

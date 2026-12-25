@@ -25,8 +25,8 @@ body:
     id: versions
     attributes:
       label: Versions
-      description: Vibe Pets, Claude Code or OpenCode version, and your operating system.
-      placeholder: "Vibe Pets 0.1.0, Claude Code 2.1.337, Windows 11"
+      description: Side Quest, Claude Code or OpenCode version, and your operating system.
+      placeholder: "Side Quest 0.1.0, Claude Code 2.1.337, Windows 11"
     validations:
       required: true
   - type: textarea

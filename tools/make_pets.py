@@ -8,7 +8,7 @@ Sources:
 
 Outputs:
 - docs/pets/*.png at 12x nearest-neighbour size for the docs, card and duel pages
-- plugins/vibe-pets/hooks/pets/sprites.ts with compact SVG data URLs for the GUI
+- plugins/side-quest/hooks/pets/sprites.ts with compact SVG data URLs for the GUI
 
 Usage:
   python tools/make_pets.py
@@ -26,7 +26,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parent.parent
 SOURCE_DIR = ROOT / 'tools' / 'tiny-creatures' / 'Tiles'
 FOX_DIR = ROOT / 'tools' / 'hdst-fox' / 'tiles'
-SPRITES_TS = ROOT / 'plugins' / 'vibe-pets' / 'hooks' / 'pets' / 'sprites.ts'
+SPRITES_TS = ROOT / 'plugins' / 'side-quest' / 'hooks' / 'pets' / 'sprites.ts'
 DOCS_PETS = ROOT / 'docs' / 'pets'
 SPECIES = ('cat', 'fox', 'owl')
 STAGES = ('baby', 'young', 'adult', 'elder')

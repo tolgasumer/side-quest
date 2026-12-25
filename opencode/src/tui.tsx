@@ -3,17 +3,17 @@ import { Show, createSignal } from 'solid-js'
 
 import { Plugin } from '@opencode/plugin/tui'
 
-import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { spinPreviewTextOf, winPreviewTextOf, winPercentOf } from '../../plugins/vibe-pets/hooks/pets/engine'
-import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf } from '../../plugins/vibe-pets/hooks/pets/fight'
-import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { barOf } from '../../plugins/vibe-pets/hooks/pets/text'
-import { charmDetailText, charmSummaryText } from '../../plugins/vibe-pets/hooks/pets/trophy'
-import type { Moment } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type CharmView, type DuelReply, type PetCard, type PetState } from './rpc'
+import { charmAbilityTextOf, charmBoonTextOf } from '../../plugins/side-quest/hooks/pets/abilities'
+import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, hitsLeftOf } from '../../plugins/side-quest/hooks/pets/boss'
+import { spinPreviewTextOf, winPreviewTextOf, winPercentOf } from '../../plugins/side-quest/hooks/pets/engine'
+import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf } from '../../plugins/side-quest/hooks/pets/fight'
+import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/side-quest/hooks/pets/loot'
+import { momentTextOf, momentToneOf } from '../../plugins/side-quest/hooks/pets/moments'
+import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/side-quest/hooks/pets/pet'
+import { barOf } from '../../plugins/side-quest/hooks/pets/text'
+import { charmDetailText, charmSummaryText } from '../../plugins/side-quest/hooks/pets/trophy'
+import type { Moment } from '../../plugins/side-quest/hooks/pets/types'
+import { SideQuestRpc, type CharmView, type DuelReply, type PetCard, type PetState } from './rpc'
 
 type PanelInput = {
   readonly name: string
@@ -218,10 +218,10 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
   const milestoneOf = (state: PetState): string | null => bossMilestoneOf(state.boss.depth, state.boss.champion)
 
   return (
-    <Show when={props.panel.name === 'vibe-pets.guide'}>
+    <Show when={props.panel.name === 'side-quest.guide'}>
       <box flexDirection="column">
-        <text fg="#ffd66b">Vibe Pets</text>
-        <Show when={props.state} fallback={<text>Loading Vibe Pets.</text>}>
+        <text fg="#ffd66b">Side Quest</text>
+        <Show when={props.state} fallback={<text>Loading Side Quest.</text>}>
           {(state: () => PetState) => (
             <>
               <Show when={state().greeting}>
@@ -327,10 +327,10 @@ function PetPanel(props: { panel: PanelInput; state: PetState | null }) {
 }
 
 export default Plugin.define({
-  id: 'vibe-pets.tui',
+  id: 'side-quest.tui',
   setup(context) {
     const [state, setState] = createSignal<PetState | null>(null)
-    const pets = context.client.rpc(VibePetsRpc) as unknown as PetClient
+    const pets = context.client.rpc(SideQuestRpc) as unknown as PetClient
 
     const refresh = async (): Promise<void> => {
       try {
@@ -343,7 +343,7 @@ export default Plugin.define({
     const open = (): void => {
       void refresh()
 
-      if (!context.ui.panel.open('vibe-pets.guide')) {
+      if (!context.ui.panel.open('side-quest.guide')) {
         context.ui.toast.show({ message: 'Open a session first.', variant: 'info' })
       }
     }
@@ -476,9 +476,9 @@ export default Plugin.define({
       mode: 'global',
       commands: [
         {
-          id: 'vibe-pets.open',
-          title: 'Open Vibe Pets',
-          group: 'Vibe Pets',
+          id: 'side-quest.open',
+          title: 'Open Side Quest',
+          group: 'Side Quest',
           suggested: true,
           slash: { name: 'pets', arguments: true },
           run: input => {
@@ -549,9 +549,9 @@ export default Plugin.define({
           },
         },
         {
-          id: 'vibe-pets.card',
-          title: 'Show the Vibe Pets card',
-          group: 'Vibe Pets',
+          id: 'side-quest.card',
+          title: 'Show the Side Quest card',
+          group: 'Side Quest',
           slash: { name: 'card', arguments: true },
           run: async input => {
             const args = (input ?? '').toLowerCase()

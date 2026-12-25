@@ -1,4 +1,4 @@
-# Vibe Pets design system — Cartridge + Field Card
+# Side Quest design system — Cartridge + Field Card
 
 The docs pages (landing, field card and duel) are built from two physical
 objects: a **handheld game cartridge** and a **collectible field card**.
@@ -11,7 +11,7 @@ objects: a **handheld game cartridge** and a **collectible field card**.
 Three directions were compared on the same real screen (hero, field card and
 one fight): **Cartridge + Field Card**, **Work Log / Workbench** (warm paper
 journal) and **Arcade Marquee** (bulb-lit neon sign). Cartridge + Field Card
-won because it keeps Vibe Pets' midnight pixel-RPG identity while replacing
+won because it keeps Side Quest' midnight pixel-RPG identity while replacing
 the generic dark-SaaS habits: gradient cards, glows, blur, tracked uppercase
 eyebrows and rows of version pills.
 

@@ -1,5 +1,5 @@
-import { charmAbilitiesOf } from '../plugins/vibe-pets/hooks/pets/abilities'
-import { cycleOf } from '../plugins/vibe-pets/hooks/pets/boss'
+import { charmAbilitiesOf } from '../plugins/side-quest/hooks/pets/abilities'
+import { cycleOf } from '../plugins/side-quest/hooks/pets/boss'
 import {
   applyTurn,
   canEvolve,
@@ -7,9 +7,9 @@ import {
   evolvePet,
   fuseCharm,
   powerOf,
-} from '../plugins/vibe-pets/hooks/pets/engine'
-import { defaultSave } from '../plugins/vibe-pets/hooks/pets/save'
-import type { ActionKind, Charm, CharmAbilityId } from '../plugins/vibe-pets/hooks/pets/types'
+} from '../plugins/side-quest/hooks/pets/engine'
+import { defaultSave } from '../plugins/side-quest/hooks/pets/save'
+import type { ActionKind, Charm, CharmAbilityId } from '../plugins/side-quest/hooks/pets/types'
 
 const KINDS: ActionKind[] = ['commit', 'test-green', 'edit']
 

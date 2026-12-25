@@ -222,7 +222,7 @@ export function paneView(
 
   return (
     <Box flexDirection="column">
-      <Text bold>{`Vibe Pets${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
+      <Text bold>{`Side Quest${options.keeperName === 'You' ? '' : ` for ${options.keeperName}`}`}</Text>
       {greeting === null ? null : <Text color="suggestion">{greeting}</Text>}
       {fresh ? (
         <Box flexDirection="column" marginBottom={1}>

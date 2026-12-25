@@ -146,7 +146,7 @@ await mkdir(project, { recursive: true })
 
   const card = await game.handlers.card({})
 
-  assert.match(card.card, /VIBE PETS/)
+  assert.match(card.card, /SIDE QUEST/)
   assert.match(card.card, /Mochi the Owl/)
   assert.match(card.footer, /Mochi/)
 
@@ -488,7 +488,7 @@ await mkdir(project, { recursive: true })
 
   assert.equal(intro.ok, true)
   assert.ok(intro.code)
-  assert.match(intro.text, /Vibe Pets duel code/)
+  assert.match(intro.text, /Side Quest duel code/)
   assert.equal(intro.link, null)
 
   const out = await game.handlers.duel({ code: intro.code })

@@ -1,15 +1,15 @@
 {
-  "name": "vibe-pets-market",
+  "name": "side-quest-market",
   "owner": {
     "name": "Tolga Sümer"
   },
   "metadata": {
-    "description": "Vibe Pets: a tiny work-driven pet-and-boss game"
+    "description": "Side Quest: a tiny work-driven pet-and-boss game"
   },
   "plugins": [
     {
-      "name": "vibe-pets",
-      "source": "./plugins/vibe-pets",
+      "name": "side-quest",
+      "source": "./plugins/side-quest",
       "description": "One pet, one boss, one charm slot and three reels. Work earns pet XP, bosses drop procedural charms, cycles never end, and Evolve adds +10% damage forever. Play stays local; no tokens spent on play."
     }
   ]

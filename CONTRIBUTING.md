@@ -1,4 +1,4 @@
-# Contributing to Vibe Pets
+# Contributing to Side Quest
 
 Thanks for taking a look. Small, focused changes are best.
 
@@ -10,10 +10,9 @@ templates and docs that mention it.
 
 ## Ground rules
 
-- One pet, one charm slot, one boss, three rolls per work turn.
+- One pet, one charm slot, one boss, three reels per work turn.
 - No pet death, classes, collection, retirement, breeding or second currency.
 - No model calls and no network requests during play.
-- Keep old `save-v2` saves working. Leave the old `vibe-pets:save` key alone.
 - Keep the game free and MIT.
 
 ## Development checks
@@ -21,7 +20,7 @@ templates and docs that mention it.
 ### Claude Code plugin
 
 ```sh
-cd plugins/vibe-pets
+cd plugins/side-quest
 npx -y -p typescript@5.9.3 tsc -p tsconfig.json --noEmit
 npx -y @anthropic-ai/claude-code@2.1.337 plugin test .
 npx -y @anthropic-ai/claude-code@2.1.337 plugin validate .

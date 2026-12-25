@@ -1,8 +1,8 @@
 {
-  "name": "vibe-pets",
+  "name": "side-quest",
   "version": "0.1.0",
   "private": true,
-  "description": "Vibe Pets for OpenCode: one work-fed pet, one visible boss, one charm slot and three reels.",
+  "description": "Side Quest for OpenCode: one work-fed pet, one visible boss, one charm slot and three reels.",
   "type": "module",
   "exports": {
     ".": "./src/server.ts",

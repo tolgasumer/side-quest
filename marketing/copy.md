@@ -1,8 +1,7 @@
 # Copy bank
 
-Drafts for launch posts, directory blurbs and profiles. Replace the name if the
-project is renamed (see [naming.md](naming.md)). Keep the plain, friendly tone
-of the game.
+Drafts for launch posts, directory blurbs and profiles. All copy uses the
+Side Quest name; keep the plain, friendly tone of the game.
 
 ## One-liners
 
@@ -19,11 +18,11 @@ of the game.
 
 ## GitHub description
 
-`A tiny work-fed pet game for Claude Code and OpenCode. One pet, one charm, one boss, three reels; local only, no tokens spent on play.`
+`Side Quest: a tiny work-fed pet game for Claude Code and OpenCode. One pet, one charm, one boss, three reels; local only, no tokens spent on play.`
 
 ## X / Bluesky launch post
 
-> I built Vibe Pets: a tiny game for Claude Code and OpenCode.
+> I built Side Quest: a tiny game for Claude Code and OpenCode.
 >
 > Your edits, tests and commits level up one pet. Each work turn plays a slot-machine boss fight with trigger chips, FINAL SPIN and jackpot triples. Bosses drop charms. One slot: equip, fuse, or redraw.
 >
@@ -42,8 +41,8 @@ Follow-up thread ideas:
 
 **Titles (under 80 chars, plain words, no hype):**
 
-- `Show HN: Vibe Pets – a work-fed slot-machine pet for Claude Code and OpenCode` (77)
-- `Show HN: Vibe Pets, a tiny work-fed game for Claude Code` (56)
+- `Show HN: Side Quest – a work-fed slot-machine pet for Claude Code and OpenCode` (78)
+- `Show HN: Side Quest, a tiny work-fed game for Claude Code` (57)
 
 **Rules check:** link the repo or a playable sample, not the landing page. Use
 a plain title with no exclamation marks or hype. Post when you can stay for
@@ -109,11 +108,11 @@ and post at most once.
 
 ## Product Hunt
 
-- **Name:** Vibe Pets (up to 40 chars)
+- **Name:** Side Quest (up to 40 chars)
 - **Tagline:** `A work-fed slot-machine pet for Claude Code` (43/60)
 - **Description (under 500 chars):**
 
-  > Vibe Pets turns your edits, tests and commits into XP for one tiny pet. Every work turn plays a full three-reel boss fight with charm triggers, FINAL SPIN and jackpots. Bosses drop charms; equip it, fuse it, or redraw once. Compare real average spin and win chance first. Endless 20-boss cycles, Evolve forever, shareable field cards and friendly duels. Free and MIT, local only, with no model calls and no tokens spent on play.
+  > Side Quest turns your edits, tests and commits into XP for one tiny pet. Every work turn plays a full three-reel boss fight with charm triggers, FINAL SPIN and jackpots. Bosses drop charms; equip it, fuse it, or redraw once. Compare real average spin and win chance first. Endless 20-boss cycles, Evolve forever, shareable field cards and friendly duels. Free and MIT, local only, with no model calls and no tokens spent on play.
 
 - **Gallery (1270×760):** slot stage with triggers; jackpot + drop compare;
   field card; duel replay; champion/Evolve moment; terminal band/pane.

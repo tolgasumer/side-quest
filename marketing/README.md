@@ -1,15 +1,16 @@
-# Vibe Pets marketing plan
+# Side Quest marketing plan
 
-Last updated: 2026-12-25. The name is under review — see [naming.md](naming.md).
-The copy drafts in [copy.md](copy.md) use the current name until a new one is chosen.
+Last updated: 2026-12-25. The name is **Side Quest**; the rename is applied
+across the package, plugin ids, folder, docs links, social cards and demo. The
+name research history is in [naming.md](naming.md).
 
 ## What we are launching
 
 - **One line:** Your coding work feeds a slot-machine pet. Bosses drop charms; one slot to equip, fuse or redraw.
 - **Who it is for:** people who use Claude Code or OpenCode, plus developers who like small games, pixel art and playful terminal tools.
 - **Why it is different:** it is a real game (three-reel boss fights, 16 charms, 8 abilities, mythic boons, endless 20-boss cycles, repeatable Evolve, shareable field cards and duels), not only a pet that reacts. It is local only, makes no model calls, makes no network request during play and spends no tokens on the game. MIT licensed.
-- **Name risk:** "Vibe Pets" overlaps with `vibepets.dev`, `claude-pets` and several `vibe-pet` projects. Lead with the slot-machine boss fight, not the generic "AI coding pet" phrase. Pick a new name before launch if possible; see [naming.md](naming.md).
-- **Links:** [GitHub](https://github.com/tolgasumer/vibe-pets) · [living docs](https://tolgasumer.github.io/vibe-pets/) · [sample card](https://tolgasumer.github.io/vibe-pets/card.html) · [sample duel](https://tolgasumer.github.io/vibe-pets/duel.html)
+- **Name:** Side Quest. A side quest is a small game you play alongside the real thing — it fits a work companion. Lead with the slot-machine boss fight and the "work-fed" hook; the copy drafts in [copy.md](copy.md) use the name.
+- **Links:** [GitHub](https://github.com/tolgasumer/side-quest) · [living docs](https://tolgasumer.github.io/side-quest/) · [sample card](https://tolgasumer.github.io/side-quest/card.html) · [sample duel](https://tolgasumer.github.io/side-quest/duel.html)
 
 ## Status
 
@@ -21,12 +22,12 @@ Done in the repo:
 - Social images: `docs/og.png` (1200×630) and `docs/social-preview.png` (1280×640). Landing, card and duel pages use `og.png`, `summary_large_image`, image width/height/alt, canonical URL, favicon and theme colour.
 - Source files for the media are in `tools/marketing/` (`og.html`, `demo.html`, `render.py`). Re-run `python tools/marketing/render.py` after copy or brand changes.
 - GitHub description fixed to "one pet, one charm, one boss, three reels".
-- OpenCode install points at `opencode plugin add github:tolgasumer/vibe-pets` until npm is published.
+- OpenCode install points at `opencode plugin add github:tolgasumer/side-quest` until npm is published.
 
 Manual gates (need the account owner):
 
-1. **Publish to npm** — `npm login`, then `npm publish` from the repo root; check `opencode plugin add vibe-pets` on a clean machine. Consider waiting for the final name so the package is not published twice.
-2. **Anthropic plugin directory** — claude.ai/directory/manage → Submit new → Plugin bundle; repository `tolgasumer/vibe-pets`, plugin path `plugins/vibe-pets`, branch `main`. Requires a paid Claude plan. Validate locally first.
+1. **Publish to npm** — `npm login`, then `npm publish` from the repo root; check `opencode plugin add side-quest` on a clean machine. Consider waiting for the final name so the package is not published twice.
+2. **Anthropic plugin directory** — claude.ai/directory/manage → Submit new → Plugin bundle; repository `tolgasumer/side-quest`, plugin path `plugins/side-quest`, branch `main`. Requires a paid Claude plan. Validate locally first.
 3. **GitHub social preview** — repo Settings → Social preview → upload `docs/social-preview.png`.
 4. **Anthropic directory + community listings** — submit after the name decision and the launch assets are final.
 5. **Fresh install checks** — Claude Code marketplace install and OpenCode GitHub install from a clean environment.
@@ -56,7 +57,7 @@ Media notes:
 
 | Channel | Effort | Rules beat to respect |
 |---|---|---|
-| **Anthropic plugin directory** | Medium, manual | Paid Claude plan; public GitHub repo; submit plugin bundle path `plugins/vibe-pets`; scan/review by Anthropic. Listing reaches claude.ai, Cowork and Claude Code through account sync. |
+| **Anthropic plugin directory** | Medium, manual | Paid Claude plan; public GitHub repo; submit plugin bundle path `plugins/side-quest`; scan/review by Anthropic. Listing reaches claude.ai, Cowork and Claude Code through account sync. |
 | **Community directories** | Low | [claude-plugins.dev](https://github.com/Kamalnrf/claude-plugins) auto-indexes standard plugin repos. [awesome-claude-code](https://github.com/hesreallyhim/awesome-claude-code) takes one resource per issue-form entry; needs ≥14 days of commits or 100 stars (repo is old enough now). [awesome-opencode](https://github.com/awesome-opencode/awesome-opencode) takes a PR adding `data/plugins/<name>.yaml` (tagline ≤120 chars, say OpenCode V2). [opencode.im](http://opencode.im/submit) discovers npm packages with the `opencode-plugin` keyword after publish. [claudemarketplaces.com](https://claudemarketplaces.com/submit) is a $9 optional paid listing. `ccplugins/awesome-claude-code-plugins` and ComposioHQ/awesome-claude-skills accept PRs. |
 | **Show HN** | High, one day | Link the repo or a playable page (not the landing page). Title starts `Show HN:`; plain words, no hype. Put the maker comment up at once; stay in the thread for hours. Never ask for votes. Write every word yourself — HN bans generated or AI-edited posts and comments. Aim for a US-morning Pacific weekday (about 6–11 a.m. PT / 14:00–18:00 UTC). |
 | **X / Bluesky** | Medium, ongoing | Native short clip (15–30 s) with captions; threads on how it works; build-in-public devlogs (RNG fix, exact win-chance math, local-only plugin design); pin the launch post. |

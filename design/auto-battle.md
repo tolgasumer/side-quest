@@ -1,4 +1,4 @@
-# Vibe Pets — Auto-Battle Loop (paper v2)
+# Side Quest — Auto-Battle Loop (paper v2)
 
 **The refinement.** Every meaningful turn — a model call that actually changed code —
 the active pet fights a rival automatically. The battle grants XP. At each evolution

@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Pets — a field card</title>
-  <meta name="description" content="A Vibe Pets field card: one pet, one boss and one charm from the work that made them.">
+  <title>Side Quest — a field card</title>
+  <meta name="description" content="A Side Quest field card: one pet, one boss and one charm from the work that made them.">
   <meta name="theme-color" content="#15111e">
   <link rel="icon" href="icon.png" type="image/png">
-  <link rel="canonical" href="https://tolgasumer.github.io/vibe-pets/card.html">
+  <link rel="canonical" href="https://tolgasumer.github.io/side-quest/card.html">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Vibe Pets">
-  <meta property="og:url" content="https://tolgasumer.github.io/vibe-pets/card.html">
-  <meta property="og:title" content="A Vibe Pets field card">
+  <meta property="og:site_name" content="Side Quest">
+  <meta property="og:url" content="https://tolgasumer.github.io/side-quest/card.html">
+  <meta property="og:title" content="A Side Quest field card">
   <meta property="og:description" content="One pet, one boss and one charm from the work that made them.">
-  <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
+  <meta property="og:image" content="https://tolgasumer.github.io/side-quest/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Vibe Pets: one pet, one boss, three reels.">
+  <meta property="og:image:alt" content="Side Quest: one pet, one boss, three reels.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="A Vibe Pets field card">
+  <meta name="twitter:title" content="A Side Quest field card">
   <meta name="twitter:description" content="One pet, one boss and one charm from the work that made them.">
-  <meta name="twitter:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
-  <meta name="twitter:image:alt" content="Vibe Pets: one pet, one boss, three reels.">
+  <meta name="twitter:image" content="https://tolgasumer.github.io/side-quest/og.png">
+  <meta name="twitter:image:alt" content="Side Quest: one pet, one boss, three reels.">
   <style>
     @font-face {
       font-family: 'Jersey 15';
@@ -230,7 +230,7 @@
 <main>
   <div class="brand">
     <img src="icon.png" alt="">
-    <div><b>Vibe Pets</b><span>a field card · one pet, one boss, one charm</span></div>
+    <div><b>Side Quest</b><span>a field card · one pet, one boss, one charm</span></div>
   </div>
 
   <section class="card cycle-1" id="card" hidden>
@@ -262,7 +262,7 @@
       </div>
     </div>
     <div class="charm" id="charm"></div>
-    <div class="footer"><span id="petline">Vibe Pets</span><span>the link carries the card; the plugin never calls the network</span></div>
+    <div class="footer"><span id="petline">Side Quest</span><span>the link carries the card; the plugin never calls the network</span></div>
   </section>
 
   <div class="actions" id="card-actions" hidden>
@@ -277,14 +277,14 @@
 
   <section class="make">
     <h2>Make your own</h2>
-    <p>Vibe Pets runs inside Claude Code and OpenCode. Work earns pet XP, each work turn plays a whole boss fight, and a defeated boss drops a charm.</p>
-    <pre>/plugin marketplace add tolgasumer/vibe-pets
-/plugin install vibe-pets@vibe-pets-market</pre>
+    <p>Side Quest runs inside Claude Code and OpenCode. Work earns pet XP, each work turn plays a whole boss fight, and a defeated boss drops a charm.</p>
+    <pre>/plugin marketplace add tolgasumer/side-quest
+/plugin install side-quest@side-quest-market</pre>
   </section>
 
   <div class="page-footer">
-    <a href="https://github.com/tolgasumer/vibe-pets">source on GitHub</a>
-    <a href="https://tolgasumer.github.io/vibe-pets/">living docs</a>
+    <a href="https://github.com/tolgasumer/side-quest">source on GitHub</a>
+    <a href="https://tolgasumer.github.io/side-quest/">living docs</a>
   </div>
 </main>
 
@@ -364,7 +364,7 @@
       $('ribbon').hidden = false;
       $('ribbon-text').textContent = ribbonLabel;
     }
-    document.title = `${title} · Lv.${card.lvl} · Vibe Pets`;
+    document.title = `${title} · Lv.${card.lvl} · Side Quest`;
     $('sigil').className = `sigil ${stage}`;
     $('sigil').textContent = '';
     const sprite = document.createElement('img');
@@ -492,7 +492,7 @@
       save.textContent = 'Saving...';
 
       try {
-        await VibePetsShare.savePng($('card'), 'vibe-pets-card.png');
+        await SideQuestShare.savePng($('card'), 'side-quest-card.png');
         save.textContent = 'Saved PNG';
         setTimeout(() => {
           save.textContent = 'Save PNG';

@@ -149,7 +149,7 @@ fc.assert(
     const resolved = core.resolveDuel(save, core.duelCodeOf(opponent), AT + seed)
 
     assert.ok(resolved !== null)
-    assert.ok(resolved.link.startsWith('https://tolgasumer.github.io/vibe-pets/duel.html?d='))
+    assert.ok(resolved.link.startsWith('https://tolgasumer.github.io/side-quest/duel.html?d='))
 
     const code = resolved.link.split('d=')[1] ?? ''
     const decoded = core.decodeDuelMatch(code)

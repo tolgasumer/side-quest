@@ -92,7 +92,7 @@ export function cardText(save: PetSave, options: Options, repo: string | null = 
   const pet = save.pet
   const rows: string[] = [
     frameOf(width),
-    lineOf(centeredOf('VIBE PETS', width), width),
+    lineOf(centeredOf('SIDE QUEST', width), width),
     frameOf(width),
     lineOf(`${labelOf('Owner')}  ${asciiOf(options.keeperName)}`, width),
   ]

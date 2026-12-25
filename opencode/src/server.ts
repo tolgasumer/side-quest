@@ -3,10 +3,10 @@ import { isAbsolute, resolve } from 'node:path'
 
 import { Plugin } from '@opencode/plugin'
 
-import { actionOf } from '../../plugins/vibe-pets/hooks/pets/actions'
-import { bossIntroOf, bossSpinLimitOf, bossTraitOf, cycleOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { cardText, footerLine, repoNameOf } from '../../plugins/vibe-pets/hooks/pets/card'
-import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/vibe-pets/hooks/pets/duel'
+import { actionOf } from '../../plugins/side-quest/hooks/pets/actions'
+import { bossIntroOf, bossSpinLimitOf, bossTraitOf, cycleOf } from '../../plugins/side-quest/hooks/pets/boss'
+import { cardText, footerLine, repoNameOf } from '../../plugins/side-quest/hooks/pets/card'
+import { duelCodeOf, duelIntroText, resolveDuel } from '../../plugins/side-quest/hooks/pets/duel'
 import {
   applyTurn,
   averageSpinOf,
@@ -24,22 +24,22 @@ import {
   spinPreviewOf,
   trainOffline,
   winPreviewOf,
-} from '../../plugins/vibe-pets/hooks/pets/engine'
-import { charmEffectText, fuseValueOf } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { petMoodOf } from '../../plugins/vibe-pets/hooks/pets/mood'
-import { greetingOf, offlineGreetingOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { canChangeSpecies, cleanPetName, petGlyph, petNameOf, speciesOf, stageOf } from '../../plugins/vibe-pets/hooks/pets/pet'
+} from '../../plugins/side-quest/hooks/pets/engine'
+import { charmEffectText, fuseValueOf } from '../../plugins/side-quest/hooks/pets/loot'
+import { petMoodOf } from '../../plugins/side-quest/hooks/pets/mood'
+import { greetingOf, offlineGreetingOf } from '../../plugins/side-quest/hooks/pets/moments'
+import { canChangeSpecies, cleanPetName, petGlyph, petNameOf, speciesOf, stageOf } from '../../plugins/side-quest/hooks/pets/pet'
 import {
   defaultSave,
   isFutureSave,
   mergeSaves,
   normalizeSave,
-} from '../../plugins/vibe-pets/hooks/pets/save'
-import { optionsOf } from '../../plugins/vibe-pets/hooks/pets/settings'
-import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/vibe-pets/hooks/pets/postcard'
-import { SHARE_BASE } from '../../plugins/vibe-pets/hooks/pets/constants'
-import type { Action, Charm, PetSave, Strike, ToolEvent } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type BossView, type CharmView, type PetCard, type PetState, type PetView, type StrikeView } from './rpc'
+} from '../../plugins/side-quest/hooks/pets/save'
+import { optionsOf } from '../../plugins/side-quest/hooks/pets/settings'
+import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/side-quest/hooks/pets/postcard'
+import { SHARE_BASE } from '../../plugins/side-quest/hooks/pets/constants'
+import type { Action, Charm, PetSave, Strike, ToolEvent } from '../../plugins/side-quest/hooks/pets/types'
+import { SideQuestRpc, type BossView, type CharmView, type PetCard, type PetState, type PetView, type StrikeView } from './rpc'
 
 const SAVE_KEY = 'save-v2'
 const MAX_READ = 2 * 1024 * 1024
@@ -167,7 +167,7 @@ const bossView = (save: PetSave): BossView => ({
 })
 
 export default Plugin.define({
-  id: 'vibe-pets',
+  id: 'side-quest',
   async setup(ctx) {
     const options = optionsOf(ctx.options)
     const projectRoot = ctx.location.project.canonical || ctx.location.directory
@@ -498,7 +498,7 @@ export default Plugin.define({
     await load()
     if (isDirty) await persist().catch(() => undefined)
 
-    const rpc = await ctx.rpc.register(VibePetsRpc, {
+    const rpc = await ctx.rpc.register(SideQuestRpc, {
       getState: async () => {
         await sync()
         catchUpOffline()

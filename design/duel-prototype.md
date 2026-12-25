@@ -1,4 +1,4 @@
-# Vibe Pets — Duel Prototype (paper, no code)
+# Side Quest — Duel Prototype (paper, no code)
 
 **Premise.** One companion. Work fills its bond; it evolves. The mix of work shapes its
 build. `/card` prints a challenge card; a friend imports it with `/pets battle <code>`

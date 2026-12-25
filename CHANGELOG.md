@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Vibe Pets are listed here. The format follows
+All notable changes to Side Quest are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses
 [Semantic Versioning](https://semver.org/).
 
@@ -8,6 +8,10 @@ All notable changes to Vibe Pets are listed here. The format follows
 
 ### Added
 
+- The project is now **Side Quest**: package and plugin id `side-quest`,
+  marketplace `side-quest-market`, plugin folder `plugins/side-quest`, and
+  docs/sample links at `tolgasumer.github.io/side-quest`. The storage key stays
+  `save-v2`.
 - One full boss fight per work turn: after XP is added, the engine auto-plays
   three-reel spins until the boss drops or escapes, with a hard safety cap.
   Every work turn ends in a win or an escape, so no half-damaged boss carries
@@ -207,5 +211,5 @@ First public release.
 - Evolve is no longer a weak reset once the pet reaches Elder.
 - Mythic drops are no longer rarer than the rarity curve intended.
 
-[Unreleased]: https://github.com/tolgasumer/vibe-pets/compare/v0.1.0...HEAD
-[0.1.0]: https://github.com/tolgasumer/vibe-pets/releases/tag/v0.1.0
+[Unreleased]: https://github.com/tolgasumer/side-quest/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/tolgasumer/side-quest/releases/tag/v0.1.0

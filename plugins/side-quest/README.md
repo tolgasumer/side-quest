@@ -1,4 +1,4 @@
-# Vibe Pets
+# Side Quest
 
 A tiny work-fed pet game for Claude Code.
 
@@ -16,8 +16,8 @@ retiring pets, no second currency.
 ## Install
 
 ```text
-/plugin marketplace add tolgasumer/vibe-pets
-/plugin install vibe-pets@vibe-pets-market
+/plugin marketplace add tolgasumer/side-quest
+/plugin install side-quest@side-quest-market
 ```
 
 Restart the session and type `/pets` to open the pet pane. The band above the
@@ -44,7 +44,7 @@ win with a rare charm.
 
 ## What it reads and writes
 
-Vibe Pets runs only inside Claude Code and only when you work.
+Side Quest runs only inside Claude Code and only when you work.
 
 - It listens to Claude Code session start, tool call, turn complete and session
   end events to count real work turns. It does not change your files or tool
@@ -60,17 +60,17 @@ Vibe Pets runs only inside Claude Code and only when you work.
 
 ## Privacy and cost
 
-Vibe Pets makes no model calls and no network requests, and spends no tokens on
+Side Quest makes no model calls and no network requests, and spends no tokens on
 play. It runs no external commands, no installers and no background servers.
 
-`/card --link` and `/pets duel` only print static links to the public Vibe Pets
+`/card --link` and `/pets duel` only print static links to the public Side Quest
 docs pages. Nothing is sent when they are printed. Opening a card or duel link
 in your browser is your choice, and saving a PNG happens locally in the browser.
 
 ## Links
 
-- Source, docs and full rules: https://github.com/tolgasumer/vibe-pets
-- Living docs and samples: https://tolgasumer.github.io/vibe-pets/
+- Source, docs and full rules: https://github.com/tolgasumer/side-quest
+- Living docs and samples: https://tolgasumer.github.io/side-quest/
 
 ## License
 

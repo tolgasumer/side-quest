@@ -1,13 +1,13 @@
 import { Rpc } from '@opencode/plugin/rpc'
 
-import type { CharmAbilityId, CharmBoonId, CharmStyle, FightMedal, Moment, PetRecord, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
-import type { PetStage } from '../../plugins/vibe-pets/hooks/pets/pet'
+import type { CharmAbilityId, CharmBoonId, CharmStyle, FightMedal, Moment, PetRecord, PetSpecies } from '../../plugins/side-quest/hooks/pets/types'
+import type { PetStage } from '../../plugins/side-quest/hooks/pets/pet'
 
 const empty = { type: 'object', properties: {}, additionalProperties: false } as const
 const object = { type: 'object', additionalProperties: true } as const
 
-export const VibePetsRpc = Rpc.define({
-  id: 'vibe-pets',
+export const SideQuestRpc = Rpc.define({
+  id: 'side-quest',
   methods: {
     getState: { input: empty, output: object },
     equip: { input: empty, output: empty },

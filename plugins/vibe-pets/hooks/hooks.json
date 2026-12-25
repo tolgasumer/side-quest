@@ -1,4 +1,0 @@
-{
-  "description": "Vibe Pets: the pet-and-boss hooks module",
-  "modules": ["./register.ts"]
-}

@@ -45,7 +45,7 @@ let state = {
 let changed = () => {}
 const calls = []
 const ctx = {
-  id: 'vibe-pets',
+  id: 'side-quest',
   add(token, contribution) {
     if (token === tokens.command) contributions.command.push(contribution)
     if (token === tokens.pill) contributions.pill.push(contribution)

@@ -9,7 +9,7 @@
 - `make_pets.py` builds the 16×16 pet and boss sprites from the CC0 Tiny
   Creatures tiles in `tools/tiny-creatures/Tiles` and the adapted HDST fox tiles
   in `tools/hdst-fox/tiles`: PNG files under `docs/pets/` and the generated
-  `plugins/vibe-pets/hooks/pets/sprites.ts` data URLs. Pass `--preview sheet.png`
+  `plugins/side-quest/hooks/pets/sprites.ts` data URLs. Pass `--preview sheet.png`
   to render a cast contact sheet for review.
 - `sim_slots.ts` runs the balance simulation against the real engine.
 

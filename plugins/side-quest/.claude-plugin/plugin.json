@@ -1,6 +1,6 @@
 {
-  "name": "vibe-pets",
-  "displayName": "Vibe Pets",
+  "name": "side-quest",
+  "displayName": "Side Quest",
   "version": "0.1.0",
   "description": "A tiny work-driven pet-and-boss game. One pet, one charm, one boss and three reels; no model calls and no network.",
   "license": "MIT",

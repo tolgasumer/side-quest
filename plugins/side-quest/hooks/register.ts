@@ -96,7 +96,7 @@ function toolEventOf(eventRaw: unknown, resultRaw: unknown, priorText = ''): Too
   }
 }
 
-/** Vibe Pets: one pet, one charm, one boss, and one work-driven reel pull. */
+/** Side Quest: one pet, one charm, one boss, and one work-driven reel pull. */
 export function register(on: On, raw: PluginOptions): void {
   const options: Options = optionsOf(raw)
   let engine: Engine | null = null
@@ -233,7 +233,7 @@ export function register(on: On, raw: PluginOptions): void {
       isDirty = false
 
       try {
-        bound.log('Vibe Pets - save is from a newer version; playing without saving')
+        bound.log('Side Quest - save is from a newer version; playing without saving')
       } catch {
         // A log line is a nicety.
       }
@@ -284,7 +284,7 @@ export function register(on: On, raw: PluginOptions): void {
 
     await bound.openPane({
       id: PANE_ID,
-      title: 'Vibe Pets',
+      title: 'Side Quest',
       ...(isFocused && { focus: true as const }),
     }).catch(() => undefined)
 
@@ -301,7 +301,7 @@ export function register(on: On, raw: PluginOptions): void {
   }
 
   function toast(text: string): void {
-    engine?.toast(`Vibe Pets - ${text}`)
+    engine?.toast(`Side Quest - ${text}`)
   }
 
   // ------------------------------------------------------------------ start
@@ -325,7 +325,7 @@ export function register(on: On, raw: PluginOptions): void {
       engine
         .registerCommand({
           name: 'pets',
-          description: 'Open the Vibe Pets pane',
+          description: 'Open the Side Quest pane',
           argumentHint: '[equip|fuse|redraw|evolve|pet|name|duel]',
           immediate: true,
         })
@@ -333,7 +333,7 @@ export function register(on: On, raw: PluginOptions): void {
       engine
         .registerCommand({
           name: 'card',
-          description: 'Print a shareable Vibe Pets card',
+          description: 'Print a shareable Side Quest card',
           argumentHint: '[--footer|--link]',
           immediate: true,
         })

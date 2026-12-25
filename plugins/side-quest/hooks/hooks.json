@@ -1,0 +1,4 @@
+{
+  "description": "Side Quest: the pet-and-boss hooks module",
+  "modules": ["./register.ts"]
+}

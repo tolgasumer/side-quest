@@ -4,16 +4,16 @@ import { Show, createSignal } from 'solid-js'
 import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
-import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/vibe-pets/hooks/pets/abilities'
-import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/vibe-pets/hooks/pets/boss'
-import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight } from '../../plugins/vibe-pets/hooks/pets/fight'
-import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/vibe-pets/hooks/pets/loot'
-import { momentTextOf, momentToneOf } from '../../plugins/vibe-pets/hooks/pets/moments'
-import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/vibe-pets/hooks/pets/pet'
-import { reelBlankOf, reelMarkOf } from '../../plugins/vibe-pets/hooks/pets/reels'
-import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/vibe-pets/hooks/pets/sprites'
-import type { Moment, PetSpecies } from '../../plugins/vibe-pets/hooks/pets/types'
-import { VibePetsRpc, type DuelReply, type PetCard, type PetState, type SpinPreviewView } from './rpc'
+import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/side-quest/hooks/pets/abilities'
+import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/side-quest/hooks/pets/boss'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight } from '../../plugins/side-quest/hooks/pets/fight'
+import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/side-quest/hooks/pets/loot'
+import { momentTextOf, momentToneOf } from '../../plugins/side-quest/hooks/pets/moments'
+import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/side-quest/hooks/pets/pet'
+import { reelBlankOf, reelMarkOf } from '../../plugins/side-quest/hooks/pets/reels'
+import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/side-quest/hooks/pets/sprites'
+import type { Moment, PetSpecies } from '../../plugins/side-quest/hooks/pets/types'
+import { SideQuestRpc, type DuelReply, type PetCard, type PetState, type SpinPreviewView } from './rpc'
 
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
@@ -30,7 +30,7 @@ type PetClient = {
 
 const petsTab: HostPanelTab = {
   id: 'pets',
-  title: 'Vibe Pets',
+  title: 'Side Quest',
   closable: 'compact',
 }
 
@@ -687,7 +687,7 @@ function PetPillMenu(props: {
 }) {
   return (
     <div style={{ display: 'flex', 'flex-direction': 'column', gap: '7px', padding: '10px 11px', 'min-width': '250px', 'max-width': '340px', 'font-size': '12px', 'line-height': 1.45 }}>
-      <Show when={props.state} fallback={<span style={{ color: FAINT }}>Loading Vibe Pets.</span>}>
+      <Show when={props.state} fallback={<span style={{ color: FAINT }}>Loading Side Quest.</span>}>
         {(ready: () => PetState) => {
           const current = ready()
           const change = current.drop === null ? null : charmChangeOf(current.drop, current.charm)
@@ -817,8 +817,8 @@ function PetPanel(props: {
   return (
     <div style={{ padding: '14px', display: 'flex', 'flex-direction': 'column', gap: '6px', 'min-width': 0 }}>
       <style>{GUI_CSS}</style>
-      <strong style={{ 'font-size': '15px' }}>Vibe Pets</strong>
-      <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Vibe Pets.</span>}>
+      <strong style={{ 'font-size': '15px' }}>Side Quest</strong>
+      <Show when={props.state} fallback={<span style={{ opacity: .6 }}>Loading Side Quest.</span>}>
         {(state: () => PetState) => (
           <>
             <div style={{ height: '3px', margin: '-14px -14px 2px', 'border-radius': '12px 12px 0 0', background: `linear-gradient(90deg, ${cycleAccentOf(state().boss.cycle)}, transparent 72%)`, opacity: .85 }} />
@@ -1054,7 +1054,7 @@ function PetPanel(props: {
 export default Plugin.define({
   setup(ctx) {
     const [state, setState] = createSignal<PetState | null>(null)
-    const pets = ctx.client.rpc(VibePetsRpc) as unknown as PetClient
+    const pets = ctx.client.rpc(SideQuestRpc) as unknown as PetClient
 
     const refresh = async (): Promise<void> => {
       try {
@@ -1070,7 +1070,7 @@ export default Plugin.define({
       const session = ctx.sessions.current()
 
       if (!session) {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Open a session first', variant: 'default' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Open a session first', variant: 'default' })
 
         return
       }
@@ -1083,7 +1083,7 @@ export default Plugin.define({
         await pets.equip({})
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not equip the charm', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not equip the charm', variant: 'error' })
       }
     }
 
@@ -1092,7 +1092,7 @@ export default Plugin.define({
         await pets.fuse({})
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not fuse the charm', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not fuse the charm', variant: 'error' })
       }
     }
 
@@ -1100,7 +1100,7 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && current.drop !== null && current.drop.redrawn) {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'This charm was already redrawn', variant: 'default' })
+        ctx.toast.show({ title: 'Side Quest', description: 'This charm was already redrawn', variant: 'default' })
 
         return
       }
@@ -1109,7 +1109,7 @@ export default Plugin.define({
         await pets.redraw({})
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not redraw the charm', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not redraw the charm', variant: 'error' })
       }
     }
 
@@ -1117,7 +1117,7 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && !current.pet.canEvolve) {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'You can Evolve at Elder Lv.15', variant: 'default' })
+        ctx.toast.show({ title: 'Side Quest', description: 'You can Evolve at Elder Lv.15', variant: 'default' })
 
         return
       }
@@ -1127,12 +1127,12 @@ export default Plugin.define({
         await refresh()
         const next = state()
         ctx.toast.show({
-          title: 'Vibe Pets',
+          title: 'Side Quest',
           description: next === null ? 'Evolved' : `★ Evolved · back to Lv.1 Baby · Star ${next.pet.evolutions} · +${evolveBonusPercentOf(next.pet.evolutions)}% damage`,
           variant: 'success',
         })
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not evolve the pet', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not evolve the pet', variant: 'error' })
       }
     }
 
@@ -1140,7 +1140,7 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && !current.pet.canChangeSpecies) {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'The look is set once work begins', variant: 'default' })
+        ctx.toast.show({ title: 'Side Quest', description: 'The look is set once work begins', variant: 'default' })
 
         return
       }
@@ -1149,7 +1149,7 @@ export default Plugin.define({
         await pets.pet({ species })
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not change the pet', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not change the pet', variant: 'error' })
       }
     }
 
@@ -1158,7 +1158,7 @@ export default Plugin.define({
         await pets.name({ name })
         await refresh()
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not name the pet', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not name the pet', variant: 'error' })
       }
     }
 
@@ -1167,7 +1167,7 @@ export default Plugin.define({
         const reply = await pets.duel({ code })
 
         if (!reply.ok) {
-          ctx.toast.show({ title: 'Vibe Pets', description: reply.text, variant: 'default' })
+          ctx.toast.show({ title: 'Side Quest', description: reply.text, variant: 'default' })
 
           return
         }
@@ -1176,12 +1176,12 @@ export default Plugin.define({
 
         await ctx.system.copy(copy)
         ctx.toast.show({
-          title: 'Vibe Pets',
+          title: 'Side Quest',
           description: reply.link === null ? 'Duel code copied' : `Duel link copied · ${reply.summary}`,
           variant: 'success',
         })
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not run the duel', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not run the duel', variant: 'error' })
       }
     }
 
@@ -1191,12 +1191,12 @@ export default Plugin.define({
         const text = linkOnly ? (next.link ?? next.card) : footerOnly ? next.footer : next.card
         await ctx.system.copy(text)
         ctx.toast.show({
-          title: 'Vibe Pets',
+          title: 'Side Quest',
           description: linkOnly ? 'Link copied' : footerOnly ? 'Footer copied' : 'Card copied',
           variant: 'success',
         })
       } catch {
-        ctx.toast.show({ title: 'Vibe Pets', description: 'Could not copy the card', variant: 'error' })
+        ctx.toast.show({ title: 'Side Quest', description: 'Could not copy the card', variant: 'error' })
       }
     }
 
@@ -1206,7 +1206,7 @@ export default Plugin.define({
       show: () => {
         const current = state()
 
-        if (current === null) return { label: '🐾 Vibe Pets', title: 'Vibe Pets', run: open }
+        if (current === null) return { label: '🐾 Side Quest', title: 'Side Quest', run: open }
 
         const name = current.pet.name === '' ? petTitleOf(current) : current.pet.name
         const cue = current.drop !== null ? ' · charm ready' : current.pet.canEvolve ? ' · ★ Evolve' : ''
@@ -1214,10 +1214,10 @@ export default Plugin.define({
         return {
           label: `${petMark(current)} ${name} · Lv.${current.pet.level}${cue}`,
           title: current.drop !== null
-            ? `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level} · charm ready`
+            ? `Side Quest · ${petTitleOf(current)} Lv.${current.pet.level} · charm ready`
             : current.pet.canEvolve
-              ? `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level} · Evolve ready`
-              : `Vibe Pets · ${petTitleOf(current)} Lv.${current.pet.level}`,
+              ? `Side Quest · ${petTitleOf(current)} Lv.${current.pet.level} · Evolve ready`
+              : `Side Quest · ${petTitleOf(current)} Lv.${current.pet.level}`,
           tone: current.drop !== null || current.pet.canEvolve ? ('warning' as const) : undefined,
           run: open,
         }
@@ -1284,8 +1284,8 @@ export default Plugin.define({
 
     ctx.add(Command, {
       id: 'pets',
-      title: 'Open Vibe Pets',
-      group: 'Vibe Pets',
+      title: 'Open Side Quest',
+      group: 'Side Quest',
       section: 'session',
       bind: 'mod+alt+p',
       suggested: true,
@@ -1325,7 +1325,7 @@ export default Plugin.define({
           const species = ['cat', 'fox', 'owl'].find(name => name === word)
 
           if (species === undefined) {
-            ctx.toast.show({ title: 'Vibe Pets', description: 'Pick cat, fox or owl', variant: 'default' })
+            ctx.toast.show({ title: 'Side Quest', description: 'Pick cat, fox or owl', variant: 'default' })
 
             return
           }
@@ -1338,7 +1338,7 @@ export default Plugin.define({
           const name = words.slice(1).join(' ')
 
           if (name === '') {
-            ctx.toast.show({ title: 'Vibe Pets', description: 'Name your pet: /pets name <name>', variant: 'default' })
+            ctx.toast.show({ title: 'Side Quest', description: 'Name your pet: /pets name <name>', variant: 'default' })
 
             return
           }
@@ -1353,8 +1353,8 @@ export default Plugin.define({
 
     ctx.add(Command, {
       id: 'card',
-      title: 'Show the Vibe Pets card',
-      group: 'Vibe Pets',
+      title: 'Show the Side Quest card',
+      group: 'Side Quest',
       slash: { name: 'card', arguments: true },
       run: input => {
         const args = (input ?? '').toLowerCase()

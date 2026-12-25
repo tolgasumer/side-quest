@@ -49,7 +49,7 @@ const panels = []
 const calls = []
 
 const ctx = {
-  id: 'vibe-pets',
+  id: 'side-quest',
   add(token, contribution) {
     if (token === tokens.command) commands.push(contribution)
     if (token === tokens.pill) pills.push(contribution)

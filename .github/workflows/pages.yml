@@ -1,4 +1,4 @@
-name: Deploy Vibe Pets docs and card
+name: Deploy Side Quest docs and card
 
 on:
   push:

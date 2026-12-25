@@ -67,7 +67,7 @@ function stubsOf(on: On, world: World): void {
 }
 
 const BAND = {
-  plugin: 'vibe-pets',
+  plugin: 'side-quest',
   component: 'AbovePrompt',
   requestId: 'band',
   viewport: { columns: 120, rows: 40 },
@@ -83,12 +83,12 @@ const BAND = {
 } as const
 
 const PANE = {
-  plugin: 'vibe-pets',
+  plugin: 'side-quest',
   component: 'Pane',
-  requestId: 'vibe-pets',
+  requestId: 'side-quest',
   viewport: { columns: 120, rows: 40 },
   props: {
-    title: 'Vibe Pets',
+    title: 'Side Quest',
     isFocused: true,
     bodyColumns: 60,
     placement: 'inline',
@@ -244,7 +244,7 @@ test('the pets and card commands register, and the pane draws the pet', async ($
 
   const pane = await $.ui.mount({ ...PANE, surface: 'terminal' })
 
-  expect(await pane.find({ type: 'Text', text: /Vibe Pets/ })).toBeDefined()
+  expect(await pane.find({ type: 'Text', text: /Side Quest/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Fox · baby · Lv\.1/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Power 4/ })).toBeDefined()
   expect(await pane.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
@@ -380,7 +380,7 @@ test('the duel command prints a code and resolves a duel link', async ($, on) =>
 
   const intro = await $.command.run({ command: 'pets', args: 'duel', ...RUN })
 
-  expect(intro.text).toContain('Vibe Pets duel code')
+  expect(intro.text).toContain('Side Quest duel code')
   expect(intro.text).toContain('/pets duel')
 
   const opponentCode = duelCodeOf(defaultSave(AT))
@@ -471,7 +471,7 @@ test('the card command prints a static share link', async ($, on) => {
 
   const out = await $.command.run({ command: 'card', args: '--link', ...RUN })
 
-  expect(out.text).toMatch(/^https:\/\/tolgasumer\.github\.io\/vibe-pets\/card\.html\?d=/)
+  expect(out.text).toMatch(/^https:\/\/tolgasumer\.github\.io\/side-quest\/card\.html\?d=/)
 })
 
 test('the pane opens on /pets', async ($, on) => {
@@ -481,5 +481,5 @@ test('the pane opens on /pets', async ($, on) => {
   await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
   await $.command.run({ command: 'pets', args: '', ...RUN })
 
-  expect(world.opens).toContain('vibe-pets')
+  expect(world.opens).toContain('side-quest')
 })

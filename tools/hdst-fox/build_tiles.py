@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four Vibe Pets fox tiles from the CC0 HDST Fox idle frame.
+"""Build the four Side Quest fox tiles from the CC0 HDST Fox idle frame.
 
 Source: Fox by HDST (https://opengameart.org/content/fox-animated), CC0.
 The 17x16 idle frame is cropped, recoloured to the Tiny Creatures palette and

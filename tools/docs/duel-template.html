@@ -3,25 +3,25 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Vibe Pets — Duel</title>
-  <meta name="description" content="Vibe Pets Duel: two pets fight the same boss with the same spins. First to beat the boss wins.">
+  <title>Side Quest — Duel</title>
+  <meta name="description" content="Side Quest Duel: two pets fight the same boss with the same spins. First to beat the boss wins.">
   <meta name="theme-color" content="#15111e">
   <link rel="icon" href="icon.png" type="image/png">
-  <link rel="canonical" href="https://tolgasumer.github.io/vibe-pets/duel.html">
+  <link rel="canonical" href="https://tolgasumer.github.io/side-quest/duel.html">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Vibe Pets">
-  <meta property="og:url" content="https://tolgasumer.github.io/vibe-pets/duel.html">
-  <meta property="og:title" content="Vibe Pets - Duel a friend">
+  <meta property="og:site_name" content="Side Quest">
+  <meta property="og:url" content="https://tolgasumer.github.io/side-quest/duel.html">
+  <meta property="og:title" content="Side Quest - Duel a friend">
   <meta property="og:description" content="Two pets fight the same boss with the same spins. First to beat the boss wins.">
-  <meta property="og:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
+  <meta property="og:image" content="https://tolgasumer.github.io/side-quest/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Vibe Pets: one pet, one boss, three reels.">
+  <meta property="og:image:alt" content="Side Quest: one pet, one boss, three reels.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Vibe Pets - Duel a friend">
+  <meta name="twitter:title" content="Side Quest - Duel a friend">
   <meta name="twitter:description" content="Two pets fight the same boss with the same spins. First to beat the boss wins.">
-  <meta name="twitter:image" content="https://tolgasumer.github.io/vibe-pets/og.png">
-  <meta name="twitter:image:alt" content="Vibe Pets: one pet, one boss, three reels.">
+  <meta name="twitter:image" content="https://tolgasumer.github.io/side-quest/og.png">
+  <meta name="twitter:image:alt" content="Side Quest: one pet, one boss, three reels.">
   <style>
     @font-face {
       font-family: 'Jersey 15';
@@ -290,7 +290,7 @@
 <main>
   <div class="brand">
     <img src="icon.png" alt="">
-    <div><b>Vibe Pets</b><span>duel · same boss, same spins</span></div>
+    <div><b>Side Quest</b><span>duel · same boss, same spins</span></div>
   </div>
 
   <section id="duel" hidden>
@@ -356,7 +356,7 @@
   </section>
 
   <div class="footer">
-    <a href="https://github.com/tolgasumer/vibe-pets">source on GitHub</a>
+    <a href="https://github.com/tolgasumer/side-quest">source on GitHub</a>
     <a href="index.html">living docs</a>
   </div>
 </main>
@@ -364,9 +364,9 @@
 <script src="duel-engine.js"></script>
 <script src="share.js"></script>
 <script>
-  const PETS = VibePetsDuel.PET_LOOK;
-  const ABILITIES = VibePetsDuel.ABILITIES;
-  const BOONS = VibePetsDuel.BOONS;
+  const PETS = SideQuestDuel.PET_LOOK;
+  const ABILITIES = SideQuestDuel.ABILITIES;
+  const BOONS = SideQuestDuel.BOONS;
   const MARKS = { heavy: '⚔', precise: '🗡', wild: '✦' };
   const $ = id => document.getElementById(id);
 
@@ -447,7 +447,7 @@
     );
     box.append(head);
 
-    for (const id of VibePetsDuel.charmAbilitiesOf({ ability: charm.ability, secondAbility: charm.secondAbility })) {
+    for (const id of SideQuestDuel.charmAbilitiesOf({ ability: charm.ability, secondAbility: charm.secondAbility })) {
       const ability = ABILITIES[id];
 
       if (ability) box.append(el('div', 'ability', `${ability.name}: ${ability.rule}`));
@@ -492,17 +492,17 @@
   }
 
   const code = (new URLSearchParams(location.search).get('d') || '').trim();
-  const match = VibePetsDuel.decodeDuelMatch(code);
+  const match = SideQuestDuel.decodeDuelMatch(code);
 
   if (match === null) {
     $('empty').hidden = false;
   } else {
-    const result = VibePetsDuel.simulateDuel(match);
+    const result = SideQuestDuel.simulateDuel(match);
     const a = match.a;
     const b = match.b;
     const boss = result.boss;
     $('duel').hidden = false;
-    document.title = `${a.name} vs ${b.name} · Vibe Pets Duel`;
+    document.title = `${a.name} vs ${b.name} · Side Quest Duel`;
 
     let detail = 'First to beat the boss wins.';
 
@@ -516,7 +516,7 @@
       detail = 'Dead even.';
     }
 
-    $('winner').textContent = VibePetsDuel.duelHeadlineOf(result);
+    $('winner').textContent = SideQuestDuel.duelHeadlineOf(result);
     $('winner-detail').textContent = detail;
     $('boss').textContent = '';
     const bossArt = document.createElement('img');
@@ -756,7 +756,7 @@
 
     $('rematch-duel').addEventListener('click', () => {
       const seed = `rematch:${Date.now().toString(36)}:${Math.random().toString(36).slice(2, 8)}`;
-      const next = VibePetsDuel.encodeDuelMatch({ v: 1, a: match.a, b: match.b, seed });
+      const next = SideQuestDuel.encodeDuelMatch({ v: 1, a: match.a, b: match.b, seed });
 
       location.href = `duel.html?d=${next}`;
     });
@@ -774,7 +774,7 @@
       save.textContent = 'Saving...';
 
       try {
-        await VibePetsShare.savePng($('duel-shot'), 'vibe-pets-duel.png');
+        await SideQuestShare.savePng($('duel-shot'), 'side-quest-duel.png');
         save.textContent = 'Saved PNG';
         setTimeout(() => {
           save.textContent = 'Save PNG';

@@ -1,4 +1,4 @@
-# Vibe Pets for OpenCode
+# Side Quest for OpenCode
 
 The OpenCode V2 adapter. It shares the same pet, boss, charm and save engine as
 the Claude Code plugin.
@@ -99,7 +99,7 @@ the Claude Code plugin.
   low HP. Reduced-motion shows the settled final spin without rolling. The TUI
   pane lists the same spin history as text rows with trigger labels, `JACKPOT`
   and a `FINAL SPIN` cue.
-- Keeps one versioned save in OpenCode's plugin storage under the `vibe-pets`
+- Keeps one versioned save in OpenCode's plugin storage under the `side-quest`
   plugin ID and the `save-v2` key.
 - Stores held work in `queuedTurns` (oldest first, capped at 8).
 - Works out the boss win chance exactly from the real rules: each spin's
@@ -113,10 +113,10 @@ the Claude Code plugin.
 From GitHub (until the npm package is published):
 
 ```sh
-opencode plugin add github:tolgasumer/vibe-pets
+opencode plugin add github:tolgasumer/side-quest
 ```
 
-Once the npm package is published, `opencode plugin add vibe-pets` is the shorter
+Once the npm package is published, `opencode plugin add side-quest` is the shorter
 form. The repo root is the publishable npm package for OpenCode. It exports the
 server, TUI, GUI and RPC parts and includes the shared engine.
 

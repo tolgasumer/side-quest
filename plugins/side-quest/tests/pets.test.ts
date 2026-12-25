@@ -2296,7 +2296,7 @@ test('resolving a duel builds a replay link and rejects bad codes', () => {
   expect(resolveDuel(own, resolved!.link, AT + 5000)).toBeNull()
 
   const cardCode = encodePostcard(postcardOf(opponent, optionsOf({ keeperName: 'Tolga' }), 'repo'))
-  const viaCard = resolveDuel(own, `https://tolgasumer.github.io/vibe-pets/card.html?d=${cardCode}`, AT + 6000)
+  const viaCard = resolveDuel(own, `https://tolgasumer.github.io/side-quest/card.html?d=${cardCode}`, AT + 6000)
 
   expect(viaCard).not.toBeNull()
   expect(viaCard?.result.match.b.name).toBe('Biscuit')

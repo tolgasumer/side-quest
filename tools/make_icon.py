@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the Vibe Pets crest.
+"""Build the Side Quest crest.
 
 A dark rounded tile with a gold VP monogram and a small paw. The PNG is
 committed; this script documents how it was made.
@@ -10,7 +10,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parent
-OUT = ROOT.parent / "plugins" / "vibe-pets" / ".claude-plugin" / "icon.png"
+OUT = ROOT.parent / "plugins" / "side-quest" / ".claude-plugin" / "icon.png"
 
 SIZE = 512
 BG = (23, 19, 31, 255)
