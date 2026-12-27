@@ -129,19 +129,21 @@
     .boss-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
     .boss-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink); }
     .boss-cycle { color: var(--faint); font-size: 10px; font-weight: 700; white-space: nowrap; }
-    .boss-intro { color: var(--faint); font-size: 11px; margin-top: 1px; }
     .boss-trait { color: var(--sky); font-size: 11px; }
     .boss-hp { margin-top: 4px; font-size: 12px; color: var(--muted); }
-    .boss-clock { color: var(--faint); font-size: 10px; margin-top: 2px; }
+    .boss-clock { color: var(--faint); font-size: 10px; margin-top: 2px; min-height: 14px; }
     .boss-clock b { color: var(--sky); }
-    .last-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; font-size: 12px; min-height: 22px; }
-    .last-row .sum { color: var(--gold); font-weight: 700; }
-    .last-row .xp { color: var(--mint); }
+    .result-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 18px; }
+    .result-row .banner { color: var(--mint); font-size: 12px; font-weight: 700; letter-spacing: .04em; }
+    .result-row .xp { color: var(--mint); font-size: 11px; font-weight: 700; }
     .vp-jackpot { display: inline-block; color: var(--gold); font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; }
     .stage-wrap { min-height: 96px; position: relative; }
     .stage-frame { display: flex; flex-direction: column; gap: 5px; }
-    .stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
-    .stage-meta .free { color: var(--sky); }
+    .stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 15px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--faint); }
+    .vp-spin-pips { display: inline-flex; align-items: center; gap: 3px; }
+    .vp-spin-pip { display: block; width: 8px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); }
+    .vp-spin-pip.is-past { background: rgba(255,214,107,.38); }
+    .vp-spin-pip.is-now { width: 12px; background: var(--gold); }
     .final-spin { color: var(--gold); border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; }
     .stage-main { display: flex; align-items: center; gap: 12px; }
     .vp-slot { display: inline-flex; align-items: center; gap: 3px; padding: 3px; background: #0b0812; border: 1px solid rgba(255,214,107,.42); border-radius: 7px; box-shadow: inset 0 0 10px rgba(0,0,0,.6); flex: 0 0 auto; }
@@ -170,7 +172,6 @@
     .deltas { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 11px; }
     .deltas .good { color: var(--mint); font-weight: 700; }
     .deltas .newab { color: var(--sky); }
-    .drop-hint { color: var(--sky); font-size: 11px; }
     .preview { color: var(--mint); font-size: 11px; }
     .drop-buttons { display: flex; gap: 7px; flex-wrap: wrap; align-items: center; margin-top: 2px; position: relative; }
     .dbtn { background: rgba(255,255,255,.06); color: inherit; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 11.5px; cursor: pointer; }
@@ -303,18 +304,13 @@
       const total = SPINS.length
       const tSettle = spin.start + spin.roll
 
-      const metaClock = !settled
-        ? `${spin.beforeLeft} spin${spin.beforeLeft === 1 ? '' : 's'} left`
-        : isLast
-          ? 'BOSS DOWN'
-          : `${spin.afterLeft} spin${spin.afterLeft === 1 ? '' : 's'} left`
-      const clockClass = !settled && !spin.counted ? ' class="free"' : settled && !spin.counted ? ' class="free"' : ''
+      const pips = Array.from({ length: total }, (_, i) => `<span class="vp-spin-pip${i < index ? ' is-past' : i === index ? ' is-now' : ''}"></span>`).join('')
       const finalBadge = spin.final ? '<span class="final-spin">FINAL SPIN</span>' : ''
 
       let hitHtml = '<span class="rolling-label">ROLLING…</span>'
       if (settled) {
         hitHtml = spin.dmg > 0
-          ? `<span class="big">HIT ${spin.dmg}</span>${spin.triple ? '<span class="triple">TRIPLE!</span>' : ''}${spin.jackpot ? '<span class="vp-jackpot" style="font-size:10px">JACKPOT!</span>' : ''}`
+          ? `<span class="big">HIT ${spin.dmg}</span>${spin.jackpot ? '<span class="vp-jackpot" style="font-size:10px">JACKPOT!</span>' : spin.triple ? '<span class="triple">TRIPLE!</span>' : ''}`
           : '<span class="big miss">MISS</span>'
       }
       const triggers = settled ? spin.triggers.map(x => `<span class="vp-trigger">${esc(x)}</span>`).join('') : ''
@@ -325,8 +321,7 @@
 
       return `<div class="${frameClass}">
         <div class="stage-meta">
-          <span>Spin ${index + 1} of ${total}</span>
-          <span${clockClass}>${metaClock}</span>
+          <span class="vp-spin-pips" aria-label="Spin ${index + 1} of ${total}">${pips}</span>
           ${finalBadge}
         </div>
         <div class="stage-main">
@@ -361,7 +356,7 @@
           <hr class="rule">
           ${line(7.55, 'gold', 'BOSS DOWN · The Flame Skull')}
           ${line(7.68, '', 'One charm drop. <b>+6 XP</b> to Mochi.')}
-          ${line(8.85, 'blue', 'New drop · Avg spin 35 → 56 · Win chance 73% → 99%')}
+          ${line(8.85, 'blue', 'New drop · Win chance 73% → 99%')}
           <hr class="rule">
           ${line(9.02, 'mint', 'Equipped: Shiny Iron Bell of the Star')}
           ${line(9.08, 'mint', 'Old charm fused for +2 permanent power')}
@@ -382,21 +377,19 @@
       const xp = clamp((time - 2.05) / 0.35, 0, 1) * 6
       const xpPct = Math.round((xp / 10) * 100)
       const stage = time < 2.45 ? '' : stageHtml(time)
-      const jackpotRow = time >= 7.6
       const dropHtml = dropShown ? `
         <div class="vp-drop">
           <div class="drop-head">
             <span class="new">New epic charm</span>
-            <span class="verdict">${equipped ? 'BETTER STATS' : 'BETTER STATS'}</span>
+            <span class="verdict">BETTER STATS</span>
           </div>
           <div class="deltas">
             <span class="good">+1 power</span>
             <span class="good">+5% hit chance</span>
             <span class="newab">NEW ABILITY · Jingle + Wild</span>
           </div>
-          <div class="drop-hint">Fuse for +2 permanent power · Equip also fuses your old charm for +2 power</div>
-          <div class="preview">Avg spin: 35 → 56 dmg if equipped · 38 dmg if fused</div>
-          <div class="preview">Win chance vs this boss: 73% → 99% if equipped · 73% if fused</div>
+          <div class="preview">Avg spin 35 → 56 dmg if equipped · 38 if fused</div>
+          <div class="preview">Win chance 73% → 99% if equipped · 73% if fused</div>
           <div class="drop-buttons">
             <button type="button" id="equip-btn" class="dbtn${time >= CLICK_AT && !equipped ? ' pressed' : ''}">Equip</button>
             <button type="button" class="dbtn fuse">Fuse +2</button>
@@ -404,14 +397,14 @@
             ${time >= 8.25 && !equipped ? '<span class="cursor" id="cursor"><svg viewBox="0 0 22 26" width="22" height="26"><path d="M2 2 L2 21 L7.5 16 L11.5 24 L15 22.4 L11 14.8 L19 14 Z" fill="#fff" stroke="#0a0711" stroke-width="2"/></svg></span>' : ''}
             ${time >= CLICK_AT && time < CLICK_AT + 0.22 ? '<span class="click-ring" id="click-ring"></span>' : ''}
           </div>
-          <div class="drop-note">${equipped ? 'Equipped · old charm fused for +2 power' : 'Redraw swaps it for a new charm of the same rarity, once.'}</div>
+          <div class="drop-note">${equipped ? 'Equipped · old charm fused for +2 power' : ''}</div>
         </div>` : ''
       const powerNow = equipped ? 22 : 19
       const xpText = equipped ? '6/10 XP' : `${Math.round(xp)}/10 XP`
       const equippedName = equipped ? '<span class="gold" style="color:var(--gold);font-weight:700">Shiny Iron Bell of the Star</span>' : 'Strong Copper Bell of the Fox'
 
       const bossClock = hp === 0
-        ? `<span>Win chance <b>73%</b> · BOSS DOWN</span>`
+        ? '&nbsp;'
         : `<span><b>Win chance 73%</b> · ${spinsLeft} spin${spinsLeft === 1 ? '' : 's'} left</span>`
 
       return `<div class="vp-panel">
@@ -424,22 +417,21 @@
         <div class="xp-row">
           <span class="vp-bar-row"><span class="vp-meter" style="width:84px"><i style="width:${xpPct}%;background:var(--sky)"></i></span></span>
           <span>${xpText}</span>
-          <span style="color:var(--gold);margin-left:auto">${equipped ? 'Equipped · ' + equippedName : 'Equipped · ' + equippedName}</span>
+          <span style="color:var(--gold);margin-left:auto">Equipped · ${equippedName}</span>
         </div>
         <div class="boss-card">
           <div class="boss-top">
             <span class="boss-name">The Flame Skull</span>
             <span class="boss-cycle">Cycle 1 · boss 7</span>
           </div>
-          <div class="boss-intro">Its smile glows in the dark.</div>
           <div class="boss-trait">Slippery · escapes at 4 spins</div>
           <div class="boss-hp vp-bar-row">
             <span class="vp-meter" style="width:104px"><i style="width:${hpPct}%;background:${hp === 0 ? 'var(--gold)' : 'var(--coral)'}"></i></span>
-            <span>${hp}/${BOSS_HP}${hp === 0 ? ' · BOSS DOWN' : ''}</span>
+            <span>${hp}/${BOSS_HP}</span>
           </div>
           <div class="boss-clock">${bossClock}</div>
         </div>
-        <div class="last-row">${lastShown ? `<span class="sum">Last: 5 spins · 152 dmg</span>${jackpotRow ? '<span class="vp-jackpot">✦ JACKPOT! 4x POWER ✦</span>' : ''}<span class="xp">+6 XP</span>` : '&nbsp;'}</div>
+        <div class="result-row">${lastShown ? `<span class="banner">BOSS DOWN · The Flame Skull</span><span class="xp">+6 XP</span>` : ''}</div>
         <div class="stage-wrap">${stage}</div>
         ${dropHtml}
       </div>`

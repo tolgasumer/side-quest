@@ -184,7 +184,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, a boss sprite that flinches on hits and slumps when it falls, the hit and damage, trigger chips where a charm rule fired (such as `JINGLE ×4` or `WILD locked`), the boss HP bar, and the spins left before escape. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light, and the last spin rolls slower for suspense. A **Replay spin** button plays the stage again, and triple windows glow gold; a jackpot gets an extra gold burst and `JACKPOT!` tag. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, a boss sprite that flinches on hits and slumps when it falls, the hit and damage, a short chip only when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't count`), the boss HP bar, spin pips, and a gold **FINAL SPIN** light on the counted spin that uses the last allowed spin. The last spin rolls slower for suspense. One result banner announces the win or escape; the stage does not repeat it. A **Replay** button plays the stage again, and triple windows glow gold; a jackpot gets an extra gold burst and `JACKPOT!` tag. The panel keeps the boss card short (trait, HP, win chance, spins left; the boss intro is on hover) and puts the longer drop explanations in hover tips. The drop choice shows the charm name, stat moves, new rules, average spin and win chance, with the Equip, Fuse and Redraw keys. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -193,15 +193,16 @@ charm gets a simple stat comparison: **BETTER STATS / MIXED STATS / WEAKER
 STATS / SAME STATS** (or **FIRST CHARM**), with only the stat moves (such as
 `+1 power` or `-5% hit chance`). Labels judge stats only; **NEW ABILITY** or a
 boon note is listed beside them when the rules change. The same compare adds
-the payout math: `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused` and
-`Win chance vs this boss: 46% → 61% if equipped · 54% if fused`. The win
+the payout math: `Avg spin 21 → 27 dmg if equipped · 23 if fused` and
+`Win chance 46% → 61% if equipped · 54% if fused`. The win
 chance uses the current boss's HP and trait spin limit (plus the rematch
 bonus) and every charm rule, so Guard, Lucky, Fetch, Tease, Wild, Jingle,
 Giant, Mark and Fury all count. The boss card and band also show the current
 `Win chance` against the boss. "If equipped" includes the old charm's fuse
-value, because **Equip also fuses your old charm for its fuse value**. The
-pane puts the Equip, Fuse and Redraw keys above the card so they stay visible
-in smaller windows, and shows a line when the next boss is a cycle champion.
+value, because **Equip also fuses your old charm for its fuse value**. The pane
+puts the Equip, Fuse and Redraw keys near the top so they stay visible in
+smaller windows (the Desktop GUI puts long explanations in hover tips), and
+shows a line when the next boss is a cycle champion.
 
 **Redraw** is the third choice. It swaps the waiting charm for a fresh charm of
 the same rarity, cycle tier and table chance, with new stats, ability and boon.

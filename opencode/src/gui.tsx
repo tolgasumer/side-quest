@@ -6,14 +6,15 @@ import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/side-quest/hooks/pets/abilities'
 import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/side-quest/hooks/pets/boss'
-import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight } from '../../plugins/side-quest/hooks/pets/fight'
-import { chanceText, charmChangeOf, oneInText, styleLabelOf, type CharmVerdict } from '../../plugins/side-quest/hooks/pets/loot'
+import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight, type SpinHistoryLine } from '../../plugins/side-quest/hooks/pets/fight'
+import { spinPreviewTextOf, winPreviewTextOf } from '../../plugins/side-quest/hooks/pets/engine'
+import { chanceText, charmChangeOf, oneInText, type CharmVerdict } from '../../plugins/side-quest/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/side-quest/hooks/pets/moments'
 import { PET_LOOK, PET_SPECIES, PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/side-quest/hooks/pets/pet'
 import { reelBlankOf, reelMarkOf } from '../../plugins/side-quest/hooks/pets/reels'
 import { bossSpriteDataUrl, petSpriteDataUrl } from '../../plugins/side-quest/hooks/pets/sprites'
 import type { Moment, PetSpecies } from '../../plugins/side-quest/hooks/pets/types'
-import { SideQuestRpc, type DuelReply, type PetCard, type PetState, type SpinPreviewView } from './rpc'
+import { SideQuestRpc, type DuelReply, type PetCard, type PetState } from './rpc'
 
 type PetClient = {
   getState(input: Record<string, never>): Promise<PetState>
@@ -65,7 +66,11 @@ const GUI_CSS = `
 .vp-stage-frame.is-jackpot .vp-slot { border-color: #ffd66b; box-shadow: inset 0 0 14px rgba(255,214,107,.25), 0 0 22px rgba(255,214,107,.45); }
 .vp-stage-boss { image-rendering: pixelated; display: block; flex: 0 0 auto; }
 .vp-stage-boss.is-down { opacity: .45; transform: rotate(8deg); }
-.vp-stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9386a5; }
+.vp-stage-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-height: 15px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: #9386a5; }
+.vp-spin-pips { display: inline-flex; align-items: center; gap: 3px; }
+.vp-spin-pip { display: block; width: 8px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); }
+.vp-spin-pip.is-past { background: rgba(255,214,107,.38); }
+.vp-spin-pip.is-now { width: 12px; background: #ffd66b; }
 .vp-jackpot { display: inline-block; color: #ffd66b; font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; animation: vp-jackpot-glow .9s ease-out 2; }
 .vp-final-spin { color: #ffd66b; border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; animation: vp-pulse .6s ease-in-out infinite; }
 .vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: #8fc7ff; font-size: 10px; font-weight: 700; white-space: nowrap; }
@@ -129,18 +134,10 @@ function queuedHelpTextOf(count: number): string {
   return `${queuedCountTextOf(count)} · equip or fuse the charm to play ${count === 1 ? 'it' : 'them'}`
 }
 
-function spinPreviewTextOf(preview: SpinPreviewView): string {
-  return `Avg spin: ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} dmg if fused`
-}
-
 function winPercentOf(chance: number): number {
   if (!Number.isFinite(chance)) return 0
 
   return Math.round(Math.min(1, Math.max(0, chance)) * 100)
-}
-
-function winPreviewTextOf(preview: { now: number; equip: number; fuse: number }): string {
-  return `Win chance vs this boss: ${winPercentOf(preview.now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -230,6 +227,22 @@ function SlotWindow(props: {
   )
 }
 
+const STAGE_TRIGGER_SKIP = new Set(['WILD locked', 'SNACK +2 XP'])
+
+function stageTriggersOf(line: SpinHistoryLine): string[] {
+  return line.triggers.filter(trigger => !STAGE_TRIGGER_SKIP.has(trigger))
+}
+
+function SpinPips(props: { total: number; current: number }) {
+  return (
+    <span class="vp-spin-pips" role="img" aria-label={`Spin ${props.current} of ${props.total}`}>
+      {Array.from({ length: props.total }, (_, index) => (
+        <span class={`vp-spin-pip${index + 1 < props.current ? ' is-past' : index + 1 === props.current ? ' is-now' : ''}`} />
+      ))}
+    </span>
+  )
+}
+
 function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: boolean }) {
   const lines = spinHistoryOf(props.strike, props.ascii)
   const step = Math.min(520, Math.max(260, Math.floor(5200 / Math.max(1, lines.length))))
@@ -238,8 +251,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
     <div class="vp-stage" role="list" aria-label="Every spin of the last fight">
       {lines.map((line, index) => {
         const last = index === lines.length - 1
-        const result = last ? (props.strike.killed ? 'BOSS DOWN' : 'BOSS ESCAPED') : null
-        const clock = line.counted ? `${line.spinsLeft} spin${line.spinsLeft === 1 ? '' : 's'} left` : 'free spin · not counted'
+        const triggers = stageTriggersOf(line)
 
         return (
           <div
@@ -251,8 +263,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
             }}
           >
             <div class="vp-stage-meta">
-              <span>{`Spin ${line.spin} of ${lines.length}`}</span>
-              <span style={{ color: line.counted ? undefined : '#8fc7ff' }}>{result ?? clock}</span>
+              <SpinPips total={lines.length} current={line.spin} />
               <Show when={line.final}>
                 <span class="vp-final-spin">FINAL SPIN</span>
               </Show>
@@ -271,16 +282,16 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
                   <span style={{ color: line.hit ? '#ffd66b' : FAINT, 'font-weight': 800, 'font-size': '14px' }}>
                     {line.hit ? `HIT ${line.damage}` : 'MISS'}
                   </span>
-                  <Show when={line.triple}>
+                  <Show when={line.triple && !line.jackpot}>
                     <span style={{ color: '#ffd66b', 'font-weight': 800, 'font-size': '11px' }}>TRIPLE!</span>
                   </Show>
                   <Show when={line.jackpot}>
                     <span class="vp-jackpot" style={{ 'font-size': '10px' }}>JACKPOT!</span>
                   </Show>
                 </div>
-                <Show when={line.triggers.length > 0}>
+                <Show when={triggers.length > 0}>
                   <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '3px' }}>
-                    {line.triggers.map(trigger => <span class="vp-trigger">{trigger}</span>)}
+                    {triggers.map(trigger => <span class="vp-trigger">{trigger}</span>)}
                   </div>
                 </Show>
                 <span class="vp-bar-row" style={{ opacity: .9, 'font-size': '10px', 'flex-wrap': 'wrap' }}>
@@ -460,9 +471,7 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string; avgSpin?: 
                 {`${boon.name}: ${boon.rule}`}
               </div>
             )}
-            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '2px' }}>
-              {`${styleLabelOf(charm().style)} symbol · ${charm().effect}`}
-            </div>
+            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '2px' }}>{charm().effect}</div>
             <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
               {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops${props.avgSpin === undefined ? '' : ` · avg spin ${props.avgSpin} dmg`}`}
             </div>
@@ -543,17 +552,8 @@ function PetBand(props: { state: PetState | null }) {
                 return (
                   <div class="vp-drop-in" style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '7px', 'font-size': '11px', 'border-top': '1px solid rgba(255,255,255,.08)', 'padding-top': '2px' }}>
                     <strong style={{ color: rarityTone(drop().rarity).color }}>{`NEW ${drop().rarity.toUpperCase()} CHARM${drop().tier > 1 ? ` · CYCLE ${drop().tier}` : ''}`}</strong>
-                    <span style={{ color: verdictFg(change.verdict), 'font-weight': 700 }}>{`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`}</span>
-                    <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`FUSE +${drop().fuse}`}</span>
-                    <Show when={state().charm}>
-                      {(charm: () => NonNullable<PetState['charm']>) => <span style={{ color: '#ffd66b' }}>{`EQUIP FUSES OLD +${charm().fuse}`}</span>}
-                    </Show>
                     <span style={{ color: '#f4eef8' }}>{drop().name}</span>
-                    <span style={{ color: '#8fc7ff' }}>{`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}</span>
-                    <span style={{ color: '#a89bb8' }}>{`${drop().effect} · ${chanceText(drop().dropChance)}`}</span>
-                    <Show when={state().spinPreview}>
-                      {(preview: () => NonNullable<PetState['spinPreview']>) => <span style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</span>}
-                    </Show>
+                    <span style={{ color: verdictFg(change.verdict), 'font-weight': 700 }}>{`${change.label}${change.deltaText === '' ? '' : ` · ${change.deltaText}`}`}</span>
                     <Show when={state().winPreview}>
                       {(preview: () => NonNullable<PetState['winPreview']>) => <span style={{ color: '#8ee6a8' }}>{winPreviewTextOf(preview())}</span>}
                     </Show>
@@ -697,12 +697,11 @@ function PetPillMenu(props: {
               <strong style={{ color: stageFg(current.pet.stage), 'font-size': '13px' }}>
                 {`${petTitleOf(current)} · Lv.${current.pet.level}`}
               </strong>
-              <div style={{ color: '#a89bb8' }}>
-                {`Boss ${current.boss.depth} · ${bossDisplayNameOf(current.boss.depth)} · ${current.boss.hp}/${current.boss.maxHp} · win ${winPercentOf(current.winChance)}% · ${hitsTextOf(current)} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
+              <div style={{ color: '#a89bb8' }} title={current.boss.intro}>
+                {`${bossDisplayNameOf(current.boss.depth)} · ${current.boss.hp}/${current.boss.maxHp} HP · win ${winPercentOf(current.winChance)}%`}
               </div>
-              <div style={{ color: FAINT, 'font-size': '11px' }}>{current.boss.intro}</div>
               <div style={{ color: current.boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
-                {`${current.boss.trait.name} · ${current.boss.trait.rule}${current.boss.retry ? ' (rematch +2 spins)' : ''}`}
+                {`${current.boss.trait.name} · ${current.boss.trait.rule}${current.boss.retry ? ' (rematch +2 spins)' : ''} · ${Math.max(0, current.boss.limit - current.boss.hits)} spins left`}
               </div>
               <Show when={streakTextOf(current.pet.record)}>
                 {(streak: () => string) => <div style={{ color: '#ffd66b', 'font-weight': 800 }}>{streak()}</div>}
@@ -743,7 +742,7 @@ function PetPillMenu(props: {
                         {`${pending.label}${pending.deltaText === '' ? '' : ` · ${pending.deltaText}`}`}
                       </div>
                       <div style={{ color: '#8fc7ff' }}>
-                        {`${charmAbilityTextOf(drop)} · Fuse +${drop.fuse}${current.charm === null ? '' : ` · Equip fuses old +${current.charm.fuse}`} · ${drop.effect}`}
+                        {`${charmAbilityTextOf(drop)} · ${drop.effect}`}
                       </div>
                       <Show when={current.spinPreview}>
                         {(preview: () => NonNullable<PetState['spinPreview']>) => <div style={{ color: '#8ee6a8' }}>{spinPreviewTextOf(preview())}</div>}
@@ -752,14 +751,25 @@ function PetPillMenu(props: {
                         {(preview: () => NonNullable<PetState['winPreview']>) => <div style={{ color: '#8ee6a8' }}>{winPreviewTextOf(preview())}</div>}
                       </Show>
                       <div style={{ display: 'flex', gap: '5px', 'flex-wrap': 'wrap' }}>
-                        <button type="button" style={buttonStyle()} onClick={() => { props.onEquip(); props.close() }}>Equip</button>
-                        <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={() => { props.onFuse(); props.close() }}>{`Fuse +${drop.fuse}`}</button>
+                        <button
+                          type="button"
+                          style={buttonStyle()}
+                          title={current.charm === null ? 'Equip this charm.' : `Equip this charm. Your old charm fuses for +${current.charm.fuse} power.`}
+                          onClick={() => { props.onEquip(); props.close() }}
+                        >
+                          Equip
+                        </button>
+                        <button
+                          type="button"
+                          style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }}
+                          title={`Fuse for +${drop.fuse} permanent power. Your equipped charm stays.`}
+                          onClick={() => { props.onFuse(); props.close() }}
+                        >
+                          {`Fuse +${drop.fuse}`}
+                        </button>
                         {drop.redrawn
-                          ? <span style={{ color: FAINT, 'font-size': '11px', 'align-self': 'center' }}>Redraw used</span>
+                          ? <span style={{ color: FAINT, 'font-size': '11px', 'align-self': 'center' }} title="This charm was already redrawn.">Redraw used</span>
                           : <button type="button" style={buttonStyle()} title="Swap for a new charm of the same rarity, once" onClick={() => { props.onRedraw(); props.close() }}>Redraw</button>}
-                      </div>
-                      <div style={{ color: FAINT, 'font-size': '10px' }}>
-                        {drop.redrawn ? 'This charm was already redrawn.' : 'Redraw swaps it for a new charm of the same rarity, once.'}
                       </div>
                       <Show when={current.queuedTurns > 0}>
                         <div style={{ color: '#ffd66b' }}>{queuedCountTextOf(current.queuedTurns)}</div>
@@ -859,7 +869,7 @@ function PetPanel(props: {
             </Show>
             <div class={state().pet.canEvolve ? 'vp-evolve-ready' : undefined} style={{ color: state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : FAINT, 'font-size': '11px', 'font-weight': state().pet.canEvolve ? 700 : undefined }}>
               {state().pet.canEvolve
-                ? '★ Evolve ready · back to Lv.1 Baby · +10% damage forever'
+                ? '★ Evolve ready · +10% damage forever'
                 : nextStageAt(state().pet.level) === null
                   ? `Evolve ${state().pet.evolutions} · equip or fuse the waiting charm first · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
                   : `Evolve ${state().pet.evolutions} · next form at Lv.${nextStageAt(state().pet.level)} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
@@ -872,15 +882,18 @@ function PetPanel(props: {
             </Show>
             <Show when={state().pet.canEvolve}>
               <div style={{ display: 'flex', 'align-items': 'center', gap: '8px', 'flex-wrap': 'wrap' }}>
-                <button type="button" class="vp-evolve-ready" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }} onClick={props.onEvolve}>
+                <button
+                  type="button"
+                  class="vp-evolve-ready"
+                  style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.5)', color: '#ffd66b' }}
+                  title="Adds +10% damage forever. Back to Lv.1 Baby; keeps boss, charm and fused power."
+                  onClick={props.onEvolve}
+                >
                   {`Evolve · Star ${state().pet.evolutions + 1}`}
                 </button>
-                <span style={{ color: FAINT, 'font-size': '11px' }}>
-                  Adds +10% damage forever. Back to Lv.1 Baby; keeps boss, charm and fused power.
-                </span>
               </div>
             </Show>
-            <div class={state().boss.champion ? 'vp-champion' : undefined} style={{ position: 'relative', border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.champion ? 'rgba(255,214,107,.08)' : state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
+            <div class={state().boss.champion ? 'vp-champion vp-boss-card' : 'vp-boss-card'} title={state().boss.intro} style={{ position: 'relative', border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.champion ? 'rgba(255,214,107,.08)' : state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
               <Show when={`${state().boss.hp}:${state().boss.depth}`} keyed>
                 {() => <span class="vp-hit-flash" />}
               </Show>
@@ -897,7 +910,6 @@ function PetPanel(props: {
                   {`Cycle ${state().boss.cycle} · boss ${state().boss.depth}`}
                 </span>
               </div>
-              <div style={{ color: FAINT, 'font-size': '11px', 'margin-top': '2px' }}>{state().boss.intro}</div>
               <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
                 {`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +2 spins)' : ''}`}
               </div>
@@ -947,12 +959,16 @@ function PetPanel(props: {
                     )}
                   </Show>
                   <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '4px 7px', 'font-size': '12px' }}>
-                    <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
-                    {fightHighlightsOf(strike()).map(highlight => (
-                      <span class={highlight.kind === 'jackpot' ? 'vp-jackpot' : undefined} style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
-                        {highlight.text}
-                      </span>
-                    ))}
+                    <Show when={strike().rounds.length === 0}>
+                      <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{`Last: ${fightSummaryOf(strike())}`}</span>
+                    </Show>
+                    {fightHighlightsOf(strike())
+                      .filter(highlight => strike().rounds.length === 0 || (highlight.kind !== 'jackpot' && highlight.kind !== 'triple'))
+                      .map(highlight => (
+                        <span class={highlight.kind === 'jackpot' ? 'vp-jackpot' : undefined} style={{ color: highlightFg(highlight), 'font-weight': 800 }}>
+                          {highlight.text}
+                        </span>
+                      ))}
                     <span style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8' }}>{`+${strike().xp} XP`}</span>
                     <Show when={strike().leveled ? `${strikeKeyOf(state(), strike())}:${state().pet.level}` : null} keyed>
                       {() => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
@@ -963,7 +979,7 @@ function PetPanel(props: {
                       title="Replay the fight spins"
                       onClick={() => setReplayNonce(nonce => nonce + 1)}
                     >
-                      ↻ Replay spin
+                      ↻ Replay
                     </button>
                   </div>
                   <Show when={strike().rounds.length > 0}>
@@ -979,8 +995,15 @@ function PetPanel(props: {
             </Show>
             <Show when={state().drop}>
               {(drop: () => NonNullable<PetState['drop']>) => {
-                const change = charmChangeOf(drop(), state().charm)
-                const hasChanges = change.deltas.length > 0 || change.abilityChange !== null || change.boonChange !== null
+                const oldCharm = state().charm
+                const change = charmChangeOf(drop(), oldCharm)
+                const boonId = drop().boon
+                const boon = boonId === null ? null : boonOf(boonId)
+                const showRules = oldCharm === null || change.abilityChange !== null || change.boonChange !== null
+                const rules = [
+                  ...charmAbilitiesOf(drop()).map(id => `${abilityOf(id).name}: ${abilityOf(id).rule}`),
+                  ...(boon === null ? [] : [`${boon.name}: ${boon.rule}`]),
+                ]
 
                 return (
                   <div class="vp-drop-in" style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
@@ -990,8 +1013,17 @@ function PetPanel(props: {
                       </strong>
                       <span style={{ color: verdictFg(change.verdict), 'font-size': '11px', 'font-weight': 700 }}>{change.label}</span>
                     </div>
-                    <Show when={hasChanges}>
+                    <div style={{ display: 'flex', 'align-items': 'baseline', gap: '7px', 'flex-wrap': 'wrap', 'font-size': '12px' }}>
+                      <strong style={{ color: rarityTone(drop().rarity).color }}>{drop().name}</strong>
+                      <span style={{ color: '#8fc7ff', 'font-size': '11px' }}>
+                        {`${charmAbilityTextOf(drop())}${drop().boon === null ? '' : ` · ${charmBoonTextOf(drop())} boon`}`}
+                      </span>
+                    </div>
+                    <Show when={oldCharm === null || change.deltas.length > 0 || change.abilityChange !== null || change.boonChange !== null}>
                       <div style={{ display: 'flex', 'flex-wrap': 'wrap', gap: '5px 9px', 'font-size': '11px' }}>
+                        <Show when={oldCharm === null}>
+                          <span style={{ color: '#a89bb8' }}>{drop().effect}</span>
+                        </Show>
                         {change.deltas.map(delta => (
                           <span style={{ color: delta.value > 0 ? '#8ee6a8' : '#ff8b9a', 'font-weight': 700 }}>{delta.text}</span>
                         ))}
@@ -999,9 +1031,9 @@ function PetPanel(props: {
                         <Show when={change.boonChange}>{(line: () => string) => <span style={{ color: '#ffd66b' }}>{line()}</span>}</Show>
                       </div>
                     </Show>
-                    <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>
-                      {`Fuse for +${drop().fuse} permanent power${state().charm === null ? '' : ` · Equip also fuses your old charm for +${state().charm!.fuse} power`}`}
-                    </div>
+                    <Show when={showRules && rules.length > 0}>
+                      <div style={{ color: '#a89bb8', 'font-size': '11px' }}>{rules.join(' · ')}</div>
+                    </Show>
                     <Show when={state().spinPreview}>
                       {(preview: () => NonNullable<PetState['spinPreview']>) => (
                         <div style={{ color: '#8ee6a8', 'font-size': '11px' }}>{spinPreviewTextOf(preview())}</div>
@@ -1013,10 +1045,24 @@ function PetPanel(props: {
                       )}
                     </Show>
                     <div style={{ display: 'flex', gap: '7px', 'flex-wrap': 'wrap', 'align-items': 'center' }}>
-                      <button type="button" style={buttonStyle()} onClick={props.onEquip}>Equip</button>
-                      <button type="button" style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }} onClick={props.onFuse}>{`Fuse +${drop().fuse}`}</button>
+                      <button
+                        type="button"
+                        style={{ ...buttonStyle(), border: '1px solid rgba(143,199,255,.35)', color: '#8fc7ff' }}
+                        title={oldCharm === null ? 'Equip this charm.' : `Equip this charm. Your old charm fuses for +${oldCharm.fuse} power.`}
+                        onClick={props.onEquip}
+                      >
+                        Equip
+                      </button>
+                      <button
+                        type="button"
+                        style={{ ...buttonStyle(), border: '1px solid rgba(255,214,107,.45)', color: '#ffd66b' }}
+                        title={`Fuse for +${drop().fuse} permanent power. Your equipped charm stays.`}
+                        onClick={props.onFuse}
+                      >
+                        {`Fuse +${drop().fuse}`}
+                      </button>
                       {drop().redrawn
-                        ? <span style={{ color: FAINT, 'font-size': '11px' }}>Redraw used</span>
+                        ? <span style={{ color: FAINT, 'font-size': '11px' }} title="This charm was already redrawn.">Redraw used</span>
                         : (
                           <button
                             type="button"
@@ -1028,21 +1074,19 @@ function PetPanel(props: {
                           </button>
                         )}
                     </div>
-                    <div style={{ color: FAINT, 'font-size': '10px' }}>
-                      {drop().redrawn ? 'This charm was already redrawn.' : 'Redraw swaps it for a new charm of the same rarity, once.'}
-                    </div>
                     <Show when={state().queuedTurns > 0}>
                       <div style={{ color: '#ffd66b', 'font-size': '11px' }}>{queuedHelpTextOf(state().queuedTurns)}.</div>
                     </Show>
-                    <CharmCard charm={drop()} />
                   </div>
                 )
               }}
             </Show>
             <Show when={state().drop === null}>
-              <div style={{ color: FAINT, 'font-size': '11px', 'line-height': 1.45 }}>
-                {'Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6). One charm slot: equip, fuse or redraw a drop once. Evolve at Lv.15 (+10% forever).'}
-              </div>
+              <Show when={state().lastStrike === null}>
+                <div style={{ color: FAINT, 'font-size': '11px', 'line-height': 1.45 }}>
+                  {'Work: edits 1 · failed tests 1 · passing tests 2 · commits/deletes 3 (cap 6). One charm slot: equip, fuse or redraw a drop once. Evolve at Lv.15 (+10% forever).'}
+                </div>
+              </Show>
             </Show>
           </>
         )}

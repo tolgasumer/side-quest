@@ -1565,7 +1565,7 @@ test('the drop compare previews average spin damage for equip and fuse', () => {
   const preview = spinPreviewOf(save, drop)
 
   expect(preview).toEqual({ now: 10, equip: 11, fuse: 12 })
-  expect(spinPreviewTextOf(preview)).toBe('Avg spin: 10 → 11 dmg if equipped · 12 dmg if fused')
+  expect(spinPreviewTextOf(preview)).toBe('Avg spin 10 → 11 dmg if equipped · 12 if fused')
   expect(averageSpinOf(equipCharm(save, drop, AT + 1))).toBe(11)
 })
 
@@ -1652,7 +1652,7 @@ test('the win preview matches real equip and fuse results', () => {
   expect(preview.now).toBe(now)
   expect(preview.equip).toBe(currentWinChanceOf(equipCharm(save, drop, AT + 1)))
   expect(preview.fuse).toBe(currentWinChanceOf(fuseCharm(save, AT + 2)))
-  expect(winPreviewTextOf(preview)).toBe(`Win chance vs this boss: ${winPercentOf(now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`)
+  expect(winPreviewTextOf(preview)).toBe(`Win chance ${winPercentOf(now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`)
   expect(winPercentOf(1.4)).toBe(100)
   expect(winPercentOf(-1)).toBe(0)
   expect(winPercentOf(Number.NaN)).toBe(0)

@@ -50,18 +50,19 @@ the Claude Code plugin.
   a win streak at 2+, XP, `LEVEL UP · Lv.N`, a `NEW FORM` cue, a `TRIPLE!` cue
   and deduped charm notes.
 - Shows a boss win-chance forecast on the boss card and in the drop compare:
-  `Win chance vs this boss: 46% → 61% if equipped · 54% if fused`. The number
+  `Win chance 46% → 61% if equipped · 54% if fused`. The number
   is exact for the current boss's HP, trait spin limit, rematch bonus and
   every charm rule, so Guard, Lucky, Fetch, Tease, Wild, Jingle, Giant, Mark
   and Fury all count. Equipping includes the old charm's fuse value.
 - Compares a drop with the equipped charm on stats alone: BETTER STATS, MIXED
   STATS, WEAKER STATS, SAME STATS or FIRST CHARM, with NEW ABILITY when the
   ability pair differs, or BOON when the mythic boon differs. Labels judge stats
-  only; shows only the stat moves, and keeps the Equip, Fuse and Redraw keys
-  above the card so they stay visible in small windows. The compare also shows
-  the average spin damage: `Avg spin: N → M dmg if equipped · K dmg if fused`.
-  Redraw swaps the charm for a new one of the same rarity and cycle, once per
-  drop, and the charm then shows `Redraw used`.
+  only; shows only the stat moves and keeps the Equip, Fuse and Redraw keys easy
+  to reach. The compare also shows the average spin damage:
+  `Avg spin 7 → 9 dmg if equipped · 8 if fused`, and the win chance:
+  `Win chance 72% → 81% if equipped · 78% if fused`. Redraw swaps the charm for
+  a new one of the same rarity and cycle, once per drop, and the charm then
+  shows `Redraw used`.
 - Calls out `★ Evolve ready` in the band and pill, and shows a line when the
   next boss is the cycle champion.
 - Greets a returning owner with the nap reward after a long break.
@@ -86,14 +87,17 @@ the Claude Code plugin.
   a rolling three-reel slot window for the final spin in the band, and a slot
   stage in the panel that plays the last fight one spin at a time: rolling
   reels, a boss sprite that flinches on hits and slumps when it falls, the hit
-  and damage, trigger chips when a charm rule fires, the boss HP bar, the spins
-  left before escape and a gold **FINAL SPIN** light on a counted spin that
-  uses the last allowed spin. The last spin rolls slower for suspense, and a
-  jackpot triple (4x or 5x power from Jingle or Giant) gets a `JACKPOT!` tag
-  and gold burst on top of the triple glow. A **Replay spin** button plays the
-  stage again. Drops slide in with compare, average-spin and win-chance lines,
-  mythic charms glow, Evolve readies with a pulse, a champion-down splash
-  appears, and the cycle accent stripe, boss intro and trait line stay. The pet
+  and damage, spin pips for progress, result-changing trigger chips (such as
+  `JINGLE ×4` or `GUARD didn't count`), the boss HP bar and a gold **FINAL
+  SPIN** light on a counted spin that uses the last allowed spin. Only one
+  result banner announces a win or escape; the stage does not repeat it. The
+  last spin rolls slower for suspense, and a jackpot triple (4x or 5x power
+  from Jingle or Giant) shows one `JACKPOT!` tag and gold burst on top of the
+  triple glow. A **Replay** button plays the stage again. Drops show a compact
+  choice: charm name, verdict, stat moves, changed rules, the shortened
+  average-spin and win-chance lines, and the action keys; long Equip, Fuse,
+  Redraw and Evolve explanations and the boss intro sit on hover, the helper
+  footer appears only before the first fight, and mythic charms glow. The pet
   sprite hops on a win or triple, droops on an escape and sparkles on a
   level-up, Evolve or new form; the boss sprite shakes on a hit and wobbles at
   low HP. Reduced-motion shows the settled final spin without rolling. The TUI

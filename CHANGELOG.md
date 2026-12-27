@@ -31,19 +31,19 @@ All notable changes to Side Quest are listed here. The format follows
   `NEW FORM` and `TRIPLE!` cues on top of the result banner, and deduped charm
   notes. The Desktop GUI renders the final spin as a rolling three-reel slot
   window and the pet panel plays the last fight as a **slot stage**: one spin at
-  a time with rolling reels, the hit and damage, trigger chips when a charm rule
-  fires, the boss HP bar, the spins left before escape and a gold **FINAL SPIN**
-  light on the counted spin that uses the last allowed spin. A **Replay spin**
-  button plays it again, and triple windows glow gold. Claude Code and TUI
-  panes list each spin with its reel strip, hit or miss, trigger labels,
-  `TRIPLE` and `FINAL SPIN` cues.
+  a time with rolling reels, the hit and damage, result-changing trigger chips
+  when a charm rule fires, spin pips for progress, the boss HP bar and a gold
+  **FINAL SPIN** light on the counted spin that uses the last allowed spin. A
+  **Replay** button plays it again, and triple windows glow gold. Claude Code
+  and TUI panes list each spin with its reel strip, hit or miss, trigger
+  labels, `TRIPLE` and `FINAL SPIN` cues.
 - Drops show the payout math: the compare adds average spin damage before and
-  after, such as `Avg spin: 21 → 27 dmg if equipped · 23 dmg if fused`, using
+  after, such as `Avg spin 21 → 27 dmg if equipped · 23 if fused`, using
   the real hit chance and the charm's rules; the equipped charm card shows its
   current average spin.
 - Boss win-chance forecast: the boss card and band show the exact chance to
-  beat the current boss, and the drop compare shows `Win chance vs this boss:
-  47% → 63% if equipped · 58% if fused`. The number uses the boss's HP, trait
+  beat the current boss, and the drop compare shows `Win chance 47% → 63% if
+  equipped · 58% if fused`. The number uses the boss's HP, trait
   spin limit, rematch bonus, 40-spin cap and every charm rule (Guard, Lucky,
   Wild, Fetch, Tease, Jingle, Giant, Mark, Fury and hit chance).
 - Slot stage polish: each stage frame now shows the defeated boss's sprite
@@ -88,6 +88,18 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
+- Quiet Desktop GUI pass: the fight stage shows spin pips instead of text spin
+  counters and `spins left`, keeps one result banner (the stage no longer
+  repeats `BOSS DOWN` / `BOSS ESCAPED`), shows one `JACKPOT!` cue without a
+  second `TRIPLE!`, and only shows rule chips that changed the spin (`WILD
+  locked` and `SNACK +2 XP` stay in text histories). The boss card puts its
+  intro line on hover; the drop choice drops the repeated full charm card and
+  long helper lines in favor of the charm name, stat moves, changed rules, the
+  compact `Avg spin` and `Win chance` lines, and hover tips on the action keys.
+  Share previews drop "vs this boss" and the repeated `dmg`, the work helper
+  footer appears only before the first fight, and the header band's drop row
+  keeps just the charm name, verdict and win-chance preview. The demo clip,
+  poster and docs are re-rendered to match.
 - Equipping a new charm now also fuses your old charm for its fuse value, so
   changing charms never wastes the one it replaces. The average-spin and
   win-chance "if equipped" previews include that fused power.

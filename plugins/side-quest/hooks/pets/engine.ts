@@ -365,7 +365,7 @@ export function winPercentOf(chance: number): number {
 
 /** One plain line for the boss forecast in the panes. */
 export function winPreviewTextOf(preview: WinPreview): string {
-  return `Win chance vs this boss: ${winPercentOf(preview.now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`
+  return `Win chance ${winPercentOf(preview.now)}% → ${winPercentOf(preview.equip)}% if equipped · ${winPercentOf(preview.fuse)}% if fused`
 }
 
 /** Average damage per spin with the charm equipped right now. */
@@ -375,7 +375,7 @@ export function averageSpinOf(save: PetSave): number {
 
 /** One plain line for the drop compare in the panes. */
 export function spinPreviewTextOf(preview: SpinPreview): string {
-  return `Avg spin: ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} dmg if fused`
+  return `Avg spin ${preview.now} → ${preview.equip} dmg if equipped · ${preview.fuse} if fused`
 }
 
 /** Bank one work turn while a charm waits for a choice. Each turn keeps its own fight. */
