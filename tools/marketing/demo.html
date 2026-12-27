@@ -129,6 +129,14 @@
     .boss-top { display: flex; align-items: center; gap: 8px; justify-content: space-between; }
     .boss-name { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; font-size: 13px; color: var(--ink); }
     .boss-cycle { color: var(--faint); font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .boss-ladder-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+    .vp-ladder { display: inline-flex; align-items: center; gap: 2px; flex: 1 1 80px; min-width: 72px; max-width: 170px; color: var(--gold); }
+    .vp-ladder-pip { display: block; flex: 1 1 0; min-width: 2px; max-width: 8px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); }
+    .vp-ladder-pip.is-elite { height: 6px; background: rgba(255,255,255,.2); }
+    .vp-ladder-pip.is-champion { height: 7px; max-width: 9px; }
+    .vp-ladder-pip.is-champion:not(.is-done):not(.is-now) { background: rgba(255,214,107,.4); }
+    .vp-ladder-pip.is-done { background: currentColor; opacity: .5; }
+    .vp-ladder-pip.is-now { background: currentColor; box-shadow: 0 0 6px currentColor; }
     .boss-trait { color: var(--sky); font-size: 11px; }
     .boss-hp { margin-top: 4px; font-size: 12px; color: var(--muted); }
     .boss-clock { color: var(--faint); font-size: 10px; margin-top: 2px; min-height: 14px; }
@@ -167,8 +175,10 @@
     .stage-hp { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--faint); }
     .stage-boss { image-rendering: pixelated; display: block; flex: 0 0 auto; }
     .stage-boss.is-down { opacity: .45; transform: rotate(8deg); }
-    .vp-drop { margin-top: 2px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 7px; }
-    .drop-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+    .vp-drop { position: relative; margin-top: 2px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid rgba(255,255,255,.08); padding-top: 7px; border-radius: 8px; }
+    .drop-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; transform-origin: left center; }
+    .vp-burst { position: absolute; top: 10px; right: 10px; width: 0; height: 0; pointer-events: none; }
+    .vp-burst i { position: absolute; left: 0; top: 0; width: 4px; height: 4px; margin: -2px; border-radius: 999px; background: #c6a8ff; box-shadow: 0 0 6px #c6a8ff; }
     .drop-head .new { color: var(--violet); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 800; }
     .drop-head .verdict { color: var(--mint); font-size: 10.5px; font-weight: 700; }
     .deltas { display: flex; flex-wrap: wrap; gap: 3px 9px; font-size: 11px; }
@@ -369,6 +379,22 @@
       </div>`
     }
 
+    function ladderHtml(cycle, depth) {
+      const position = ((depth - 1) % 20) + 1
+      const pips = Array.from({ length: 20 }, (_, index) => {
+        const spot = index + 1
+        const elite = spot % 5 === 0 && spot !== 20
+        const champion = spot === 20
+        const done = spot < position
+        const now = spot === position
+        const chest = spot % 5 === 0 ? (champion ? ' · champion' : ' · elite') : ''
+        const state = done ? ' · cleared' : now ? ' · current' : ''
+        return `<span class="vp-ladder-pip${elite ? ' is-elite' : ''}${champion ? ' is-champion' : ''}${done ? ' is-done' : ''}${now ? ' is-now' : ''}" title="Boss ${spot}${chest}${state}"></span>`
+      }).join('')
+      const label = `Cycle ${cycle} · boss ${position} of 20`
+      return `<span class="vp-ladder" role="img" aria-label="${label}" title="${label}">${pips}</span>`
+    }
+
     function panelHtml(time) {
       const { spin } = activeSpin(time)
       const settled = spinSettled(spin, time)
@@ -377,14 +403,26 @@
       const spinsLeft = settled ? spin.afterLeft : spin.beforeLeft
       const lastShown = time >= 7.55
       const dropShown = time >= DROP_SHOW
+      const dropAge = Math.max(0, time - DROP_SHOW)
+      const reveal = clamp(dropAge / 0.36, 0, 1)
+      const dropOpacity = clamp(dropAge / 0.18, 0, 1)
+      const dropScale = 0.97 + ease(reveal) * 0.03
+      const pop = clamp(dropAge / 0.55, 0, 1)
+      const titleScale = pop < 0.5 ? 0.92 + (pop / 0.5) * 0.14 : 1.06 - ((pop - 0.5) / 0.5) * 0.06
       const equipped = time >= CLICK_AT + 0.06
       const xp = clamp((time - 2.05) / 0.35, 0, 1) * 6
       const xpPct = Math.round((xp / 10) * 100)
       const stage = time < 2.45 ? '' : stageHtml(time)
+      const sparks = dropAge < 0.75 ? Array.from({ length: 5 }, (_, index) => {
+        const angle = index * 72
+        const p = clamp((dropAge - index * 0.025) / 0.6, 0, 1)
+        return `<i style="opacity:${p <= 0 || p >= 1 ? 0 : (1 - p) * 0.95};transform:rotate(${angle}deg) translateY(${-(5 + p * 22)}px) scale(${0.6 + p * 0.5})"></i>`
+      }).join('') : ''
       const dropHtml = dropShown ? `
         <div class="vp-drop">
-          <div class="drop-head">
-            <span class="new">New epic charm</span>
+          ${sparks ? `<span class="vp-burst" aria-hidden="true">${sparks}</span>` : ''}
+          <div class="drop-head" style="opacity:${dropOpacity};transform:translateY(${(1 - ease(reveal)) * 7}px) scale(${dropScale})">
+            <span class="new" style="display:inline-block;transform:scale(${titleScale});text-shadow:0 0 12px rgba(198,168,255,.65)">New epic charm</span>
             <span class="verdict">BETTER STATS</span>
           </div>
           <div class="deltas">
@@ -426,6 +464,9 @@
         <div class="boss-card">
           <div class="boss-top">
             <span class="boss-name">The Flame Skull</span>
+          </div>
+          <div class="boss-ladder-row">
+            ${ladderHtml(1, 7)}
             <span class="boss-cycle">Cycle 1 · boss 7</span>
           </div>
           <div class="boss-trait">Slippery · escapes at 4 spins</div>

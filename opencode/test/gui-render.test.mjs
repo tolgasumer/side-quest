@@ -115,6 +115,15 @@ assert.doesNotMatch(panelHost.textContent, /Small, soft, and in your way/)
 assert.equal(panelHost.querySelector('.vp-boss-card').getAttribute('title'), 'Small, soft, and in your way.')
 assert.match(panelHost.textContent, /Steady · escapes at 5 spins/)
 assert.match(panelHost.textContent, /Work: edits 1 · failed tests 1/)
+const ladder = panelHost.querySelector('.vp-ladder')
+assert.ok(ladder)
+assert.equal(ladder.getAttribute('aria-label'), 'Cycle 1 · boss 6 of 20')
+assert.equal(ladder.querySelectorAll('.vp-ladder-pip').length, 20)
+assert.equal(ladder.querySelectorAll('.vp-ladder-pip.is-done').length, 5)
+assert.equal(ladder.querySelectorAll('.vp-ladder-pip.is-now').length, 1)
+assert.equal(ladder.querySelectorAll('.vp-ladder-pip.is-elite').length, 3)
+assert.equal(ladder.querySelectorAll('.vp-ladder-pip.is-champion').length, 1)
+assert.equal(panelHost.querySelector('.vp-rematch'), null)
 
 // Drop compare with stat moves and action buttons above the card.
 await refresh({
@@ -127,6 +136,10 @@ await refresh({
   queuedTurns: 1,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
+assert.ok(panelHost.querySelector('.vp-drop-in.vp-rarity-epic'))
+assert.ok(panelHost.querySelector('.vp-drop-head'))
+assert.equal(panelHost.querySelectorAll('.vp-burst i').length, 5)
+assert.equal(panelHost.querySelectorAll('.vp-burst b').length, 5)
 const equippedDetails = panelHost.querySelector('details.vp-equipped')
 assert.ok(equippedDetails)
 assert.equal(equippedDetails.open, false)
@@ -286,12 +299,62 @@ panelHost.querySelector('.vp-replay').click()
 assert.ok(panelHost.querySelector('.vp-slot'))
 assert.equal(panelHost.querySelectorAll('.vp-stage-frame').length, 3)
 assert.equal(panelHost.querySelector('.vp-splash'), splashBefore)
+const stageBeforeClick = panelHost.querySelector('.vp-stage')
+panelHost.querySelector('.vp-stage-click').click()
+await new Promise(resolve => setTimeout(resolve, 20))
+assert.notEqual(panelHost.querySelector('.vp-stage'), stageBeforeClick)
 assert.ok(slotHost.querySelector('.vp-champion-down'))
 assert.ok(slotHost.querySelector('.vp-band-moment.vp-champion-down'))
 assert.match(slotHost.textContent, /CHAMPION DOWN · The Bone King · Cycle 2 begins/)
 assert.match(slotHost.textContent, /3 spins · 50 dmg/)
 assert.match(slotHost.textContent, /✦ JACKPOT! 4x POWER ✦/)
 assert.match(slotHost.querySelector('.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
+
+// A near-miss escape, a rematch badge and a hot streak keep the next turn close.
+await refresh({
+  pet: { ...state.pet, level: 2, stage: 'baby', canEvolve: false, record: { ...state.pet.record, streak: 5 } },
+  boss: { ...state.boss, depth: 7, cycle: 1, champion: false, elite: false, hp: 132, maxHp: 132, limit: 6, hits: 0, retry: true, trait: { id: 'slippery', name: 'Slippery', rule: 'escapes at 4 spins', spins: 4 } },
+  charm: null,
+  drop: null,
+  queuedTurns: 0,
+  strikeSerial: 2,
+  lastStrike: {
+    damage: 32,
+    reels: [false, false, false],
+    style: 'heavy',
+    note: null,
+    xp: 1,
+    leveled: false,
+    evolved: false,
+    form: null,
+    killed: false,
+    escaped: true,
+    bossName: 'The Flame Skull',
+    bossDepth: 7,
+    bossStartHp: 132,
+    bossMaxHp: 132,
+    spinLimit: 4,
+    rolls: 4,
+    rounds: [
+      { damage: 25, reels: [true, false, false], note: null, hp: 107 },
+      { damage: 25, reels: [false, true, true], note: null, hp: 82 },
+      { damage: 25, reels: [true, true, false], note: null, hp: 57 },
+      { damage: 0, reels: [false, false, false], note: null, hp: 57 },
+    ],
+    medals: [],
+    warmUp: false,
+    moment: { kind: 'escape', boss: 'The Flame Skull', hpLeft: 5 },
+  },
+})
+assert.ok(panelHost.querySelector('.vp-rematch'))
+assert.match(panelHost.querySelector('.vp-rematch').textContent, /REMATCH \+2/)
+assert.doesNotMatch(panelHost.querySelector('.vp-boss-card').textContent, /\(rematch \+2 spins\)/)
+assert.ok(panelHost.querySelector('.vp-so-close'))
+assert.ok(slotHost.querySelector('.vp-so-close'))
+assert.match(panelHost.querySelector('.vp-boss-card .vp-ladder').getAttribute('aria-label'), /Cycle 1 · boss 7 of 20/)
+assert.ok(panelHost.querySelector('.vp-pet-react.vp-streak-2'))
+assert.ok(slotHost.querySelector('.vp-pet-react.vp-streak-2'))
+
 
 // A brand-new save gets the welcome card with species buttons and a name field.
 await refresh({

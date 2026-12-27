@@ -79,6 +79,12 @@ All notable changes to Side Quest are listed here. The format follows
   titles (Frosted, Moonlit, Ember, Emerald) with themed boss names, crown on
   champion bosses, a champion-down splash card, and a cycle milestone line in the
   pane and panel.
+- More Desktop GUI play feel: a 20-boss cycle ladder in the boss card with
+  elite marks and a champion pip that pulses when the champion is next; epic
+  and mythic drops pop in with a spark burst and glow; a close escape shows a
+  `SO CLOSE` badge and the next boss card carries a `REMATCH +2` badge; clicking
+  the slot stage replays the fight; and the pet sprite gains a brighter win
+  streak aura at 3, 5 and 10 wins.
 - Desktop GUI feedback: live HP and XP meters, hit flash, reel pop, level-up
   pop, drop slide-in, mythic glow and an Evolve-ready pulse, with
   reduced-motion support.
@@ -150,6 +156,11 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Fixed
 
+- The Desktop GUI replay buttons now restart the slot stage: the keyed Show
+  children that drive the stage, pet reactions, boss shake, hit flash and
+  level-up pop were treated as static, so clicking Replay (or the stage again)
+  did not rewind the animations. The same fix makes streak auras and the cycle
+  ladder update live after a battle.
 - Merging two saves now keeps a pending charm and its held work turns
   together: held turns are only carried from the save whose pending charm
   survives, so a newer charm with queued work is never paired with an empty

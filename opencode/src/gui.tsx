@@ -5,7 +5,7 @@ import type { PanelTab as HostPanelTab } from '@opencode/plugin/gui'
 import { Command, ComposerPill, Panel, Plugin, Slot } from '@opencode/plugin/gui'
 
 import { abilityOf, boonOf, charmAbilitiesOf, charmAbilityTextOf, charmBoonTextOf } from '../../plugins/side-quest/hooks/pets/abilities'
-import { MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/side-quest/hooks/pets/boss'
+import { CHAMPION_EVERY, ELITE_EVERY, MAX_QUEUED_TURNS, bossDisplayNameOf, bossGlyph, bossMilestoneOf, cycleAccentOf, hitsLeftOf } from '../../plugins/side-quest/hooks/pets/boss'
 import { fightHighlightsOf, fightNotesOf, fightSummaryOf, fightTripleCountOf, spinHistoryOf, streakTextOf, type FightHighlight, type SpinHistoryLine } from '../../plugins/side-quest/hooks/pets/fight'
 import { spinPreviewTextOf, winPreviewTextOf } from '../../plugins/side-quest/hooks/pets/engine'
 import { chanceText, charmChangeOf, oneInText, type CharmVerdict } from '../../plugins/side-quest/hooks/pets/loot'
@@ -56,10 +56,37 @@ const GUI_CSS = `
 @keyframes vp-boss-wobble { 0%, 100% { transform: rotate(-2deg); } 50% { transform: rotate(2deg); } }
 @keyframes vp-stage-frame { 0% { opacity: 0; transform: translateY(6px); visibility: visible; } 14% { opacity: 1; transform: none; } 86% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-4px); visibility: hidden; } }
 @keyframes vp-stage-frame-last { 0% { opacity: 0; transform: translateY(6px); } 14% { opacity: 1; transform: none; } 100% { opacity: 1; transform: none; } }
+@keyframes vp-drop-reveal { 0% { opacity: 0; transform: translateY(7px) scale(.97); } 60% { opacity: 1; transform: translateY(-1px) scale(1.015); } 100% { transform: none; } }
+@keyframes vp-rarity-pop { 0% { transform: scale(.92); opacity: .55; } 50% { transform: scale(1.06); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes vp-rarity-glow { 0%, 100% { text-shadow: 0 0 10px rgba(255,214,107,.45); } 50% { text-shadow: 0 0 20px rgba(255,214,107,.9); } }
+@keyframes vp-burst { 0% { opacity: 0; transform: translateY(5px) scale(.5); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-26px) scale(1); } }
+@keyframes vp-streak-glow { 0%, 100% { opacity: .45; transform: scale(.94); } 50% { opacity: 1; transform: scale(1.08); } }
+@keyframes vp-so-close { 0% { transform: scale(.85); opacity: 0; } 55% { transform: scale(1.12); opacity: 1; } 100% { transform: none; opacity: 1; } }
 .vp-band-moment { animation: vp-pop .28s ease-out; }
-.vp-drop-in { animation: vp-drop-in .32s ease-out; }
+.vp-drop-in { position: relative; border-radius: 8px; animation: vp-drop-reveal .36s cubic-bezier(.2,.8,.2,1); }
+.vp-drop-head { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; transform-origin: left center; }
+.vp-drop-in.vp-rarity-epic .vp-drop-head { animation: vp-rarity-pop .55s ease-out .08s both; text-shadow: 0 0 12px rgba(198,168,255,.55); }
+.vp-drop-in.vp-rarity-mythic .vp-drop-head { animation: vp-rarity-pop .7s cubic-bezier(.2,.8,.2,1) .08s both, vp-rarity-glow 1.8s ease-in-out .8s infinite; text-shadow: 0 0 14px rgba(255,214,107,.75); }
+.vp-burst { position: absolute; top: 9px; right: 9px; width: 0; height: 0; pointer-events: none; }
+.vp-burst i { position: absolute; left: 0; top: 0; display: block; }
+.vp-burst b { display: block; width: 4px; height: 4px; margin: -2px; border-radius: 999px; background: #c6a8ff; box-shadow: 0 0 6px #c6a8ff; animation: vp-burst .7s ease-out both; }
+.vp-burst.is-mythic b { background: #ffd66b; box-shadow: 0 0 7px #ffd66b; }
 .vp-mythic { animation: vp-glow 2.4s ease-in-out infinite; }
 .vp-evolve-ready { animation: vp-pulse 1.6s ease-in-out infinite; }
+.vp-stage-click { display: block; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; border-radius: 10px; transition: background .16s ease; }
+.vp-stage-click:hover { background: rgba(255,255,255,.03); }
+.vp-stage-click:active { background: rgba(255,255,255,.05); }
+.vp-ladder { display: inline-flex; align-items: center; gap: 2px; flex: 1 1 80px; min-width: 72px; max-width: 170px; }
+.vp-ladder-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.vp-ladder-pip { display: block; flex: 1 1 0; min-width: 2px; max-width: 8px; height: 4px; border-radius: 999px; background: rgba(255,255,255,.12); }
+.vp-ladder-pip.is-elite { height: 6px; background: rgba(255,255,255,.2); }
+.vp-ladder-pip.is-champion { height: 7px; max-width: 9px; }
+.vp-ladder-pip.is-champion:not(.is-done):not(.is-now) { background: rgba(255,214,107,.4); }
+.vp-ladder-pip.is-done { background: currentColor; opacity: .5; }
+.vp-ladder-pip.is-now { background: currentColor; box-shadow: 0 0 6px currentColor; }
+.vp-ladder-pip.is-upcoming { animation: vp-pulse 1.4s ease-in-out infinite; }
+.vp-rematch { display: inline-block; color: #ffd66b; border: 1px solid rgba(255,214,107,.55); background: rgba(255,214,107,.1); border-radius: 999px; padding: 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .04em; white-space: nowrap; }
+.vp-so-close { display: inline-block; color: #ffd66b; border: 1px solid rgba(255,214,107,.6); background: rgba(255,214,107,.12); border-radius: 999px; padding: 0 6px; font-size: 10px; font-weight: 800; letter-spacing: .05em; animation: vp-so-close .5s ease-out, vp-pulse 1.1s ease-in-out .5s infinite; }
 .vp-stage { display: grid; }
 .vp-stage-frame { grid-area: 1 / 1; display: flex; flex-direction: column; gap: 5px; opacity: 0; animation-name: vp-stage-frame; animation-timing-function: ease; animation-fill-mode: both; }
 .vp-stage-frame.is-last { animation-name: vp-stage-frame-last; }
@@ -76,7 +103,13 @@ const GUI_CSS = `
 .vp-jackpot { display: inline-block; color: #ffd66b; font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; animation: vp-jackpot-glow .9s ease-out 2; }
 .vp-final-spin { color: #ffd66b; border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; animation: vp-pulse .6s ease-in-out infinite; }
 .vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: #8fc7ff; font-size: 10px; font-weight: 700; white-space: nowrap; }
-.vp-pet-react { display: inline-flex; }
+.vp-pet-react { display: inline-flex; position: relative; }
+.vp-pet-react > * { position: relative; z-index: 1; }
+.vp-pet-react::before { content: ''; position: absolute; inset: -4px; border-radius: 50%; pointer-events: none; z-index: 0; opacity: 0; }
+.vp-pet-react.vp-streak-1::before, .vp-pet-react.vp-streak-2::before, .vp-pet-react.vp-streak-3::before { opacity: .45; animation: vp-streak-glow 1.8s ease-in-out infinite; }
+.vp-pet-react.vp-streak-1::before { background: radial-gradient(circle, rgba(255,214,107,.35), transparent 70%); }
+.vp-pet-react.vp-streak-2::before { inset: -5px; background: radial-gradient(circle, rgba(255,170,90,.45), rgba(255,214,107,.12) 55%, transparent 72%); animation-duration: 1.5s; }
+.vp-pet-react.vp-streak-3::before { inset: -6px; background: radial-gradient(circle, rgba(255,120,90,.5), rgba(255,214,107,.25) 50%, transparent 72%); animation-duration: 1.1s; }
 .vp-pet-react.vp-react-hop { animation: vp-react-hop .6s ease-out; }
 .vp-pet-react.vp-react-droop { animation: vp-react-droop .7s ease-out; }
 .vp-pet-react.vp-react-sparkle { animation: vp-react-sparkle .65s ease-out; }
@@ -116,10 +149,12 @@ const GUI_CSS = `
 .vp-equipped-tag { color: #9386a5; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
 .vp-equipped-body { display: flex; flex-direction: column; gap: 2px; margin: 0 9px 8px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.08); }
 @media (prefers-reduced-motion: reduce) {
-  .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-boss-shake, .vp-boss-sprite, .vp-jackpot { animation: none !important; }
+  .vp-band-moment, .vp-drop-in, .vp-drop-head, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-pet-react::before, .vp-boss-shake, .vp-boss-sprite, .vp-jackpot, .vp-ladder-pip.is-upcoming, .vp-so-close { animation: none !important; }
+  .vp-burst { display: none; }
   .vp-stage-frame { display: none; animation: none !important; }
   .vp-stage-frame.is-last { display: flex; opacity: 1 !important; }
   .vp-meter > i { transition: none !important; }
+  .vp-stage-click { transition: none !important; }
 }
 `
 
@@ -178,6 +213,22 @@ function evolveStatusTextOf(state: PetState): string {
   }
 
   return ''
+}
+
+function streakTierOf(streak: number): 0 | 1 | 2 | 3 {
+  if (streak >= 10) return 3
+  if (streak >= 5) return 2
+  if (streak >= 3) return 1
+
+  return 0
+}
+
+function closeEscapeOf(state: PetState): boolean {
+  const moment = state.lastStrike?.moment ?? null
+
+  if (moment === null || moment.kind !== 'escape') return false
+
+  return hitsLeftOf(moment.hpLeft, state.pet.power) <= 1
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -293,6 +344,34 @@ function SpinPips(props: { lines: readonly SpinHistoryLine[]; current: number })
   )
 }
 
+/** A tiny 20-boss cycle track with elite marks and a champion cap. */
+function CycleLadder(props: { cycle: number; depth: number }) {
+  const position = () => ((Math.max(1, props.depth) - 1) % CHAMPION_EVERY) + 1
+  const accent = () => cycleAccentOf(props.cycle)
+  const label = () => `Cycle ${props.cycle} · boss ${position()} of ${CHAMPION_EVERY}`
+
+  return (
+    <span class="vp-ladder" role="img" aria-label={label()} title={label()} style={{ color: accent() }}>
+      {Array.from({ length: CHAMPION_EVERY }, (_, index) => {
+        const spot = index + 1
+        const elite = spot % ELITE_EVERY === 0 && spot !== CHAMPION_EVERY
+        const champion = spot === CHAMPION_EVERY
+        const done = () => spot < position()
+        const now = () => spot === position()
+        const upcoming = () => champion && position() >= CHAMPION_EVERY - 1
+        const pip = () => `Boss ${spot}${elite ? ' · elite' : champion ? ' · champion' : ''}${done() ? ' · cleared' : now() ? ' · current' : ''}`
+
+        return (
+          <span
+            class={`vp-ladder-pip${elite ? ' is-elite' : ''}${champion ? ' is-champion' : ''}${done() ? ' is-done' : ''}${now() ? ' is-now' : ''}${upcoming() ? ' is-upcoming' : ''}`}
+            title={pip()}
+          />
+        )
+      })}
+    </span>
+  )
+}
+
 function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: boolean }) {
   const lines = spinHistoryOf(props.strike, props.ascii)
   const step = Math.min(520, Math.max(260, Math.floor(5200 / Math.max(1, lines.length))))
@@ -377,11 +456,12 @@ function petReactionOf(strike: NonNullable<PetState['lastStrike']>): string {
 function PetSprite(props: { state: PetState; size: number }) {
   const key = () => (props.state.lastStrike === null ? 'idle' : strikeKeyOf(props.state, props.state.lastStrike))
   const reaction = () => (props.state.lastStrike === null ? '' : petReactionOf(props.state.lastStrike))
+  const tier = () => streakTierOf(props.state.pet.record.streak)
 
   return (
     <Show when={key()} keyed>
-      {() => (
-        <span class={`vp-pet-react${reaction()}`}>
+      {(_key: string) => (
+        <span class={`vp-pet-react${reaction()}${tier() > 0 ? ` vp-streak-${tier()}` : ''}`}>
           <img class="vp-pet-sprite" src={petSpriteDataUrl(props.state.pet.species, props.state.pet.stage)} width={props.size} height={props.size} alt="" />
         </span>
       )}
@@ -400,7 +480,7 @@ function BossSprite(props: { state: PetState; size: number }) {
 
   return (
     <Show when={key()} keyed>
-      {() => (
+      {(_key: string) => (
         <span class={hit() ? 'vp-boss-shake' : undefined}>
           <img
             class={`vp-boss-sprite${low() ? ' is-low' : ''}`}
@@ -467,12 +547,13 @@ function verdictFg(verdict: CharmVerdict): string {
   return '#a89bb8'
 }
 
-function bossLineOf(state: PetState, showGlyph = true): string {
+function bossLineOf(state: PetState, showGlyph = true, showRetry = true): string {
   const sigil = showGlyph ? `${bossGlyph(state.boss.name, state.options.glyphs === 'ascii')} ` : ''
   const rank = state.boss.champion ? ' · CHAMPION' : state.boss.elite ? ' · ELITE' : ''
   const crown = state.boss.champion ? '👑 ' : ''
+  const retry = showRetry && state.boss.retry ? ' · REMATCH' : ''
 
-  return `${crown}${sigil}${bossDisplayNameOf(state.boss.depth)}${rank}${state.boss.retry ? ' · REMATCH' : ''}`
+  return `${crown}${sigil}${bossDisplayNameOf(state.boss.depth)}${rank}${retry}`
 }
 
 function buttonStyle(): Record<string, string> {
@@ -636,9 +717,12 @@ function PetBand(props: { state: PetState | null }) {
                       </span>
                     )}
                   </Show>
+                  <Show when={closeEscapeOf(state())}>
+                    <span class="vp-so-close">SO CLOSE</span>
+                  </Show>
                   <span style={{ color: '#ffd66b', 'font-weight': 700 }}>{fightSummaryOf(strike())}</span>
                   <Show when={strikeKeyOf(state(), strike())} keyed>
-                    {() => (
+                    {(_key: string) => (
                       <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '4px' }}>
                         <span style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.05em' }}>last</span>
                         <SlotWindow
@@ -657,7 +741,7 @@ function PetBand(props: { state: PetState | null }) {
                   ))}
                   <span style={{ color: FAINT }}>{`+${strike().xp} XP`}</span>
                   <Show when={strike().leveled ? `${strikeKeyOf(state(), strike())}:${state().pet.level}` : null} keyed>
-                    {() => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
+                    {(_key: string) => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
                   </Show>
                   <Show when={fightNotesOf(strike())}>
                     {(note: () => string) => <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{note()}</span>}
@@ -954,7 +1038,7 @@ function PetPanel(props: {
             </Show>
             <div class={state().boss.champion ? 'vp-champion vp-boss-card' : 'vp-boss-card'} title={state().boss.intro} style={{ position: 'relative', border: state().boss.elite ? '1px solid rgba(255,214,107,.35)' : '1px solid rgba(255,255,255,.08)', 'border-radius': '12px', padding: '9px 11px', background: state().boss.champion ? 'rgba(255,214,107,.08)' : state().boss.elite ? 'rgba(255,214,107,.05)' : 'rgba(255,255,255,.025)', 'margin-top': '2px' }}>
               <Show when={`${state().boss.hp}:${state().boss.depth}`} keyed>
-                {() => <span class="vp-hit-flash" />}
+                {(_key: string) => <span class="vp-hit-flash" />}
               </Show>
               <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'center' }}>
                 <span style={{ display: 'inline-flex', 'align-items': 'center', gap: '6px', 'min-width': 0 }}>
@@ -962,15 +1046,21 @@ function PetPanel(props: {
                     <BossSprite state={state()} size={30} />
                   </Show>
                   <strong style={{ color: state().boss.elite ? '#ffd66b' : '#f4eef8', 'font-size': '13px' }}>
-                    {bossLineOf(state(), state().options.glyphs === 'ascii')}
+                    {bossLineOf(state(), state().options.glyphs === 'ascii', false)}
                   </strong>
                 </span>
+                <Show when={state().boss.retry}>
+                  <span class="vp-rematch" title="Same boss. Rematch gives +2 spins.">REMATCH +2</span>
+                </Show>
+              </div>
+              <div class="vp-ladder-row">
+                <CycleLadder cycle={state().boss.cycle} depth={state().boss.depth} />
                 <span style={{ color: cycleAccentOf(state().boss.cycle), 'font-size': '10px', 'font-weight': 700, 'white-space': 'nowrap' }}>
                   {`Cycle ${state().boss.cycle} · boss ${state().boss.depth}`}
                 </span>
               </div>
-              <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px' }}>
-                {`${state().boss.trait.name} · ${state().boss.trait.rule}${state().boss.retry ? ' (rematch +2 spins)' : ''}`}
+              <div style={{ color: state().boss.champion ? '#ffd66b' : '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
+                {`${state().boss.trait.name} · ${state().boss.trait.rule}`}
               </div>
               <div class="vp-bar-row" style={{ opacity: .9, 'font-size': '12px', 'margin-top': '4px' }}>
                 <Meter value={state().boss.hp / state().boss.maxHp} color={bossHpColor(state().boss)} width={104} />
@@ -985,7 +1075,7 @@ function PetPanel(props: {
               </Show>
             </div>
             <Show when={championDownOf(state()) ? momentTextOf(championDownOf(state())!) : null} keyed>
-              {() => {
+              {(_text: string) => {
                 const moment = championDownOf(state())
 
                 if (moment === null) return null
@@ -1011,8 +1101,11 @@ function PetPanel(props: {
                 <>
                   <Show when={bannerMomentOf(state()) ? momentTextOf(bannerMomentOf(state())!) : null} keyed>
                     {(text: string) => (
-                      <div class="vp-band-moment" style={{ color: momentFg(bannerMomentOf(state())!), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>
+                      <div class="vp-band-moment" style={{ display: 'flex', 'align-items': 'center', gap: '6px', 'flex-wrap': 'wrap', color: momentFg(bannerMomentOf(state())!), 'font-weight': 700, 'letter-spacing': '.04em', 'font-size': '12px' }}>
                         {text}
+                        <Show when={closeEscapeOf(state())}>
+                          <span class="vp-so-close">SO CLOSE</span>
+                        </Show>
                       </div>
                     )}
                   </Show>
@@ -1029,7 +1122,7 @@ function PetPanel(props: {
                       ))}
                     <span style={{ color: strike().killed ? '#8ee6a8' : strike().escaped ? '#ffd66b' : '#a89bb8' }}>{`+${strike().xp} XP`}</span>
                     <Show when={strike().leveled ? `${strikeKeyOf(state(), strike())}:${state().pet.level}` : null} keyed>
-                      {() => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
+                      {(_key: string) => <span class="vp-level-up">{`LEVEL UP · Lv.${state().pet.level}`}</span>}
                     </Show>
                     <button
                       type="button"
@@ -1042,7 +1135,17 @@ function PetPanel(props: {
                   </div>
                   <Show when={strike().rounds.length > 0}>
                     <Show when={`${strikeKeyOf(state(), strike())}:${replayNonce()}`} keyed>
-                      {() => <SlotStage strike={strike()} ascii={state().options.glyphs === 'ascii'} />}
+                      {(_key: string) => (
+                        <button
+                          type="button"
+                          class="vp-stage-click"
+                          title="Click to replay"
+                          aria-label="Replay the fight spins"
+                          onClick={() => setReplayNonce(nonce => nonce + 1)}
+                        >
+                          <SlotStage strike={strike()} ascii={state().options.glyphs === 'ascii'} />
+                        </button>
+                      )}
                     </Show>
                   </Show>
                   <Show when={strike().rounds.length === 0 ? fightNotesOf(strike()) : null}>
@@ -1063,9 +1166,18 @@ function PetPanel(props: {
                   ...(boon === null ? [] : [`${boon.name}: ${boon.rule}`]),
                 ]
 
+                const sparkCount = drop().rarity === 'mythic' ? 8 : 5
+
                 return (
-                  <div class="vp-drop-in" style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
-                    <div style={{ display: 'flex', 'align-items': 'baseline', gap: '7px', 'flex-wrap': 'wrap' }}>
+                  <div class={`vp-drop-in vp-rarity-${drop().rarity}`} style={{ display: 'flex', 'flex-direction': 'column', gap: '5px', 'margin-top': '3px' }}>
+                    <Show when={drop().rarity === 'epic' || drop().rarity === 'mythic'}>
+                      <span class={`vp-burst${drop().rarity === 'mythic' ? ' is-mythic' : ''}`} aria-hidden="true">
+                        {Array.from({ length: sparkCount }, (_, index) => (
+                          <i style={{ transform: `rotate(${Math.round((360 / sparkCount) * index)}deg)` }}><b /></i>
+                        ))}
+                      </span>
+                    </Show>
+                    <div class="vp-drop-head">
                       <strong style={{ color: rarityTone(drop().rarity).color, 'font-size': '11px', 'letter-spacing': '.08em', 'text-transform': 'uppercase' }}>
                         {`New ${drop().rarity} charm${drop().tier > 1 ? ` · cycle ${drop().tier}` : ''}`}
                       </strong>
