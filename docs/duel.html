@@ -151,6 +151,9 @@
     .arena-hpnum { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
     .arena-center { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; padding-top: 6px; }
     .arena-turn { font-family: var(--display); color: var(--gold); font-size: 16px; letter-spacing: .06em; white-space: nowrap; }
+    .arena-turn.is-final { animation: arena-cue-pulse .7s ease-in-out infinite; }
+    .arena-cue { min-height: 13px; color: var(--gold); font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+    .arena-cue.show { animation: arena-cue-pulse .8s ease-in-out infinite; }
     .arena-boss { width: 80px; height: 80px; image-rendering: pixelated; filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
     .arena-boss-name { color: var(--muted); font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arena.resetting .arena-hp i { transition: none; }
@@ -174,6 +177,7 @@
     @keyframes arena-pet-miss { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .5; transform: translateY(3px); } }
     @keyframes arena-boss-hit { 0%, 100% { transform: none; } 35% { transform: translateX(-4px) rotate(-3deg); } 70% { transform: translateX(4px); } }
     @keyframes arena-damage { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -18px) scale(1); } }
+    @keyframes arena-cue-pulse { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.06); } }
 
     .fighters { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
     .vs {
@@ -312,6 +316,7 @@
         </div>
         <div class="arena-center">
           <div class="arena-turn" id="arena-turn">READY</div>
+          <div class="arena-cue" id="arena-cue"></div>
           <img class="arena-boss" id="arena-boss" alt="">
           <div class="arena-boss-name" id="arena-boss-name"></div>
         </div>
@@ -559,6 +564,7 @@
       boss: arenaBoss,
       bossName: $('arena-boss-name'),
       turn: $('arena-turn'),
+      cue: $('arena-cue'),
     };
 
     function setArenaPet(side, pet) {
@@ -586,20 +592,6 @@
       }));
     }
 
-    function rollReels(container) {
-      const marks = Object.values(MARKS);
-      const tiles = [0, 1, 2].map(index => {
-        const tile = el('span', 'arena-reel rolling', marks[index % marks.length]);
-        tile.style.animationDelay = `${index * 35}ms`;
-        return tile;
-      });
-      container.replaceChildren(...tiles);
-
-      return setInterval(() => {
-        for (const tile of tiles) tile.textContent = marks[Math.floor(Math.random() * marks.length)];
-      }, 65);
-    }
-
     function showClass(node, className) {
       node.classList.remove(className);
       void node.offsetWidth;
@@ -624,31 +616,60 @@
 
     const replay = $('replay-duel');
     const skip = $('skip-duel');
-    let replayTimer = null;
+    let replayActive = false;
+    let replayTimers = [];
     let rollTimers = [];
     let replayToken = 0;
 
-    function stopReplay() {
-      if (replayTimer !== null) {
-        clearTimeout(replayTimer);
-        replayTimer = null;
-      }
+    const ROLL_MS = 560;
+    const STAGGER_MS = 340;
+    const HOLD_MS = 700;
+    const REEL_STEP_MS = 140;
+    const FINAL_ROLL_MS = 980;
+    const FINAL_STAGGER_MS = 460;
+    const FINAL_HOLD_MS = 1050;
+    const FINAL_LEAD_MS = 420;
+    const FINAL_REEL_STEP_MS = 160;
+    const TICK_MS = 65;
 
+    function stopReplay() {
+      for (const timer of replayTimers) clearTimeout(timer);
+      replayTimers = [];
       for (const timer of rollTimers) clearInterval(timer);
       rollTimers = [];
     }
 
+    function schedule(delay, fn) {
+      const token = replayToken;
+      const id = setTimeout(() => {
+        if (token !== replayToken) return;
+        fn();
+      }, delay);
+      replayTimers.push(id);
+
+      return id;
+    }
+
     function finishControls() {
+      replayActive = false;
       skip.hidden = true;
       replay.disabled = false;
       replay.textContent = 'Watch replay';
     }
 
+    function endCueText() {
+      return result.reason === 'kill' ? 'BOSS DOWN' : 'TIME!';
+    }
+
     function showFinal() {
       stopReplay();
+      replayActive = false;
 
       const last = result.turns[spinCount - 1];
       arena.turn.textContent = `SPIN ${spinCount}/${spinCount}`;
+      arena.turn.classList.remove('is-final');
+      arena.cue.textContent = endCueText();
+      arena.cue.classList.remove('show');
 
       for (const [side, strike, hp, won] of [
         [arena.a, last ? last.a : null, result.hpA, result.winner === 'a'],
@@ -671,12 +692,46 @@
     setArenaPet(arena.a, a);
     setArenaPet(arena.b, b);
 
-    const ROLL_MS = 220;
-    const HOLD_MS = 700;
+    function startRoll(side, strike, stopTimes, token) {
+      const marks = Object.values(MARKS);
+      const mark = strike && strike.style && MARKS[strike.style] ? MARKS[strike.style] : '\u2726';
+      const tiles = [0, 1, 2].map(index => {
+        const tile = el('span', 'arena-reel rolling', marks[Math.floor(Math.random() * marks.length)]);
+        tile.style.animationDelay = `${index * 35}ms`;
+        return tile;
+      });
+      side.reels.replaceChildren(...tiles);
+
+      const settled = [false, false, false];
+      const ticker = setInterval(() => {
+        if (token !== replayToken) return;
+
+        for (let index = 0; index < tiles.length; index += 1) {
+          if (!settled[index]) tiles[index].textContent = marks[Math.floor(Math.random() * marks.length)];
+        }
+      }, TICK_MS);
+      rollTimers.push(ticker);
+
+      stopTimes.forEach((time, index) => {
+        schedule(time, () => {
+          if (token !== replayToken) return;
+
+          settled[index] = true;
+          const hit = Boolean(strike && strike.reels && strike.reels[index]);
+          tiles[index].className = `arena-reel ${hit ? 'hit' : 'miss'}`;
+          tiles[index].textContent = hit ? mark : '\u00b7';
+        });
+      });
+
+      schedule(stopTimes[stopTimes.length - 1], () => {
+        clearInterval(ticker);
+      });
+    }
 
     function playReplay() {
-      if (replayTimer !== null) return;
+      if (replayActive) return;
 
+      replayActive = true;
       const token = ++replayToken;
       const total = spinCount;
       stopReplay();
@@ -689,6 +744,9 @@
 
       arena.boss.classList.remove('hit');
       arena.turn.textContent = 'READY';
+      arena.turn.classList.remove('is-final');
+      arena.cue.textContent = '';
+      arena.cue.classList.remove('show');
       arenaRoot.classList.add('resetting');
       void arenaRoot.offsetWidth;
       arenaRoot.classList.remove('resetting');
@@ -699,44 +757,74 @@
 
       let index = 0;
 
-      const step = () => {
-        replayTimer = null;
+      function nextTurn() {
         if (token !== replayToken) return;
 
         if (index >= total) {
-          arena.turn.textContent = `SPIN ${total}/${total}`;
           finishControls();
           return;
         }
 
         const turn = result.turns[index];
-        arena.turn.textContent = `SPIN ${index + 1}/${total}`;
-        for (const side of [arena.a, arena.b]) clearArenaSide(side);
-        rollTimers = [rollReels(arena.a.reels), rollReels(arena.b.reels)];
+        const number = index + 1;
+        const isFinal = number === total;
+        const rollMs = isFinal ? FINAL_ROLL_MS : ROLL_MS;
+        const stagger = isFinal ? FINAL_STAGGER_MS : STAGGER_MS;
+        const hold = isFinal ? FINAL_HOLD_MS : HOLD_MS;
+        const reelStep = isFinal ? FINAL_REEL_STEP_MS : REEL_STEP_MS;
+        const lead = isFinal ? FINAL_LEAD_MS : 0;
 
-        replayTimer = setTimeout(() => {
-          replayTimer = null;
+        arena.turn.textContent = `SPIN ${number}/${total}`;
+        arena.turn.classList.toggle('is-final', isFinal);
+        arena.cue.textContent = isFinal ? 'FINAL SPIN' : '';
+        arena.cue.classList.toggle('show', isFinal);
+
+        for (const side of [arena.a, arena.b]) {
+          clearArenaSide(side);
+          idleReels(side.reels);
+        }
+
+        const begin = () => {
           if (token !== replayToken) return;
 
-          for (const timer of rollTimers) clearInterval(timer);
-          rollTimers = [];
+          const aStop = rollMs;
+          const bStop = rollMs + stagger;
+          startRoll(arena.a, turn.a, [aStop - reelStep * 2, aStop - reelStep, aStop], token);
+          startRoll(arena.b, turn.b, [bStop - reelStep * 2, bStop - reelStep, bStop], token);
 
-          settledReels(arena.a.reels, turn.a);
-          settledReels(arena.b.reels, turn.b);
-          popDamage(arena.a, turn.a);
-          popDamage(arena.b, turn.b);
-          if (turn.a.reels.some(Boolean) || turn.b.reels.some(Boolean)) showClass(arena.boss, 'hit');
-          setArenaHp(arena.a, turn.hpA);
-          setArenaHp(arena.b, turn.hpB);
+          const landSide = (side, strike, hp) => {
+            if (token !== replayToken) return;
 
-          index += 1;
-          arena.a.root.classList.toggle('champ', index >= total && result.winner === 'a');
-          arena.b.root.classList.toggle('champ', index >= total && result.winner === 'b');
-          replayTimer = setTimeout(step, HOLD_MS);
-        }, ROLL_MS);
-      };
+            popDamage(side, strike);
+            if (strike.reels.some(Boolean)) showClass(arena.boss, 'hit');
+            setArenaHp(side, hp);
+          };
 
-      step();
+          schedule(aStop, () => landSide(arena.a, turn.a, turn.hpA));
+          schedule(bStop, () => landSide(arena.b, turn.b, turn.hpB));
+
+          schedule(bStop + hold, () => {
+            if (token !== replayToken) return;
+
+            arena.a.root.classList.toggle('champ', number === total && result.winner === 'a');
+            arena.b.root.classList.toggle('champ', number === total && result.winner === 'b');
+
+            if (isFinal) {
+              arena.turn.classList.remove('is-final');
+              arena.cue.classList.remove('show');
+              arena.cue.textContent = endCueText();
+            }
+
+            index += 1;
+            nextTurn();
+          });
+        };
+
+        if (lead > 0) schedule(lead, begin);
+        else begin();
+      }
+
+      nextTurn();
     }
 
     replay.addEventListener('click', playReplay);
@@ -766,7 +854,7 @@
     const save = $('save-duel');
 
     save.addEventListener('click', async () => {
-      if (replayTimer !== null) {
+      if (replayActive) {
         replayToken += 1;
         showFinal();
         finishControls();
