@@ -35,8 +35,8 @@ export type DuelCharm = {
 export type DuelPet = {
   name: string
   species: PetSpecies
-  /** The form when the code was made; old codes leave it out. */
-  stage?: PetStage
+  /** The form when the code was made. */
+  stage: PetStage
   evolutions: number
   /** Total power, including the equipped charm. */
   power: number
@@ -99,7 +99,7 @@ type WireCharm = {
 type WirePet = {
   n: string
   sp: string
-  st?: string
+  st: string
   ev: number
   pw: number
   dp: number
@@ -310,7 +310,7 @@ function wirePetOf(pet: DuelPet): WirePet {
   return {
     n: pet.name,
     sp: pet.species,
-    ...(pet.stage === undefined ? {} : { st: pet.stage }),
+    st: pet.stage,
     ev: pet.evolutions,
     pw: pet.power,
     dp: pet.depth,
@@ -355,12 +355,14 @@ function duelPetOfWire(raw: unknown): DuelPet | null {
 
   const stage = typeof source.st === 'string' && (STAGES as readonly string[]).includes(source.st)
     ? (source.st as PetStage)
-    : undefined
+    : null
+
+  if (stage === null) return null
 
   return {
     name: cleanPetName(source.n) || PET_LOOK[species].label,
     species,
-    ...(stage === undefined ? {} : { stage }),
+    stage,
     evolutions: whole(source.ev, 0, 0, 1_000_000),
     power: whole(source.pw, 1, 1, 1_000_000_000_000),
     depth: whole(source.dp, 1, 1, 1_000_000),

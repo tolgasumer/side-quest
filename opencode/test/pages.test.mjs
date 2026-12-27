@@ -322,6 +322,22 @@ const sampleResult = core.simulateDuel(sampleMatch)
   const cardWindow = loadPage('card.html', `?d=${code}`)
   assert.equal(cardWindow.document.getElementById('card').hidden, false)
   assert.equal(cardWindow.document.getElementById('empty').hidden, true)
+
+  const noStagePet = Buffer.from(JSON.stringify({
+    v: 1,
+    pet: { n: 'Mochi', sp: 'fox', ev: 0, pw: 10, dp: 1 },
+  })).toString('base64url')
+  const noStageMatch = Buffer.from(JSON.stringify({
+    v: 1,
+    a: { n: 'Mochi', sp: 'fox', ev: 0, pw: 10, dp: 1 },
+    b: { n: 'Biscuit', sp: 'cat', ev: 0, pw: 10, dp: 1 },
+    s: 'old-duel',
+  })).toString('base64url')
+  assert.equal(core.decodeDuel(noStagePet), null)
+  assert.equal(core.decodeDuelMatch(noStageMatch), null)
+  const oldDuelWindow = loadPage('duel.html', `?d=${noStageMatch}`)
+  assert.equal(oldDuelWindow.document.getElementById('empty').hidden, false)
+  assert.equal(oldDuelWindow.document.getElementById('duel').hidden, true)
 }
 
 console.log('page tests passed')

@@ -127,6 +127,10 @@ the Claude Code plugin.
   the 40-spin safety cap. It matches the seeded fights in tests.
 - Uses no model calls and no tokens. The plugin itself makes no network request;
   the optional share card is a static file.
+- Dev playtest mode: `playtest: true` plugin option switches to the separate
+  `save-v2-playtest` key and adds a Playtest card inside the pet panel with real
+  turn presets, deterministic scenarios, profile presets and reset. Normal
+  mode shows no playtest controls and registers no playtest RPC.
 
 ## Install
 
@@ -279,6 +283,41 @@ Away from the game, the pet naps for **1 XP per full hour**, capped at **8 XP**.
 The return greeting shows the reward. Naps never advance or damage the boss, and
 start after the first work turn so a new pet keeps its welcome card and warm-up.
 
+## Playtest Lab
+
+For local tuning, turn on the Desktop GUI playtest mode with plugin options:
+
+```jsonc
+{
+  "plugins": [
+    {
+      "package": "./path/to/side-quest/opencode",
+      "options": { "playtest": true },
+    },
+  ],
+}
+```
+
+When `playtest` is true:
+
+- The server uses the separate `save-v2-playtest` key. Your real `save-v2` pet
+  is never read or changed.
+- `side-quest-playtest` RPC is registered next to the normal `side-quest` RPC.
+- The pet panel shows a `PLAYTEST` badge and a **Playtest** card.
+- **Turn presets** (`Small turn`, `Test turn`, `Commit turn`, `Mixed turn`) use
+  the real work-turn path. If a charm is waiting, the turn goes into the queue
+  just like real work.
+- **Scenarios** reset the playtest save and play a fixed, repeatable engine
+  turn for moments like the 4x and 5x jackpots, a close escape, free spin, level
+  up, new form, Evolve star, streaks, mythic drop, champion down, waiting charm
+  and queued turns.
+- **Profiles** and **Reset** start from a fresh pet, mid game, Evolve-ready
+  elder, champion boss or Cycle 2 boss.
+
+Turn it off by removing the option (or setting `"playtest": false`) and
+reloading the plugin. Normal mode exposes no playtest RPC and no extra panel
+controls.
+
 ## Scope
 
 This is the server, TUI and Desktop GUI adapter. The Desktop GUI is a
@@ -311,7 +350,8 @@ against the host's Psychoscript contract types. `npm test` bundles the server
 with small `@opencode/plugin` test stubs and checks edits, idle XP, boss damage,
 charm equip/fuse, Evolve, naps, duels and the card. It runs property tests with
 `fast-check`, syntax-checks the GUI script, exercises the GUI setup, commands,
-panel and slot-stage playback with stubbed host APIs, and runs page smoke tests
-with `happy-dom` for the card and duel pages. Static pages are bundled against
-the same duel engine with `esbuild` when docs are built
-(`node tools/build_docs.mjs`).
+panel, slot-stage playback and the Playtest Lab controls with stubbed host
+APIs; server tests cover the isolated playtest save, turn presets and every
+fixed scenario. It also runs page smoke tests with `happy-dom` for the card and
+duel pages. Static pages are bundled against the same duel engine with `esbuild`
+when docs are built (`node tools/build_docs.mjs`).

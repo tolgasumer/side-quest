@@ -79,6 +79,7 @@ function initialState() {
     winPreview: { now: 0.5, equip: 0.6, fuse: 0.7 },
     queuedTurns: 2,
     strikeSerial: 0,
+    playtest: false,
     mood: 'Mochi is ready.',
     greeting: null,
     lastStrike: null,
@@ -221,6 +222,30 @@ const flush = async (turns = 6) => {
 
 const state = initialState()
 const rpcCalls = []
+const playtestCalls = []
+const playtestInfo = {
+  turns: [
+    { id: 'small', label: 'Small turn', hint: 'Edit only · 1 XP' },
+    { id: 'test', label: 'Test turn', hint: 'Passing test · 2 XP' },
+    { id: 'commit', label: 'Commit turn', hint: 'Commit · 3 XP' },
+    { id: 'mixed', label: 'Mixed turn', hint: 'Mixed work · capped at 6 XP' },
+  ],
+  profiles: [
+    { id: 'fresh', label: 'Fresh pet', hint: 'New pet.' },
+    { id: 'mid', label: 'Mid game', hint: 'Mochi at Lv.8.' },
+    { id: 'elder', label: 'Evolve ready', hint: 'Lv.15 Elder.' },
+    { id: 'champion', label: 'Champion boss', hint: 'The Bone King.' },
+    { id: 'cycle2', label: 'Cycle 2 boss', hint: 'Frosted boss.' },
+  ],
+  scenarios: [
+    { id: 'normal-win', label: 'Normal win', hint: 'Win and drop.', group: 'Fight' },
+    { id: 'jackpot-4x', label: '4x jackpot', hint: 'Jingle triple.', group: 'Fight' },
+    { id: 'jackpot-5x', label: '5x jackpot', hint: 'Jingle + Giant triple.', group: 'Fight' },
+    { id: 'evolve', label: 'Evolve star', hint: 'Show the rising star.', group: 'Progress' },
+    { id: 'streak-10', label: 'Streak 10', hint: 'Ten wins in a row.', group: 'Progress' },
+    { id: 'queued', label: 'Queued turns', hint: 'Two turns banked.', group: 'State' },
+  ],
+}
 const toasts = []
 const copied = []
 const opened = []
@@ -295,10 +320,18 @@ const services = {
   },
   Server: {
     async RpcAsync(rpcId, method, input) {
-      assert.equal(rpcId, 'side-quest')
-      const output = await fakeRpc(method, input || {})
-      const body = { output }
-      return { ok: true, status: 200, json: body, text: JSON.stringify(body) }
+      if (rpcId === 'side-quest') {
+        const output = await fakeRpc(method, input || {})
+        const body = { output }
+        return { ok: true, status: 200, json: body, text: JSON.stringify(body) }
+      }
+      if (rpcId === 'side-quest-playtest') {
+        playtestCalls.push({ method, input: input || {} })
+        const output = method === 'info' ? clone(playtestInfo) : {}
+        const body = { output }
+        return { ok: true, status: 200, json: body, text: JSON.stringify(body) }
+      }
+      throw new Error(`Unexpected RPC id: ${rpcId}`)
     },
   },
   Toast: {
@@ -886,6 +919,56 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
   assert.match(allText(panel), /Last: 2 spins/)
   assert.ok(findKey(panel, 'drop-choice'))
   assert.equal(findButton(panel, 'Skip'), undefined)
+}
+
+// Playtest mode shows the Playtest card with turn, scenario and reset controls.
+{
+  const renderPanel = () => panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  state.playtest = true
+  focusChanged.Fire(true)
+  await flush(12)
+
+  const panel = renderPanel()
+  const text = allText(panel)
+  assert.match(text, /PLAYTEST/)
+  assert.match(text, /Turn presets use the real work-turn path/)
+  assert.match(text, /Scenarios reset the playtest save/)
+  assert.ok(findKey(panel, 'playtest-lab'))
+  assert.ok(playtestCalls.some(call => call.method === 'info'))
+  assert.ok(findButton(panel, 'Small turn'))
+  assert.ok(findButton(panel, '4x jackpot'))
+  assert.ok(findButton(panel, 'Evolve star'))
+  assert.ok(findButton(panel, 'Mid game'))
+  assert.ok(findButton(panel, 'Reset'))
+
+  const jackpot = findButton(panel, '4x jackpot')
+  jackpot.props.onPress()
+  await flush(12)
+  assert.ok(playtestCalls.some(call => call.method === 'scenario' && call.input.id === 'jackpot-4x'))
+
+  const turn = findButton(renderPanel(), 'Mixed turn')
+  assert.ok(turn)
+  turn.props.onPress()
+  await flush(12)
+  assert.ok(playtestCalls.some(call => call.method === 'turn' && call.input.preset === 'mixed'))
+
+  const profile = findButton(renderPanel(), 'Mid game')
+  assert.ok(profile)
+  profile.props.onPress()
+  await flush(12)
+  assert.ok(playtestCalls.some(call => call.method === 'reset' && call.input.profile === 'mid'))
+
+  const reset = findButton(renderPanel(), 'Reset')
+  assert.ok(reset)
+  reset.props.onPress()
+  await flush(12)
+  assert.ok(playtestCalls.some(call => call.method === 'reset' && call.input.profile === undefined))
+
+  state.playtest = false
+  focusChanged.Fire(true)
+  await flush(4)
+  assert.equal(findKey(renderPanel(), 'playtest-lab'), undefined)
+  assert.doesNotMatch(allText(renderPanel()), /PLAYTEST/)
 }
 
 // Disposing cancels the poll timer and stops further work.

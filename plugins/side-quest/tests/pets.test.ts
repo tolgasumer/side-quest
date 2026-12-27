@@ -171,7 +171,7 @@ function duelMatchOf(a: DuelPet, b: DuelPet, seed: string): DuelMatch {
 }
 
 function duelFighter(name: string, power: number, depth = 1): DuelPet {
-  return { name, species: 'fox', evolutions: 0, power, depth, charm: null }
+  return { name, species: 'fox', stage: 'baby', evolutions: 0, power, depth, charm: null }
 }
 
 function strikeFixture(overrides: Partial<Strike> = {}): Strike {

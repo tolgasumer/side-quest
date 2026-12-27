@@ -47,6 +47,40 @@ export const SideQuestRpc = Rpc.define({
   },
 })
 
+export const SideQuestPlaytestRpc = Rpc.define({
+  id: 'side-quest-playtest',
+  methods: {
+    info: { input: empty, output: object },
+    turn: {
+      input: {
+        type: 'object',
+        properties: { preset: { type: 'string' } },
+        required: ['preset'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
+    scenario: {
+      input: {
+        type: 'object',
+        properties: { id: { type: 'string' } },
+        required: ['id'],
+        additionalProperties: false,
+      },
+      output: empty,
+    },
+    reset: {
+      input: {
+        type: 'object',
+        properties: { profile: { type: 'string' } },
+        additionalProperties: false,
+      },
+      output: empty,
+    },
+  },
+  events: {},
+})
+
 export type CharmView = {
   name: string
   style: CharmStyle
@@ -168,6 +202,8 @@ export type PetState = {
   lastStrike: StrikeView | null
   /** Bumps only when a new fight lands, so the GUI restarts the slot reels once. */
   strikeSerial: number
+  /** True when the server is using the isolated playtest save. */
+  playtest: boolean
   options: { keeperName: string; glyphs: 'emoji' | 'ascii' }
 }
 

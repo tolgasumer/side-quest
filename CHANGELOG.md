@@ -91,6 +91,16 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
+- Added a dev-only Playtest Lab inside the OpenCode Desktop pet panel, enabled
+  with the `playtest: true` plugin option. It uses a separate
+  `save-v2-playtest` save, adds one-click turn presets (edit, test, commit,
+  mixed), fixed-seed scenarios for jackpots, free spins, close escapes, level
+  ups, new forms, Evolve, streaks, mythic drops, champion kills and queued
+  charms, plus profile presets and reset. The normal plugin path, real save and
+  RPC list stay unchanged when the option is off.
+- Unfinished-project cleanup: removed legacy save-envelope fallback, old duel
+  codes without a pet stage, and the multi-shape GUI RPC unwrapper. Added the
+  no-backwards-compatibility rule to `AGENTS.md`.
 - Desktop GUI slot-stage juice pass: rolling reels now cycle through slot
   symbols and settle one at a time with a pop, the hit or miss result pops in,
   every triple or jackpot gets a gold stage frame, jackpots get a gold tint,

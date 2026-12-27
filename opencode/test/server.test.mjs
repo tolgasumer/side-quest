@@ -12,12 +12,16 @@ async function makeGame(shared = new Map(), options = {}) {
   const hooks = {}
   const handlers = {}
   const events = []
+  const rpcIds = []
   let wake = null
   let wakeSession = ''
 
   const ctx = {
     app: { version: 'test' },
-    options: { keeperName: 'Tolga', panel: 'command', glyphs: 'emoji', testPattern: '', bashSignals: true },
+    options: Object.assign(
+      { keeperName: 'Tolga', panel: 'command', glyphs: 'emoji', testPattern: '', bashSignals: true },
+      options.ctxOptions ?? {},
+    ),
     location: { directory: project, project: { canonical: project } },
     storage: {
       get: async key => {
@@ -31,7 +35,8 @@ async function makeGame(shared = new Map(), options = {}) {
       remove: async key => storage.delete(key),
     },
     rpc: {
-      register: async (_definition, next) => {
+      register: async (definition, next) => {
+        rpcIds.push(definition.id)
         Object.assign(handlers, next)
 
         return {
@@ -79,11 +84,37 @@ async function makeGame(shared = new Map(), options = {}) {
     await new Promise(done => setTimeout(done, 50))
   }
 
-  return { storage, hooks, handlers, events, run, idle, cleanup }
+  return { storage, hooks, handlers, events, rpcIds, run, idle, cleanup }
 }
 
 await rm(tmp, { recursive: true, force: true })
 await mkdir(project, { recursive: true })
+
+// Normal mode exposes only the game RPC and does not report playtest state.
+{
+  const game = await makeGame()
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.playtest, false)
+  assert.deepEqual(game.rpcIds, ['side-quest'])
+  assert.equal(game.handlers.info, undefined)
+
+  await game.cleanup()
+}
+
+// Playtest mode does not turn real work events into playtest turns.
+{
+  const game = await makeGame(new Map(), { ctxOptions: { playtest: true } })
+
+  assert.deepEqual(game.rpcIds, ['side-quest', 'side-quest-playtest'])
+  assert.equal(game.hooks['execute.after'], undefined)
+  await game.idle('real-session')
+  const state = await game.handlers.getState({})
+  assert.equal(state.lastStrike, null)
+  assert.equal(state.pet.xp, 0)
+
+  await game.cleanup()
+}
 
 // An edit earns work XP, strikes the boss and persists the new schema.
 {
@@ -596,6 +627,223 @@ await mkdir(project, { recursive: true })
 
   assert.equal(state.pet.species, 'fox')
   assert.equal(JSON.parse(JSON.stringify(shared.get('save-v2'))).save.schemaVersion, 99)
+
+  await game.cleanup()
+}
+
+// A save without the current envelope is replaced instead of migrated.
+{
+  const shared = new Map()
+
+  shared.set('save-v2', {
+    schemaVersion: 2,
+    pet: { species: 'fox', name: 'Old', level: 4, xp: 0, threshold: 7, power: 10 },
+    charm: null,
+    pendingCharm: null,
+    boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+    createdAt: 1,
+    updatedAt: 1,
+  })
+
+  const game = await makeGame(shared)
+  const state = await game.handlers.getState({})
+  const stored = JSON.parse(JSON.stringify(shared.get('save-v2')))
+
+  assert.equal(state.pet.level, 1)
+  assert.equal(state.pet.name, '')
+  assert.ok(stored.revision >= 1)
+  assert.equal(stored.save.schemaVersion, 2)
+
+  await game.cleanup()
+}
+
+// Playtest mode uses its own save, RPC and turn/scenario/reset controls.
+{
+  const shared = new Map()
+  const realSave = {
+    revision: 7,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', name: 'Remote', level: 5, xp: 0, threshold: 8, power: 12 },
+      charm: null,
+      pendingCharm: null,
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: 1,
+    },
+  }
+
+  shared.set('save-v2', JSON.parse(JSON.stringify(realSave)))
+
+  const game = await makeGame(shared, { ctxOptions: { playtest: true } })
+  const initial = await game.handlers.getState({})
+
+  assert.equal(initial.playtest, true)
+  assert.equal(initial.pet.name, '')
+  assert.deepEqual(game.rpcIds, ['side-quest', 'side-quest-playtest'])
+
+  const info = await game.handlers.info({})
+
+  assert.deepEqual(info.turns.map(turn => turn.id), ['small', 'test', 'commit', 'mixed'])
+  assert.deepEqual(info.profiles.map(profile => profile.id), ['fresh', 'mid', 'elder', 'champion', 'cycle2'])
+  assert.ok(info.scenarios.some(scenario => scenario.id === 'jackpot-5x' && scenario.group === 'Fight' && scenario.seed === 'playtest:jackpot-5x:4'))
+  assert.ok(info.scenarios.some(scenario => scenario.id === 'evolve' && scenario.group === 'Progress'))
+  assert.ok(info.scenarios.some(scenario => scenario.id === 'queued' && scenario.group === 'State'))
+
+  await game.handlers.turn({ preset: 'small' })
+  let state = await game.handlers.getState({})
+
+  assert.equal(state.lastStrike.warmUp, true)
+  assert.equal(state.lastStrike.killed, true)
+  assert.ok(['rare', 'epic', 'mythic'].includes(state.drop.rarity))
+  assert.ok(shared.has('save-v2-playtest'))
+  assert.deepEqual(JSON.parse(JSON.stringify(shared.get('save-v2'))), realSave)
+  assert.deepEqual(game.events.at(-1), { name: 'changed', data: {} })
+
+  await game.handlers.equip({})
+  state = await game.handlers.getState({})
+  assert.equal(state.drop, null)
+
+  await game.handlers.reset({ profile: 'mid' })
+  state = await game.handlers.getState({})
+  assert.equal(state.pet.name, 'Mochi')
+  assert.equal(state.pet.level, 8)
+  assert.equal(state.pet.record.streak, 2)
+  assert.equal(state.lastStrike, null)
+
+  await game.handlers.reset({ profile: 'fresh' })
+  state = await game.handlers.getState({})
+  assert.equal(state.pet.level, 1)
+  assert.equal(state.pet.name, '')
+  assert.equal(state.lastStrike, null)
+
+  await assert.rejects(() => game.handlers.turn({ preset: 'nope' }))
+  await assert.rejects(() => game.handlers.scenario({ id: 'nope' }))
+  await assert.rejects(() => game.handlers.reset({ profile: 'nope' }))
+
+  await game.cleanup()
+}
+
+// Every playtest scenario lands its promised repeatable moment.
+{
+  const game = await makeGame(new Map(), { ctxOptions: { playtest: true } })
+  const scenario = async id => {
+    await game.handlers.scenario({ id })
+    return game.handlers.getState({})
+  }
+
+  const warmup = await scenario('warmup')
+  assert.equal(warmup.lastStrike.warmUp, true)
+  assert.equal(warmup.lastStrike.killed, true)
+  assert.ok(['rare', 'epic', 'mythic'].includes(warmup.drop.rarity))
+
+  const normalWin = await scenario('normal-win')
+  assert.equal(normalWin.lastStrike.killed, true)
+  assert.equal(normalWin.lastStrike.warmUp, false)
+  assert.ok(normalWin.drop !== null)
+
+  const nearMiss = await scenario('near-miss')
+  assert.deepEqual(nearMiss.lastStrike.rounds[0].reels, [true, true, false])
+  assert.ok(nearMiss.lastStrike.rounds.length >= 2)
+
+  const freeSpin = await scenario('free-spin')
+  assert.ok(freeSpin.lastStrike.rounds.some(round => (round.note ?? '').includes("miss didn't count")))
+  assert.equal(freeSpin.lastStrike.killed, true)
+
+  const jackpot4 = await scenario('jackpot-4x')
+  assert.equal(jackpot4.lastStrike.killed, true)
+  assert.equal(jackpot4.lastStrike.spinLimit, 4)
+  assert.equal(jackpot4.lastStrike.rounds.length, 4)
+  assert.deepEqual(jackpot4.lastStrike.rounds.at(-1).reels, [true, true, true])
+  assert.match(jackpot4.lastStrike.rounds.at(-1).note, /triple x4/)
+  assert.doesNotMatch(jackpot4.lastStrike.rounds.at(-1).note, /triple \+1x/)
+
+  const jackpot5 = await scenario('jackpot-5x')
+  assert.equal(jackpot5.lastStrike.killed, true)
+  assert.equal(jackpot5.lastStrike.spinLimit, 4)
+  assert.equal(jackpot5.lastStrike.rounds.length, 4)
+  assert.deepEqual(jackpot5.lastStrike.rounds.at(-1).reels, [true, true, true])
+  assert.match(jackpot5.lastStrike.rounds.at(-1).note, /triple x4/)
+  assert.match(jackpot5.lastStrike.rounds.at(-1).note, /triple \+1x/)
+
+  const closeEscape = await scenario('escape-close')
+  const lastRound = closeEscape.lastStrike.rounds.at(-1)
+  assert.equal(closeEscape.lastStrike.escaped, true)
+  assert.equal(closeEscape.lastStrike.killed, false)
+  assert.ok(lastRound.hp > 0)
+  assert.equal(Math.ceil(lastRound.hp / closeEscape.pet.power), 1)
+
+  const levelUp = await scenario('level-up')
+  assert.equal(levelUp.lastStrike.leveled, true)
+  assert.equal(levelUp.lastStrike.evolved, false)
+  assert.equal(levelUp.pet.level, 7)
+
+  const newForm = await scenario('new-form')
+  assert.equal(newForm.lastStrike.evolved, true)
+  assert.equal(newForm.lastStrike.form, 'adult')
+  assert.equal(newForm.pet.level, 10)
+
+  const evolved = await scenario('evolve')
+  assert.equal(evolved.lastStrike, null)
+  assert.equal(evolved.pet.evolutions, 1)
+  assert.equal(evolved.pet.level, 1)
+  assert.equal(evolved.pet.stage, 'baby')
+
+  for (const streak of [3, 5, 10]) {
+    const state = await scenario(`streak-${streak}`)
+    assert.equal(state.lastStrike.killed, true)
+    assert.equal(state.pet.record.streak, streak)
+    assert.ok(state.pet.record.bestStreak >= streak)
+  }
+
+  const mythic = await scenario('mythic')
+  assert.equal(mythic.lastStrike.killed, true)
+  assert.equal(mythic.lastStrike.moment.champion, true)
+  assert.equal(mythic.lastStrike.moment.mythic, mythic.drop.name)
+  assert.equal(mythic.drop.rarity, 'mythic')
+
+  const champion = await scenario('champion')
+  assert.equal(champion.lastStrike.killed, true)
+  assert.equal(champion.lastStrike.moment.champion, true)
+  assert.equal(champion.lastStrike.moment.mythic, null)
+  assert.equal(champion.boss.depth, 21)
+  assert.equal(champion.boss.cycle, 2)
+
+  const waiting = await scenario('waiting')
+  assert.ok(waiting.drop !== null)
+  assert.equal(waiting.queuedTurns, 0)
+  assert.equal(waiting.lastStrike, null)
+
+  const queued = await scenario('queued')
+  assert.ok(queued.drop !== null)
+  assert.equal(queued.queuedTurns, 2)
+  assert.equal(queued.lastStrike, null)
+  assert.equal(queued.strikeSerial, waiting.strikeSerial)
+
+  await game.handlers.equip({})
+  const afterEquip = await game.handlers.getState({})
+  assert.ok(afterEquip.lastStrike !== null)
+  assert.ok(afterEquip.queuedTurns < 2)
+
+  await game.cleanup()
+}
+
+// A playtest turn made while a charm waits queues the turn.
+{
+  const game = await makeGame(new Map(), { ctxOptions: { playtest: true } })
+
+  await game.handlers.scenario({ id: 'waiting' })
+  await game.handlers.turn({ preset: 'mixed' })
+  let state = await game.handlers.getState({})
+
+  assert.equal(state.queuedTurns, 1)
+  assert.equal(state.lastStrike, null)
+  assert.equal(state.strikeSerial, 0)
+
+  await game.handlers.equip({})
+  state = await game.handlers.getState({})
+  assert.ok(state.lastStrike !== null)
+  assert.equal(state.queuedTurns, 0)
 
   await game.cleanup()
 }

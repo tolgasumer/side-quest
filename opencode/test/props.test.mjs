@@ -26,6 +26,7 @@ const charmArb = fc.record({
 const petArb = fc.record({
   name: safeName,
   species,
+  stage: fc.constantFrom('baby', 'young', 'adult', 'elder'),
   evolutions: fc.integer({ min: 0, max: 20 }),
   power: fc.integer({ min: 1, max: 100_000 }),
   depth: fc.integer({ min: 1, max: 1_000 }),

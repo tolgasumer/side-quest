@@ -395,7 +395,9 @@ state and quick Equip, Fuse, Redraw and Evolve actions, a welcome card for new
 pets, a pet panel with the slot stage, live per-spin history, trigger chips,
 jackpot bursts, reaction motion, average-spin and win-chance compare, `/pets`
 and `/card`. `/pets` has a default `mod+alt+p` keybind you can change in
-Settings > Shortcuts.
+Settings > Shortcuts. Local development can turn on a separate-save
+**Playtest** card inside the panel with the `playtest: true` plugin option; see
+the OpenCode README for the config snippet.
 
 Install:
 

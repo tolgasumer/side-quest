@@ -445,6 +445,11 @@ function pluginSetup(ctx) {
   let evolveFxToken = 0;
   let panelMounted = false;
   let equipOpen = false;
+  let playtestInfo = null;
+  let playtestInfoError = null;
+  let playtestInfoLoading = false;
+  let playtestBusy = false;
+  let playtestOpen = true;
   let slotHandle = null;
   let panelHandle = null;
   let pillHandle = null;
@@ -537,22 +542,12 @@ function pluginSetup(ctx) {
     }
   }
 
-  function unwrapRpc(json) {
-    if (json !== null && typeof json === "object") {
-      if (Object.prototype.hasOwnProperty.call(json, "output")) return json.output;
-      if (json.data !== null && typeof json.data === "object" && Object.prototype.hasOwnProperty.call(json.data, "output")) {
-        return json.data.output;
-      }
-    }
-    return json;
-  }
-
   async function rpc(method, input) {
     const response = await Server.RpcAsync("side-quest", method, input || {});
     if (!response || !response.ok) {
       throw new Error((response && (response.error || response.text)) || `Server answered ${response ? response.status : 0}`);
     }
-    return unwrapRpc(response.json);
+    return response.json.output;
   }
 
   async function callAction(method, input) {
@@ -563,6 +558,46 @@ function pluginSetup(ctx) {
     } catch (err) {
       Toast.Error("Side Quest", err && err.message ? err.message : String(err));
       return null;
+    }
+  }
+
+  async function playtestRpc(method, input) {
+    const response = await Server.RpcAsync("side-quest-playtest", method, input || {});
+    if (!response || !response.ok) {
+      throw new Error((response && (response.error || response.text)) || `Server answered ${response ? response.status : 0}`);
+    }
+    return response.json.output;
+  }
+
+  function loadPlaytestInfo() {
+    if (playtestInfo !== null || playtestInfoLoading || playtestInfoError !== null) return;
+    playtestInfoLoading = true;
+    void playtestRpc("info", {})
+      .then((info) => {
+        playtestInfo = info;
+        playtestInfoLoading = false;
+        playtestInfoError = null;
+        notifyChanged();
+      })
+      .catch((err) => {
+        playtestInfoLoading = false;
+        playtestInfoError = err && err.message ? err.message : String(err);
+        notifyChanged();
+      });
+  }
+
+  async function runPlaytestAction(method, input) {
+    if (playtestBusy) return;
+    playtestBusy = true;
+    notifyChanged();
+    try {
+      await playtestRpc(method, input || {});
+      await refreshNow();
+    } catch (err) {
+      Toast.Error("Side Quest", err && err.message ? err.message : String(err));
+    } finally {
+      playtestBusy = false;
+      notifyChanged();
     }
   }
 
@@ -937,6 +972,7 @@ function pluginSetup(ctx) {
         lastStateJson = json;
         stateRef = next;
         dirty = true;
+        if (next && next.playtest) loadPlaytestInfo();
         const strike = next ? next.lastStrike : null;
         const newStrike = Boolean(strike && next.strikeSerial !== lastSerial);
         if (previous && next && previous.pet && next.pet && next.pet.evolutions > previous.pet.evolutions) {
@@ -1681,6 +1717,110 @@ function pluginSetup(ctx) {
     return rows.filter(Boolean);
   }
 
+  function buildPlaytestCard(state) {
+    if (!state.playtest) return null;
+    if (playtestInfoError !== null) {
+      return card(
+        [
+          row([badge("PLAYTEST", "warning"), text("Could not load playtest controls.", { size: 11, color: "status-danger" })]),
+          text(playtestInfoError, { size: 10, color: "text-weak", wrap: true }),
+          row([
+            button("Try again", () => {
+              playtestInfoError = null;
+              playtestInfoLoading = false;
+              loadPlaytestInfo();
+              if (playtestInfo === null) notifyChanged();
+            }),
+          ]),
+        ],
+        { fill: "surface-2", border: "status-danger" },
+      );
+    }
+    if (playtestInfo === null) {
+      return card(
+        [row([badge("PLAYTEST", "warning"), text("Loading playtest controls…", { size: 11, color: "text-weak" })])],
+        { fill: "surface-2", border: "status-warning" },
+      );
+    }
+
+    const busy = playtestBusy;
+    const turns = playtestInfo.turns.map((turn) =>
+      button(
+        turn.label,
+        () => {
+          void runPlaytestAction("turn", { preset: turn.id });
+        },
+        { key: `playtest-turn-${turn.id}`, help: turn.hint, disabled: busy },
+      ),
+    );
+    const groups = ["Fight", "Progress", "State"]
+      .map((group) => {
+        const list = playtestInfo.scenarios.filter((scenario) => scenario.group === group);
+        if (list.length === 0) return null;
+        return col(
+          [
+            text(group, { size: 10, weight: "bold", color: "text-weak" }),
+            row(
+              list.map((scenario) =>
+                button(
+                  scenario.label,
+                  () => {
+                    void runPlaytestAction("scenario", { id: scenario.id });
+                  },
+                  {
+                    key: `playtest-scenario-${scenario.id}`,
+                    help: scenario.seed ? `${scenario.hint} · seed ${scenario.seed}` : scenario.hint,
+                    disabled: busy,
+                  },
+                ),
+              ),
+              { gap: 4 },
+            ),
+          ],
+          { gap: 4 },
+        );
+      })
+      .filter(Boolean);
+    const profiles = playtestInfo.profiles.map((profile) =>
+      button(
+        profile.label,
+        () => {
+          void runPlaytestAction("reset", { profile: profile.id });
+        },
+        { key: `playtest-profile-${profile.id}`, help: profile.hint, variant: "ghost", disabled: busy },
+      ),
+    );
+    const reset = button(
+      "Reset",
+      () => {
+        void runPlaytestAction("reset", {});
+      },
+      { key: "playtest-reset", help: "Start the playtest save over as a fresh pet.", variant: "ghost", disabled: busy },
+    );
+
+    return ui.collapsible(
+      {
+        key: "playtest-lab",
+        title: "Playtest",
+        badge: busy ? "working…" : "separate save",
+        open: playtestOpen,
+        onToggle: (event) => {
+          playtestOpen = Boolean(event && event.open);
+          notifyChanged();
+        },
+      },
+      [
+        text("Turn presets use the real work-turn path.", { size: 11, color: "text-weak" }),
+        row(turns, { gap: 4 }),
+        text("Scenarios reset the playtest save and play one fixed, repeatable moment. Hover a button for its hint and seed.", { size: 11, color: "text-weak" }),
+        ...groups,
+        text("Start over", { size: 10, weight: "bold", color: "text-weak" }),
+        row([...profiles, reset], { gap: 4 }),
+        text("The playtest save is separate from your real pet.", { size: 10, color: "text-weak" }),
+      ].filter(Boolean),
+    );
+  }
+
   function buildStarter(state) {
     if (!state.pet.canChangeSpecies) return null;
     const speciesButtons = PET_SPECIES.map((species) =>
@@ -1863,9 +2003,13 @@ function pluginSetup(ctx) {
       }
 
       const stateItems = [
-        text("Side Quest", { size: 16, weight: "bold" }),
+        row([
+          text("Side Quest", { size: 16, weight: "bold" }),
+          state.playtest ? badge("PLAYTEST", "warning", { help: "The playtest save is separate from your real pet." }) : null,
+        ]),
         state.greeting ? text(state.greeting, { size: 12, color: "status-info" }) : null,
         buildStarter(state),
+        buildPlaytestCard(state),
         ...buildPetHeader(state),
         buildBossCard(state),
         renderChampionSplash(state),

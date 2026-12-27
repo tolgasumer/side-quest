@@ -39,9 +39,20 @@ import { optionsOf } from '../../plugins/side-quest/hooks/pets/settings'
 import { encodePostcard, postcardOf, shareUrlOf } from '../../plugins/side-quest/hooks/pets/postcard'
 import { SHARE_BASE } from '../../plugins/side-quest/hooks/pets/constants'
 import type { Action, Charm, PetSave, Strike, ToolEvent } from '../../plugins/side-quest/hooks/pets/types'
-import { SideQuestRpc, type BossView, type CharmView, type PetCard, type PetState, type PetView, type StrikeView } from './rpc'
+import { actionsForPreset, buildPlaytestProfile, playtestInfo, runPlaytestScenario } from './playtest'
+import {
+  SideQuestPlaytestRpc,
+  SideQuestRpc,
+  type BossView,
+  type CharmView,
+  type PetCard,
+  type PetState,
+  type PetView,
+  type StrikeView,
+} from './rpc'
 
 const SAVE_KEY = 'save-v2'
+const PLAYTEST_SAVE_KEY = 'save-v2-playtest'
 const MAX_READ = 2 * 1024 * 1024
 
 type Envelope = { revision: number; save: unknown }
@@ -170,6 +181,8 @@ export default Plugin.define({
   id: 'side-quest',
   async setup(ctx) {
     const options = optionsOf(ctx.options)
+    const playtest = ctx.options.playtest === true
+    const saveKey = playtest ? PLAYTEST_SAVE_KEY : SAVE_KEY
     const projectRoot = ctx.location.project.canonical || ctx.location.directory
     const now = () => Date.now()
 
@@ -215,24 +228,31 @@ export default Plugin.define({
       let raw: unknown
 
       try {
-        raw = await ctx.storage.get(SAVE_KEY)
+        raw = await ctx.storage.get(saveKey)
       } catch {
         return null
       }
 
-      const envelope = envelopeOf(raw)
-      const stored = envelope === null ? raw : envelope.save
+      if (raw === undefined || raw === null) {
+        return { save: defaultSave(now()), revision: 0, exists: false }
+      }
 
-      if (isFutureSave(stored)) {
+      const envelope = envelopeOf(raw)
+
+      if (envelope === null) {
+        return { save: defaultSave(now()), revision: 0, exists: true }
+      }
+
+      if (isFutureSave(envelope.save)) {
         isBlocked = true
 
         return null
       }
 
       return {
-        save: normalizeSave(stored, now()),
-        revision: envelope?.revision ?? 0,
-        exists: raw !== undefined && raw !== null,
+        save: normalizeSave(envelope.save, now()),
+        revision: envelope.revision,
+        exists: true,
       }
     }
 
@@ -249,7 +269,7 @@ export default Plugin.define({
         const merged = stored.exists ? mergeSaves(target, stored.save) : target
         const nextRevision = Math.max(revision, stored.revision) + 1
 
-        await ctx.storage.set(SAVE_KEY, { revision: nextRevision, save: merged })
+        await ctx.storage.set(saveKey, { revision: nextRevision, save: merged })
         revision = nextRevision
 
         if (save === target) {
@@ -271,17 +291,31 @@ export default Plugin.define({
       let raw: unknown
 
       try {
-        raw = await ctx.storage.get(SAVE_KEY)
+        raw = await ctx.storage.get(saveKey)
       } catch {
         save = defaultSave(now())
         greeting = null
         return
       }
 
-      const envelope = envelopeOf(raw)
-      const stored = envelope === null ? raw : envelope.save
+      if (raw === undefined || raw === null) {
+        save = defaultSave(now())
+        greeting = null
+        revision = 0
+        return
+      }
 
-      if (isFutureSave(stored)) {
+      const envelope = envelopeOf(raw)
+
+      if (envelope === null) {
+        save = defaultSave(now())
+        greeting = null
+        revision = 0
+        isDirty = true
+        return
+      }
+
+      if (isFutureSave(envelope.save)) {
         isBlocked = true
         save = defaultSave(now())
         greeting = null
@@ -290,7 +324,7 @@ export default Plugin.define({
       }
 
       const at = now()
-      const loaded = normalizeSave(stored, at)
+      const loaded = normalizeSave(envelope.save, at)
       const baseGreeting = greetingOf(loaded, at)
       const offline = trainOffline(loaded, at)
 
@@ -298,7 +332,7 @@ export default Plugin.define({
       greeting = offline.xp > 0
         ? offlineGreetingOf(petNameOf(save.pet), offline.xp, offline.hours, offline.stage)
         : baseGreeting
-      revision = envelope?.revision ?? 0
+      revision = envelope.revision
       if (offline.xp > 0) isDirty = true
     }
 
@@ -390,6 +424,7 @@ export default Plugin.define({
         mood: petMoodOf(current.pet, lastStrike, drop !== null),
         lastStrike: strikeView(lastStrike),
         strikeSerial,
+        playtest,
         options: { keeperName: options.keeperName, glyphs: options.glyphs },
       }
     }
@@ -406,6 +441,26 @@ export default Plugin.define({
         link: shareUrlOf(code, SHARE_BASE),
         code,
       }
+    }
+
+    const replacePlaytestSave = async (next: PetSave, strike: Strike | null): Promise<void> => {
+      const normalized = normalizeSave(next, now())
+      const stored = await readStored()
+
+      if (stored === null) return
+
+      const nextRevision = Math.max(revision, stored.revision) + 1
+
+      await ctx.storage.set(saveKey, { revision: nextRevision, save: normalized })
+      save = normalized
+      revision = nextRevision
+      isDirty = false
+      isBlocked = false
+      greeting = null
+      lastStrike = strike
+      pendingActions.clear()
+      if (strike !== null) strikeSerial += 1
+      await emitRpc?.('changed', {})
     }
 
     const after = async (event: {
@@ -683,54 +738,123 @@ export default Plugin.define({
 
     emitRpc = (name, data) => rpc.events.emit(name, data as never)
 
-    await ctx.tool.hook('execute.before', async event => {
-      const tool = event.tool.toLowerCase()
-      const input = recordOf(event.input)
-      const key = String(event.id)
+    let playtestTurnSerial = 0
+    const playtestTurn = async (presetId: string): Promise<void> => {
+      const at = now()
+      const actions = actionsForPreset(presetId, at)
 
-      if (tool === 'write') {
-        prior.set(key, await readOld(stringOf(input.path)))
-      } else if (PATCH_TOOLS.has(tool)) {
-        patchRemoved.set(key, removedLinesFromPatch(patchTextOf(input)))
-      }
-    })
+      if (actions === null) throw new Error('Unknown playtest turn preset.')
 
-    await ctx.tool.hook('execute.after', async event => {
-      if (event.status === 'completed') {
-        await after({
-          tool: event.tool,
-          input: event.input,
-          id: String(event.id),
-          sessionID: String(event.sessionID ?? ''),
-          status: 'completed',
-          result: event.result as { metadata?: Record<string, unknown> },
-        })
+      const seed = `playtest:turn:${at}:${playtestTurnSerial}`
+      playtestTurnSerial += 1
+      const current = await writableSave()
+
+      if (current.pendingCharm !== null) {
+        const queued = queueWorkTurn(current, actions, seed, at)
+
+        if (queued !== current) {
+          save = queued
+          isDirty = true
+        }
       } else {
-        await after({
-          tool: event.tool,
-          input: event.input,
-          id: String(event.id),
-          sessionID: String(event.sessionID ?? ''),
-          status: 'error',
-        })
+        const outcome = applyTurn(current, actions, seed, at)
+
+        if (outcome !== null) {
+          save = outcome.save
+          lastStrike = outcome.strike
+          strikeSerial += 1
+          greeting = null
+          isDirty = true
+        }
       }
-    })
+
+      await flushDirty()
+    }
+
+    const playtestRpc = playtest
+      ? await ctx.rpc.register(SideQuestPlaytestRpc, {
+          info: () => serialize(async () => playtestInfo()),
+          turn: input =>
+            serialize(async () => {
+              await playtestTurn(stringOf(recordOf(input).preset))
+
+              return {}
+            }),
+          scenario: input =>
+            serialize(async () => {
+              const result = runPlaytestScenario(stringOf(recordOf(input).id), now())
+
+              if (result === null) throw new Error('Unknown playtest scenario.')
+
+              await replacePlaytestSave(result.save, result.strike)
+
+              return {}
+            }),
+          reset: input =>
+            serialize(async () => {
+              const profile = stringOf(recordOf(input).profile) || 'fresh'
+              const next = buildPlaytestProfile(profile, now())
+
+              if (next === null) throw new Error('Unknown playtest profile.')
+
+              await replacePlaytestSave(next, null)
+
+              return {}
+            }),
+        })
+      : null
 
     const controller = new AbortController()
 
-    void (async () => {
-      try {
-        for await (const event of ctx.event.subscribe({ types: ['session.idle'], signal: controller.signal })) {
-          const sessionID = stringOf(recordOf(recordOf(event).data).sessionID)
-          await serialize(() => applyIdle(sessionID)).catch(() => undefined)
+    if (!playtest) {
+      await ctx.tool.hook('execute.before', async event => {
+        const tool = event.tool.toLowerCase()
+        const input = recordOf(event.input)
+        const key = String(event.id)
+
+        if (tool === 'write') {
+          prior.set(key, await readOld(stringOf(input.path)))
+        } else if (PATCH_TOOLS.has(tool)) {
+          patchRemoved.set(key, removedLinesFromPatch(patchTextOf(input)))
         }
-      } catch {
-        // The session closing is not an error the game needs to report.
-      }
-    })()
+      })
+
+      await ctx.tool.hook('execute.after', async event => {
+        if (event.status === 'completed') {
+          await after({
+            tool: event.tool,
+            input: event.input,
+            id: String(event.id),
+            sessionID: String(event.sessionID ?? ''),
+            status: 'completed',
+            result: event.result as { metadata?: Record<string, unknown> },
+          })
+        } else {
+          await after({
+            tool: event.tool,
+            input: event.input,
+            id: String(event.id),
+            sessionID: String(event.sessionID ?? ''),
+            status: 'error',
+          })
+        }
+      })
+
+      void (async () => {
+        try {
+          for await (const event of ctx.event.subscribe({ types: ['session.idle'], signal: controller.signal })) {
+            const sessionID = stringOf(recordOf(recordOf(event).data).sessionID)
+            await serialize(() => applyIdle(sessionID)).catch(() => undefined)
+          }
+        } catch {
+          // The session closing is not an error the game needs to report.
+        }
+      })()
+    }
 
     return async () => {
       controller.abort()
+      await playtestRpc?.dispose()
       await rpc.dispose()
     }
   },
