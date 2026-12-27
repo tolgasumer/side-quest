@@ -62,8 +62,8 @@ All notable changes to Side Quest are listed here. The format follows
 - A new cast of 16×16 pixel pets and bosses: cat, owl and 20 bosses from the
   CC0 Tiny Creatures pack by Clint Bellanger, plus a four-form fox line adapted
   from the CC0 HDST Fox sprite. Bosses run from The Sleepy Zombie to The Bone
-  King and appear on the card, duel and docs pages; the Desktop GUI and terminal
-  surfaces keep their emoji or ASCII glyphs.
+  King and appear on the card, duel, docs and Desktop GUI (emoji fallback), while
+  terminal surfaces keep their emoji or ASCII glyphs.
 - An arcade hero scene on the docs landing page, a bundled Jersey 15
   display face, an animated duel arena with rolling reels and HP bars, and
   richer field cards with cycle borders, rarity ribbons, mythic foil, record
@@ -97,6 +97,24 @@ All notable changes to Side Quest are listed here. The format follows
   free-spin pips are blue, and a Skip button shows the final result during
   playback. The last spin of a fight still rolls slower for suspense. Core
   mechanics and rewards are unchanged.
+- Full game-juice pass, still with no core rules or reward changes:
+  - Desktop GUI: pixel pet and boss sprites (with an emoji fallback); a short
+    `FIGHT!` intro before spin one; a near-miss pause before the last reel and a
+    longer final-reel pause; boss flinches, HP pulses, pet hops and droops, and
+    a `FINISH IT` stage cue at one hit left. Free spins show a blue `FREE SPIN`
+    cue and pulse pip, and trigger chips pop in one at a time.
+  - Desktop GUI payoff: a three-step jackpot flash, shake and star burst that is
+    bigger for `5x POWER` than `4x POWER`; a kill flash before the result banner;
+    live spin history rows as spins land; and a short beat before the charm
+    choice arrives, with a slide-in and a brief gold shimmer for mythic drops.
+  - Desktop GUI moments: the header band pulses at the result, the composer pill
+    shows `FIGHT!` during playback and pulses when a charm or Evolve is ready,
+    `LEVEL UP` and streak milestones pop, and an Evolve star rises from the pet
+    sprite.
+  - Static pages: a duel `CLASH!` beat when both pets triple on the same spin
+    and a `PHOTO FINISH` cue when a damage tiebreak decides the winner. The card
+    page rises in on load, staggers its record chips and shimmers once for a
+    mythic card; Save PNG still waits for the settled card.
 - The OpenCode Desktop GUI now loads as a Psychoscript plugin for OpenCode
   2.6.7: `opencode/gui/plugin.toml` and `opencode/gui/init.js` replace the old
   prebuilt `.cjs` bundle and Vite build. It keeps the header band, composer

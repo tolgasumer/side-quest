@@ -111,7 +111,9 @@ static single-file HTML, so keep the values in sync when editing.
 - No default system/Inter body stack and no synthetic bold on Jersey 15.
 - No emoji as decorative UI icons; pixel art comes from the bundled sprites,
   and emoji stay only where real game text or glyphs use them.
-- No fade-up animations on static content, no animated glows or pulsing rings.
+- No fade-up animations on static page sections and no continuous animated
+  glows or pulsing rings. Game moments may animate: reel stops, pops, the card
+  entrance, staggered record chips and one mythic shimmer pass.
 - No more than two shadow levels, and no blurred shadows on panels.
 
 ## Review checklist
@@ -121,8 +123,8 @@ static single-file HTML, so keep the values in sync when editing.
 2. Does every uppercase word represent real game data?
 3. At 380px: no sideways scroll, no clipped title, ribbon or button.
 4. Card page: check rare, epic, mythic, no-charm, champion, empty and invalid
-   links. Duel page: check replay, skip, battle log, empty link and both
-   fighter cards.
+   links, the entrance and one mythic shimmer. Duel page: check replay, skip,
+   battle log, CLASH!, PHOTO FINISH, empty link and both fighter cards.
 5. Keep the game rules untouched: one pet, one charm slot, one boss cycle,
    three reels, no death, no network.
 

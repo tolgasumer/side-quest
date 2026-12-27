@@ -8,7 +8,8 @@ Sources:
 
 Outputs:
 - docs/pets/*.png at 12x nearest-neighbour size for the docs, card and duel pages
-- plugins/side-quest/hooks/pets/sprites.ts with compact SVG data URLs for the GUI
+- opencode/gui/sprites/*.svg for the OpenCode Desktop GUI
+- plugins/side-quest/hooks/pets/sprites.ts with compact SVG data URLs for the plugin
 
 Usage:
   python tools/make_pets.py
@@ -28,6 +29,7 @@ SOURCE_DIR = ROOT / 'tools' / 'tiny-creatures' / 'Tiles'
 FOX_DIR = ROOT / 'tools' / 'hdst-fox' / 'tiles'
 SPRITES_TS = ROOT / 'plugins' / 'side-quest' / 'hooks' / 'pets' / 'sprites.ts'
 DOCS_PETS = ROOT / 'docs' / 'pets'
+GUI_SPRITES = ROOT / 'opencode' / 'gui' / 'sprites'
 SPECIES = ('cat', 'fox', 'owl')
 STAGES = ('baby', 'young', 'adult', 'elder')
 TILE_SIZE = 16
@@ -150,12 +152,14 @@ def preview(path: str) -> None:
 
 def build() -> None:
     DOCS_PETS.mkdir(parents=True, exist_ok=True)
+    GUI_SPRITES.mkdir(parents=True, exist_ok=True)
     pet_entries: list[tuple[str, str, str]] = []
 
     for species in SPECIES:
         for stage in STAGES:
             tile = load_pet(species, stage)
             png_image(tile).save(DOCS_PETS / f'{species}-{stage}.png')
+            (GUI_SPRITES / f'{species}-{stage}.svg').write_text(svg_of(tile), encoding='utf-8')
             pet_entries.append((species, stage, data_url_of(tile)))
 
     boss_entries: list[str] = []
@@ -163,6 +167,7 @@ def build() -> None:
     for index, tile_no in enumerate(BOSS_TILES, 1):
         tile = load_tile(tile_no)
         png_image(tile).save(DOCS_PETS / f'boss-{index:02d}.png')
+        (GUI_SPRITES / f'boss-{index:02d}.svg').write_text(svg_of(tile), encoding='utf-8')
         boss_entries.append(data_url_of(tile))
 
     lines = [
@@ -234,8 +239,9 @@ def build() -> None:
 
     SPRITES_TS.write_text('\n'.join(lines), encoding='utf-8')
     print(
-        f'wrote {SPRITES_TS.relative_to(ROOT)} and {len(pet_entries)} pet + '
-        f'{len(boss_entries)} boss sprites to {DOCS_PETS.relative_to(ROOT)}'
+        f'wrote {SPRITES_TS.relative_to(ROOT)}, {len(pet_entries)} pet + '
+        f'{len(boss_entries)} boss sprites to {DOCS_PETS.relative_to(ROOT)} and '
+        f'{GUI_SPRITES.relative_to(ROOT)}'
     )
 
 

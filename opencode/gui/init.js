@@ -281,6 +281,10 @@ function streakTextOf(record) {
   return record && record.streak >= 2 ? `WIN STREAK ×${record.streak}` : null;
 }
 
+function isStreakMilestone(streak) {
+  return streak === 3 || streak === 5 || (streak >= 10 && streak % 5 === 0);
+}
+
 function queuedCountTextOf(count) {
   const full = count >= 8 ? " (full)" : "";
   return `${count} work turn${count === 1 ? "" : "s"} waiting${full}`;
@@ -319,13 +323,17 @@ function spinHistoryOf(strike, ascii) {
     if (counted) countedSoFar += 1;
     const spinsLeft = limit === undefined ? 0 : Math.max(0, limit - countedSoFar);
     const final = strike.warmUp !== true && limit !== undefined && counted && spinsLeft === 0;
+    const jingle = triggers.includes("JINGLE ×4");
+    const giant = triggers.includes("GIANT +1x");
+    const jackpot = triple && (jingle || giant);
     return {
       spin: index + 1,
       reels: Array.isArray(round.reels) ? round.reels : [],
       hit: hits > 0,
       damage: round.damage,
       triple,
-      jackpot: triple && (triggers.includes("JINGLE ×4") || triggers.includes("GIANT +1x")),
+      jackpot,
+      jackpotPower: jackpot ? (jingle && giant ? 5 : 4) : 0,
       triggers,
       counted,
       spinsLeft,
@@ -429,6 +437,13 @@ function pluginSetup(ctx) {
   let lastSerial = -1;
   let playback = null;
   let playbackToken = 0;
+  let bandPulse = false;
+  let bandPulseToken = 0;
+  let pillPulseOn = false;
+  let pillPulseToken = 0;
+  let evolveFx = null;
+  let evolveFxToken = 0;
+  let panelMounted = false;
   let equipOpen = false;
   let slotHandle = null;
   let panelHandle = null;
@@ -458,6 +473,60 @@ function pluginSetup(ctx) {
         }
       }
     }
+  }
+
+  function pulseBand() {
+    if (reducedMotion()) return;
+    const token = ++bandPulseToken;
+    bandPulse = true;
+    notifyChanged();
+    task.spawn(async () => {
+      await task.wait(SPIN_TIMING.bandPulse);
+      if (disposed || token !== bandPulseToken) return;
+      bandPulse = false;
+      notifyChanged();
+    });
+  }
+
+  function pulsePill() {
+    if (reducedMotion()) return;
+    const token = ++pillPulseToken;
+    pillPulseOn = true;
+    notifyChanged();
+    task.spawn(async () => {
+      for (let step = 0; step < 6; step += 1) {
+        await task.wait(SPIN_TIMING.pillPulse);
+        if (disposed || token !== pillPulseToken) return;
+        pillPulseOn = false;
+        notifyChanged();
+        await task.wait(SPIN_TIMING.pillPulse);
+        if (disposed || token !== pillPulseToken) return;
+        pillPulseOn = true;
+        notifyChanged();
+      }
+      if (disposed || token !== pillPulseToken) return;
+      pillPulseOn = false;
+      notifyChanged();
+    });
+  }
+
+  function startEvolveFx() {
+    if (reducedMotion()) return;
+    const token = ++evolveFxToken;
+    evolveFx = { frame: 0 };
+    notifyChanged();
+    task.spawn(async () => {
+      for (let frame = 1; frame <= 4; frame += 1) {
+        await task.wait(SPIN_TIMING.evolveFrame);
+        if (disposed || token !== evolveFxToken) return;
+        evolveFx = { frame };
+        notifyChanged();
+      }
+      await task.wait(SPIN_TIMING.evolveFrame);
+      if (disposed || token !== evolveFxToken) return;
+      evolveFx = null;
+      notifyChanged();
+    });
   }
 
   function closePill() {
@@ -602,69 +671,259 @@ function pluginSetup(ctx) {
     }
   }
 
-  const REEL_FRAME_STEP = 0.055;
+  const REEL_FRAME_STEP = 0.05;
   const SPIN_TIMING = {
-    normal: { roll: 0.36, firstStop: 0.06, stopGap: 0.1, impact: 0.07, hold: 0.52 },
-    last: { roll: 0.77, firstStop: 0.08, stopGap: 0.16, impact: 0.1, hold: 1.05 },
+    intro: 0.42,
+    normal: {
+      roll: 0.3,
+      firstStop: 0.04,
+      stopGap: 0.08,
+      thirdGap: 0.09,
+      twoHitPause: 0.12,
+      twoMissRush: -0.04,
+      impact: 0.07,
+      triggerGap: 0.06,
+      hold: 0.46,
+    },
+    last: {
+      roll: 0.68,
+      firstStop: 0.06,
+      stopGap: 0.14,
+      thirdGap: 0.17,
+      twoHitPause: 0.14,
+      twoMissRush: -0.05,
+      finalPause: 0.2,
+      impact: 0.1,
+      triggerGap: 0.07,
+      hold: 0.92,
+    },
+    jackpotStep: 0.045,
+    lootDelay: 0.32,
+    shimmerTime: 1.05,
+    bandPulse: 0.55,
+    pillPulse: 0.18,
+    evolveFrame: 0.11,
   };
+
+  function basePlayback(serial, overrides) {
+    return Object.assign(
+      {
+        serial,
+        index: 0,
+        phase: "done",
+        revealed: 3,
+        frame: 0,
+        popped: -1,
+        triggersShown: 0,
+        shake: 0,
+        burst: false,
+        lootReady: true,
+        lootShimmer: false,
+        done: true,
+      },
+      overrides || {},
+    );
+  }
 
   function finishPlayback(strike, serial) {
     playbackToken += 1;
     const lines = spinHistoryOf(strike, asciiMode());
-    playback = {
-      serial,
+    const last = lines.length > 0 ? lines[lines.length - 1] : null;
+    playback = basePlayback(serial, {
       index: Math.max(0, lines.length - 1),
       phase: "done",
       revealed: 3,
-      frame: 0,
-      popped: -1,
+      triggersShown: last ? last.triggers.length : 0,
+      lootReady: true,
+      lootShimmer: false,
       done: true,
-    };
+    });
     notifyChanged();
+    pulseBand();
+    if (stateRef && (stateRef.drop !== null || stateRef.pet.canEvolve)) pulsePill();
   }
 
   function startPlayback(strike, serial) {
     const token = ++playbackToken;
     const lines = spinHistoryOf(strike, asciiMode());
     if (lines.length === 0 || reducedMotion()) {
-      playback = { serial, index: Math.max(0, lines.length - 1), phase: "done", revealed: 3, frame: 0, popped: -1, done: true };
+      const last = lines.length > 0 ? lines[lines.length - 1] : null;
+      playback = basePlayback(serial, {
+        index: Math.max(0, lines.length - 1),
+        phase: "done",
+        revealed: 3,
+        triggersShown: last ? last.triggers.length : 0,
+        done: true,
+        lootReady: true,
+      });
       notifyChanged();
       return;
     }
-    playback = { serial, index: 0, phase: "rolling", revealed: 0, frame: 0, popped: -1, done: false };
+
+    const withIntro = panelMounted;
+    const hasDrop = Boolean(stateRef && stateRef.drop);
+    playback = basePlayback(serial, {
+      phase: withIntro ? "intro" : "rolling",
+      revealed: 0,
+      triggersShown: 0,
+      lootReady: !hasDrop,
+      done: false,
+    });
+    notifyChanged();
+
     task.spawn(async () => {
+      if (withIntro) {
+        await task.wait(SPIN_TIMING.intro);
+        if (token !== playbackToken) return;
+      }
+
       for (let index = 0; index < lines.length; index += 1) {
         if (token !== playbackToken) return;
         const last = index === lines.length - 1;
         const timing = last ? SPIN_TIMING.last : SPIN_TIMING.normal;
+        const line = lines[index];
         const frameCount = Math.max(1, Math.round(timing.roll / REEL_FRAME_STEP));
-        playback = { serial, index, phase: "rolling", revealed: 0, frame: 0, popped: -1, done: false };
+        const spinning = {
+          index,
+          phase: "rolling",
+          revealed: 0,
+          frame: 0,
+          popped: -1,
+          triggersShown: 0,
+          shake: 0,
+          burst: false,
+          lootReady: false,
+          lootShimmer: false,
+          done: false,
+        };
+        playback = basePlayback(serial, spinning);
         notifyChanged();
 
         for (let frame = 1; frame <= frameCount; frame += 1) {
           await task.wait(REEL_FRAME_STEP);
           if (token !== playbackToken) return;
-          playback = { serial, index, phase: "rolling", revealed: 0, frame, popped: -1, done: false };
+          playback = basePlayback(serial, Object.assign({}, spinning, { frame }));
           notifyChanged();
         }
 
-        for (let reel = 0; reel < 3; reel += 1) {
-          await task.wait(reel === 0 ? timing.firstStop : timing.stopGap);
-          if (token !== playbackToken) return;
-          playback = { serial, index, phase: "settling", revealed: reel + 1, frame: frameCount, popped: reel, done: false };
+        await task.wait(timing.firstStop);
+        if (token !== playbackToken) return;
+        playback = basePlayback(serial, Object.assign({}, spinning, { phase: "settling", revealed: 1, frame: frameCount, popped: 0 }));
+        notifyChanged();
+
+        await task.wait(timing.stopGap);
+        if (token !== playbackToken) return;
+        playback = basePlayback(serial, Object.assign({}, spinning, { phase: "settling", revealed: 2, frame: frameCount, popped: 1 }));
+        notifyChanged();
+
+        const reels = Array.isArray(line.reels) ? line.reels : [];
+        const twoHits = Boolean(reels[0] && reels[1]);
+        const twoMisses = !reels[0] && !reels[1];
+        const thirdDelay = Math.max(
+          0.04,
+          timing.thirdGap + (twoHits ? timing.twoHitPause : twoMisses ? timing.twoMissRush : 0) + (last ? timing.finalPause : 0),
+        );
+        if (last) {
+          playback = basePlayback(serial, Object.assign({}, spinning, { phase: "suspense", revealed: 2, frame: frameCount, popped: 1 }));
           notifyChanged();
         }
+        await task.wait(thirdDelay);
+        if (token !== playbackToken) return;
 
+        const impact = {
+          index,
+          phase: "impact",
+          revealed: 3,
+          frame: frameCount,
+          popped: 2,
+          triggersShown: 0,
+          shake: 0,
+          burst: false,
+          lootReady: false,
+          lootShimmer: false,
+          done: false,
+        };
+        playback = basePlayback(serial, impact);
+        notifyChanged();
         await task.wait(timing.impact);
         if (token !== playbackToken) return;
-        playback = { serial, index, phase: "impact", revealed: 3, frame: frameCount, popped: -1, done: false };
-        notifyChanged();
+
+        if (line.jackpot) {
+          const burst = {
+            index,
+            phase: "jackpot",
+            revealed: 3,
+            frame: frameCount,
+            popped: -1,
+            triggersShown: 0,
+            shake: 0,
+            burst: true,
+            lootReady: false,
+            lootShimmer: false,
+            done: false,
+          };
+          playback = basePlayback(serial, burst);
+          notifyChanged();
+          for (const shake of [2, -2, 1, 0]) {
+            await task.wait(SPIN_TIMING.jackpotStep);
+            if (token !== playbackToken) return;
+            playback = basePlayback(serial, Object.assign({}, burst, { shake }));
+            notifyChanged();
+          }
+        }
+
+        if (line.triggers.length > 0) {
+          for (let shown = 1; shown <= line.triggers.length; shown += 1) {
+            await task.wait(timing.triggerGap);
+            if (token !== playbackToken) return;
+            playback = basePlayback(serial, Object.assign({}, playback, { triggersShown: shown, popped: -1, lootReady: false, done: false }));
+            notifyChanged();
+          }
+        } else {
+          await task.wait(timing.triggerGap);
+          if (token !== playbackToken) return;
+          playback = basePlayback(serial, Object.assign({}, playback, { popped: -1, lootReady: false, done: false }));
+          notifyChanged();
+        }
+
         await task.wait(timing.hold);
         if (token !== playbackToken) return;
       }
+
       if (token !== playbackToken) return;
-      playback = { serial, index: lines.length - 1, phase: "done", revealed: 3, frame: 0, popped: -1, done: true };
+      const finalLine = lines[lines.length - 1];
+      playback = basePlayback(serial, {
+        index: lines.length - 1,
+        phase: "done",
+        revealed: 3,
+        triggersShown: finalLine.triggers.length,
+        popped: -1,
+        lootReady: !hasDrop,
+        done: true,
+      });
       notifyChanged();
+      pulseBand();
+      if (stateRef && stateRef.drop === null && stateRef.pet.canEvolve) pulsePill();
+
+      if (hasDrop) {
+        await task.wait(SPIN_TIMING.lootDelay);
+        if (token !== playbackToken) return;
+        const mythic = Boolean(stateRef && stateRef.drop && stateRef.drop.rarity === "mythic");
+        const shimmer = mythic && !reducedMotion();
+        playback = basePlayback(serial, Object.assign({}, playback, { lootReady: true, lootShimmer: shimmer }));
+        notifyChanged();
+        if (stateRef && stateRef.drop !== null) pulsePill();
+        if (shimmer) {
+          const shimmerToken = token;
+          task.spawn(async () => {
+            await task.wait(SPIN_TIMING.shimmerTime);
+            if (disposed || shimmerToken !== playbackToken) return;
+            if (!playback) return;
+            playback = Object.assign({}, playback, { lootShimmer: false });
+            notifyChanged();
+          });
+        }
+      }
     });
   }
 
@@ -674,11 +933,21 @@ function pluginSetup(ctx) {
       const next = await rpc("getState", {});
       const json = JSON.stringify(next);
       if (json !== lastStateJson) {
+        const previous = stateRef;
         lastStateJson = json;
         stateRef = next;
         dirty = true;
         const strike = next ? next.lastStrike : null;
-        if (strike && next.strikeSerial !== lastSerial) {
+        const newStrike = Boolean(strike && next.strikeSerial !== lastSerial);
+        if (previous && next && previous.pet && next.pet && next.pet.evolutions > previous.pet.evolutions) {
+          startEvolveFx();
+        }
+        if (previous && next && !newStrike) {
+          const wasReady = previous.drop !== null || (previous.pet && previous.pet.canEvolve);
+          const nowReady = next.drop !== null || (next.pet && next.pet.canEvolve);
+          if (!wasReady && nowReady) pulsePill();
+        }
+        if (newStrike) {
           lastSerial = next.strikeSerial;
           startPlayback(strike, next.strikeSerial);
         }
@@ -794,6 +1063,86 @@ function pluginSetup(ctx) {
     return ui.row({ w: "full", gap: 2, align: "center", grow: 1 }, pips);
   }
 
+  function actorGlyph(pet, ascii) {
+    if (ascii) return String(pet.species || "p").slice(0, 1).toUpperCase() || "P";
+    return pet.glyph || PET_EMOJI[pet.species] || "🐾";
+  }
+
+  function petSpriteSrc(pet) {
+    const species = PET_SPECIES.includes(pet.species) ? pet.species : "fox";
+    const stage = ["baby", "young", "adult", "elder"].includes(pet.stage) ? pet.stage : "baby";
+    return `sprites/${species}-${stage}.svg`;
+  }
+
+  function bossSpriteSrc(depth) {
+    const safe = Number.isFinite(depth) ? Math.max(1, Math.floor(depth)) : 1;
+    const index = ((safe - 1) % 20) + 1;
+    return `sprites/boss-${String(index).padStart(2, "0")}.svg`;
+  }
+
+  function spriteNode(src, size, key, label, fallbackGlyph, extra) {
+    const props = Object.assign(
+      {
+        key,
+        src,
+        w: size,
+        h: size,
+        fit: "contain",
+        label,
+      },
+      extra || {},
+    );
+    return ui.image(props, [text(fallbackGlyph, { size: Math.max(10, Math.round(size * 0.72)), weight: "bold" })]);
+  }
+
+  function petArtNode(pet, ascii, size, key, label) {
+    if (ascii) {
+      return text(actorGlyph(pet, true), { key, size: Math.max(11, Math.round(size * 0.62)), weight: "bold" });
+    }
+    return spriteNode(petSpriteSrc(pet), size, key, label, actorGlyph(pet, false));
+  }
+
+  function bossArtNode(depth, name, ascii, size, key, label) {
+    if (ascii) {
+      return text("B", { key, size: Math.max(11, Math.round(size * 0.62)), weight: "bold" });
+    }
+    return spriteNode(bossSpriteSrc(depth), size, key, label, bossGlyphOfName(name));
+  }
+
+  function stagePlaybackText(phase, line) {
+    if (phase === "settling") return "Locking reels…";
+    if (phase === "suspense") return "Final reel…";
+    if (phase === "impact" || phase === "jackpot") return line && line.hit ? "Reels locked!" : "Reels locked…";
+    return "Spinning…";
+  }
+
+  function stagePetReaction(line, phase, playbackState) {
+    if (phase === "rolling") {
+      const frame = playbackState ? playbackState.frame || 0 : 0;
+      return { dy: frame % 2 === 0 ? 0 : -1, dx: 0, scale: 1, opacity: 1, rotate: 0, sparkle: false };
+    }
+    if (phase === "impact" || phase === "jackpot") {
+      if (line.triple) return { dy: -4, dx: 0, scale: 1.15, opacity: 1, rotate: 0, sparkle: true };
+      if (line.hit) return { dy: -5, dx: 0, scale: 1.08, opacity: 1, rotate: 0, sparkle: false };
+      return { dy: 2, dx: 0, scale: 0.96, opacity: 0.62, rotate: 3, sparkle: false };
+    }
+    return { dy: 0, dx: 0, scale: 1, opacity: 1, rotate: 0, sparkle: false };
+  }
+
+  function stageBossReaction(line, phase, playbackState, lowHp) {
+    if (phase !== "impact" && phase !== "jackpot") {
+      return { dx: 0, dy: 0, rotate: 0, scale: 1, opacity: 1, sweat: false };
+    }
+    if (line.hp <= 0) {
+      return { dx: 0, dy: 2, rotate: 8, scale: 0.94, opacity: 0.58, sweat: false };
+    }
+    if (line.hit) {
+      const shake = playbackState && playbackState.shake ? playbackState.shake : 0;
+      return { dx: shake !== 0 ? shake : lowHp ? 3 : 2, dy: lowHp ? 1 : -1, rotate: lowHp ? -7 : -4, scale: 0.97, opacity: 1, sweat: lowHp };
+    }
+    return { dx: 0, dy: 1, rotate: 0, scale: 0.96, opacity: 0.72, sweat: false };
+  }
+
   function stageReelRow(line, playbackState, ascii, style) {
     const marks = reelMarks(ascii);
     const mark = reelMark(style, ascii);
@@ -844,69 +1193,190 @@ function pluginSetup(ctx) {
 
   function stageFrame(state, strike, line, lines, playbackState, ascii) {
     const total = lines.length;
+    const phase = playbackState ? playbackState.phase : "done";
+    const playing = Boolean(playbackState && playbackState.done === false);
     const revealed = playbackState ? playbackState.revealed : 3;
     const settled = revealed >= 3;
+    const impact = phase === "impact" || phase === "jackpot";
+    const kill = line.hp <= 0;
+    const hitsLeft = hitsLeftOf(line.hp, state.pet.power);
+    const lowHp = line.hp > 0 && hitsLeft <= 1;
+    const triggersShown = settled ? (playing ? playbackState.triggersShown || 0 : line.triggers.length) : 0;
+    const shake = phase === "jackpot" && playbackState && playbackState.shake ? playbackState.shake : 0;
+
     const pips = lines.map((entry, index) => {
       const spot = index + 1;
       const active = spot <= line.spin;
       const free = entry.counted === false;
+      const current = spot === line.spin;
+      const pulseCurrent = current && active && !free && playing && !reducedMotion();
 
       return ui.box({
         key: `spin-pip-${spot}`,
-        w: spot === line.spin ? 12 : 8,
+        w: current ? 12 : 8,
         h: 3,
         radius: 2,
         fill: active ? (free ? "status-info" : "accent") : "surface-3",
         opacity: spot < line.spin ? 0.45 : 1,
+        scale: current && playing ? 1.12 : 1,
+        bounce: true,
+        loop: pulseCurrent ? "blink:0.9:0.55" : undefined,
       });
     });
+
     const resultBits = [];
     if (!settled) {
       resultBits.push(text(`Spin ${line.spin} of ${total}`, { size: 12, color: "text-weak" }));
     } else {
-      resultBits.push(text(line.hit ? `HIT ${line.damage}` : "MISS", { size: 16, weight: "bold", color: line.hit ? "text-strong" : "text-weak" }));
-      if (line.triple && !line.jackpot) resultBits.push(badge("TRIPLE!", "warning"));
-      if (line.jackpot) resultBits.push(badge("JACKPOT!", "warning"));
+      resultBits.push(
+        text(line.hit ? `HIT ${line.damage}` : "MISS", {
+          size: phase === "jackpot" && line.jackpotPower >= 5 ? 18 : 16,
+          weight: "bold",
+          color: line.hit ? "text-strong" : "text-weak",
+        }),
+      );
+      if (!line.counted) resultBits.push(badge("FREE SPIN", "accent", { key: "result-free-spin" }));
+      if (line.triple && !line.jackpot) resultBits.push(badge("TRIPLE!", "warning", { key: "result-triple" }));
+      if (line.jackpot) resultBits.push(badge(`JACKPOT! ${line.jackpotPower}x POWER`, "warning", { key: "result-jackpot" }));
     }
-    const triggers = settled && line.triggers.length > 0
-      ? ui.row({ gap: 4, align: "center", wrap: true }, line.triggers.map((trigger, index) => badge(trigger, "accent", { key: `trigger-${index}` })))
+
+    const visibleTriggers = line.triggers.slice(0, triggersShown);
+    const animateChips = playing && !reducedMotion();
+    const triggers = settled && visibleTriggers.length > 0
+      ? ui.row(
+          { key: "stage-triggers", gap: 4, align: "center", wrap: true },
+          visibleTriggers.map((trigger, index) =>
+            ui.box(
+              {
+                key: `trigger-pop-${index}`,
+                enter: animateChips ? "fade scale" : undefined,
+                bounce: true,
+              },
+              [badge(trigger, "accent", { key: `trigger-${index}` })],
+            ),
+          ),
+        )
       : null;
+
     const bossName = strike.bossName || state.boss.name;
-    const ruler = ui.row({ gap: 4, align: "center", wrap: true }, [
-      text(bossGlyphOfName(bossName), { size: 16 }),
-      ui.progressBar({ value: line.hp, max: line.hpMax, tone: line.hp <= 0 ? "warning" : "danger", height: 5, w: 84 }),
-      text(`${line.hp}/${line.hpMax} HP`, { size: 10, color: "text-weak" }),
-    ]);
-    const resultRow = row(resultBits);
+    const bossDepth = Number.isFinite(strike.bossDepth) ? strike.bossDepth : state.boss.depth;
+    const bossReaction = stageBossReaction(line, phase, playbackState, lowHp);
+    const bossAvatar = ui.box(
+      {
+        key: "boss-reaction",
+        center: true,
+        offset: { x: bossReaction.dx, y: bossReaction.dy },
+        rotate: bossReaction.rotate,
+        scale: bossReaction.scale,
+        opacity: bossReaction.opacity,
+        bounce: true,
+      },
+      [bossArtNode(bossDepth, bossName, ascii, 24, "stage-boss", bossName)],
+    );
+    const sweat = bossReaction.sweat ? text(ascii ? "!" : "💧", { key: "boss-sweat", size: 10, color: "status-info" }) : null;
+    const hpPop = impact ? (line.hit ? 1.1 : 0.98) : 1;
+    const hpMeter = ui.box(
+      { key: "hp-pulse", scale: hpPop, bounce: true },
+      [
+        row([
+          ui.progressBar({ key: "stage-hp-bar", value: line.hp, max: line.hpMax, tone: kill ? "warning" : "danger", height: 5, w: 84 }),
+          text(`${line.hp}/${line.hpMax} HP`, { size: 10, color: kill ? "status-warning" : "text-weak" }),
+        ], { gap: 4 }),
+      ],
+    );
+    const ruler = ui.row({ gap: 4, align: "center", wrap: true }, [bossAvatar, sweat, hpMeter].filter(Boolean));
+
+    const petReaction = stagePetReaction(line, phase, playbackState);
+    const petAvatar = ui.box(
+      {
+        key: "stage-pet",
+        w: 36,
+        h: 36,
+        center: true,
+        fill: "surface-2",
+        border: petReaction.sparkle ? "status-warning" : "border-weak",
+        borderWidth: 1,
+        radius: 8,
+        offset: { x: petReaction.dx, y: petReaction.dy },
+        rotate: petReaction.rotate,
+        scale: petReaction.scale,
+        opacity: petReaction.opacity,
+        bounce: true,
+      },
+      [petArtNode(state.pet, ascii, 28, "stage-pet-art", petTitleOf(state))],
+    );
+    const petNode = ui.row({ key: "stage-pet-wrap", gap: 1, align: "center" }, [
+      petAvatar,
+      petReaction.sparkle ? text("✦", { key: "pet-sparkle", size: 12, weight: "bold", color: "status-warning" }) : null,
+    ].filter(Boolean));
+
+    const resultScale = phase === "impact"
+      ? (line.jackpot ? 1.12 : 1.06)
+      : phase === "jackpot"
+        ? (line.jackpotPower >= 5 ? 1.36 : 1.22)
+        : 1;
+    const resultRow = row(resultBits, { gap: 4 });
     const result = settled
-      ? ui.box({ key: "result-pop", scale: playbackState && playbackState.phase === "impact" ? 1.06 : 1, bounce: true }, [resultRow])
+      ? ui.box({ key: "result-pop", scale: resultScale, bounce: true }, [resultRow])
       : resultRow;
+
+    const showBurst = settled && line.jackpot && (phase === "jackpot" || phase === "done");
+    const burst = showBurst
+      ? ui.row(
+          { key: "jackpot-burst", gap: 2, align: "center" },
+          Array.from({ length: line.jackpotPower >= 5 ? 7 : 5 }, (_, index) =>
+            text("✦", {
+              key: `jackpot-star-${index}`,
+              size: index % 2 === 0 ? (line.jackpotPower >= 5 ? 16 : 13) : (line.jackpotPower >= 5 ? 12 : 10),
+              color: "status-warning",
+              opacity: phase === "done" ? 0.8 : 1,
+              offset: { x: 0, y: index % 2 === 0 ? (phase === "jackpot" ? -2 : -1) : 0 },
+            }),
+          ),
+        )
+      : null;
+
     const gold = line.final || line.triple || line.jackpot;
+    const flash = phase === "impact" && (kill || line.jackpot);
+    const frameFill = (line.jackpot && (phase === "jackpot" || phase === "done")) || flash ? "status-warning-bg" : "surface-2";
+    const frameOffset = shake !== 0 ? { x: shake * 2, y: 0 } : undefined;
 
     return ui.frame(
       {
+        key: "stage-frame",
         direction: "col",
         w: "full",
         gap: 6,
         pad: 8,
-        fill: line.jackpot ? "status-warning-bg" : "surface-2",
-        border: gold ? "status-warning" : "border-weak",
+        fill: frameFill,
+        border: gold || (impact && kill) ? "status-warning" : "border-weak",
         borderWidth: 1,
         radius: 8,
+        outline: playing && (phase === "impact" || phase === "jackpot") && line.jackpot ? "status-warning" : undefined,
+        outlineWidth: playing && (phase === "impact" || phase === "jackpot") && line.jackpot ? 1 : undefined,
+        offset: frameOffset,
         bounce: true,
       },
       [
         row(
           [
             ui.row({ gap: 3, align: "center" }, pips),
-            line.final ? badge("FINAL SPIN", "warning") : null,
+            line.final ? badge("FINAL SPIN", "warning", { key: "final-spin-badge" }) : null,
+            line.hp > 0 && hitsLeft <= 1
+              ? ui.box(
+                  { key: "finish-it", scale: phase === "suspense" ? 1.08 : 1, bounce: true },
+                  [badge("FINISH IT", "warning")],
+                )
+              : null,
           ],
           { w: "full" },
         ),
-        ui.row({ gap: 10, align: "center", wrap: true }, [
+        ui.row({ gap: 8, align: "center", wrap: true }, [
+          petNode,
           stageReelRow(line, playbackState, ascii, strike.style),
           col(
             [
+              burst,
               result,
               triggers,
               ruler,
@@ -918,21 +1388,48 @@ function pluginSetup(ctx) {
     );
   }
 
-  function spinHistoryRow(line, style, ascii) {
+  function spinHistoryRow(line, style, ascii, options) {
+    const opts = options || {};
+    const current = Boolean(opts.current);
+    const muted = Boolean(opts.muted);
     const cues = [];
+    if (!line.counted) cues.push("FREE SPIN");
     if (line.triple) cues.push("TRIPLE");
     if (line.jackpot) cues.push("JACKPOT");
     for (const trigger of line.triggers) cues.push(trigger);
     if (line.final) cues.push("FINAL SPIN");
+    const rowProps = /** @type {any} */ ({
+      gap: 6,
+      align: "center",
+      wrap: true,
+      key: `history-${line.spin}${opts.live ? "-live" : ""}`,
+      opacity: muted ? 0.58 : 1,
+      fill: current ? "surface-3" : undefined,
+      pad: current ? 2 : undefined,
+      radius: current ? 4 : undefined,
+    });
+    if (opts.enter && !reducedMotion()) rowProps.enter = "fade slide-up";
     return ui.row(
-      { gap: 6, align: "center", wrap: true, key: `history-${line.spin}` },
+      rowProps,
       [
-        text(`${line.spin}.`, { size: 11, color: "text-weak", mono: true }),
+        text(`${line.spin}.`, { size: 11, color: current ? "status-warning" : "text-weak", mono: true }),
         text(reelText(line.reels, style, ascii), { size: 11, mono: true, color: "status-warning" }),
-        text(line.hit ? `HIT ${line.damage}` : "MISS", { size: 11, weight: "bold", color: line.hit ? "text-base" : "text-weaker" }),
-        cues.length > 0 ? text(cues.join(" · "), { size: 10, color: "text-weak", wrap: true }) : null,
+        text(line.hit ? `HIT ${line.damage}` : "MISS", {
+          size: 11,
+          weight: "bold",
+          color: current ? "text-strong" : line.hit ? "text-base" : "text-weaker",
+        }),
+        cues.length > 0 ? text(cues.join(" · "), { size: 10, color: current ? "text-base" : "text-weak", wrap: true }) : null,
       ].filter(Boolean),
     );
+  }
+
+  function dropVisibleInPanel(state) {
+    if (!state || !state.drop) return false;
+    const active = playback && playback.serial === state.strikeSerial;
+    if (!active) return true;
+    if (!playback.done) return false;
+    return playback.lootReady !== false;
   }
 
   function renderStageSection(view, state) {
@@ -946,35 +1443,106 @@ function pluginSetup(ctx) {
     if (!done && lines.length > 0) {
       const index = Math.max(0, Math.min(lines.length - 1, playback.index));
       const line = lines[index];
+      const skipButton = button("Skip", () => finishPlayback(strike, state.strikeSerial), {
+        variant: "ghost",
+        help: "Show the final result",
+      });
+
+      if (playback.phase === "intro") {
+        const bossName = strike.bossName || state.boss.name;
+        const bossDepth = Number.isFinite(strike.bossDepth) ? strike.bossDepth : state.boss.depth;
+        return card(
+          [
+            row([
+              badge("FIGHT!", "warning"),
+              text(`You vs ${bossName}`, { size: 13, weight: "bold" }),
+              skipButton,
+            ]),
+            ui.box({ key: "intro-arena", w: "full", center: true, py: 6 }, [
+              row(
+                [
+                  ui.box(
+                    { key: "intro-pet", w: 48, h: 48, center: true, fill: "surface-3", border: "border-weak", radius: 10 },
+                    [petArtNode(state.pet, ascii, 38, "intro-pet-art", petTitleOf(state))],
+                  ),
+                  text("VS", { key: "intro-vs", size: 16, weight: "bold", color: "status-warning" }),
+                  ui.box(
+                    { key: "intro-boss", w: 48, h: 48, center: true, fill: "surface-3", border: "border-weak", radius: 10 },
+                    [bossArtNode(bossDepth, bossName, ascii, 38, "intro-boss-art", bossName)],
+                  ),
+                ],
+                { gap: 12, align: "center" },
+              ),
+            ]),
+            text(`Spin 1 of ${lines.length}`, { size: 11, color: "text-weak" }),
+          ],
+          { fill: "surface-2", border: "status-warning" },
+        );
+      }
+
+      const settledNow = playback.revealed >= 3;
+      const liveRows = lines
+        .filter((entry, rowIndex) => rowIndex < playback.index || (rowIndex === playback.index && settledNow))
+        .map((entry, rowIndex) =>
+          spinHistoryRow(entry, strike.style, ascii, {
+            live: true,
+            current: rowIndex === playback.index && settledNow,
+            muted: entry.spin < line.spin,
+            enter: rowIndex === playback.index && settledNow,
+          }),
+        );
+      const liveHistory = liveRows.length > 0 ? ui.col({ key: "live-history", gap: 2, w: "full" }, liveRows) : null;
       return card(
         [
           row([
             badge("FIGHT", "accent"),
-            text(playback.phase === "settling" ? "Locking reels…" : "Spinning…", { size: 11, color: "text-weak" }),
-            button("Skip", () => finishPlayback(strike, state.strikeSerial), { variant: "ghost", help: "Show the final result" }),
+            text(stagePlaybackText(playback.phase, line), { size: 11, color: "text-weak" }),
+            text(`Spin ${line.spin} of ${lines.length}`, { size: 11, color: "text-weak" }),
+            skipButton,
           ]),
           stageFrame(state, strike, line, lines, playback, ascii),
-        ],
+          liveHistory,
+        ].filter(Boolean),
         { fill: "surface-2", border: "border-weak" },
       );
     }
 
     const items = [];
     if (strike.moment) {
-      items.push(
-        row([
-          text(momentTextOf(strike.moment), { size: 12, weight: "bold", color: momentColor(strike.moment) }),
-          closeEscapeOf(state) ? badge("SO CLOSE", "warning") : null,
-        ]),
-      );
+      const momentRow = row([
+        text(momentTextOf(strike.moment), { size: 12, weight: "bold", color: momentColor(strike.moment) }),
+        closeEscapeOf(state) ? badge("SO CLOSE", "warning") : null,
+      ]);
+      items.push(!reducedMotion() ? ui.box({ key: "result-banner", enter: "fade scale", bounce: true }, [momentRow]) : momentRow);
     }
 
     const summaryBits = [text(`Last: ${fightSummaryOf(strike)}`, { size: 12, weight: "bold", color: "text-strong" })];
+    let highlightIndex = 0;
     for (const highlight of fightHighlightsOf(strike)) {
-      summaryBits.push(badge(highlight.text, highlight.kind === "jackpot" || highlight.kind === "triple" || highlight.kind === "warm-up" ? "warning" : highlight.kind === "medal" ? "accent" : "success"));
+      const tone = highlight.kind === "jackpot" || highlight.kind === "triple" || highlight.kind === "warm-up"
+        ? "warning"
+        : highlight.kind === "medal"
+          ? "accent"
+          : "success";
+      const node = badge(highlight.text, tone);
+      summaryBits.push(
+        !reducedMotion()
+          ? ui.box({ key: `highlight-pop-${highlightIndex}`, enter: "fade scale", bounce: true }, [node])
+          : node,
+      );
+      highlightIndex += 1;
     }
     summaryBits.push(text(`+${strike.xp} XP`, { size: 11, weight: "bold", color: strike.killed ? "status-success" : strike.escaped ? "status-warning" : "text-weak" }));
-    if (strike.leveled) summaryBits.push(badge(`LEVEL UP · Lv.${state.pet.level}`, "success"));
+    if (strike.leveled) {
+      const levelBadge = badge(`LEVEL UP · Lv.${state.pet.level}`, "success");
+      summaryBits.push(
+        !reducedMotion()
+          ? ui.box({ key: "level-up-pop", enter: "fade scale", bounce: true }, [
+              row([text("✦", { size: 12, weight: "bold", color: "status-warning" }), levelBadge], { gap: 3 }),
+            ])
+          : levelBadge,
+      );
+    }
     if (lines.length > 0) {
       summaryBits.push(button("↻ Replay", () => startPlayback(strike, state.strikeSerial), { variant: "ghost", help: "Replay the fight spins" }));
     }
@@ -982,9 +1550,16 @@ function pluginSetup(ctx) {
 
     if (lines.length > 0) {
       const finalLine = lines[lines.length - 1];
-      const donePlayback = { phase: "done", revealed: 3, frame: 0, popped: -1 };
+      const donePlayback = {
+        phase: "done",
+        revealed: 3,
+        frame: 0,
+        popped: -1,
+        triggersShown: finalLine.triggers.length,
+        done: true,
+      };
       items.push(stageFrame(state, strike, finalLine, lines, donePlayback, ascii));
-      items.push(ui.col({ gap: 2, w: "full" }, lines.map((line) => spinHistoryRow(line, strike.style, ascii))));
+      items.push(ui.col({ key: "final-history", gap: 2, w: "full" }, lines.map((line) => spinHistoryRow(line, strike.style, ascii))));
     } else if (strike.note) {
       items.push(text(strike.note, { size: 11, color: "status-info" }));
     }
@@ -995,6 +1570,7 @@ function pluginSetup(ctx) {
   function renderChampionSplash(state) {
     const moment = state.lastStrike && state.lastStrike.moment;
     if (!moment || moment.kind !== "boss-down" || !moment.champion) return null;
+    if (playback && playback.serial === state.strikeSerial && !playback.done) return null;
     return card(
       [
         text("CYCLE CHAMPION DOWN", { size: 10, weight: "bold", color: "status-warning" }),
@@ -1134,11 +1710,40 @@ function pluginSetup(ctx) {
 
   function buildPetHeader(state) {
     const pet = state.pet;
+    const ascii = asciiMode();
+    const evolveStar = evolveFx
+      ? ui.box(
+          {
+            key: "evolve-star",
+            w: 16,
+            h: 20,
+            center: true,
+            offset: { x: 0, y: -evolveFx.frame * 3 },
+            scale: 1 + evolveFx.frame * 0.06,
+            opacity: Math.max(0.18, 1 - evolveFx.frame * 0.18),
+            bounce: true,
+          },
+          [text("✦", { size: 14, weight: "bold", color: "status-warning" })],
+        )
+      : null;
     const items = [
       row([
-        ui.box({ w: 40, h: 40, center: true, fill: "surface-2", border: "border-weak", borderWidth: 1, radius: 10 }, [
-          text(petGlyphOf(state), { size: 24 }),
-        ]),
+        ui.box(
+          {
+            key: "pet-header-avatar",
+            w: 44,
+            h: 44,
+            center: true,
+            fill: "surface-2",
+            border: evolveFx ? "status-warning" : "border-weak",
+            borderWidth: 1,
+            radius: 10,
+            scale: evolveFx ? 1.06 : 1,
+            bounce: true,
+          },
+          [petArtNode(pet, ascii, 38, "pet-header-art", petTitleOf(state))],
+        ),
+        evolveStar,
         text(petTitleOf(state), { size: 15, weight: "bold", color: STAGE_COLOR[pet.stage] || "text-strong" }),
         badge(pet.stage, "subtle"),
       ]),
@@ -1159,7 +1764,24 @@ function pluginSetup(ctx) {
       items.push(text(evolveText, { size: 11, weight: pet.canEvolve ? "bold" : "normal", color: pet.canEvolve || pet.evolutions > 0 ? "status-warning" : "text-weak" }));
     }
     const streak = streakTextOf(pet.record);
-    if (streak) items.push(text(streak, { size: 11, weight: "bold", color: "status-warning" }));
+    if (streak) {
+      if (isStreakMilestone(pet.record.streak)) {
+        const animate = !reducedMotion();
+        items.push(
+          ui.box(
+            {
+              key: "streak-glow",
+              enter: animate ? "fade scale" : undefined,
+              loop: animate ? "blink:1.8:0.78" : undefined,
+              bounce: true,
+            },
+            [badge(streak, "warning")],
+          ),
+        );
+      } else {
+        items.push(text(streak, { size: 11, weight: "bold", color: "status-warning" }));
+      }
+    }
     if (state.mood) items.push(text(state.mood, { size: 12, color: "status-info" }));
     if (pet.canEvolve) {
       items.push(
@@ -1175,6 +1797,7 @@ function pluginSetup(ctx) {
 
   function buildBossCard(state) {
     const boss = state.boss;
+    const ascii = asciiMode();
     const isElite = boss.elite && !boss.champion;
     const milestone = boss.champion
       ? `Champion drop · 10% mythic · clear for Cycle ${boss.cycle + 1}`
@@ -1184,7 +1807,8 @@ function pluginSetup(ctx) {
     return card(
       [
         row([
-          text(`${bossGlyphOf(boss)} ${bossDisplayNameOf(boss)}`, { size: 13, weight: "bold", color: isElite || boss.champion ? "status-warning" : "text-strong" }),
+          bossArtNode(boss.depth, boss.name, ascii, 26, "boss-card-art", bossDisplayNameOf(boss)),
+          text(`${bossDisplayNameOf(boss)}`, { size: 13, weight: "bold", color: isElite || boss.champion ? "status-warning" : "text-strong" }),
           boss.champion ? badge("CHAMPION", "warning") : isElite ? badge("ELITE", "warning") : null,
           boss.retry ? badge("REMATCH +2", "warning", { help: "Same boss. Rematch gives +2 spins." }) : null,
         ]),
@@ -1221,6 +1845,7 @@ function pluginSetup(ctx) {
   }
 
   function renderPanel(view) {
+    panelMounted = true;
     return view.Memo("panel", `${changed.Version()}:${equipOpen ? "1" : "0"}`, () => {
       const state = stateRef;
       if (!state) {
@@ -1247,8 +1872,22 @@ function pluginSetup(ctx) {
         renderEquipped(state),
         renderStageSection(view, state),
       ];
-      if (state.drop) {
-        stateItems.push(card(renderDropActions(state), { fill: "surface-2", border: rarityOf(state.drop.rarity).border }));
+      if (dropVisibleInPanel(state)) {
+        const rarity = rarityOf(state.drop.rarity);
+        const animate = !reducedMotion();
+        const mythic = state.drop.rarity === "mythic";
+        const shimmer = Boolean(playback && playback.serial === state.strikeSerial && playback.lootShimmer);
+        stateItems.push(
+          card(renderDropActions(state), {
+            key: "drop-choice",
+            fill: "surface-2",
+            border: rarity.border,
+            outline: shimmer ? "status-warning" : undefined,
+            outlineWidth: shimmer ? 1 : undefined,
+            loop: shimmer ? "blink:0.75:0.65" : undefined,
+            enter: animate ? (mythic ? "fade scale slide-up spring:0.45" : "fade scale") : undefined,
+          }),
+        );
       }
       if (state.drop === null && state.lastStrike === null) {
         stateItems.push(
@@ -1270,15 +1909,18 @@ function pluginSetup(ctx) {
     if (!state) return null;
     const pet = state.pet;
     const boss = state.boss;
+    const ascii = asciiMode();
     const top = row(
       [
-        text(`${petGlyphOf(state)} ${petTitleOf(state)}`, { size: 12, weight: "bold", color: STAGE_COLOR[pet.stage] || "text-strong" }),
+        petArtNode(pet, ascii, 20, "band-pet", petTitleOf(state)),
+        text(petTitleOf(state), { size: 12, weight: "bold", color: STAGE_COLOR[pet.stage] || "text-strong" }),
         badge(pet.stage, "subtle"),
         text(`Lv.${pet.level} · power ${pet.power}`, { size: 11, color: "text-weak" }),
         ui.progressBar({ value: pet.xp, max: pet.threshold, tone: "accent", height: 4, w: 48 }),
         text(`${pet.xp}/${pet.threshold} XP`, { size: 10, color: "text-weak" }),
         text("·", { size: 11, color: "text-weaker" }),
-        text(`${bossGlyphOf(boss)} ${bossDisplayNameOf(boss)}${boss.champion ? " · CHAMPION" : boss.elite ? " · ELITE" : ""}${boss.retry ? " · REMATCH" : ""}`, { size: 12, weight: "semibold" }),
+        bossArtNode(boss.depth, boss.name, ascii, 20, "band-boss", bossDisplayNameOf(boss)),
+        text(`${bossDisplayNameOf(boss)}${boss.champion ? " · CHAMPION" : boss.elite ? " · ELITE" : ""}${boss.retry ? " · REMATCH" : ""}`, { size: 12, weight: "semibold" }),
         text(`${boss.hp}/${boss.maxHp}`, { size: 11, color: "text-weak" }),
         ui.progressBar({ value: boss.hp, max: boss.maxHp, tone: boss.champion || boss.elite ? "warning" : "danger", height: 4, w: 48 }),
         text(`win ${winPercentOf(state.winChance)}%`, { size: 11, weight: "bold", color: winToneOf(state.winChance) }),
@@ -1303,18 +1945,28 @@ function pluginSetup(ctx) {
       summary.push(text(`+${strike.xp} XP`, { size: 11, color: strike.killed ? "status-success" : strike.escaped ? "status-warning" : "text-weak" }));
       if (strike.leveled) summary.push(badge(`LEVEL UP · Lv.${state.pet.level}`, "success"));
       if (strike.note) summary.push(text(strike.note, { size: 10, color: "status-info" }));
-      bottom = row(summary, { gap: 6, align: "center", wrap: true });
+      const bottomRow = row(summary, { gap: 6, align: "center", wrap: true });
+      bottom = ui.box(
+        {
+          key: "band-result-line",
+          w: "full",
+          scale: bandPulse ? 1.015 : 1,
+          bounce: true,
+        },
+        [bottomRow],
+      );
     }
 
     return ui.frame(
       {
+        key: "band-frame",
         direction: "col",
         w: "full",
         gap: 2,
         px: 10,
         py: 5,
-        fill: "surface-1",
-        border: "border-weak",
+        fill: bandPulse ? "surface-2" : "surface-1",
+        border: bandPulse ? "status-warning" : "border-weak",
         borderWidth: 1,
         radius: 10,
         help: "Open the Side Quest pet panel",
@@ -1431,11 +2083,21 @@ function pluginSetup(ctx) {
     show: () => {
       const state = stateRef;
       if (!state) return { label: "🐾 Side Quest", title: "Side Quest" };
+      const fighting = playback && playback.serial === state.strikeSerial && !playback.done;
+      if (fighting) {
+        return {
+          label: `⚔ ${petShortNameOf(state)} · Lv.${state.pet.level} · FIGHT!`,
+          title: `Side Quest · Fighting ${bossDisplayNameOf(state.boss)}`,
+          tone: "warning",
+        };
+      }
+      const ready = state.drop !== null || state.pet.canEvolve;
       const cue = state.drop !== null ? " · charm ready" : state.pet.canEvolve ? " · ★ Evolve" : "";
+      const pulse = ready && pillPulseOn;
       return {
-        label: `${petGlyphOf(state)} ${petShortNameOf(state)} · Lv.${state.pet.level}${cue}`,
+        label: `${petGlyphOf(state)} ${petShortNameOf(state)} · Lv.${state.pet.level}${cue}${pulse ? "!" : ""}`,
         title: `Side Quest · ${petTitleOf(state)} Lv.${state.pet.level}${cue}`,
-        tone: state.drop !== null || state.pet.canEvolve ? "warning" : undefined,
+        tone: ready ? (pulse ? "accent" : "warning") : undefined,
       };
     },
     renderMenu: (view) => renderPillMenu(view),
@@ -1467,6 +2129,9 @@ function pluginSetup(ctx) {
     ctx.Disposing.Connect(() => {
       disposed = true;
       playbackToken += 1;
+      bandPulseToken += 1;
+      pillPulseToken += 1;
+      evolveFxToken += 1;
       if (pollHandle && task.cancel) task.cancel(pollHandle);
     });
   }

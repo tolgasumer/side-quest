@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 
 const initPath = fileURLToPath(new URL('../gui/init.js', import.meta.url))
+const spritesDir = fileURLToPath(new URL('../gui/sprites/', import.meta.url))
 
 function clone(value) {
   return JSON.parse(JSON.stringify(value))
@@ -138,6 +139,11 @@ function makeUi() {
     col: container('col'),
     frame: container('frame'),
     box: container('box'),
+    image: (props, fallback) => ({
+      type: 'image',
+      props: props || {},
+      children: Array.isArray(fallback) ? fallback.filter(Boolean) : fallback ? [fallback] : [],
+    }),
   }
 }
 
@@ -167,6 +173,14 @@ function allButtonText(node) {
 
 function findButton(node, label) {
   return walk(node).find(entry => entry.type === 'button' && entry.text === label)
+}
+
+function findBadge(node, label) {
+  return walk(node).find(entry => entry.type === 'badge' && entry.text === label)
+}
+
+function findKey(node, key) {
+  return walk(node).find(entry => entry.props && entry.props.key === key)
 }
 
 function makeSignal() {
@@ -361,6 +375,17 @@ loader(
 
 assert.equal(typeof module.exports.setup, 'function')
 
+// Every pet form and cycle boss ships an SVG sprite beside the GUI plugin.
+for (const species of ['cat', 'fox', 'owl']) {
+  for (const stage of ['baby', 'young', 'adult', 'elder']) {
+    assert.ok(existsSync(`${spritesDir}${species}-${stage}.svg`), `missing GUI sprite ${species}-${stage}.svg`)
+  }
+}
+for (let depth = 1; depth <= 20; depth += 1) {
+  const file = `boss-${String(depth).padStart(2, '0')}.svg`
+  assert.ok(existsSync(`${spritesDir}${file}`), `missing GUI sprite ${file}`)
+}
+
 module.exports.setup(ctx)
 await flush()
 
@@ -397,7 +422,7 @@ const card = commands.find(entry => entry.id === 'card')
   assert.equal(pill.tone, 'warning')
 }
 
-// The header band shows pet and boss at a glance and opens the panel.
+// The header band shows pet and boss sprites at a glance and opens the panel.
 {
   const band = slots[0].render(view, { active: true })
   assert.ok(band)
@@ -405,6 +430,8 @@ const card = commands.find(entry => entry.id === 'card')
   assert.match(text, /Mochi the Fox/)
   assert.match(text, /The Stone Hand/)
   assert.match(text, /NEW CHARM/)
+  assert.ok(walk(band).some(entry => entry.type === 'image' && entry.props.src === 'sprites/fox-young.svg'))
+  assert.ok(walk(band).some(entry => entry.type === 'image' && entry.props.src === 'sprites/boss-08.svg'))
   assert.equal(slots[0].render(view, { active: false }), null)
   band.props.onPress()
   assert.deepEqual(toggles, ['pets'])
@@ -431,6 +458,10 @@ const card = commands.find(entry => entry.id === 'card')
   assert.ok(buttons.includes('Equip'))
   assert.ok(buttons.includes('Fuse +6'))
   assert.ok(buttons.includes('Redraw'))
+  assert.match(text, /WIN STREAK ×3/)
+  assert.ok(findKey(panel, 'streak-glow'))
+  assert.ok(walk(panel).some(entry => entry.type === 'image' && entry.props.src === 'sprites/fox-young.svg'))
+  assert.ok(walk(panel).some(entry => entry.type === 'image' && entry.props.src === 'sprites/boss-08.svg'))
   const equipped = walk(panel).find(entry => entry.type === 'collapsible')
   assert.ok(equipped)
   assert.equal(equipped.props.open, false)
@@ -555,16 +586,11 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
   assert.equal(toasts.at(-1).description, 'Link copied')
 }
 
-// A new fight spins reel by reel, settles each reel in turn, then shows the result.
+// A new fight plays a short intro, spins with reactions, pauses for the last reel,
+// pops the jackpot, shows live spin history and settles into the clean result.
 {
-  state.lastStrike = makeStrike()
-  state.strikeSerial = 1
-  state.pet.level = 8
-  reducedMotion = false
-  focusChanged.Fire(true)
-  await flush()
-
   const renderPanel = () => panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  const renderBand = () => slots[0].render(view, { active: true })
   const reelBox = (node, index) => walk(node).find(entry => entry.type === 'box' && entry.props.key === `reel-${index}`)
   const resolveWait = async () => {
     const wait = waits.shift()
@@ -573,7 +599,7 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
     await flush()
   }
   const advanceUntil = async (predicate, label) => {
-    for (let tries = 0; tries < 120; tries += 1) {
+    for (let tries = 0; tries < 180; tries += 1) {
       const node = renderPanel()
       if (predicate(node)) return node
       assert.ok(waits.length > 0, `expected a pending wait while waiting for ${label}`)
@@ -582,29 +608,85 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
     throw new Error(`timed out waiting for ${label}`)
   }
 
+  renderPanel()
+  state.lastStrike = makeStrike()
+  state.strikeSerial = 1
+  state.pet.level = 8
+  state.drop = null
+  reducedMotion = false
+  focusChanged.Fire(true)
+  await flush()
+
+  const intro = renderPanel()
+  assert.match(allText(intro), /FIGHT!/)
+  assert.match(allText(intro), /You vs The Stone Hand/)
+  assert.match(allText(intro), /Spin 1 of 2/)
+  assert.ok(findKey(intro, 'intro-arena'))
+  assert.ok(findButton(intro, 'Skip'))
+  assert.match(pills[0].show({}).label, /FIGHT!/)
+  assert.equal(waits.length, 1)
+  assert.equal(waits[0].seconds, 0.42)
+  await resolveWait()
+
   const rolling = renderPanel()
   assert.match(allText(rolling), /Spinning…/)
   assert.match(allText(rolling), /Spin 1 of 2/)
   assert.ok(!walk(rolling).some(entry => entry.type === 'loader'))
   assert.equal(reelBox(rolling, 0).props.border, 'accent')
+  assert.equal(findKey(rolling, 'spin-pip-1').props.loop, 'blink:0.9:0.55')
   assert.ok(findButton(rolling, 'Skip'))
   assert.equal(waits.length, 1)
-  assert.ok(waits[0].seconds < 0.06)
+  assert.ok(Math.abs(waits[0].seconds - 0.05) < 1e-9)
 
   const firstSettled = await advanceUntil(node => reelBox(node, 0).props.border === 'status-warning', 'first reel settle')
   assert.equal(reelBox(firstSettled, 1).props.border, 'accent')
   const secondSettled = await advanceUntil(node => reelBox(node, 1).props.border === 'status-warning', 'second reel settle')
   assert.equal(reelBox(secondSettled, 2).props.border, 'accent')
+  assert.ok(Math.abs(waits[0].seconds - 0.21) < 1e-9, 'two hit reels should hold a near-miss pause before the last reel')
+
   const hit = await advanceUntil(node => /HIT 18/.test(allText(node)), 'first hit')
   assert.equal(reelBox(hit, 2).props.border, 'border-weak')
+  assert.ok(findKey(hit, 'stage-pet').props.offset.y < 0, 'pet should hop on a hit')
+  assert.ok(findKey(hit, 'boss-reaction').props.rotate < 0, 'boss should flinch on a hit')
+  assert.ok(findKey(hit, 'hp-pulse').props.scale > 1, 'boss HP should pulse on a hit')
+  assert.equal(findKey(hit, 'history-1-live').props.fill, 'surface-3')
+  assert.equal(findKey(hit, 'history-2-live'), undefined)
+  assert.equal(findBadge(hit, 'FURY ×3'), undefined, 'trigger chip waits for its pop beat')
+  assert.ok(Math.abs(waits[0].seconds - 0.07) < 1e-9)
+  await resolveWait()
+
+  const triggerPop = await advanceUntil(node => Boolean(findBadge(node, 'FURY ×3')), 'trigger chip')
+  assert.equal(findKey(triggerPop, 'trigger-pop-0').props.enter, 'fade scale')
+  assert.ok(Math.abs(waits[0].seconds - 0.46) < 1e-9)
 
   const secondSpin = await advanceUntil(node => /Spin 2 of 2/.test(allText(node)), 'second spin')
   assert.match(allText(secondSpin), /FINAL SPIN/)
-  const triple = await advanceUntil(node => /JACKPOT!/.test(allText(node)), 'jackpot')
-  assert.equal(reelBox(triple, 0).props.border, 'status-warning')
-  assert.equal(reelBox(triple, 1).props.border, 'status-warning')
-  assert.equal(reelBox(triple, 2).props.border, 'status-warning')
-  assert.ok(walk(triple).some(entry => entry.type === 'frame' && entry.props.fill === 'status-warning-bg'))
+  const suspense = await advanceUntil(node => /Final reel…/.test(allText(node)), 'final suspense')
+  assert.match(allText(suspense), /Final reel…/)
+  assert.ok(Math.abs(waits[0].seconds - 0.51) < 1e-9, 'final spin should pause longer before its last reel')
+
+  const impact = await advanceUntil(node => /HIT 24/.test(allText(node)), 'jackpot impact')
+  assert.match(allText(impact), /JACKPOT! 4x POWER/)
+  assert.equal(findKey(impact, 'stage-frame').props.fill, 'status-warning-bg')
+  assert.equal(findKey(impact, 'stage-frame').props.border, 'status-warning')
+  assert.equal(findKey(impact, 'jackpot-burst'), undefined, 'burst starts after the gold frame flash')
+  assert.equal(findKey(impact, 'result-pop').props.scale, 1.12)
+  assert.ok(Math.abs(waits[0].seconds - 0.1) < 1e-9)
+  await resolveWait()
+
+  const jackpot = renderPanel()
+  assert.equal(findKey(jackpot, 'jackpot-burst').children.length, 5)
+  const fourXScale = findKey(jackpot, 'result-pop').props.scale
+  assert.equal(fourXScale, 1.22)
+  assert.equal(findKey(jackpot, 'stage-frame').props.outline, 'status-warning')
+  assert.ok(Math.abs(waits[0].seconds - 0.045) < 1e-9)
+  await resolveWait()
+
+  const shake = renderPanel()
+  assert.deepEqual(findKey(shake, 'stage-frame').props.offset, { x: 4, y: 0 })
+  const jackpotTrigger = await advanceUntil(node => Boolean(findBadge(node, 'JINGLE ×4')), 'jackpot trigger')
+  assert.match(allText(jackpotTrigger), /JACKPOT! 4x POWER/)
+  assert.ok(Math.abs(waits[0].seconds - 0.92) < 1e-9)
 
   const done = await advanceUntil(node => /Last: 2 spins/.test(allText(node)), 'final result')
   const text = allText(done)
@@ -612,26 +694,198 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
   assert.match(text, /BOSS DOWN · The Stone Hand/)
   assert.match(text, /\+16 XP/)
   assert.match(text, /LEVEL UP · Lv\.8/)
+  assert.match(text, /JACKPOT! 4x POWER/)
   assert.equal(findButton(done, 'Skip'), undefined)
+  assert.equal(findKey(done, 'stage-frame').props.fill, 'status-warning-bg')
+  assert.equal(findKey(done, 'jackpot-burst').children.length, 5)
+  assert.ok(findKey(done, 'stage-pet').props.offset.y === 0)
+  assert.equal(findKey(done, 'history-1').props.opacity, 1)
+  assert.equal(findKey(done, 'history-2').props.opacity, 1)
+  assert.equal(findKey(done, 'history-1-live'), undefined)
+  assert.equal(findKey(done, 'level-up-pop').props.enter, 'fade scale')
+  assert.equal(findKey(done, 'result-banner').props.enter, 'fade scale')
+  assert.doesNotMatch(pills[0].show({}).label, /FIGHT!/)
+  const pulsedBand = renderBand()
+  assert.equal(findKey(pulsedBand, 'band-frame').props.border, 'status-warning')
+  assert.equal(findKey(pulsedBand, 'band-result-line').props.scale, 1.015)
+
   const replay = findButton(done, '↻ Replay')
   assert.ok(replay)
   replay.props.onPress()
   await flush()
-  assert.match(allText(renderPanel()), /Spinning…/)
-
-  const skip = findButton(renderPanel(), 'Skip')
+  const replayed = renderPanel()
+  assert.match(allText(replayed), /You vs The Stone Hand/)
+  const skip = findButton(replayed, 'Skip')
   assert.ok(skip)
   skip.props.onPress()
   await flush()
   const skipped = renderPanel()
   assert.match(allText(skipped), /Last: 2 spins · 42 dmg/)
-  assert.match(allText(skipped), /JACKPOT!/)
+  assert.match(allText(skipped), /JACKPOT! 4x POWER/)
 
   while (waits.length > 0) {
     const wait = waits.shift()
     wait.resolve(wait.seconds)
     await flush()
   }
+}
+
+// A 5x jackpot is bigger than 4x, low HP shows FINISH IT on the stage,
+// and mythic loot waits for the boss-down banner before its shimmer reveal.
+{
+  const renderPanel = () => panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  const resolveWait = async () => {
+    const wait = waits.shift()
+    assert.ok(wait, 'expected a pending animation wait')
+    wait.resolve(wait.seconds)
+    await flush()
+  }
+  const resolveWaitBySeconds = async seconds => {
+    const index = waits.findIndex(wait => Math.abs(wait.seconds - seconds) < 1e-6)
+    assert.ok(index >= 0, `expected a ${seconds}s wait, got [${waits.map(wait => wait.seconds).join(', ')}]`)
+    const [wait] = waits.splice(index, 1)
+    wait.resolve(wait.seconds)
+    await flush()
+  }
+  const advanceUntil = async (predicate, label) => {
+    for (let tries = 0; tries < 200; tries += 1) {
+      const node = renderPanel()
+      if (predicate(node)) return node
+      assert.ok(waits.length > 0, `expected a pending wait while waiting for ${label}`)
+      await resolveWait()
+    }
+    throw new Error(`timed out waiting for ${label}`)
+  }
+
+  const quick = makeStrike()
+  quick.spinLimit = 2
+  quick.rolls = 2
+  quick.damage = 162
+  quick.bossStartHp = 90
+  quick.bossMaxHp = 90
+  quick.rounds = [
+    { damage: 72, reels: [true, false, false], note: null, hp: 18 },
+    { damage: 90, reels: [true, true, true], note: 'triple x4 · triple +1x', hp: 0 },
+  ]
+  state.lastStrike = quick
+  state.strikeSerial = 2
+  state.drop = Object.assign(clone(initialState().drop), { rarity: 'mythic', name: 'Bright Feather' })
+  state.pet.canEvolve = false
+  state.pet.level = 8
+  reducedMotion = false
+  renderPanel()
+  focusChanged.Fire(true)
+  await flush()
+
+  const intro = renderPanel()
+  assert.match(allText(intro), /You vs The Stone Hand/)
+  assert.doesNotMatch(allText(intro), /Bright Feather/)
+  await resolveWait()
+
+  const spinOne = renderPanel()
+  assert.match(allText(spinOne), /Spin 1 of 2/)
+  assert.ok(findKey(spinOne, 'finish-it'))
+  assert.match(allText(spinOne), /FINISH IT/)
+  assert.doesNotMatch(allText(spinOne), /Bright Feather/)
+
+  const fiveX = await advanceUntil(
+    node => /JACKPOT! 5x POWER/.test(allText(node)) && Boolean(findKey(node, 'jackpot-burst')),
+    '5x jackpot',
+  )
+  assert.equal(findKey(fiveX, 'result-pop').props.scale, 1.36)
+  assert.equal(findKey(fiveX, 'jackpot-burst').children.length, 7)
+  assert.equal(findBadge(fiveX, 'JACKPOT! 5x POWER').props.variant, 'warning')
+
+  const handoff = await advanceUntil(node => /Last: 2 spins/.test(allText(node)), 'boss-down handoff')
+  assert.match(allText(handoff), /BOSS DOWN · The Stone Hand/)
+  assert.doesNotMatch(allText(handoff), /Bright Feather/)
+  assert.equal(findKey(handoff, 'drop-choice'), undefined)
+  assert.equal(findButton(handoff, 'Skip'), undefined)
+
+  const loot = await advanceUntil(node => Boolean(findKey(node, 'drop-choice')), 'mythic loot reveal')
+  assert.match(allText(loot), /NEW MYTHIC CHARM/)
+  assert.match(allText(loot), /Bright Feather/)
+  const lootCard = findKey(loot, 'drop-choice')
+  assert.match(lootCard.props.enter, /slide-up/)
+  assert.equal(lootCard.props.loop, 'blink:0.75:0.65')
+  assert.equal(lootCard.props.outline, 'status-warning')
+  const pulsingPill = pills[0].show({})
+  assert.match(pulsingPill.label, /charm ready!$/)
+  assert.equal(pulsingPill.tone, 'accent')
+
+  await resolveWaitBySeconds(1.05)
+  const calmLoot = findKey(renderPanel(), 'drop-choice')
+  assert.equal(calmLoot.props.loop, undefined)
+  assert.equal(calmLoot.props.outline, undefined)
+
+  while (waits.length > 0) await resolveWait()
+}
+
+// Evolving sends a star up from the pet sprite and pulses the header frame.
+{
+  const renderPanel = () => panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  const resolveWait = async () => {
+    const wait = waits.shift()
+    assert.ok(wait, 'expected a pending animation wait')
+    wait.resolve(wait.seconds)
+    await flush()
+  }
+  state.drop = null
+  state.pet.canEvolve = true
+  reducedMotion = false
+  focusChanged.Fire(true)
+  await flush()
+  await pets.run('evolve')
+
+  const start = renderPanel()
+  assert.ok(findKey(start, 'evolve-star'))
+  assert.equal(findKey(start, 'pet-header-avatar').props.border, 'status-warning')
+  await resolveWait()
+  const risen = renderPanel()
+  assert.equal(findKey(risen, 'evolve-star').props.offset.y, -3)
+  while (waits.length > 0) await resolveWait()
+  assert.equal(findKey(renderPanel(), 'evolve-star'), undefined)
+}
+
+// A free spin keeps the count and shows a blue cue and pip.
+{
+  const freeStrike = makeStrike()
+  freeStrike.spinLimit = 1
+  freeStrike.rolls = 1
+  freeStrike.damage = 0
+  freeStrike.xp = 2
+  freeStrike.leveled = false
+  freeStrike.killed = false
+  freeStrike.escaped = true
+  freeStrike.medals = []
+  freeStrike.rounds = [{ damage: 0, reels: [false, false, false], note: "miss didn't count", hp: 150 }]
+  freeStrike.moment = { kind: 'escape', boss: 'The Stone Hand', hpLeft: 150, rematch: 2 }
+  state.drop = null
+  state.lastStrike = freeStrike
+  state.strikeSerial = 4
+  reducedMotion = true
+  focusChanged.Fire(true)
+  await flush()
+  const panel = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  assert.equal(findBadge(panel, 'FREE SPIN').props.variant, 'accent')
+  assert.equal(findKey(panel, 'spin-pip-1').props.fill, 'status-info')
+  assert.ok(findBadge(panel, "GUARD didn't count"))
+  assert.equal(findKey(panel, 'spin-pip-1').props.loop, undefined)
+}
+
+// Reduced motion shows the final result, loot and history with no pending waits.
+{
+  state.drop = clone(initialState().drop)
+  state.lastStrike = makeStrike()
+  state.strikeSerial = 5
+  reducedMotion = true
+  focusChanged.Fire(true)
+  await flush()
+  assert.equal(waits.length, 0)
+  const panel = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  assert.match(allText(panel), /Last: 2 spins/)
+  assert.ok(findKey(panel, 'drop-choice'))
+  assert.equal(findButton(panel, 'Skip'), undefined)
 }
 
 // Disposing cancels the poll timer and stops further work.

@@ -18,13 +18,55 @@ function sampleData() {
   return JSON.parse(match[1])
 }
 
-function loadPage(file, query) {
+function fakeTimers() {
+  let nextId = 1
+  let now = 0
+  const jobs = new Map()
+
+  return {
+    setTimeout(callback, delay = 0) {
+      const id = nextId
+      nextId += 1
+      jobs.set(id, { callback, at: now + Math.max(0, Number(delay) || 0) })
+      return id
+    },
+    clearTimeout(id) {
+      jobs.delete(id)
+    },
+    pending() {
+      return jobs.size
+    },
+    advance(ms) {
+      const target = now + ms
+      while (true) {
+        let next = null
+        for (const [id, job] of jobs) {
+          if (job.at <= target && (!next || job.at < next.job.at || (job.at === next.job.at && id < next.id))) {
+            next = { id, job }
+          }
+        }
+        if (!next) break
+        jobs.delete(next.id)
+        now = next.job.at
+        next.job.callback()
+      }
+      now = target
+    },
+  }
+}
+
+function loadPage(file, query, options = {}) {
   const html = readFileSync(join(docsDir, file), 'utf8')
   const scripts = [...html.matchAll(/<script(?: src="([^"]+)")?>([\s\S]*?)<\/script>/g)]
   const markup = html
     .replace(/<script(?: src="[^"]+")?>[\s\S]*?<\/script>/g, '')
     .replace(/<script src="[^"]+"><\/script>/g, '')
   const window = new Window({ url: `https://example.test/${file}${query}` })
+
+  if (options.timers) {
+    window.setTimeout = options.timers.setTimeout
+    window.clearTimeout = options.timers.clearTimeout
+  }
 
   window.document.write(markup)
   window.document.close()
@@ -71,6 +113,8 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(typeof window.SideQuestShare.savePng, 'function')
   assert.equal(doc.getElementById('arena-name-a').textContent, 'Mochi')
   assert.equal(doc.getElementById('arena-name-b').textContent, 'Biscuit')
+  assert.equal(doc.getElementById('arena-clash').textContent, 'CLASH!')
+  assert.equal(doc.getElementById('arena-photo').textContent, 'PHOTO FINISH')
   assert.equal(doc.getElementById('arena-boss').getAttribute('src'), 'pets/boss-20.png')
   assert.equal(doc.getElementById('log-summary').textContent, `Battle log · ${sampleResult.turns.length} ${spinWord}`)
   assert.equal(doc.getElementById('save-duel').textContent, 'Save PNG')
@@ -106,6 +150,8 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.querySelectorAll('.fighter.win').length, 1)
   assert.equal(doc.querySelector('#fighter-a .boss-left .label span:last-child').textContent, '0/544')
   assert.equal(doc.querySelector('#fighter-b .boss-left .label span:last-child').textContent, '4/544')
+  assert.equal(doc.getElementById('arena-clash').classList.contains('show'), false)
+  assert.equal(doc.getElementById('arena-photo').classList.contains('show'), false)
   assert.ok([...doc.querySelectorAll('.turn')].every(turn => turn.hidden === false))
 
   // Replay can be started again and skipped again, and it hides the result again.
@@ -120,6 +166,50 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('skip-duel').hidden, true)
   assert.equal(doc.getElementById('arena-turn').textContent, `SPIN ${sampleResult.turns.length}/${sampleResult.turns.length}`)
   assert.equal(doc.getElementById('winner').textContent, core.duelHeadlineOf(sampleResult))
+}
+
+// The full replay shows CLASH! when both pets triple on the same spin.
+{
+  const timers = fakeTimers()
+  const window = loadPage('duel.html', `?d=${data.sampleDuel}`, { timers })
+  const doc = window.document
+  let clashSeen = false
+
+  for (let step = 0; step < 300 && timers.pending() > 0; step += 1) {
+    timers.advance(100)
+    if (doc.getElementById('arena-clash').classList.contains('show') && doc.querySelector('.winner.pending')) {
+      clashSeen = true
+    }
+  }
+
+  assert.equal(clashSeen, true)
+  assert.equal(doc.getElementById('replay-duel').textContent, 'Watch replay')
+  assert.equal(doc.getElementById('skip-duel').hidden, true)
+  assert.equal(doc.querySelector('.winner').classList.contains('pending'), false)
+  assert.equal(doc.getElementById('arena-photo').classList.contains('show'), false)
+}
+
+// A damage tiebreak shows PHOTO FINISH when the winner is revealed.
+{
+  const damageMatch = JSON.parse(JSON.stringify(sampleMatch))
+  damageMatch.seed = 'damage-0'
+  damageMatch.a.power = 6
+  damageMatch.a.charm = null
+  damageMatch.b.power = 5
+  damageMatch.b.charm = null
+  const damageResult = core.simulateDuel(damageMatch)
+  assert.equal(damageResult.reason, 'damage')
+  assert.equal(damageResult.winner, 'a')
+
+  const timers = fakeTimers()
+  const window = loadPage('duel.html', `?d=${core.encodeDuelMatch(damageMatch)}`, { timers })
+  const doc = window.document
+
+  for (let step = 0; step < 300 && timers.pending() > 0; step += 1) timers.advance(100)
+
+  assert.equal(doc.getElementById('replay-duel').textContent, 'Watch replay')
+  assert.equal(doc.getElementById('winner').textContent, core.duelHeadlineOf(damageResult))
+  assert.equal(doc.getElementById('arena-photo').classList.contains('show'), true)
 }
 
 // A bare duel link shows the sample for people who type or share the clean URL.
@@ -161,6 +251,12 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('ribbon').hidden, false)
   assert.equal(doc.getElementById('ribbon-text').textContent, 'Mythic charm')
   assert.equal(doc.getElementById('card').classList.contains('r-mythic'), true)
+  assert.equal(doc.getElementById('card').classList.contains('enter'), true)
+  assert.ok(doc.querySelector('#card .shimmer'))
+  assert.deepEqual(
+    [...doc.querySelectorAll('#record .medal')].map(medal => medal.style.animationDelay),
+    ['0ms', '80ms', '160ms'],
+  )
   assert.equal(doc.getElementById('boss-kicker').textContent, 'Next boss · Boss 6')
   assert.equal(doc.getElementById('boss-name').textContent, 'The Rattlebones')
   assert.equal(doc.getElementById('keepsake-row').textContent, 'Fused power+4')

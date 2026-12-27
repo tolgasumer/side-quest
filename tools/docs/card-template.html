@@ -99,7 +99,8 @@
       content: ""; position: absolute; inset: 7px; pointer-events: none; z-index: 0;
       border: 1px solid rgba(43,33,48,.16); border-radius: 11px;
     }
-    .card > :not(.foil):not(.ribbon) { position: relative; z-index: 1; }
+    .card.enter { animation: card-enter .48s cubic-bezier(.2,.8,.2,1) both; }
+    .card > :not(.foil):not(.ribbon):not(.shimmer) { position: relative; z-index: 1; }
     .card.cycle-1 { --cycle-ink: #9a5600; }
     .card.cycle-2 { --cycle-ink: #225e88; }
     .card.cycle-3 { --cycle-ink: #5c3690; }
@@ -110,6 +111,12 @@
       background: linear-gradient(125deg, transparent 0 18%, rgba(255,255,255,.35) 26%, rgba(255,214,107,.22) 32%, transparent 40%);
     }
     .card.r-mythic .foil { opacity: .55; }
+    .shimmer {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0;
+      background: linear-gradient(110deg, transparent 20%, rgba(255,255,255,.5) 40%, rgba(255,214,107,.45) 52%, transparent 70%);
+      background-size: 240% 100%;
+    }
+    .card.enter.r-mythic .shimmer { animation: foil-shimmer 1.35s ease-out .12s 1 both; }
     .ribbon {
       position: absolute; top: 19px; right: -46px; z-index: 3; width: 182px; padding: 5px 0;
       transform: rotate(38deg); text-align: center;
@@ -145,6 +152,7 @@
     .power span { color: var(--paper-muted); font-size: 13px; font-weight: 700; }
     .medals { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: flex-end; color: var(--paper-muted); font-size: 12px; }
     .medal { display: inline-flex; align-items: baseline; gap: 5px; padding: 4px 9px; border-radius: 8px; border: 1px solid rgba(43,33,48,.24); background: var(--paper-2); color: var(--paper-muted); font-size: 12px; font-weight: 700; white-space: nowrap; }
+    .card.enter .medal { animation: chip-in .32s cubic-bezier(.2,.8,.2,1) both; }
     .medal b { font-family: var(--display); font-weight: 400; font-size: 20px; line-height: 1; color: var(--ochre); }
     .medal.flame b { color: #a33a52; }
     .medal.violet b { color: #5c3690; }
@@ -185,6 +193,21 @@
     .charm.r-epic .badge { color: #5c3690; }
     .charm.r-mythic .badge { color: var(--ochre); }
     .card .footer { color: var(--paper-muted); font-size: 12.5px; margin-top: 16px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+
+    @keyframes card-enter {
+      0% { opacity: 0; transform: translateY(12px) scale(.985); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes chip-in {
+      0% { opacity: 0; transform: translateY(5px) scale(.92); }
+      100% { opacity: 1; transform: none; }
+    }
+    @keyframes foil-shimmer {
+      0% { opacity: 0; background-position: 170% 0; }
+      18% { opacity: 1; }
+      72% { opacity: .85; }
+      100% { opacity: 0; background-position: -90% 0; }
+    }
 
     .actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 18px; }
     .save-btn {
@@ -235,6 +258,7 @@
 
   <section class="card cycle-1" id="card" hidden>
     <div class="foil" aria-hidden="true"></div>
+    <div class="shimmer" aria-hidden="true"></div>
     <div class="ribbon" id="ribbon" hidden><span id="ribbon-text"></span></div>
     <div class="top">
       <div class="sigil" id="sigil">🦊</div>
@@ -361,6 +385,7 @@
     const ribbonLabel = { rare: 'Rare charm', epic: 'Epic charm', mythic: 'Mythic charm' }[rarity];
     $('card').hidden = false;
     $('card-actions').hidden = false;
+    $('card').classList.add('enter');
     if (rarity) $('card').classList.add(`r-${rarity}`);
     if (ribbonLabel) {
       $('ribbon').hidden = false;
@@ -403,7 +428,7 @@
       if (chips.length > 0) {
         record.hidden = false;
         record.textContent = '';
-        for (const chip of chips) {
+        for (const [chipIndex, chip] of chips.entries()) {
           if (record.childNodes.length > 0) {
             const separator = document.createElement('span');
             separator.className = 'medal-sep';
@@ -413,6 +438,7 @@
           }
           const medal = document.createElement('span');
           medal.className = `medal ${chip.tone}`;
+          medal.style.animationDelay = `${chipIndex * 80}ms`;
           const value = document.createElement('b');
           value.textContent = String(chip.value);
           const label = document.createElement('span');

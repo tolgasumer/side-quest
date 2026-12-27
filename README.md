@@ -184,7 +184,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the header band shows the pet, boss, fight line and result banner, and the pet panel plays the last fight as a **slot stage**: one spin at a time with three spinning reel windows that settle one at a time with a pop, the hit and damage, a short chip only when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't count`), the boss HP bar and spin pips (free spins are blue). A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light and rolls slower for suspense. One result banner announces the win or escape; the stage does not repeat it. A **Skip** button shows the result during playback, and **Replay** plays the stage again; triples and jackpots get a gold stage frame, and jackpots get a gold tint with their `JACKPOT!` badge. The panel keeps the boss card short (trait, HP, win chance, spins left; the boss intro is on hover), with a 20-boss cycle ladder showing elite marks and the champion spot. The equipped charm is a compact row you can click open for its rules, drop chance and average spin. The Evolve line stays out of the way until Lv.13 or after an Evolve. The drop choice shows the charm name, stat moves, new rules, average spin and win chance, with the Equip, Fuse and Redraw keys. A close escape gets a `SO CLOSE` badge and the next boss card carries `REMATCH +2`. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill shows your pet's name and level (with a cue when a charm or Evolve is ready) and opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the header band shows the pet and boss as pixel sprites, plus the fight line and result banner, and the pet panel plays the last fight as a **slot stage**: a short `FIGHT!` intro, then one spin at a time with three spinning reel windows that settle one at a time with a pop, live spin rows that appear as each spin lands, and a near-miss pause when the first two reels hit (or a quicker last reel when both miss). The stage uses the same 16×16 pixel pet and boss sprites as the card and duel pages, with an emoji fallback. On a hit the pet hops, the boss flinches and the HP bar pulses; on a miss the pet droops and the boss settles. The stage shows the hit and damage, a short chip only when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't count`), a blue `FREE SPIN` cue when a spin does not count, spin pips with a pulsing current pip, `FINISH IT` when the boss has one hit left, and the boss HP bar. Trigger chips pop in one at a time. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light, rolls slower and holds longer before its last reel. Every triple or jackpot gets a gold stage frame; a jackpot flashes the frame, shakes, and pops `JACKPOT! 4x POWER` or `JACKPOT! 5x POWER` with a bigger burst for 5x, while a kill flashes the stage before the banner. One result banner announces the win or escape; the boss-down banner lands for a beat before the charm choice slides in, with a brief gold shimmer for mythic drops. `LEVEL UP`, streak milestones and a new Evolve star bounce or rise into view. The header band pulses at the result, and the composer pill shows `FIGHT!` during playback and pulses when a charm or Evolve is ready. A **Skip** button shows the result during playback, and **Replay** plays the stage again. The panel keeps the boss card short (trait, HP, win chance, spins left; the boss intro is on hover), with a 20-boss cycle ladder showing elite marks and the champion spot. The equipped charm is a compact row you can click open for its rules, drop chance and average spin. The Evolve line stays out of the way until Lv.13 or after an Evolve. The drop choice shows the charm name, stat moves, new rules, average spin and win chance, with the Equip, Fuse and Redraw keys. A close escape gets a `SO CLOSE` badge and the next boss card carries `REMATCH +2`. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill shows your pet's name and level (with a cue when a charm or Evolve is ready) and opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -230,9 +230,10 @@ calm (such as `Mochi gives a slow, proud nod.`). Moods are only for fun and neve
 change a fight.
 
 The pet grows through four forms, each with its own mark in the band, pane and
-card. On the card and duel pages it also has a 16×16 pixel sprite for each form;
-the OpenCode Desktop GUI, terminal surfaces and Claude Code pane keep the emoji
-glyph, or plain letters in `ascii` mode.
+card. The card page, duel page and OpenCode Desktop GUI draw a 16×16 pixel
+sprite for each form; the Desktop GUI falls back to an emoji glyph if a sprite
+is missing. Terminal surfaces and the Claude Code pane keep the emoji glyph, or
+plain letters in `ascii` mode.
 
 ```text
 Lv.1  baby
@@ -345,7 +346,7 @@ The pane shows the equipped charm in its rarity color, with its abilities, boon,
 drop chance (like 1 in 4) and average spin damage. A waiting charm pauses the
 next fight until you equip or fuse it; you can redraw it once before choosing.
 
-The static card page is a collectible field card with the pet sprite, medal chips for your record, a boss portrait, a rarity ribbon and the charm panel. The card and duel pages each have a **Save PNG** button.
+The static card page is a collectible field card with the pet sprite, medal chips for your record, a boss portrait, a rarity ribbon and the charm panel. The card rises in on load, record chips appear one after another, and a mythic card shimmers once. The card and duel pages each have a **Save PNG** button; saving waits for those animations to settle first.
 
 ## Bosses
 
@@ -380,7 +381,7 @@ How to play:
 1. Run `/pets duel` to get your duel code.
 2. Send the code to a friend, or send your `/card --link` card link.
 3. They run `/pets duel <code or card link>` and get the result and a link.
-4. The link plays the same fight on the static duel page, with a scrolling slot replay, **Watch replay**, **Rematch** and **Save PNG** buttons. Reels stop one at a time, triples pop `TRIPLE!` with a shake and glow, and the two pets settle in turn. The winner banner and final score stay hidden until the last spin, which waits for a gold `FINAL SPIN` cue and a slower roll; **Skip to result** jumps straight to the end.
+4. The link plays the same fight on the static duel page, with a scrolling slot replay, **Watch replay**, **Rematch** and **Save PNG** buttons. Reels stop one at a time, triples pop `TRIPLE!` with a shake and glow, and the two pets settle in turn. When both pets triple on the same spin, a gold `CLASH!` beats across the arena. The winner banner and final score stay hidden until the last spin, which waits for a gold `FINAL SPIN` cue and a slower roll; when a damage tiebreak decides the winner, `PHOTO FINISH` appears with the reveal. **Skip to result** jumps straight to the end.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
 there are no accounts, no network call and no rewards. No pet is hurt.
@@ -388,12 +389,13 @@ there are no accounts, no network call and no rewards. No pet is hurt.
 ## OpenCode
 
 The OpenCode V2 adapter lives in [`opencode/`](opencode/). It ships the server,
-the terminal TUI and the Desktop GUI: a compact header band with the pet, boss,
-last fight and banner, a composer pill whose popover has quick Equip, Fuse,
-Redraw and Evolve actions, a welcome card for new pets, a pet panel with the
-slot stage, per-spin history, trigger chips, jackpot cues, average-spin and
-win-chance compare, `/pets` and `/card`. `/pets` has a default `mod+alt+p`
-keybind you can change in Settings > Shortcuts.
+the terminal TUI and the Desktop GUI: a compact header band with pixel pet and
+boss sprites, the last fight and banner, a composer pill with a live `FIGHT!`
+state and quick Equip, Fuse, Redraw and Evolve actions, a welcome card for new
+pets, a pet panel with the slot stage, live per-spin history, trigger chips,
+jackpot bursts, reaction motion, average-spin and win-chance compare, `/pets`
+and `/card`. `/pets` has a default `mod+alt+p` keybind you can change in
+Settings > Shortcuts.
 
 Install:
 
