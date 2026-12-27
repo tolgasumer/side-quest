@@ -492,7 +492,8 @@
     return row;
   }
 
-  const code = (new URLSearchParams(location.search).get('d') || '').trim();
+  const params = new URLSearchParams(location.search);
+  const code = (params.has('d') ? params.get('d') : 'eyJ2IjoxLCJhIjp7Im4iOiJNb2NoaSIsInNwIjoiZm94Iiwic3QiOiJiYWJ5IiwiZXYiOjEsInB3Ijo1MywiZHAiOjIwLCJjaCI6eyJuIjoiTWlnaHR5IElyb24gQmVsbCBvZiB0aGUgU3RhciIsInMiOiJoZWF2eSIsImEiOiJqaW5nbGUiLCJhMiI6IndpbGQiLCJibyI6ImdpYW50IiwiciI6Im15dGhpYyIsImwiOjAuMTV9fSwiYiI6eyJuIjoiQmlzY3VpdCIsInNwIjoiY2F0Iiwic3QiOiJiYWJ5IiwiZXYiOjAsInB3Ijo1NCwiZHAiOjIwLCJjaCI6eyJuIjoiU3Ryb25nIENvcHBlciBSYXR0bGUgb2YgdGhlIEZveCIsInMiOiJwcmVjaXNlIiwiYSI6ImppbmdsZSIsInIiOiJyYXJlIiwibCI6MC4wNX19LCJzIjoiZG9jcy1zYW1wbGUtZHVlbC0xMTMyIn0').trim();
   const match = SideQuestDuel.decodeDuelMatch(code);
 
   if (match === null) {

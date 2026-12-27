@@ -313,7 +313,8 @@
     bounty: ['Bounty', 'fuses for +2 extra power'],
   };
   const $ = id => document.getElementById(id);
-  const code = (new URLSearchParams(location.search).get('d') || '').trim();
+  const params = new URLSearchParams(location.search);
+  const code = (params.has('d') ? params.get('d') : 'eyJ2IjoyLCJzcCI6ImZveCIsIm5tIjoiTW9jaGkiLCJsdmwiOjIsInB3ciI6NTMsImV2IjoxLCJlcCI6MzUsImtwIjo0LCJib3NzIjo2LCJibiI6IlRoZSBSYXR0bGVib25lcyIsImJnIjoi8J-mtCIsInJlYyI6eyJ3IjoxMiwicyI6MywiYiI6NSwiYyI6MSwibSI6MH0sImNoIjp7Im4iOiJNaWdodHkgSXJvbiBCZWxsIG9mIHRoZSBTdGFyIiwicyI6ImhlYXZ5IiwiYSI6ImppbmdsZSIsImEyIjoid2lsZCIsImJvIjoiZ2lhbnQiLCJyIjoibXl0aGljIiwiZSI6IiszIHBvd2VyIMK3ICsyIHdvcmsgWFAgwrcgKzE1JSBoaXQgY2hhbmNlIiwiZCI6IjAuMSUifSwiayI6IllvdSIsInAiOiJyZXBvIn0').trim();
 
   function stageOf(level) {
     if (level >= 15) return 'elder';
