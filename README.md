@@ -63,7 +63,7 @@ with a rare or better charm.
 
 ### OpenCode
 
-Requires OpenCode V2 2.5.1 or later.
+Requires OpenCode V2 2.6.7 or later.
 
 ```sh
 opencode plugin add github:tolgasumer/side-quest
@@ -116,7 +116,7 @@ BOSS ESCAPED · The Stone Hand · 35 HP left · rematch +2 spins
 
 ## Requirements
 
-- Claude Code 2.1.299 or later, or OpenCode V2 2.5.1 or later.
+- Claude Code 2.1.299 or later, or OpenCode V2 2.6.7 or later.
 - A terminal wide enough to draw the band. The pet pane opens on demand.
 
 ## Commands
@@ -184,7 +184,7 @@ Every fight ends with **one** banner, so results never stack:
 - **Mythic!** - a mythic drop adds `MYTHIC!` to the boss-down line.
 - **Escape** - names the boss, its HP left and the rematch bonus (`rematch +2 spins`).
 
-The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the band's final spin is a small rolling slot window, and the pet panel plays the last fight as a **slot stage**: one spin at a time with rolling three-reel windows, a boss sprite that flinches on hits and slumps when it falls, the hit and damage, a short chip only when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't count`), the boss HP bar, spin pips, and a gold **FINAL SPIN** light on the counted spin that uses the last allowed spin. Free-spin pips are blue. The last spin rolls slower for suspense. One result banner announces the win or escape; the stage does not repeat it. A **Replay** button plays the stage again, and triple windows glow gold; a jackpot gets an extra gold burst and `JACKPOT!` tag. The panel keeps the boss card short (trait, HP, win chance, spins left; the boss intro is on hover), with a 20-boss cycle ladder showing elite marks and a champion pip that pulses when the champion is next. The equipped charm is a compact row you can open for its rules, drop chance and average spin. The Evolve line stays out of the way until Lv.13 or after an Evolve. The drop choice shows the charm name, stat moves, new rules, average spin and win chance, with the Equip, Fuse and Redraw keys. Epic and mythic drops pop in with a spark burst and glow, a close escape gets a `SO CLOSE` badge, the next boss card carries `REMATCH +2`, and clicking the slot stage replays the fight. The pet sprite gains a brighter win streak aura at 3, 5 and 10 wins. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
+The fight line carries the rest of the story: `N spins · X dmg`, the final spin's reels, cosmetic medals (`CLUTCH`, `FLAWLESS`, `ONE-SPIN KO`, `TRIPLE THREAT`, `OVERKILL`), `WIN STREAK ×N` at two or more wins, `+XP`, `LEVEL UP · Lv.N`, `NEW FORM · <form>` when a level-up reaches Young, Adult or Elder, a gold `✦✦✦ TRIPLE! ✦✦✦` cue when any spin in the fight was a triple, a `✦ JACKPOT! 4x POWER ✦` or `5x POWER` cue when a triple is boosted by Jingle or Giant, and charm notes deduped across the fight. A six-XP turn still shows its full `+6 XP` line. In the Desktop GUI the header band shows the pet, boss, fight line and result banner, and the pet panel plays the last fight as a **slot stage**: one spin at a time with three reel boxes, the hit and damage, a short chip only when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't count`), the boss HP bar and spin pips. A counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light and rolls slower for suspense. One result banner announces the win or escape; the stage does not repeat it. A **Replay** button plays the stage again; triples and jackpots carry their own badge and gold stage frame. The panel keeps the boss card short (trait, HP, win chance, spins left; the boss intro is on hover), with a 20-boss cycle ladder showing elite marks and the champion spot. The equipped charm is a compact row you can click open for its rules, drop chance and average spin. The Evolve line stays out of the way until Lv.13 or after an Evolve. The drop choice shows the charm name, stat moves, new rules, average spin and win chance, with the Equip, Fuse and Redraw keys. A close escape gets a `SO CLOSE` badge and the next boss card carries `REMATCH +2`. In the Claude Code pane and OpenCode TUI, the last fight lists every spin with its reel strip, hit or miss, `TRIPLE`, `JACKPOT`, trigger labels and a `FINAL SPIN` cue. The composer pill shows your pet's name and level (with a cue when a charm or Evolve is ready) and opens quick Equip, Fuse, Redraw and Evolve actions without opening the panel.
 
 Every pet keeps a running record: wins, escapes, current and best win streak, champions felled and mythics found. The card shows those brag stats.
 
@@ -217,24 +217,22 @@ Baby and keeps the boss, charm and fused power.
 ## Pets
 
 One pet for the whole run. A new save opens `/pets` with a welcome card: pick Cat,
-Fox or Owl with the buttons (or `/pets pet`), then name it with the name field (or
-`/pets name Mochi`) to make the card and band read **Mochi the Fox**; a rename is
-always allowed. After the first work turn the look stays. The species is only
-for looks; the charm is what makes your pet strong. Your first work turn is a
-warm-up fight that always wins and drops a rare or better charm.
+Fox or Owl with the buttons (or `/pets pet`), then name it with the name prompt
+(or `/pets name Mochi`) to make the card and band read **Mochi the Fox**; a
+rename is always allowed. After the first work turn the look stays. The species
+is only for looks; the charm is what makes your pet strong. Your first work turn
+is a warm-up fight that always wins and drops a rare or better charm.
 
 The pane shows a short mood line after turns, with a little species flavor: a
 cat stays dry (such as `Mochi is very proud.`), a fox is quick to show feelings
 (such as `Mochi bounces in a happy circle!` after a triple win) and an owl keeps
-calm (such as `Mochi gives a slow, proud nod.`). In the Desktop GUI the pet
-sprite hops on a win or triple, droops on an escape and sparkles on a level-up,
-Evolve or new form; the boss sprite shakes when its HP drops and wobbles at low
-HP. Moods are only for fun and never change a fight.
+calm (such as `Mochi gives a slow, proud nod.`). Moods are only for fun and never
+change a fight.
 
 The pet grows through four forms, each with its own mark in the band, pane and
-card. In the Desktop GUI and on the card and duel pages it also has a 16×16 pixel
-sprite for each form; terminal surfaces keep the emoji glyph, or plain letters
-in `ascii` mode.
+card. On the card and duel pages it also has a 16×16 pixel sprite for each form;
+the OpenCode Desktop GUI, terminal surfaces and Claude Code pane keep the emoji
+glyph, or plain letters in `ascii` mode.
 
 ```text
 Lv.1  baby
@@ -413,9 +411,12 @@ form. From a checkout, add the local package to `opencode.json(c)`:
 }
 ```
 
-The Desktop GUI part is experimental and loads from the prebuilt
-`opencode/dist/gui-experimental.cjs`. See [`opencode/README.md`](opencode/README.md)
-for the current scope and development checks.
+The Desktop GUI part is a Psychoscript plugin (`opencode/gui/plugin.toml` plus
+`opencode/gui/init.js`, no build step). Add the package to your **global**
+`opencode.json(c)` for the Desktop GUI, then reload plugins in Settings >
+Extensions > Plugins or restart OpenCode Desktop. See
+[`opencode/README.md`](opencode/README.md) for the current scope and development
+checks.
 
 For a generated overview of the game — the loop, the pet, the boss, the charms
 and the changelog — open [`docs/index.html`](docs/index.html). Rebuild it with

@@ -69,49 +69,43 @@ the Claude Code plugin.
 - Shows a short pet mood line in the panel after turns, with a little species
   flavor: a cat stays dry, a fox is eager and an owl is calm.
 - Lets you duel a friend's pet with `/pets duel` and `/pets duel <code or card link>`. The duel page has replay, rematch and PNG saving.
-- Gives a new save a welcome card in the panel: pick Cat, Fox or Owl with sprite
-  buttons and name the pet with the name field. The look locks after the first
-  work turn.
+- Gives a new save a welcome card in the panel: pick Cat, Fox or Owl with
+  buttons and name the pet with a prompt. The look locks after the first work
+  turn.
 - Lets you name the pet with `/pets name Mochi`; the name is shown in the band,
   pane, pill and card.
 - Shows a one-line band and a pet panel in the TUI, with welcome hints for a new
   pet and boss intro/trait lines.
-- Ships the Desktop GUI: a compact header band with the pet, boss, last fight
-  and result banner, a compact composer pill (pet name, level and any charm or
-  Evolve cue) whose popover has quick Equip, Fuse, Redraw, Evolve and species
-  actions, the pet panel, `/pets` and `/card`. `/pets` has a default
-  `mod+alt+p` keybind. The GUI and the card and duel pages draw 16×16 pixel pet
-  and boss sprites from the CC0 Tiny Creatures pack and the adapted HDST fox;
-  the terminal surfaces keep their emoji glyphs.
-- Gives the GUI smooth feedback: live HP and XP meters, a pop on the fight line,
-  a rolling three-reel slot window for the final spin in the band, and a slot
-  stage in the panel that plays the last fight one spin at a time: rolling
-  reels, a boss sprite that flinches on hits and slumps when it falls, the hit
-  and damage, spin pips for progress, result-changing trigger chips (such as
-  `JINGLE ×4` or `GUARD didn't count`), the boss HP bar and a gold **FINAL
-  SPIN** light on a counted spin that uses the last allowed spin. Only one
-  result banner announces a win or escape; the stage does not repeat it. The
-  last spin rolls slower for suspense, and a jackpot triple (4x or 5x power
-  from Jingle or Giant) shows one `JACKPOT!` tag and gold burst on top of the
-  triple glow. Free-spin pips are blue, a boss kill turns the stage HP bar gold,
-  and win chance is color-graded (green, gold, coral) for a quick read. A
-  **Replay** button plays the stage again, or click the stage itself to replay.
-  Drops show a compact choice: charm name, verdict, stat moves, changed rules,
-  the shortened average-spin and win-chance lines, and the action keys; epic
-  and mythic drops pop in with a spark burst and glow. Long Equip, Fuse, Redraw
-  and Evolve explanations and the boss intro sit on hover, the helper footer
-  appears only before the first fight, and mythic charms glow. The boss card
-  carries a 20-boss cycle ladder with elite marks and a champion pip that
-  pulses when the champion is next. A close escape gets a `SO CLOSE` badge and
-  the next boss card shows `REMATCH +2`. The equipped charm is a compact row you
-  can open for rules, drop chance and average spin; the Evolve line stays
-  hidden until Lv.13 or after an Evolve. The pet sprite gets a brighter win
-  streak aura at 3, 5 and 10 wins. The pet
-  sprite hops on a win or triple, droops on an escape and sparkles on a
-  level-up, Evolve or new form; the boss sprite shakes on a hit and wobbles at
-  low HP. Reduced-motion shows the settled final spin without rolling. The TUI
-  pane lists the same spin history as text rows with trigger labels, `JACKPOT`
-  and a `FINAL SPIN` cue.
+- Ships the Desktop GUI as a Psychoscript plugin: a compact header band with
+  the pet, boss, last fight and result banner, a compact composer pill (pet
+  name, level and any charm or Evolve cue) whose popover has quick Equip, Fuse,
+  Redraw, Evolve and species actions, the pet panel, `/pets` and `/card`.
+  `/pets` has a default `mod+alt+p` keybind. The GUI uses the pet and boss emoji
+  glyphs; the static card and duel pages draw 16×16 pixel sprites from the CC0
+  Tiny Creatures pack and the adapted HDST fox, while terminal surfaces keep
+  their emoji glyphs.
+- Gives the GUI calm feedback: live HP and XP meters in the header band and
+  panel, and a slot stage in the panel that plays the last fight one spin at a
+  time. Rolling reel boxes show a loader; settled reels show the hit mark or a
+  blank, along with the hit and damage, spin pips for progress, trigger chips
+  when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't
+  count`), and the boss HP bar. A counted spin that uses the last allowed spin
+  gets a gold **FINAL SPIN** light and rolls slower for suspense. Only one
+  result banner announces a win or escape; the stage does not repeat it. A
+  jackpot triple (4x or 5x power from Jingle or Giant) gets a `JACKPOT!` badge
+  and gold stage frame, and a boss kill turns the stage HP bar gold. Win chance
+  is color-graded (green, gold, coral) for a quick read. A **Replay** button
+  plays the stage again. Drops show a compact choice: charm name, verdict, stat
+  moves, changed rules, the shortened average-spin and win-chance lines, and the
+  action keys, with the Equip, Fuse, Redraw and Evolve help on hover. The
+  helper footer appears only before the first fight. The boss card carries a
+  20-boss cycle ladder with elite marks and a champion spot. A close escape
+  gets a `SO CLOSE` badge and the next boss card shows `REMATCH +2`. The
+  equipped charm is a compact row you can open for rules, drop chance and
+  average spin; the Evolve line stays hidden until Lv.13 or after an Evolve.
+  Reduced-motion shows the settled final spin without rolling. The TUI pane
+  lists the same spin history as text rows with trigger labels, `JACKPOT` and a
+  `FINAL SPIN` cue.
 - Keeps one versioned save in OpenCode's plugin storage under the `side-quest`
   plugin ID and the `save-v2` key.
 - Stores held work in `queuedTurns` (oldest first, capped at 8).
@@ -143,9 +137,13 @@ From a checkout of this project, add the local package to the project's
 }
 ```
 
-The package exports the server at `.`, the TUI at `./tui` and the prebuilt
-Desktop GUI at `./gui-experimental`. OpenCode V2 2.5.1 or later is the tested
-target. The GUI API is experimental.
+The package exports the server at `.`, the TUI at `./tui`, the Psychoscript
+Desktop GUI at `./gui-experimental` (pointing at `gui/plugin.toml`) and the RPC
+contract at `./rpc`. OpenCode V2 2.6.7 or later is the tested target. The GUI
+plugin API is experimental. For the Desktop GUI, add the package to the
+**global** `opencode.json(c)`; the project config loads only the server and TUI.
+After changing the GUI files, reload plugins in Settings > Extensions > Plugins
+or restart OpenCode Desktop.
 
 Then use:
 
@@ -266,14 +264,19 @@ start after the first work turn so a new pet keeps its welcome card and warm-up.
 
 ## Scope
 
-This is the server, TUI and Desktop GUI adapter. The GUI bundle is one prebuilt
-CommonJS file at `dist/gui-experimental.cjs`; rebuild it after GUI changes.
-`patch` is counted as an edit for deletion credit (the prior files are not read
-for a multi-file patch).
+This is the server, TUI and Desktop GUI adapter. The Desktop GUI is a
+Psychoscript plugin: `gui/plugin.toml` holds the manifest (contract 1.22,
+`server-rpc` capability) and `gui/init.js` holds the CommonJS window code. There
+is no build step; the host loads `@opencode/plugin` and `@opencode/ui` itself.
+The plugin asks for the `server-rpc` capability so it can call the server RPC
+contract `side-quest`. `patch` is counted as an edit for deletion credit (the
+prior files are not read for a multi-file patch).
 
 For the Desktop GUI, add the package to the **global** `opencode.json(c)`; the
 project config is not read for GUI parts. A project config still loads the
-server and TUI.
+server and TUI. OpenCode 2.6.7 reads the package's `./gui-experimental` export
+and loads `gui/plugin.toml`. Reload the plugin in Settings > Extensions > Plugins
+or restart OpenCode Desktop after the manifest or script changes.
 
 ## Develop
 
@@ -282,12 +285,14 @@ cd opencode
 npm install
 npm run typecheck
 npm test
-npm run build:gui
 ```
 
-`npm test` bundles the server with small `@opencode/plugin` test stubs and checks
-edits, idle XP, boss damage, charm equip/fuse, Evolve, naps, duels and the card.
-It runs property tests with `fast-check`, builds the GUI bundle, checks its basic
-setup with stub host APIs, and runs page smoke tests with `happy-dom` for the
-card and duel pages. Static pages are bundled against the same duel engine with
-`esbuild` when docs are built (`node tools/build_docs.mjs`).
+`npm run typecheck` checks the TypeScript server/TUI/RPC code and the GUI script
+against the host's Psychoscript contract types. `npm test` bundles the server
+with small `@opencode/plugin` test stubs and checks edits, idle XP, boss damage,
+charm equip/fuse, Evolve, naps, duels and the card. It runs property tests with
+`fast-check`, syntax-checks the GUI script, exercises the GUI setup, commands,
+panel and slot-stage playback with stubbed host APIs, and runs page smoke tests
+with `happy-dom` for the card and duel pages. Static pages are bundled against
+the same duel engine with `esbuild` when docs are built
+(`node tools/build_docs.mjs`).

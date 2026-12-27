@@ -1,0 +1,10 @@
+#:schema ../node_modules/@opencode/plugin/gui-experimental/plugin.schema.json
+id = "side-quest"
+name = "Side Quest"
+version = "0.1.0"
+contract = "1.22"
+entry = "init.js"
+description = "A tiny work-fed pet, one boss and three reels for OpenCode Desktop."
+capabilities = ["server-rpc"]
+homepage = "https://tolgasumer.github.io/side-quest/"
+license = "MIT"

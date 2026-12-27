@@ -20,7 +20,7 @@ jobs:
           cache: npm
           cache-dependency-path: opencode/package-lock.json
       - run: npm ci
-      - run: npx tsc -p tsconfig.json
+      - run: npm run typecheck
       - run: npm test
 
   claude-plugin:

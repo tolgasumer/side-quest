@@ -7,18 +7,20 @@
   "exports": {
     ".": "./src/server.ts",
     "./tui": "./src/tui.tsx",
-    "./gui-experimental": "./dist/gui-experimental.cjs",
+    "./gui-experimental": "./gui/plugin.toml",
     "./rpc": "./src/rpc.ts"
   },
+  "files": [
+    "src",
+    "gui"
+  ],
   "scripts": {
-    "test": "npm run build:test && node test/server.test.mjs && node test/props.test.mjs && npm run test:gui && node --conditions=browser test/gui-render.test.mjs && node test/pages.test.mjs",
+    "test": "npm run build:test && node --check gui/init.js && node test/server.test.mjs && node test/props.test.mjs && node test/gui.test.mjs && node test/pages.test.mjs",
     "build:test": "esbuild src/server.ts --bundle --platform=node --format=esm --outfile=test/.build/server.mjs --alias:@opencode/plugin=./test/plugin-stub.mjs --alias:@opencode/plugin/rpc=./test/rpc-stub.mjs && esbuild test/core-entry.ts --bundle --platform=node --format=esm --outfile=test/.build/core.mjs",
-    "build:gui": "vite build",
-    "test:gui": "npm run build:gui && node test/gui.test.mjs",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p gui/tsconfig.json"
   },
   "dependencies": {
-    "@opencode/plugin": "2.5.1"
+    "@opencode/plugin": "2.6.7"
   },
   "devDependencies": {
     "@opentui/core": "0.9.13",
@@ -29,8 +31,6 @@
     "happy-dom": "^21.0.4",
     "modern-screenshot": "^4.7.0",
     "solid-js": "1.9.17",
-    "typescript": "5.9.3",
-    "vite": "7.3.7",
-    "vite-plugin-solid": "2.11.10"
+    "typescript": "5.9.3"
   }
 }

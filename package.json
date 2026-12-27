@@ -23,15 +23,15 @@
   "exports": {
     ".": "./opencode/src/server.ts",
     "./tui": "./opencode/src/tui.tsx",
-    "./gui-experimental": "./opencode/dist/gui-experimental.cjs",
+    "./gui-experimental": "./opencode/gui/plugin.toml",
     "./rpc": "./opencode/src/rpc.ts"
   },
   "files": [
     "opencode/src",
-    "opencode/dist",
+    "opencode/gui",
     "plugins/side-quest/hooks/pets"
   ],
   "dependencies": {
-    "@opencode/plugin": "2.5.1"
+    "@opencode/plugin": "2.6.7"
   }
 }

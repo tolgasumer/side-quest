@@ -34,9 +34,9 @@ All notable changes to Side Quest are listed here. The format follows
   a time with rolling reels, the hit and damage, result-changing trigger chips
   when a charm rule fires, spin pips for progress, the boss HP bar and a gold
   **FINAL SPIN** light on the counted spin that uses the last allowed spin. A
-  **Replay** button plays it again, and triple windows glow gold. Claude Code
-  and TUI panes list each spin with its reel strip, hit or miss, trigger
-  labels, `TRIPLE` and `FINAL SPIN` cues.
+  **Replay** button plays it again, and triples and jackpots carry badges on a
+  gold stage frame. Claude Code and TUI panes list each spin with its reel
+  strip, hit or miss, trigger labels, `TRIPLE` and `FINAL SPIN` cues.
 - Drops show the payout math: the compare adds average spin damage before and
   after, such as `Avg spin 21 → 27 dmg if equipped · 23 if fused`, using
   the real hit chance and the charm's rules; the equipped charm card shows its
@@ -46,25 +46,23 @@ All notable changes to Side Quest are listed here. The format follows
   equipped · 58% if fused`. The number uses the boss's HP, trait
   spin limit, rematch bonus, 40-spin cap and every charm rule (Guard, Lucky,
   Wild, Fetch, Tease, Jingle, Giant, Mark, Fury and hit chance).
-- Slot stage polish: each stage frame now shows the defeated boss's sprite
-  flinching on hits and slumping on the final blow, the last spin rolls slower
-  for suspense, and a jackpot triple (4x or 5x power from Jingle or Giant) gets
-  a gold burst and `JACKPOT!` tag, with `✦ JACKPOT! 4x POWER ✦` cues on the
-  fight line and terminal spin rows.
+- Slot stage polish: each stage frame shows the hit and damage, spin pips, the
+  boss HP bar (gold on a kill) and the last counted spin rolls slower for
+  suspense with a gold **FINAL SPIN** light. A jackpot triple (4x or 5x power
+  from Jingle or Giant) gets a `JACKPOT!` badge and gold stage frame, with
+  `✦ JACKPOT! 4x POWER ✦` cues on the fight line and terminal spin rows.
 - **Redraw** replaces Discard as the third choice on a drop. It swaps the
   waiting charm for a fresh charm of the same rarity, cycle tier and table
   chance, once per drop, then marks it `Redrawn` so it cannot be redrawn again.
   `/pets redraw` works in Claude Code, the TUI and the Desktop GUI.
 - Pet moods now have species flavor: cats stay dry, foxes are eager and owls
-  keep calm. In the Desktop GUI the pet sprite hops on a win or triple, droops
-  on an escape and sparkles on a level-up, Evolve or new form, while the boss
-  sprite shakes when its HP drops and wobbles at low HP.
+  keep calm.
 - A balance simulation report for the new cadence: win share, evolved runs and
   first Evolve turn alongside level, depth, cycle, power and loot stats.
 - A new cast of 16×16 pixel pets and bosses: cat, owl and 20 bosses from the
   CC0 Tiny Creatures pack by Clint Bellanger, plus a four-form fox line adapted
   from the CC0 HDST Fox sprite. Bosses run from The Sleepy Zombie to The Bone
-  King and appear in the Desktop GUI, card, duel and docs pages; terminal
+  King and appear on the card, duel and docs pages; the Desktop GUI and terminal
   surfaces keep their emoji or ASCII glyphs.
 - An arcade hero scene on the docs landing page, a bundled Jersey 15
   display face, an animated duel arena with rolling reels and HP bars, and
@@ -80,20 +78,25 @@ All notable changes to Side Quest are listed here. The format follows
   champion bosses, a champion-down splash card, and a cycle milestone line in the
   pane and panel.
 - More Desktop GUI play feel: a 20-boss cycle ladder in the boss card with
-  elite marks and a champion pip that pulses when the champion is next; epic
-  and mythic drops pop in with a spark burst and glow; a close escape shows a
-  `SO CLOSE` badge and the next boss card carries a `REMATCH +2` badge; clicking
-  the slot stage replays the fight; and the pet sprite gains a brighter win
-  streak aura at 3, 5 and 10 wins.
-- Desktop GUI feedback: live HP and XP meters, hit flash, reel pop, level-up
-  pop, drop slide-in, mythic glow and an Evolve-ready pulse, with
-  reduced-motion support.
+  elite marks and a champion spot, a close escape `SO CLOSE` badge, a
+  `REMATCH +2` badge on the next boss card, and a bright win streak line at 3,
+  5 and 10 wins.
+- Desktop GUI feedback: live HP and XP meters in the header band and panel,
+  color-graded win chance, and reduced-motion support that shows the settled
+  final spin.
 - Champion kills get their own moment: `CHAMPION DOWN · boss · Cycle N begins`.
 - Structured charm compare helpers and compact charm summaries for tight panes.
-- A GUI render smoke test and pixel sprite tests.
+- A GUI smoke test covering the Psychoscript setup, commands, panel and
+  slot-stage playback, plus pixel sprite tests.
 
 ### Changed
 
+- The OpenCode Desktop GUI now loads as a Psychoscript plugin for OpenCode
+  2.6.7: `opencode/gui/plugin.toml` and `opencode/gui/init.js` replace the old
+  prebuilt `.cjs` bundle and Vite build. It keeps the header band, composer
+  pill, pet panel, `/pets` and `/card`, and talks to the server through the
+  `side-quest` RPC contract. Reload plugins or restart OpenCode Desktop after
+  updating the plugin. The OpenCode requirement is now V2 2.6.7 or later.
 - The static duel replay is now a proper little slot fight: scrolling reel strips
   stop one at a time, the two sides settle in turn, triples pop `TRIPLE!` damage
   with a shake and glow, holds are longer, and the last spin gets a gold `FINAL
@@ -105,19 +108,18 @@ All notable changes to Side Quest are listed here. The format follows
   King at 544 HP, both triple on the last spin, and Mochi wins 689–540 while
   Biscuit leaves the boss at 4 HP.
 - Second Desktop GUI polish pass: the equipped charm is a compact collapsible
-  row (name, rarity, ability names; open it for rules, drop chance and average
-  spin), the Evolve line stays hidden until Lv.13 or after an Evolve, spin pips
-  mark free spins in blue, a boss kill turns the stage HP bar gold, and the win
-  chance is color-graded (green, gold, coral) for a quick read. The demo media
-  and docs match.
-- Quiet Desktop GUI pass: the fight stage shows spin pips instead of text spin
-  counters and `spins left`, keeps one result banner (the stage no longer
-  repeats `BOSS DOWN` / `BOSS ESCAPED`), shows one `JACKPOT!` cue without a
-  second `TRIPLE!`, and only shows rule chips that changed the spin (`WILD
-  locked` and `SNACK +2 XP` stay in text histories). The boss card puts its
-  intro line on hover; the drop choice drops the repeated full charm card and
-  long helper lines in favor of the charm name, stat moves, changed rules, the
-  compact `Avg spin` and `Win chance` lines, and hover tips on the action keys.
+  row (title, ability names; open it for rules, drop chance and average spin),
+  the Evolve line stays hidden until Lv.13 or after an Evolve, a boss kill turns
+  the stage HP bar gold, and the win chance is color-graded (green, gold, coral)
+  for a quick read. The demo media and docs match.
+- Quiet Desktop GUI pass: the fight stage shows spin pips, keeps one result
+  banner (the stage no longer repeats `BOSS DOWN` / `BOSS ESCAPED`), shows one
+  `JACKPOT!` badge without a second `TRIPLE!`, and only shows rule chips that
+  changed the spin (`WILD locked` and `SNACK +2 XP` stay in text histories). The
+  boss card puts its intro line on hover; the drop choice drops the repeated
+  full charm card and long helper lines in favor of the charm name, stat moves,
+  changed rules, the compact `Avg spin` and `Win chance` lines, and hover tips
+  on the action keys.
   Share previews drop "vs this boss" and the repeated `dmg`, the work helper
   footer appears only before the first fight, and the header band's drop row
   keeps just the charm name, verdict and win-chance preview. The demo clip,
@@ -169,11 +171,8 @@ All notable changes to Side Quest are listed here. The format follows
 - Opening `card.html` or `duel.html` without a `?d=` code now shows the sample
   card or sample duel, so plain links like the README's sample links work; a
   broken code still shows the empty state.
-- The Desktop GUI replay buttons now restart the slot stage: the keyed Show
-  children that drive the stage, pet reactions, boss shake, hit flash and
-  level-up pop were treated as static, so clicking Replay (or the stage again)
-  did not rewind the animations. The same fix makes streak auras and the cycle
-  ladder update live after a battle.
+- The Desktop GUI replay button now restarts the slot stage, and the stage,
+  cycle ladder and streak cues update live after a battle.
 - Merging two saves now keeps a pending charm and its held work turns
   together: held turns are only carried from the save whose pending charm
   survives, so a newer charm with queued work is never paired with an empty
@@ -191,9 +190,9 @@ All notable changes to Side Quest are listed here. The format follows
   `python -m unittest` counts too.
 - Merging saves on equal progress now prefers the newer save, and records keep
   the best wins, escapes, best streak, champions and mythics from both saves.
-- The champion splash and fight banners no longer replay their entrance
-  animation on every state refresh, and the GUI panel no longer repeats the old
-  raw charm notes under the spin trigger chips.
+- The champion splash and fight banners no longer repeat on every state
+  refresh, and the GUI panel no longer repeats the old raw charm notes under
+  the spin trigger chips.
 
 ## [0.1.0] - 2026-12-19
 
