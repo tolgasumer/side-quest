@@ -495,7 +495,7 @@ function pluginSetup(ctx) {
         placeholder: "Mochi",
         confirmLabel: "Name it",
       });
-      if (answered === null) return;
+      if (answered === null || answered === undefined) return;
       const name = String(answered).trim();
       if (name === "") return;
       await callAction("name", { name });
@@ -507,7 +507,10 @@ function pluginSetup(ctx) {
   async function evolveAction() {
     const current = stateRef;
     if (current && !current.pet.canEvolve) {
-      Toast.Info("Side Quest", "You can Evolve at Elder Lv.15");
+      Toast.Info(
+        "Side Quest",
+        current.drop !== null ? "Equip or fuse the waiting charm first" : "You can Evolve at Elder Lv.15",
+      );
       return;
     }
     const result = await callAction("evolve");

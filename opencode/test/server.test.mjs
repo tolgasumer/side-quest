@@ -7,20 +7,27 @@ import server from './.build/server.mjs'
 const tmp = path.resolve('test/.tmp')
 const project = path.join(tmp, 'project')
 
-async function makeGame(shared = new Map()) {
+async function makeGame(shared = new Map(), options = {}) {
   const storage = shared
   const hooks = {}
   const handlers = {}
   const events = []
   let wake = null
+  let wakeSession = ''
 
   const ctx = {
     app: { version: 'test' },
     options: { keeperName: 'Tolga', panel: 'command', glyphs: 'emoji', testPattern: '', bashSignals: true },
     location: { directory: project, project: { canonical: project } },
     storage: {
-      get: async key => storage.get(key),
-      set: async (key, value) => storage.set(key, value),
+      get: async key => {
+        if (options.beforeGet) await options.beforeGet(key)
+        return storage.get(key)
+      },
+      set: async (key, value) => {
+        if (options.beforeSet) await options.beforeSet(key, value)
+        storage.set(key, value)
+      },
       remove: async key => storage.delete(key),
     },
     rpc: {
@@ -47,23 +54,25 @@ async function makeGame(shared = new Map()) {
             await new Promise(resolve => {
               wake = resolve
             })
-            yield { type: 'session.idle' }
+            yield { type: 'session.idle', data: { sessionID: wakeSession } }
           }
         })(),
     },
   }
 
   const cleanup = await server.setup(ctx)
-  const run = async (id, tool, input, status = 'completed') => {
+  const run = async (id, tool, input, status = 'completed', sessionID = '') => {
     await hooks['execute.after']({
       id,
       tool,
       input,
+      sessionID,
       status,
       ...(status === 'completed' ? { result: { metadata: { exitCode: 0 } } } : {}),
     })
   }
-  const idle = async () => {
+  const idle = async (sessionID = '') => {
+    wakeSession = sessionID
     const resolve = wake
     wake = null
     resolve?.()
@@ -517,6 +526,109 @@ await mkdir(project, { recursive: true })
 
   assert.equal(state.pet.xp, 0)
   assert.equal(state.lastStrike, null)
+
+  await game.cleanup()
+}
+
+// Tool actions from two sessions stay in their own turns.
+{
+  const game = await makeGame()
+
+  await game.run('session-a-edit', 'edit', { path: 'a.ts', oldString: 'one', newString: 'two' }, 'completed', 'session-a')
+  await game.run('session-b-test', 'shell', { command: 'npm test' }, 'completed', 'session-b')
+  await game.idle('session-a')
+
+  const afterA = await game.handlers.getState({})
+
+  assert.equal(afterA.pet.xp, 1)
+
+  await game.idle('session-b')
+
+  const afterB = await game.handlers.getState({})
+
+  assert.equal(afterB.pet.xp, 1)
+  assert.equal(afterB.queuedTurns, 1)
+  assert.equal(afterB.strikeSerial, 1)
+
+  await game.cleanup()
+}
+
+// Direct mutations sync with newer storage before changing the save.
+{
+  const shared = new Map()
+  const game = await makeGame(shared)
+  const now = Date.now()
+
+  shared.set('save-v2', {
+    revision: 5,
+    save: {
+      schemaVersion: 2,
+      pet: { species: 'fox', name: 'Remote', level: 5, xp: 0, threshold: 20, power: 12 },
+      charm: null,
+      pendingCharm: null,
+      boss: { name: 'The Sleepy Zombie', depth: 1, hp: 24, maxHp: 24, elite: false, hits: 0, retry: false },
+      createdAt: 1,
+      updatedAt: now,
+    },
+  })
+
+  await game.handlers.name({ name: 'Local' })
+
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.pet.level, 5)
+  assert.equal(state.pet.name, 'Local')
+  assert.equal(JSON.parse(JSON.stringify(shared.get('save-v2'))).save.pet.name, 'Local')
+
+  await game.cleanup()
+}
+
+// A future-schema save is read-only instead of accepting fake in-memory changes.
+{
+  const shared = new Map()
+
+  shared.set('save-v2', { revision: 1, save: { schemaVersion: 99 } })
+
+  const game = await makeGame(shared)
+
+  await assert.rejects(() => game.handlers.pet({ species: 'owl' }))
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.pet.species, 'fox')
+  assert.equal(JSON.parse(JSON.stringify(shared.get('save-v2'))).save.schemaVersion, 99)
+
+  await game.cleanup()
+}
+
+// Concurrent saves keep the later mutation instead of clobbering it while a write is in flight.
+{
+  let release
+  let hold = true
+  const gate = new Promise(resolve => {
+    release = resolve
+  })
+  const game = await makeGame(new Map(), {
+    beforeSet: async () => {
+      if (hold) {
+        hold = false
+        await gate
+      }
+    },
+  })
+
+  const first = game.handlers.pet({ species: 'owl' })
+  await new Promise(resolve => setTimeout(resolve, 10))
+  const second = game.handlers.name({ name: 'Mochi' })
+  release()
+  await Promise.all([first, second])
+
+  const state = await game.handlers.getState({})
+
+  assert.equal(state.pet.species, 'owl')
+  assert.equal(state.pet.name, 'Mochi')
+  const stored = JSON.parse(JSON.stringify(game.storage.get('save-v2'))).save
+  assert.equal(stored.pet.species, 'owl')
+  assert.equal(stored.pet.name, 'Mochi')
 
   await game.cleanup()
 }

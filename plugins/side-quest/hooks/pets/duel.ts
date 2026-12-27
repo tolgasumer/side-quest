@@ -170,16 +170,32 @@ function utf8Text(bytes: number[]): string | null {
     const first = bytes[index] ?? 0
 
     if (first < 0x80) {
-      text += String.fromCodePoint(first)
+      text += String.fromCharCode(first)
       index += 1
       continue
     }
 
-    const size = first >= 0xf0 ? 4 : first >= 0xe0 ? 3 : first >= 0xc0 ? 2 : 0
+    let size = 0
+    let minimum = 0
+    let code = 0
 
-    if (size === 0 || index + size > bytes.length) return null
+    if (first >= 0xc2 && first <= 0xdf) {
+      size = 2
+      minimum = 0x80
+      code = first & 0x1f
+    } else if (first >= 0xe0 && first <= 0xef) {
+      size = 3
+      minimum = 0x800
+      code = first & 0x0f
+    } else if (first >= 0xf0 && first <= 0xf4) {
+      size = 4
+      minimum = 0x10000
+      code = first & 0x07
+    } else {
+      return null
+    }
 
-    let code = first & (size === 4 ? 0x07 : size === 3 ? 0x0f : 0x1f)
+    if (index + size > bytes.length) return null
 
     for (let offset = 1; offset < size; offset += 1) {
       const next = bytes[index + offset] ?? 0
@@ -188,6 +204,8 @@ function utf8Text(bytes: number[]): string | null {
 
       code = (code << 6) | (next & 0x3f)
     }
+
+    if (code < minimum || code > 0x10ffff || (code >= 0xd800 && code <= 0xdfff)) return null
 
     text += String.fromCodePoint(code)
     index += size
@@ -245,16 +263,24 @@ function encodeJson(value: unknown): string {
   return base64UrlOf(utf8Bytes(JSON.stringify(value)))
 }
 
+const MAX_CODE_LENGTH = 16384
+
 function decodeJson(code: string): Record<string, unknown> | null {
   const trimmed = code.trim()
 
-  if (trimmed === '') return null
+  if (trimmed === '' || trimmed.length > MAX_CODE_LENGTH) return null
 
   const bytes = bytesOfBase64Url(trimmed)
 
   if (bytes === null || bytes.length === 0) return null
 
-  const text = utf8Text(bytes)
+  let text: string | null
+
+  try {
+    text = utf8Text(bytes)
+  } catch {
+    return null
+  }
 
   if (text === null) return null
 
@@ -589,7 +615,7 @@ export function duelResultText(result: DuelResult): string {
 
   return [
     `DUEL · ${match.a.name} vs ${match.b.name}`,
-    `Boss ${boss.depth}${boss.elite ? ' · ELITE' : ''} · ${boss.name} (${boss.maxHp} HP)`,
+    `Boss ${boss.depth}${boss.champion ? ' · CHAMPION' : boss.elite ? ' · ELITE' : ''} · ${boss.name} (${boss.maxHp} HP)`,
     duelHeadlineOf(result),
     `${match.a.name} ${result.totalA} dmg · ${match.b.name} ${result.totalB} dmg · ${turns} spin${turns === 1 ? '' : 's'}`,
     ...(note === null ? [] : [note]),

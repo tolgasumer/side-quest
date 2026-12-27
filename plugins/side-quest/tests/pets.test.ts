@@ -978,6 +978,27 @@ test('work while a charm waits is banked turn by turn and played in order', () =
   expect(queueWorkTurn(noPending, [deed('edit')], 'no-pending', AT)).toBe(noPending)
   expect(queueWorkTurn(save, [deed('bash')], 'rest', AT)).toBe(save)
 
+  const mixed = queueWorkTurn(
+    save,
+    [deed('edit'), ...Array.from({ length: 40 }, () => deed('bash')), deed('commit')],
+    'trim-mixed',
+    AT,
+  )
+
+  expect(mixed.queuedTurns[0]?.actions.map(action => action.kind)).toEqual(['edit', 'commit'])
+  expect(workXpOf(mixed.queuedTurns[0]?.actions ?? [])).toBe(4)
+
+  const many = queueWorkTurn(
+    save,
+    [...Array.from({ length: 40 }, () => deed('edit')), deed('commit')],
+    'trim-many',
+    AT,
+  )
+
+  expect(many.queuedTurns[0]?.actions.length).toBeLessThanOrEqual(32)
+  expect(many.queuedTurns[0]?.actions.some(action => action.kind === 'commit')).toBe(true)
+  expect(workXpOf(many.queuedTurns[0]?.actions ?? [])).toBe(4)
+
   let capped = save
 
   for (let index = 0; index < MAX_QUEUED_TURNS + 4; index += 1) {
@@ -1851,6 +1872,9 @@ test('a save is normalized and a foreign schema starts fresh', () => {
   expect(restored.pendingCharm?.name).toBe('Waiting')
   expect(restored.pendingCharm?.ability).toBe('jingle')
   expect(normalizeSave({ ...restored, charm: { ...restored.charm, ability: 'nope' } }, AT).charm?.ability).toBe('guard')
+  expect(
+    normalizeSave({ ...restored, charm: { ...restored.charm, name: 'Bad\u001b[31mCharm\nLine' } }, AT).charm?.name,
+  ).toBe('Bad [31mCharm Line')
   expect(restored.boss.depth).toBe(3)
   expect(restored.boss.hp).toBe(10)
   expect(restored.boss.maxHp).toBe(30)
@@ -1918,6 +1942,21 @@ test('a save keeps held work turns one per turn', () => {
   expect(normalizeSave(restored, AT)).toEqual(restored)
   expect(normalizeSave({ ...base, pendingCharm: null }, AT).queuedTurns).toEqual([])
   expect(normalizeSave({ ...base, queuedTurns: [{ actions: [{ kind: 'nope' }], seed: '', at: 1 }] }, AT).queuedTurns).toEqual([])
+  expect(
+    normalizeSave(
+      {
+        ...base,
+        queuedTurns: [
+          {
+            actions: [{ kind: 'edit' }, { kind: 'bash' }, ...Array.from({ length: 40 }, () => ({ kind: 'bash' })), { kind: 'commit' }],
+            seed: 'normalize-trim',
+            at: 5,
+          },
+        ],
+      },
+      AT,
+    ).queuedTurns[0]?.actions.map(action => action.kind),
+  ).toEqual(['edit', 'commit'])
   expect(normalizeSave({ ...base, queuedTurns: 'nope' }, AT).queuedTurns).toEqual([])
 
   const many = normalizeSave({
@@ -2100,6 +2139,14 @@ test('a pets postcard round-trips the pet, boss and charm', () => {
   expect(decodePostcard(code)).toEqual(card)
   expect(shareUrlOf(code, 'https://example.test/card.html')).toBe(`https://example.test/card.html?d=${code}`)
   expect(decodePostcard('nope')).toBeNull()
+  expect(decodePostcard('97-_vw')).toBeNull()
+  expect(decodePostcard('A'.repeat(20_000))).toBeNull()
+})
+
+test('malformed duel codes return null instead of throwing', () => {
+  expect(decodeDuelMatch('97-_vw')).toBeNull()
+  expect(decodeDuel('97-_vw')).toBeNull()
+  expect(decodeDuelMatch('A'.repeat(20_000))).toBeNull()
 })
 
 test('a postcard carries evolve and keepsake progress', () => {
@@ -2210,6 +2257,15 @@ test('a duel uses the middle boss and identical pets always draw', () => {
   expect(duelResultText(result)).toContain('Draw!')
   expect(duelResultText(result)).toContain('Dead even.')
   expect(duelResultText(result)).not.toContain('More damage wins.')
+})
+
+test('duel result text names a cycle champion boss', () => {
+  const champion = duelFighter('Mochi', 200, 20)
+  const result = simulateDuel(duelMatchOf(champion, champion, 'champion-duel'))
+  const text = duelResultText(result)
+
+  expect(text).toContain('Boss 20 · CHAMPION · The Bone King')
+  expect(text).not.toContain('Boss 20 · ELITE')
 })
 
 test('a duel ends when one pet beats the boss, or on damage after 8 turns', () => {

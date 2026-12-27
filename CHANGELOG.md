@@ -168,6 +168,18 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Fixed
 
+- Hardened share and duel codes against malformed UTF-8 and oversized input, so
+  bad links show the empty state instead of crashing the page or command. The
+  card page also validates charm rarity, and the landing page escapes commit
+  subjects before showing them.
+- Made OpenCode save actions run in order, sync newer storage before changing
+  it, keep each session's work separate, and reject changes while a newer save
+  version is open. Card and duel commands now include offline nap progress.
+- Fixed queued turns dropping XP-bearing actions after many Bash commands,
+  starter pet choices being lost after a temporary storage read failure,
+  unsanitized charm names from saves, the GUI name-cancel and Evolve messages,
+  missing Evolve stars in the TUI ASCII pet mark, and the champion label in
+  duel result text. Docs checks now include the OpenCode adapter.
 - Opening `card.html` or `duel.html` without a `?d=` code now shows the sample
   card or sample duel, so plain links like the README's sample links work; a
   broken code still shows the empty state.

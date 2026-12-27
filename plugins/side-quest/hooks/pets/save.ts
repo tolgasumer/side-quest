@@ -9,9 +9,11 @@ import {
   START_THRESHOLD,
   START_XP,
   THRESHOLD_STEP,
+  WORK_XP,
   cleanPetName,
   petPowerOf,
   speciesOf,
+  trimQueuedActions,
   workXpOf,
 } from './pet'
 import type { Action, ActionKind, Boss, Charm, PetRecord, PetSave, Pet, QueuedTurn, Rarity } from './types'
@@ -41,7 +43,9 @@ function charmOf(value: unknown): Charm | null {
   const rarity = typeof source.rarity === 'string' && (RARITIES as readonly string[]).includes(source.rarity)
     ? (source.rarity as Rarity)
     : 'common'
-  const name = typeof source.name === 'string' ? source.name.slice(0, 80) : ''
+  const name = typeof source.name === 'string'
+    ? source.name.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80).trim()
+    : ''
 
   if (name === '') return null
 
@@ -109,7 +113,7 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
   if (typeof raw !== 'object' || raw === null) return null
 
   const source = raw as Record<string, unknown>
-  const list = Array.isArray(source.actions) ? source.actions.slice(0, 32) : []
+  const list = Array.isArray(source.actions) ? source.actions.slice(0, 256) : []
   const actions: Action[] = []
 
   for (const entry of list) {
@@ -120,7 +124,7 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
       ? (item.kind as ActionKind)
       : null
 
-    if (kind === null) continue
+    if (kind === null || WORK_XP[kind] === 0) continue
 
     actions.push({
       kind,
@@ -131,14 +135,16 @@ function queuedTurnOf(raw: unknown): QueuedTurn | null {
     })
   }
 
-  if (actions.length === 0 || workXpOf(actions) === 0) return null
+  const trimmed = trimQueuedActions(actions)
+
+  if (trimmed.length === 0 || workXpOf(trimmed) === 0) return null
 
   const at = whole(source.at, 0, 0, Number.MAX_SAFE_INTEGER)
   const seed = typeof source.seed === 'string' && source.seed.trim() !== ''
     ? source.seed.slice(0, 120)
     : `queued:${at}`
 
-  return { actions, seed, at }
+  return { actions: trimmed, seed, at }
 }
 
 function queuedTurnsOf(rawTurns: unknown): QueuedTurn[] {

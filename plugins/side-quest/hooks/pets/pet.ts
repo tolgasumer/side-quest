@@ -69,6 +69,34 @@ export function workXpOf(actions: readonly Action[]): number {
   return Math.min(MAX_TURN_XP, total)
 }
 
+const QUEUED_ACTION_LIMIT = 32
+
+/**
+ * Keep a queued turn's earning actions. Bash-only actions are worth no XP, so
+ * they must never push an earlier real action out of the stored slice. Every
+ * distinct earning kind survives the cap.
+ */
+export function trimQueuedActions(actions: readonly Action[], limit = QUEUED_ACTION_LIMIT): Action[] {
+  const earning = actions.filter(action => WORK_XP[action.kind] > 0)
+
+  if (earning.length <= limit) return earning.map(action => ({ ...action }))
+
+  const picked = new Set<number>()
+  const lastIndexByKind = new Map<ActionKind, number>()
+
+  earning.forEach((action, index) => {
+    lastIndexByKind.set(action.kind, index)
+  })
+
+  for (const index of lastIndexByKind.values()) picked.add(index)
+
+  for (let index = earning.length - 1; index >= 0 && picked.size < limit; index -= 1) {
+    picked.add(index)
+  }
+
+  return [...picked].sort((left, right) => left - right).map(index => ({ ...earning[index]! }))
+}
+
 export type PetStage = 'baby' | 'young' | 'adult' | 'elder'
 
 export function stageOf(level: number): PetStage {

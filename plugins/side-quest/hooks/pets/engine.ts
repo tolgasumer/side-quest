@@ -19,6 +19,7 @@ import {
   isStarterSave,
   offlineXpOf,
   stageOf,
+  trimQueuedActions,
   workXpOf,
   type PetStage,
 } from './pet'
@@ -386,7 +387,7 @@ export function queueWorkTurn(save: PetSave, actions: readonly Action[], seed: s
   const next = cloneSave(save)
 
   next.queuedTurns.push({
-    actions: actions.slice(-32).map(action => ({ ...action })),
+    actions: trimQueuedActions(actions),
     seed: seed.trim() === '' ? `queued:${now}` : seed.slice(0, 120),
     at: now,
   })

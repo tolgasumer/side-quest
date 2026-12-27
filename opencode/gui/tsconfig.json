@@ -9,6 +9,10 @@
     "noEmit": true,
     "strict": false,
     "noImplicitAny": false,
+    "noImplicitThis": true,
+    "strictBindCallApply": true,
+    "strictFunctionTypes": true,
+    "alwaysStrict": true,
     "skipLibCheck": true,
     "lib": ["ES2023"],
     "types": []

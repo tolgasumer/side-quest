@@ -9,7 +9,7 @@ import { spinPreviewTextOf, winPreviewTextOf, winPercentOf } from '../../plugins
 import { fightLineTextOf, spinHistoryLineTextOf, spinHistoryOf } from '../../plugins/side-quest/hooks/pets/fight'
 import { chanceText, charmChangeOf, styleLabelOf } from '../../plugins/side-quest/hooks/pets/loot'
 import { momentTextOf, momentToneOf } from '../../plugins/side-quest/hooks/pets/moments'
-import { PET_STAGE_ASCII, evolveBonusPercentOf, nextStageAt } from '../../plugins/side-quest/hooks/pets/pet'
+import { PET_STAGE_ASCII, evolveBonusPercentOf, evolutionMarkOf, nextStageAt } from '../../plugins/side-quest/hooks/pets/pet'
 import { barOf } from '../../plugins/side-quest/hooks/pets/text'
 import { charmDetailText, charmSummaryText } from '../../plugins/side-quest/hooks/pets/trophy'
 import type { Moment } from '../../plugins/side-quest/hooks/pets/types'
@@ -55,7 +55,7 @@ function hitsTextFor(state: PetState): string {
 
 function petMark(state: PetState): string {
   if (state.options.glyphs === 'ascii') {
-    return `${state.pet.species.slice(0, 1).toUpperCase()}${PET_STAGE_ASCII[state.pet.stage] ?? ''}`
+    return `${state.pet.species.slice(0, 1).toUpperCase()}${PET_STAGE_ASCII[state.pet.stage] ?? ''}${evolutionMarkOf(state.pet.evolutions, true)}`
   }
 
   return state.pet.glyph
@@ -387,7 +387,10 @@ export default Plugin.define({
       const current = state()
 
       if (current !== null && !current.pet.canEvolve) {
-        context.ui.toast.show({ message: 'You can Evolve at Elder Lv.15.', variant: 'info' })
+        context.ui.toast.show({
+          message: current.drop !== null ? 'Equip or fuse the waiting charm first.' : 'You can Evolve at Elder Lv.15.',
+          variant: 'info',
+        })
 
         return
       }

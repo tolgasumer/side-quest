@@ -705,7 +705,13 @@ claude --plugin-dir ./plugins/side-quest</pre>
   }
 
   const last = status.lastCommit;
-  document.getElementById('last-commit').innerHTML = '<code>' + last.hash + '</code> · ' + last.date + '<br>' + last.subject;
+  const lastCommit = document.getElementById('last-commit');
+  lastCommit.textContent = '';
+  const lastHash = document.createElement('code');
+  lastHash.textContent = last.hash;
+  lastCommit.append(lastHash, ` · ${last.date}`);
+  lastCommit.append(document.createElement('br'));
+  lastCommit.append(last.subject);
   document.getElementById('build').textContent = 'built ' + new Date(data.generatedAt).toISOString().slice(0, 10) + ' from ' + last.hash + (status.dirty ? ' · working tree dirty' : '');
 
   const commitList = document.getElementById('commits');

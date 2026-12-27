@@ -10,7 +10,7 @@ import { FUSE_POWER, charmOf } from '../hooks/pets/loot'
 import type { PetSave } from '../hooks/pets/types'
 
 type Held = { value: unknown; version: number }
-type World = { saved: Map<string, Held>; logs: string[]; commands: string[]; opens: string[] }
+type World = { saved: Map<string, Held>; logs: string[]; commands: string[]; opens: string[]; failReads: number }
 
 const AT = 1_700_000_000_000
 
@@ -19,30 +19,36 @@ const newWorld = (save?: unknown): World => ({
   logs: [],
   commands: [],
   opens: [],
+  failReads: 0,
 })
 
-function storeOf(on: On, saved: Map<string, Held>): void {
+function storeOf(on: On, world: World): void {
   on('store.get', ($, e) => {
-    const held = saved.get(e.key)
+    if (world.failReads > 0) {
+      world.failReads -= 1
+      throw new Error('storage unavailable')
+    }
+
+    const held = world.saved.get(e.key)
 
     return { value: held?.value, version: held?.version ?? 0 }
   })
   on('store.set', ($, e) => {
-    const current = saved.get(e.key)?.version ?? 0
+    const current = world.saved.get(e.key)?.version ?? 0
 
     if (typeof e.ifVersion === 'number' && e.ifVersion !== current) {
       return { value: { isSet: false, version: current } }
     }
 
     const version = current + 1
-    saved.set(e.key, { value: e.value, version })
+    world.saved.set(e.key, { value: e.value, version })
 
     return { value: { isSet: true, version } }
   })
 }
 
 function stubsOf(on: On, world: World): void {
-  storeOf(on, world.saved)
+  storeOf(on, world)
   on('session.start', () => ({ cwd: '/work' }))
   on('classic.SessionStart', () => ({}))
   on('command.register', ($, e) => {
@@ -250,6 +256,22 @@ test('the pets and card commands register, and the pane draws the pet', async ($
   expect(await pane.find({ type: 'Text', text: /Boss 1/ })).toBeDefined()
 
   await pane.unmount()
+})
+
+test('pet choices survive a storage read failure before the first write', async ($, on) => {
+  const world = newWorld()
+  world.failReads = 1
+
+  stubsOf(on, world)
+  await $.session.start({ surface: 'terminal', isInteractive: true, cwd: '/work' })
+  await $.command.run({ command: 'pets', args: 'pet owl', ...RUN })
+  await $.command.run({ command: 'pets', args: 'name Mochi', ...RUN })
+  await $.turn.complete(turnEnd('flush'))
+
+  const saved = saveOf(world)
+
+  expect(saved.pet.species).toBe('owl')
+  expect(saved.pet.name).toBe('Mochi')
 })
 
 test('the pet command changes the look and is saved', async ($, on) => {

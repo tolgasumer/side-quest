@@ -166,7 +166,9 @@ export function register(on: On, raw: PluginOptions): void {
 
           version = read.version
           isStoreUnreadable = false
-          value = mergeSaves(normalizeSave(read.value, nowMs()), target)
+          const current = save ?? target
+          const empty = read.value === undefined || read.value === null
+          value = empty ? current : mergeSaves(normalizeSave(read.value, nowMs()), current)
           save = value
           draw()
         }

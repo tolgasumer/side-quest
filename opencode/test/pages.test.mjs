@@ -207,4 +207,25 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.doesNotMatch(doc.body.textContent, /escape counter reaches 8/)
 }
 
+// Malformed codes never crash the static pages.
+{
+  const duelWindow = loadPage('duel.html', '?d=97-_vw')
+  assert.equal(duelWindow.document.getElementById('empty').hidden, false)
+  assert.equal(duelWindow.document.getElementById('duel').hidden, true)
+
+  const crafted = {
+    v: 2,
+    sp: 'fox',
+    nm: 'Mochi',
+    lvl: 1,
+    pwr: 4,
+    boss: 1,
+    ch: { n: 'Odd Charm', s: 'heavy', r: 'rare bad', e: '+1 power' },
+  }
+  const code = Buffer.from(JSON.stringify(crafted)).toString('base64url')
+  const cardWindow = loadPage('card.html', `?d=${code}`)
+  assert.equal(cardWindow.document.getElementById('card').hidden, false)
+  assert.equal(cardWindow.document.getElementById('empty').hidden, true)
+}
+
 console.log('page tests passed')

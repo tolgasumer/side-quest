@@ -181,11 +181,19 @@ export default Plugin.define({
     let revision = 0
     let isBlocked = false
     let isDirty = false
-    let turnActions: Action[] = []
+    const pendingActions = new Map<string, Action[]>()
     let lastStrike: Strike | null = null
     let strikeSerial = 0
     let emitRpc: ((name: 'changed', data: Record<string, unknown>) => Promise<void>) | null = null
     let queue: Promise<void> = Promise.resolve()
+    let operations: Promise<unknown> = Promise.resolve()
+
+    const serialize = <T>(task: () => Promise<T>): Promise<T> => {
+      const run = operations.then(task, task)
+      operations = run.then(() => undefined, () => undefined)
+
+      return run
+    }
 
     const readOld = async (path: string): Promise<string> => {
       const absolute = isAbsolute(path) ? path : resolve(projectRoot, path)
@@ -232,19 +240,26 @@ export default Plugin.define({
       const run = queue.then(async () => {
         if (save === null || isBlocked || !isDirty) return
 
+        const target = save
         const stored = await readStored()
 
         if (stored === null) return
 
         // An empty store has nothing to merge with; write the live save as-is.
-        const merged = stored.exists ? mergeSaves(save, stored.save) : save
+        const merged = stored.exists ? mergeSaves(target, stored.save) : target
         const nextRevision = Math.max(revision, stored.revision) + 1
 
         await ctx.storage.set(SAVE_KEY, { revision: nextRevision, save: merged })
-
-        save = merged
         revision = nextRevision
-        isDirty = false
+
+        if (save === target) {
+          save = merged
+          isDirty = false
+        } else if (save !== null) {
+          save = mergeSaves(save, merged)
+          isDirty = true
+          void persist()
+        }
       })
 
       queue = run.catch(() => undefined)
@@ -324,6 +339,39 @@ export default Plugin.define({
       isDirty = true
     }
 
+    const flushDirty = async (): Promise<void> => {
+      if (!isDirty || isBlocked) return
+
+      await persist()
+      await emitRpc?.('changed', {})
+    }
+
+    const syncAndCatchUp = async (): Promise<PetSave> => {
+      await sync()
+      catchUpOffline()
+
+      return save ?? defaultSave(now())
+    }
+
+    const readSave = async (): Promise<PetSave> => {
+      const current = await syncAndCatchUp()
+      await flushDirty()
+
+      return save ?? current
+    }
+
+    const writableSave = async (): Promise<PetSave> => {
+      if (isBlocked) throw new Error('Side Quest save is from a newer version and cannot be changed.')
+
+      await sync()
+
+      if (isBlocked) throw new Error('Side Quest save is from a newer version and cannot be changed.')
+
+      catchUpOffline()
+
+      return save ?? defaultSave(now())
+    }
+
     const stateOf = (): PetState => {
       const current = save ?? defaultSave(now())
       const drop = current.pendingCharm
@@ -364,6 +412,7 @@ export default Plugin.define({
       tool: string
       input: unknown
       id: string
+      sessionID?: string
       status: 'completed' | 'error'
       result?: { metadata?: Record<string, unknown> }
     }): Promise<void> => {
@@ -451,20 +500,27 @@ export default Plugin.define({
 
       if (action === null || action.kind === 'bash') return
 
-      turnActions.push(action)
+      const sessionID = event.sessionID ?? ''
+      const list = pendingActions.get(sessionID)
+
+      if (list === undefined) pendingActions.set(sessionID, [action])
+      else list.push(action)
     }
 
-    const applyIdle = async (): Promise<void> => {
+    const applyIdle = async (sessionID: string): Promise<void> => {
       await sync()
       catchUpOffline()
 
-      if (save === null) return
+      if (save === null) {
+        pendingActions.delete(sessionID)
+        return
+      }
 
       const current = save
+      const actions = pendingActions.get(sessionID) ?? []
+      pendingActions.delete(sessionID)
 
-      if (turnActions.length > 0) {
-        const actions = turnActions
-        turnActions = []
+      if (actions.length > 0) {
         const seed = actions.at(-1)?.seed ?? `idle:${now()}`
 
         if (current.pendingCharm === null) {
@@ -485,8 +541,6 @@ export default Plugin.define({
             isDirty = true
           }
         }
-      } else {
-        turnActions = []
       }
 
       if (!isDirty) return
@@ -499,67 +553,65 @@ export default Plugin.define({
     if (isDirty) await persist().catch(() => undefined)
 
     const rpc = await ctx.rpc.register(SideQuestRpc, {
-      getState: async () => {
-        await sync()
-        catchUpOffline()
-
-        if (isDirty) {
-          await persist()
-          await emitRpc?.('changed', {})
-        }
+      getState: () => serialize(async () => {
+        await readSave()
 
         return stateOf()
-      },
-      pet: async input => {
+      }),
+      pet: input => serialize(async () => {
         const species = speciesOf(recordOf(input).species)
-        const current = save ?? defaultSave(now())
+        const current = await writableSave()
 
         if (species !== null) {
-          save = changeSpecies(current, species, now())
-          isDirty = true
-          await persist()
-          await emitRpc?.('changed', {})
+          const next = changeSpecies(current, species, now())
+
+          if (next !== current) {
+            save = next
+            isDirty = true
+          }
         }
 
+        await flushDirty()
+
         return {}
-      },
-      name: async input => {
+      }),
+      name: input => serialize(async () => {
         const name = cleanPetName(recordOf(input).name)
-        const current = save ?? defaultSave(now())
+        const current = await writableSave()
 
         if (name !== '') {
-          save = namePet(current, name, now())
-          isDirty = true
-          await persist()
-          await emitRpc?.('changed', {})
+          const next = namePet(current, name, now())
+
+          if (next !== current) {
+            save = next
+            isDirty = true
+          }
         }
 
-        return {}
-      },
-      equip: async () => {
-        const current = save ?? defaultSave(now())
-
-        if (current.pendingCharm !== null) {
-          settleCharm(equipCharm(current, current.pendingCharm, now()))
-          await persist()
-          await emitRpc?.('changed', {})
-        }
+        await flushDirty()
 
         return {}
-      },
-      fuse: async () => {
-        const current = save ?? defaultSave(now())
+      }),
+      equip: () => serialize(async () => {
+        const current = await writableSave()
 
-        if (current.pendingCharm !== null) {
-          settleCharm(fuseCharm(current, now()))
-          await persist()
-          await emitRpc?.('changed', {})
-        }
+        if (current.pendingCharm !== null) settleCharm(equipCharm(current, current.pendingCharm, now()))
+
+        await flushDirty()
 
         return {}
-      },
-      redraw: async () => {
-        const current = save ?? defaultSave(now())
+      }),
+      fuse: () => serialize(async () => {
+        const current = await writableSave()
+
+        if (current.pendingCharm !== null) settleCharm(fuseCharm(current, now()))
+
+        await flushDirty()
+
+        return {}
+      }),
+      redraw: () => serialize(async () => {
+        const current = await writableSave()
 
         if (current.pendingCharm !== null && current.pendingCharm.redrawn !== true) {
           const next = redrawCharm(current, `redraw:${current.pendingCharm.id}`, now())
@@ -567,28 +619,28 @@ export default Plugin.define({
           if (next !== current) {
             save = next
             isDirty = true
-            await persist()
-            await emitRpc?.('changed', {})
           }
         }
 
+        await flushDirty()
+
         return {}
-      },
-      evolve: async () => {
-        const current = save ?? defaultSave(now())
+      }),
+      evolve: () => serialize(async () => {
+        const current = await writableSave()
 
         if (canEvolve(current)) {
           save = evolvePet(current, now())
           isDirty = true
-          await persist()
-          await emitRpc?.('changed', {})
         }
 
+        await flushDirty()
+
         return {}
-      },
-      duel: async input => {
+      }),
+      duel: input => serialize(async () => {
         const code = stringOf(recordOf(input).code).trim()
-        const current = save ?? defaultSave(now())
+        const current = await readSave()
 
         if (code === '') {
           const own = duelCodeOf(current)
@@ -621,12 +673,12 @@ export default Plugin.define({
           code: null,
           link: resolved.link,
         }
-      },
-      card: async () => {
-        await sync()
+      }),
+      card: () => serialize(async () => {
+        await readSave()
 
         return cardOf()
-      },
+      }),
     })
 
     emitRpc = (name, data) => rpc.events.emit(name, data as never)
@@ -649,6 +701,7 @@ export default Plugin.define({
           tool: event.tool,
           input: event.input,
           id: String(event.id),
+          sessionID: String(event.sessionID ?? ''),
           status: 'completed',
           result: event.result as { metadata?: Record<string, unknown> },
         })
@@ -657,6 +710,7 @@ export default Plugin.define({
           tool: event.tool,
           input: event.input,
           id: String(event.id),
+          sessionID: String(event.sessionID ?? ''),
           status: 'error',
         })
       }
@@ -666,8 +720,9 @@ export default Plugin.define({
 
     void (async () => {
       try {
-        for await (const _event of ctx.event.subscribe({ types: ['session.idle'], signal: controller.signal })) {
-          await applyIdle().catch(() => undefined)
+        for await (const event of ctx.event.subscribe({ types: ['session.idle'], signal: controller.signal })) {
+          const sessionID = stringOf(recordOf(recordOf(event).data).sessionID)
+          await serialize(() => applyIdle(sessionID)).catch(() => undefined)
         }
       } catch {
         // The session closing is not an error the game needs to report.
