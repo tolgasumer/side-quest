@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-12-27T18:30:50.037Z",
-  "commit": "31f58e7",
+  "checkedAt": "2026-12-27T19:21:09.092Z",
+  "commit": "e40a32e",
   "items": [
     {
       "name": "TypeScript",
@@ -11,7 +11,7 @@
     {
       "name": "Tests",
       "status": "pass",
-      "summary": "125 passed, 0 failed",
+      "summary": "128 passed, 0 failed",
       "command": "plugin test ."
     },
     {
@@ -19,6 +19,18 @@
       "status": "pass",
       "summary": "passed",
       "command": "plugin validate ."
+    },
+    {
+      "name": "OpenCode typecheck",
+      "status": "pass",
+      "summary": "clean",
+      "command": "npm run typecheck"
+    },
+    {
+      "name": "OpenCode tests",
+      "status": "pass",
+      "summary": "passed",
+      "command": "npm test"
     }
   ]
 }
