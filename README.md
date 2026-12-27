@@ -382,7 +382,7 @@ How to play:
 1. Run `/pets duel` to get your duel code.
 2. Send the code to a friend, or send your `/card --link` card link.
 3. They run `/pets duel <code or card link>` and get the result and a link.
-4. The link plays the same fight on the static duel page, with a staggered slot replay, **Watch replay**, **Rematch** and **Save PNG** buttons. Reels stop one at a time, the two pets settle in turn, and the final spin waits for a gold `FINAL SPIN` cue and a slower roll; **Skip to result** jumps straight to the last frame.
+4. The link plays the same fight on the static duel page, with a scrolling slot replay, **Watch replay**, **Rematch** and **Save PNG** buttons. Reels stop one at a time, triples pop `TRIPLE!` with a shake and glow, and the two pets settle in turn. The winner banner and final score stay hidden until the last spin, which waits for a gold `FINAL SPIN` cue and a slower roll; **Skip to result** jumps straight to the end.
 
 Duel is friendly and unranked. Duel codes are self-reported and easy to edit;
 there are no accounts, no network call and no rewards. No pet is hurt.

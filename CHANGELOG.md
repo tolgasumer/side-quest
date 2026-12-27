@@ -94,10 +94,12 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
-- The static duel replay builds anticipation now: each pet's reels stop one at a
-  time, the two sides settle in turn, holds between spins are longer, and the
-  last spin gets a gold `FINAL SPIN` cue and a slower roll before the ending.
-  Skip to result still jumps straight to the final frame.
+- The static duel replay is now a proper little slot fight: scrolling reel strips
+  stop one at a time, the two sides settle in turn, triples pop `TRIPLE!` damage
+  with a shake and glow, holds are longer, and the last spin gets a gold `FINAL
+  SPIN` cue and slower roll. The winner banner, final score and fighter cards
+  stay neutral (`Duel!`) while the replay runs, then reveal with a pop, a winning
+  pet hop and a slumped boss. Skip to result still jumps to the final frame.
 - The docs sample duel is now a close six-spin champion fight instead of a
   one-spin one-shot: Mochi (power 53) and Biscuit (power 54) both face The Bone
   King at 544 HP, both triple on the last spin, and Mochi wins 689–540 while

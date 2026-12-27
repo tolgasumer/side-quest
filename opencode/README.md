@@ -182,10 +182,12 @@ their two boss numbers. A shared card link works as a duel opponent too.
 
 Duel is friendly and unranked. Duel codes carry a self-reported pet snapshot and
 are easy to edit. No accounts, no network call and no rewards. The static duel
-page replays the same fight from the result link: reels stop one at a time, the
-two pets settle in turn, and the final spin gets a gold `FINAL SPIN` cue and a
-slower roll (with Skip to result still available). The card and duel pages can
-save a PNG in the browser.
+page replays the same fight from the result link: scrolling reels stop one at a
+time, triples pop `TRIPLE!` with a shake and glow, and the two pets settle in
+turn. The winner banner and final score stay hidden until the last spin, which
+gets a gold `FINAL SPIN` cue and a slower roll, then reveal with a pop, a
+winning pet hop and a slumped boss (with Skip to result still available). The
+card and duel pages can save a PNG in the browser.
 
 Duel rules come from the shared engine. `tools/build_docs.mjs` bundles it into
 `docs/duel-engine.js`, so the plugin and the web page use one simulation.

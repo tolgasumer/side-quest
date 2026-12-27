@@ -94,6 +94,10 @@
     }
     .winner h1 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 52px; letter-spacing: .01em; line-height: 1; color: var(--keyline); overflow-wrap: anywhere; }
     .winner p { margin: 6px 0 0; color: rgba(10,7,17,.74); font-size: 14px; font-weight: 700; }
+    .winner.pending { background: var(--panel); color: var(--ink); }
+    .winner.pending h1 { color: var(--ink); }
+    .winner.pending p { color: var(--muted); }
+    .winner.reveal { animation: winner-reveal .55s cubic-bezier(.2,.8,.2,1); }
 
     .boss {
       display: flex;
@@ -133,7 +137,7 @@
     .arena-name { font-family: var(--display); font-size: 19px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arena-reels { display: flex; gap: 4px; min-height: 28px; align-items: center; justify-content: center; }
     .arena-reel {
-      width: 27px; height: 34px; display: grid; place-items: center; border-radius: 6px;
+      position: relative; width: 27px; height: 34px; overflow: hidden; display: grid; place-items: center; border-radius: 6px;
       border: 2px solid var(--keyline); background: #191321;
       color: var(--gold); font-family: var(--display); font-size: 20px; line-height: 1;
     }
@@ -142,7 +146,9 @@
     .arena-reel.miss { color: var(--faint); border-color: var(--keyline); }
     .arena-reel:nth-child(2) { animation-delay: .05s; }
     .arena-reel:nth-child(3) { animation-delay: .1s; }
-    .arena-reel.rolling { color: var(--gold); border-color: var(--gold); animation: reel-roll .16s linear infinite; }
+    .arena-reel.rolling { color: var(--gold); border-color: var(--gold); }
+    .arena-reel-strip { position: absolute; left: 0; top: 0; width: 100%; display: flex; flex-direction: column; align-items: center; animation: reel-spin .36s linear infinite; }
+    .arena-reel-strip span { display: grid; place-items: center; width: 100%; height: 30px; min-height: 30px; }
     .arena-reel.idle { color: var(--faint); border-color: var(--hair); animation: none; }
     .arena-hp { width: 100%; height: 8px; border-radius: 4px; background: var(--panel-2); border: 1px solid var(--keyline); overflow: hidden; margin-top: 1px; }
     .arena-hp i { display: block; height: 100%; background: var(--sky); transition: width .32s ease; }
@@ -154,13 +160,18 @@
     .arena-cue { min-height: 13px; color: var(--gold); font-family: var(--display); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
     .arena-cue.show { animation: arena-cue-pulse .8s ease-in-out infinite; }
     .arena-boss { width: 80px; height: 80px; image-rendering: pixelated; filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)); }
+    .arena-boss.down { opacity: .5; transform: rotate(8deg) scale(.94); filter: drop-shadow(0 5px 0 rgba(0,0,0,.4)) grayscale(.45); }
     .arena-boss-name { color: var(--muted); font-size: 11px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .arena.resetting .arena-hp i { transition: none; }
+    .arena.shake { animation: arena-shake .36s ease; }
     .arena-boss.hit { animation: arena-boss-hit .34s ease; }
     .arena-side.hit img { animation: arena-pet-hit .38s ease; }
     .arena-side.miss img { animation: arena-pet-miss .35s ease; }
+    .arena-side.triple img { filter: drop-shadow(0 0 10px rgba(255,207,92,.65)) drop-shadow(0 4px 0 rgba(0,0,0,.4)); }
     .arena-side.champ .arena-name { color: var(--gold); }
     .arena-side.champ .arena-name::after { content: " ★"; }
+    .arena-side.champ img { animation: arena-win-hop .62s ease-out 2; }
+    .arena-side.champ .arena-reels { filter: drop-shadow(0 0 9px rgba(255,207,92,.4)); }
     .arena-damage {
       position: absolute; top: 6px; left: 50%; z-index: 3; pointer-events: none; opacity: 0;
       font-family: var(--display); font-size: 26px; color: var(--gold);
@@ -168,15 +179,19 @@
     }
     .arena-side.a .arena-damage { color: var(--sky); }
     .arena-side .arena-damage.miss { color: var(--faint); font-size: 15px; }
+    .arena-side .arena-damage.triple { color: var(--gold); font-size: 19px; letter-spacing: .02em; }
     .arena-damage.show { animation: arena-damage .68s ease-out both; }
 
-    @keyframes reel-roll { 0% { transform: translateY(-3px); opacity: .55; } 50% { transform: translateY(2px); opacity: 1; } 100% { transform: translateY(-3px); opacity: .55; } }
+    @keyframes reel-spin { 0% { transform: translateY(0); } 100% { transform: translateY(-120px); } }
     @keyframes reel-settle { 0% { transform: scale(.8); opacity: .4; } 60% { transform: scale(1.14); } 100% { transform: scale(1); opacity: 1; } }
     @keyframes arena-pet-hit { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-5px) scale(1.05); } 70% { transform: translateY(1px); } }
     @keyframes arena-pet-miss { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: .5; transform: translateY(3px); } }
+    @keyframes arena-win-hop { 0%, 100% { transform: translateY(0) scale(1); } 35% { transform: translateY(-8px) scale(1.08); } 65% { transform: translateY(0) scale(.98); } }
     @keyframes arena-boss-hit { 0%, 100% { transform: none; } 35% { transform: translateX(-4px) rotate(-3deg); } 70% { transform: translateX(4px); } }
+    @keyframes arena-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-3px); } 45% { transform: translateX(3px); } 70% { transform: translateX(-2px); } }
     @keyframes arena-damage { 0% { opacity: 0; transform: translate(-50%, 8px) scale(.8); } 20% { opacity: 1; transform: translate(-50%, 0) scale(1.08); } 100% { opacity: 0; transform: translate(-50%, -18px) scale(1); } }
     @keyframes arena-cue-pulse { 0%, 100% { opacity: .55; transform: scale(.97); } 50% { opacity: 1; transform: scale(1.06); } }
+    @keyframes winner-reveal { 0% { transform: scale(.96) rotate(-.4deg); opacity: .5; } 55% { transform: scale(1.025) rotate(.25deg); opacity: 1; } 100% { transform: none; } }
 
     .fighters { display: grid; grid-template-columns: 1fr auto 1fr; gap: 12px; align-items: stretch; }
     .vs {
@@ -507,6 +522,8 @@
     const a = match.a;
     const b = match.b;
     const boss = result.boss;
+    const reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const winnerBanner = document.querySelector('.winner');
     $('duel').hidden = false;
     document.title = `${a.name} vs ${b.name} · Side Quest Duel`;
 
@@ -522,8 +539,38 @@
       detail = 'Dead even.';
     }
 
-    $('winner').textContent = SideQuestDuel.duelHeadlineOf(result);
-    $('winner-detail').textContent = detail;
+    const spinCount = result.turns.length;
+    const scoreLine = `${a.name} ${result.totalA} dmg \u00b7 ${b.name} ${result.totalB} dmg \u00b7 ${spinCount} spin${spinCount === 1 ? '' : 's'}`;
+
+    function drawFighters(final) {
+      const fa = $('fighter-a');
+      const fb = $('fighter-b');
+      fa.textContent = '';
+      fb.textContent = '';
+      fa.classList.remove('win');
+      fb.classList.remove('win');
+      renderFighter(fa, a, final ? result.hpA : boss.maxHp, boss.maxHp, final && result.winner === 'a');
+      renderFighter(fb, b, final ? result.hpB : boss.maxHp, boss.maxHp, final && result.winner === 'b');
+    }
+
+    function setPendingResult() {
+      winnerBanner.classList.add('pending');
+      winnerBanner.classList.remove('reveal');
+      $('winner').textContent = 'Duel!';
+      $('winner-detail').textContent = 'Same boss. Same spins. Watch the fight.';
+      $('score').textContent = `${a.name} vs ${b.name} \u00b7 ${boss.maxHp} HP boss`;
+      drawFighters(false);
+    }
+
+    function setFinalResult() {
+      winnerBanner.classList.remove('pending');
+      $('winner').textContent = SideQuestDuel.duelHeadlineOf(result);
+      $('winner-detail').textContent = detail;
+      $('score').textContent = scoreLine;
+      drawFighters(true);
+      showClass(winnerBanner, 'reveal');
+    }
+
     $('boss').textContent = '';
     const bossArt = document.createElement('img');
     const bossNumber = String(((Math.max(1, Math.floor(boss.depth)) - 1) % 20) + 1).padStart(2, '0');
@@ -535,16 +582,9 @@
       el('b', '', `Boss ${boss.depth}${boss.champion ? ' · CHAMPION' : boss.elite ? ' · ELITE' : ''}${boss.cycle > 1 ? ` · Cycle ${boss.cycle}` : ''} · ${boss.name}`),
       document.createTextNode(` · ${boss.maxHp} HP`),
     );
-    $('score').textContent = `${a.name} ${result.totalA} dmg \u00b7 ${b.name} ${result.totalB} dmg \u00b7 ${result.turns.length} spin${result.turns.length === 1 ? '' : 's'}`;
-
-    $('fighter-a').textContent = '';
-    $('fighter-b').textContent = '';
-    renderFighter($('fighter-a'), a, result.hpA, boss.maxHp, result.winner === 'a');
-    renderFighter($('fighter-b'), b, result.hpB, boss.maxHp, result.winner === 'b');
 
     const log = $('log');
     log.textContent = '';
-    const spinCount = result.turns.length;
     $('log-summary').textContent = `Battle log \u00b7 ${spinCount} spin${spinCount === 1 ? '' : 's'}`;
     const turnNodes = result.turns.map(turn => renderTurn(turn, boss.maxHp, a, b));
     log.append(...turnNodes);
@@ -598,26 +638,28 @@
     }
 
     function clearArenaSide(side) {
-      side.root.classList.remove('champ', 'hit', 'miss');
-      side.pop.classList.remove('show', 'miss');
+      side.root.classList.remove('champ', 'hit', 'miss', 'triple');
+      side.pop.classList.remove('show', 'miss', 'triple');
       side.pop.textContent = '';
     }
 
     function popDamage(side, strike) {
       const hit = strike.reels.some(Boolean);
-      side.pop.textContent = hit ? `-${strike.damage}` : 'MISS';
+      const triple = hit && strike.reels.every(Boolean);
+      side.pop.textContent = hit ? `${triple ? 'TRIPLE! ' : ''}-${strike.damage}` : 'MISS';
       side.pop.classList.toggle('miss', !hit);
+      side.pop.classList.toggle('triple', triple);
       showClass(side.pop, 'show');
-      side.root.classList.remove('hit', 'miss');
+      side.root.classList.remove('hit', 'miss', 'triple');
       void side.root.offsetWidth;
       side.root.classList.add(hit ? 'hit' : 'miss');
+      if (triple) side.root.classList.add('triple');
     }
 
     const replay = $('replay-duel');
     const skip = $('skip-duel');
     let replayActive = false;
     let replayTimers = [];
-    let rollTimers = [];
     let replayToken = 0;
 
     const ROLL_MS = 560;
@@ -629,13 +671,10 @@
     const FINAL_HOLD_MS = 1050;
     const FINAL_LEAD_MS = 420;
     const FINAL_REEL_STEP_MS = 160;
-    const TICK_MS = 65;
 
     function stopReplay() {
       for (const timer of replayTimers) clearTimeout(timer);
       replayTimers = [];
-      for (const timer of rollTimers) clearInterval(timer);
-      rollTimers = [];
     }
 
     function schedule(delay, fn) {
@@ -682,6 +721,9 @@
       }
 
       arena.boss.classList.remove('hit');
+      arena.boss.classList.toggle('down', result.reason === 'kill');
+      arenaRoot.classList.remove('shake');
+      setFinalResult();
     }
 
     arenaBoss.src = `pets/boss-${bossNumber}.png`;
@@ -691,39 +733,27 @@
     setArenaPet(arena.a, a);
     setArenaPet(arena.b, b);
 
-    function startRoll(side, strike, stopTimes, token) {
+    function startRoll(side, strike, stopTimes) {
       const marks = Object.values(MARKS);
       const mark = strike && strike.style && MARKS[strike.style] ? MARKS[strike.style] : '\u2726';
+      const pattern = [marks[0], marks[1], '\u00b7', marks[2]];
+      const faces = [...pattern, ...pattern];
       const tiles = [0, 1, 2].map(index => {
-        const tile = el('span', 'arena-reel rolling', marks[Math.floor(Math.random() * marks.length)]);
-        tile.style.animationDelay = `${index * 35}ms`;
+        const tile = el('span', 'arena-reel rolling');
+        const strip = el('span', 'arena-reel-strip');
+        strip.style.animationDelay = `-${(index * 0.11).toFixed(2)}s`;
+        for (const face of faces) strip.append(el('span', '', face));
+        tile.append(strip);
         return tile;
       });
       side.reels.replaceChildren(...tiles);
 
-      const settled = [false, false, false];
-      const ticker = setInterval(() => {
-        if (token !== replayToken) return;
-
-        for (let index = 0; index < tiles.length; index += 1) {
-          if (!settled[index]) tiles[index].textContent = marks[Math.floor(Math.random() * marks.length)];
-        }
-      }, TICK_MS);
-      rollTimers.push(ticker);
-
       stopTimes.forEach((time, index) => {
         schedule(time, () => {
-          if (token !== replayToken) return;
-
-          settled[index] = true;
           const hit = Boolean(strike && strike.reels && strike.reels[index]);
           tiles[index].className = `arena-reel ${hit ? 'hit' : 'miss'}`;
           tiles[index].textContent = hit ? mark : '\u00b7';
         });
-      });
-
-      schedule(stopTimes[stopTimes.length - 1], () => {
-        clearInterval(ticker);
       });
     }
 
@@ -734,6 +764,7 @@
       const token = ++replayToken;
       const total = spinCount;
       stopReplay();
+      setPendingResult();
 
       for (const side of [arena.a, arena.b]) {
         clearArenaSide(side);
@@ -741,7 +772,8 @@
         idleReels(side.reels);
       }
 
-      arena.boss.classList.remove('hit');
+      arena.boss.classList.remove('hit', 'down');
+      arenaRoot.classList.remove('shake');
       arena.turn.textContent = 'READY';
       arena.turn.classList.remove('is-final');
       arena.cue.textContent = '';
@@ -760,6 +792,7 @@
         if (token !== replayToken) return;
 
         if (index >= total) {
+          setFinalResult();
           finishControls();
           return;
         }
@@ -788,14 +821,13 @@
 
           const aStop = rollMs;
           const bStop = rollMs + stagger;
-          startRoll(arena.a, turn.a, [aStop - reelStep * 2, aStop - reelStep, aStop], token);
-          startRoll(arena.b, turn.b, [bStop - reelStep * 2, bStop - reelStep, bStop], token);
+          startRoll(arena.a, turn.a, [aStop - reelStep * 2, aStop - reelStep, aStop]);
+          startRoll(arena.b, turn.b, [bStop - reelStep * 2, bStop - reelStep, bStop]);
 
           const landSide = (side, strike, hp) => {
-            if (token !== replayToken) return;
-
             popDamage(side, strike);
             if (strike.reels.some(Boolean)) showClass(arena.boss, 'hit');
+            if (strike.reels.every(Boolean)) showClass(arenaRoot, 'shake');
             setArenaHp(side, hp);
           };
 
@@ -803,8 +835,6 @@
           schedule(bStop, () => landSide(arena.b, turn.b, turn.hpB));
 
           schedule(bStop + hold, () => {
-            if (token !== replayToken) return;
-
             arena.a.root.classList.toggle('champ', number === total && result.winner === 'a');
             arena.b.root.classList.toggle('champ', number === total && result.winner === 'b');
 
@@ -812,6 +842,7 @@
               arena.turn.classList.remove('is-final');
               arena.cue.classList.remove('show');
               arena.cue.textContent = endCueText();
+              arena.boss.classList.toggle('down', result.reason === 'kill');
             }
 
             index += 1;
@@ -833,8 +864,6 @@
       showFinal();
       finishControls();
     });
-
-    const reduceMotion = Boolean(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
     if (reduceMotion) {
       showFinal();
