@@ -91,6 +91,12 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
+- Desktop GUI slot-stage juice pass: rolling reels now cycle through slot
+  symbols and settle one at a time with a pop, the hit or miss result pops in,
+  every triple or jackpot gets a gold stage frame, jackpots get a gold tint,
+  free-spin pips are blue, and a Skip button shows the final result during
+  playback. The last spin of a fight still rolls slower for suspense. Core
+  mechanics and rewards are unchanged.
 - The OpenCode Desktop GUI now loads as a Psychoscript plugin for OpenCode
   2.6.7: `opencode/gui/plugin.toml` and `opencode/gui/init.js` replace the old
   prebuilt `.cjs` bundle and Vite build. It keeps the header band, composer

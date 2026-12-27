@@ -383,6 +383,17 @@ function reelMarks(ascii) {
   return ascii ? STYLE_MARKS.ascii : STYLE_MARKS.emoji;
 }
 
+function reelFaces(ascii) {
+  const marks = reelMarks(ascii);
+  return [marks.heavy, marks.precise, marks.wild, marks.blank];
+}
+
+function rollingFace(ascii, frame, index) {
+  const faces = reelFaces(ascii);
+  const offset = Math.max(0, Math.floor(frame)) + index * 2;
+  return faces[offset % faces.length];
+}
+
 function reelMark(style, ascii) {
   const marks = reelMarks(ascii);
   return marks[style] || marks.wild;
@@ -591,30 +602,68 @@ function pluginSetup(ctx) {
     }
   }
 
+  const REEL_FRAME_STEP = 0.055;
+  const SPIN_TIMING = {
+    normal: { roll: 0.36, firstStop: 0.06, stopGap: 0.1, impact: 0.07, hold: 0.52 },
+    last: { roll: 0.77, firstStop: 0.08, stopGap: 0.16, impact: 0.1, hold: 1.05 },
+  };
+
+  function finishPlayback(strike, serial) {
+    playbackToken += 1;
+    const lines = spinHistoryOf(strike, asciiMode());
+    playback = {
+      serial,
+      index: Math.max(0, lines.length - 1),
+      phase: "done",
+      revealed: 3,
+      frame: 0,
+      popped: -1,
+      done: true,
+    };
+    notifyChanged();
+  }
+
   function startPlayback(strike, serial) {
     const token = ++playbackToken;
     const lines = spinHistoryOf(strike, asciiMode());
     if (lines.length === 0 || reducedMotion()) {
-      playback = { serial, index: Math.max(0, lines.length - 1), rolling: false, done: true };
+      playback = { serial, index: Math.max(0, lines.length - 1), phase: "done", revealed: 3, frame: 0, popped: -1, done: true };
       notifyChanged();
       return;
     }
-    playback = { serial, index: 0, rolling: true, done: false };
+    playback = { serial, index: 0, phase: "rolling", revealed: 0, frame: 0, popped: -1, done: false };
     task.spawn(async () => {
       for (let index = 0; index < lines.length; index += 1) {
         if (token !== playbackToken) return;
-        const final = index === lines.length - 1;
-        playback = { serial, index, rolling: true, done: false };
+        const last = index === lines.length - 1;
+        const timing = last ? SPIN_TIMING.last : SPIN_TIMING.normal;
+        const frameCount = Math.max(1, Math.round(timing.roll / REEL_FRAME_STEP));
+        playback = { serial, index, phase: "rolling", revealed: 0, frame: 0, popped: -1, done: false };
         notifyChanged();
-        await task.wait(final ? 0.95 : 0.55);
+
+        for (let frame = 1; frame <= frameCount; frame += 1) {
+          await task.wait(REEL_FRAME_STEP);
+          if (token !== playbackToken) return;
+          playback = { serial, index, phase: "rolling", revealed: 0, frame, popped: -1, done: false };
+          notifyChanged();
+        }
+
+        for (let reel = 0; reel < 3; reel += 1) {
+          await task.wait(reel === 0 ? timing.firstStop : timing.stopGap);
+          if (token !== playbackToken) return;
+          playback = { serial, index, phase: "settling", revealed: reel + 1, frame: frameCount, popped: reel, done: false };
+          notifyChanged();
+        }
+
+        await task.wait(timing.impact);
         if (token !== playbackToken) return;
-        playback = { serial, index, rolling: false, done: false };
+        playback = { serial, index, phase: "impact", revealed: 3, frame: frameCount, popped: -1, done: false };
         notifyChanged();
-        await task.wait(final ? 1.05 : 0.65);
+        await task.wait(timing.hold);
         if (token !== playbackToken) return;
       }
       if (token !== playbackToken) return;
-      playback = { serial, index: lines.length - 1, rolling: false, done: true };
+      playback = { serial, index: lines.length - 1, phase: "done", revealed: 3, frame: 0, popped: -1, done: true };
       notifyChanged();
     });
   }
@@ -745,11 +794,17 @@ function pluginSetup(ctx) {
     return ui.row({ w: "full", gap: 2, align: "center", grow: 1 }, pips);
   }
 
-  function stageReelRow(line, rolling, ascii) {
+  function stageReelRow(line, playbackState, ascii, style) {
     const marks = reelMarks(ascii);
-    const mark = reelMark(strikeStyleOf(line), ascii);
+    const mark = reelMark(style, ascii);
+    const revealed = Math.max(0, Math.min(3, playbackState ? playbackState.revealed : 3));
+    const frame = playbackState ? playbackState.frame : 0;
+    const popped = playbackState ? playbackState.popped : -1;
     const boxes = [0, 1, 2].map((index) => {
-      if (rolling) {
+      const settled = revealed > index;
+      const poppedNow = settled && popped === index;
+
+      if (!settled) {
         return ui.box(
           {
             key: `reel-${index}`,
@@ -760,10 +815,13 @@ function pluginSetup(ctx) {
             border: "accent",
             borderWidth: 1,
             radius: 6,
+            scale: 1,
+            bounce: true,
           },
-          [ui.loader({ size: 14 })],
+          [text(rollingFace(ascii, frame, index), { size: 16, weight: "bold", color: "status-warning" })],
         );
       }
+
       const hit = Boolean(line.reels && line.reels[index]);
       return ui.box(
         {
@@ -771,10 +829,12 @@ function pluginSetup(ctx) {
           w: 26,
           h: 32,
           center: true,
-          fill: "surface-2",
+          fill: poppedNow ? "surface-3" : "surface-2",
           border: hit ? "status-warning" : "border-weak",
           borderWidth: 1,
           radius: 6,
+          scale: poppedNow ? 1.14 : 1,
+          bounce: true,
         },
         [text(hit ? mark : marks.blank, { size: 16, weight: "bold", color: hit ? "status-warning" : "text-weaker" })],
       );
@@ -782,34 +842,33 @@ function pluginSetup(ctx) {
     return ui.row({ gap: 4, align: "center" }, boxes);
   }
 
-  function strikeStyleOf(line) {
-    return line.style || null;
-  }
+  function stageFrame(state, strike, line, lines, playbackState, ascii) {
+    const total = lines.length;
+    const revealed = playbackState ? playbackState.revealed : 3;
+    const settled = revealed >= 3;
+    const pips = lines.map((entry, index) => {
+      const spot = index + 1;
+      const active = spot <= line.spin;
+      const free = entry.counted === false;
 
-  function stageFrame(state, strike, line, total, rolling, ascii) {
-    const pips = [];
-    for (let spot = 1; spot <= total; spot += 1) {
-      pips.push(
-        ui.box({
-          key: `spin-pip-${spot}`,
-          w: spot === line.spin ? 12 : 8,
-          h: 3,
-          radius: 2,
-          fill: spot <= line.spin ? "accent" : "surface-3",
-          opacity: spot < line.spin ? 0.45 : 1,
-        }),
-      );
-    }
+      return ui.box({
+        key: `spin-pip-${spot}`,
+        w: spot === line.spin ? 12 : 8,
+        h: 3,
+        radius: 2,
+        fill: active ? (free ? "status-info" : "accent") : "surface-3",
+        opacity: spot < line.spin ? 0.45 : 1,
+      });
+    });
     const resultBits = [];
-    if (rolling) {
+    if (!settled) {
       resultBits.push(text(`Spin ${line.spin} of ${total}`, { size: 12, color: "text-weak" }));
-      resultBits.push(ui.loader({ size: 12 }));
     } else {
       resultBits.push(text(line.hit ? `HIT ${line.damage}` : "MISS", { size: 16, weight: "bold", color: line.hit ? "text-strong" : "text-weak" }));
       if (line.triple && !line.jackpot) resultBits.push(badge("TRIPLE!", "warning"));
       if (line.jackpot) resultBits.push(badge("JACKPOT!", "warning"));
     }
-    const triggers = !rolling && line.triggers.length > 0
+    const triggers = settled && line.triggers.length > 0
       ? ui.row({ gap: 4, align: "center", wrap: true }, line.triggers.map((trigger, index) => badge(trigger, "accent", { key: `trigger-${index}` })))
       : null;
     const bossName = strike.bossName || state.boss.name;
@@ -818,16 +877,23 @@ function pluginSetup(ctx) {
       ui.progressBar({ value: line.hp, max: line.hpMax, tone: line.hp <= 0 ? "warning" : "danger", height: 5, w: 84 }),
       text(`${line.hp}/${line.hpMax} HP`, { size: 10, color: "text-weak" }),
     ]);
+    const resultRow = row(resultBits);
+    const result = settled
+      ? ui.box({ key: "result-pop", scale: playbackState && playbackState.phase === "impact" ? 1.06 : 1, bounce: true }, [resultRow])
+      : resultRow;
+    const gold = line.final || line.triple || line.jackpot;
+
     return ui.frame(
       {
         direction: "col",
         w: "full",
         gap: 6,
         pad: 8,
-        fill: "surface-2",
-        border: line.final ? "status-warning" : "border-weak",
+        fill: line.jackpot ? "status-warning-bg" : "surface-2",
+        border: gold ? "status-warning" : "border-weak",
         borderWidth: 1,
         radius: 8,
+        bounce: true,
       },
       [
         row(
@@ -838,10 +904,10 @@ function pluginSetup(ctx) {
           { w: "full" },
         ),
         ui.row({ gap: 10, align: "center", wrap: true }, [
-          stageReelRow(Object.assign({ style: strike.style }, line), rolling, ascii),
+          stageReelRow(line, playbackState, ascii, strike.style),
           col(
             [
-              row(resultBits),
+              result,
               triggers,
               ruler,
             ],
@@ -884,9 +950,10 @@ function pluginSetup(ctx) {
         [
           row([
             badge("FIGHT", "accent"),
-            text("Spinning…", { size: 11, color: "text-weak" }),
+            text(playback.phase === "settling" ? "Locking reels…" : "Spinning…", { size: 11, color: "text-weak" }),
+            button("Skip", () => finishPlayback(strike, state.strikeSerial), { variant: "ghost", help: "Show the final result" }),
           ]),
-          stageFrame(state, strike, line, lines.length, playback.rolling, ascii),
+          stageFrame(state, strike, line, lines, playback, ascii),
         ],
         { fill: "surface-2", border: "border-weak" },
       );
@@ -915,7 +982,8 @@ function pluginSetup(ctx) {
 
     if (lines.length > 0) {
       const finalLine = lines[lines.length - 1];
-      items.push(stageFrame(state, strike, finalLine, lines.length, false, ascii));
+      const donePlayback = { phase: "done", revealed: 3, frame: 0, popped: -1 };
+      items.push(stageFrame(state, strike, finalLine, lines, donePlayback, ascii));
       items.push(ui.col({ gap: 2, w: "full" }, lines.map((line) => spinHistoryRow(line, strike.style, ascii))));
     } else if (strike.note) {
       items.push(text(strike.note, { size: 11, color: "status-info" }));

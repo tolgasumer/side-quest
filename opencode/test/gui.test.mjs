@@ -101,7 +101,7 @@ function makeStrike() {
     bossDepth: 8,
     bossStartHp: 150,
     bossMaxHp: 150,
-    spinLimit: 12,
+    spinLimit: 2,
     rolls: 2,
     rounds: [
       { damage: 18, reels: [true, true, false], note: 'two hits x3', hp: 132 },
@@ -555,7 +555,7 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
   assert.equal(toasts.at(-1).description, 'Link copied')
 }
 
-// A new fight animates spin by spin, then shows the final result and replays.
+// A new fight spins reel by reel, settles each reel in turn, then shows the result.
 {
   state.lastStrike = makeStrike()
   state.strikeSerial = 1
@@ -564,43 +564,74 @@ assert.match(toasts.at(-1).description, /^Try \/pets/)
   focusChanged.Fire(true)
   await flush()
 
-  const rolling = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
-  assert.match(allText(rolling), /Spinning…/)
-  assert.match(allText(rolling), /Spin 1 of 2/)
-  assert.ok(walk(rolling).some(entry => entry.type === 'loader'))
-  assert.equal(waits.length, 1)
-  assert.equal(waits[0].seconds, 0.55)
-
+  const renderPanel = () => panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  const reelBox = (node, index) => walk(node).find(entry => entry.type === 'box' && entry.props.key === `reel-${index}`)
   const resolveWait = async () => {
     const wait = waits.shift()
     assert.ok(wait, 'expected a pending animation wait')
     wait.resolve(wait.seconds)
     await flush()
   }
+  const advanceUntil = async (predicate, label) => {
+    for (let tries = 0; tries < 120; tries += 1) {
+      const node = renderPanel()
+      if (predicate(node)) return node
+      assert.ok(waits.length > 0, `expected a pending wait while waiting for ${label}`)
+      await resolveWait()
+    }
+    throw new Error(`timed out waiting for ${label}`)
+  }
 
-  await resolveWait()
-  const hit = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
-  assert.match(allText(hit), /HIT 18/)
-  await resolveWait()
-  const secondSpin = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
-  assert.match(allText(secondSpin), /Spin 2 of 2/)
-  await resolveWait()
-  const triple = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
-  assert.match(allText(triple), /JACKPOT!/)
-  await resolveWait()
+  const rolling = renderPanel()
+  assert.match(allText(rolling), /Spinning…/)
+  assert.match(allText(rolling), /Spin 1 of 2/)
+  assert.ok(!walk(rolling).some(entry => entry.type === 'loader'))
+  assert.equal(reelBox(rolling, 0).props.border, 'accent')
+  assert.ok(findButton(rolling, 'Skip'))
+  assert.equal(waits.length, 1)
+  assert.ok(waits[0].seconds < 0.06)
 
-  const done = panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })
+  const firstSettled = await advanceUntil(node => reelBox(node, 0).props.border === 'status-warning', 'first reel settle')
+  assert.equal(reelBox(firstSettled, 1).props.border, 'accent')
+  const secondSettled = await advanceUntil(node => reelBox(node, 1).props.border === 'status-warning', 'second reel settle')
+  assert.equal(reelBox(secondSettled, 2).props.border, 'accent')
+  const hit = await advanceUntil(node => /HIT 18/.test(allText(node)), 'first hit')
+  assert.equal(reelBox(hit, 2).props.border, 'border-weak')
+
+  const secondSpin = await advanceUntil(node => /Spin 2 of 2/.test(allText(node)), 'second spin')
+  assert.match(allText(secondSpin), /FINAL SPIN/)
+  const triple = await advanceUntil(node => /JACKPOT!/.test(allText(node)), 'jackpot')
+  assert.equal(reelBox(triple, 0).props.border, 'status-warning')
+  assert.equal(reelBox(triple, 1).props.border, 'status-warning')
+  assert.equal(reelBox(triple, 2).props.border, 'status-warning')
+  assert.ok(walk(triple).some(entry => entry.type === 'frame' && entry.props.fill === 'status-warning-bg'))
+
+  const done = await advanceUntil(node => /Last: 2 spins/.test(allText(node)), 'final result')
   const text = allText(done)
   assert.match(text, /Last: 2 spins · 42 dmg/)
   assert.match(text, /BOSS DOWN · The Stone Hand/)
   assert.match(text, /\+16 XP/)
   assert.match(text, /LEVEL UP · Lv\.8/)
+  assert.equal(findButton(done, 'Skip'), undefined)
   const replay = findButton(done, '↻ Replay')
   assert.ok(replay)
   replay.props.onPress()
   await flush()
-  assert.equal(waits.length, 1)
-  assert.match(allText(panels[0].render(view, { sessionId: 'ses_test', placement: 'side', width: 360, height: 800 })), /Spinning…/)
+  assert.match(allText(renderPanel()), /Spinning…/)
+
+  const skip = findButton(renderPanel(), 'Skip')
+  assert.ok(skip)
+  skip.props.onPress()
+  await flush()
+  const skipped = renderPanel()
+  assert.match(allText(skipped), /Last: 2 spins · 42 dmg/)
+  assert.match(allText(skipped), /JACKPOT!/)
+
+  while (waits.length > 0) {
+    const wait = waits.shift()
+    wait.resolve(wait.seconds)
+    await flush()
+  }
 }
 
 // Disposing cancels the poll timer and stops further work.

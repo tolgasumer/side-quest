@@ -86,16 +86,18 @@ the Claude Code plugin.
   their emoji glyphs.
 - Gives the GUI calm feedback: live HP and XP meters in the header band and
   panel, and a slot stage in the panel that plays the last fight one spin at a
-  time. Rolling reel boxes show a loader; settled reels show the hit mark or a
-  blank, along with the hit and damage, spin pips for progress, trigger chips
-  when a charm rule changed the spin (such as `JINGLE ×4` or `GUARD didn't
-  count`), and the boss HP bar. A counted spin that uses the last allowed spin
-  gets a gold **FINAL SPIN** light and rolls slower for suspense. Only one
-  result banner announces a win or escape; the stage does not repeat it. A
-  jackpot triple (4x or 5x power from Jingle or Giant) gets a `JACKPOT!` badge
-  and gold stage frame, and a boss kill turns the stage HP bar gold. Win chance
-  is color-graded (green, gold, coral) for a quick read. A **Replay** button
-  plays the stage again. Drops show a compact choice: charm name, verdict, stat
+  time. Rolling reels cycle through slot symbols; reels settle one at a time
+  with a pop, then the hit or miss result pops in with spin pips (free spins
+  are blue), the hit and damage, trigger chips when a charm rule changed the
+  spin (such as `JINGLE ×4` or `GUARD didn't count`), and the boss HP bar. A
+  counted spin that uses the last allowed spin gets a gold **FINAL SPIN** light
+  and rolls slower for suspense. Only one result banner announces a win or
+  escape; the stage does not repeat it. Every triple or jackpot gets a gold
+  stage frame, and a jackpot triple (4x or 5x power from Jingle or Giant) also
+  gets a gold tint and `JACKPOT!` badge; a boss kill turns the stage HP bar
+  gold. Win chance is color-graded (green, gold, coral) for a quick read. A
+  **Skip** button shows the final result during playback, and **Replay** plays
+  the stage again. Drops show a compact choice: charm name, verdict, stat
   moves, changed rules, the shortened average-spin and win-chance lines, and the
   action keys, with the Equip, Fuse, Redraw and Evolve help on hover. The
   helper footer appears only before the first fight. The boss card carries a
