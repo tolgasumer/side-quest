@@ -491,7 +491,8 @@
     return row;
   }
 
-  const code = (new URLSearchParams(location.search).get('d') || '').trim();
+  const params = new URLSearchParams(location.search);
+  const code = (params.has('d') ? params.get('d') : '__SIDE_QUEST_SAMPLE_DUEL__').trim();
   const match = SideQuestDuel.decodeDuelMatch(code);
 
   if (match === null) {

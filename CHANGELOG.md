@@ -160,6 +160,9 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Fixed
 
+- Opening `card.html` or `duel.html` without a `?d=` code now shows the sample
+  card or sample duel, so plain links like the README's sample links work; a
+  broken code still shows the empty state.
 - The Desktop GUI replay buttons now restart the slot stage: the keyed Show
   children that drive the stage, pet reactions, boss shake, hit flash and
   level-up pop were treated as static, so clicking Replay (or the stage again)

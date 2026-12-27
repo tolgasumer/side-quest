@@ -312,7 +312,8 @@
     bounty: ['Bounty', 'fuses for +2 extra power'],
   };
   const $ = id => document.getElementById(id);
-  const code = (new URLSearchParams(location.search).get('d') || '').trim();
+  const params = new URLSearchParams(location.search);
+  const code = (params.has('d') ? params.get('d') : '__SIDE_QUEST_SAMPLE_CARD__').trim();
 
   function stageOf(level) {
     if (level >= 15) return 'elder';

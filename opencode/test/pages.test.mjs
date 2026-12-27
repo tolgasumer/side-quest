@@ -101,9 +101,19 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.equal(doc.getElementById('arena-turn').textContent, `SPIN ${sampleResult.turns.length}/${sampleResult.turns.length}`)
 }
 
-// A missing duel link shows the empty state.
+// A bare duel link shows the sample for people who type or share the clean URL.
 {
   const window = loadPage('duel.html', '')
+  const doc = window.document
+
+  assert.equal(doc.getElementById('duel').hidden, false)
+  assert.equal(doc.getElementById('empty').hidden, true)
+  assert.equal(doc.getElementById('winner').textContent, core.duelHeadlineOf(sampleResult))
+}
+
+// A broken duel link shows the empty state.
+{
+  const window = loadPage('duel.html', '?d=not-a-duel')
   const doc = window.document
 
   assert.equal(doc.getElementById('duel').hidden, true)
@@ -135,9 +145,19 @@ const sampleResult = core.simulateDuel(sampleMatch)
   assert.match(doc.getElementById('charm').textContent, /Jingle: a triple deals 4x power/)
 }
 
-// A missing card link shows the empty state.
+// A bare card link shows the sample card too.
 {
   const window = loadPage('card.html', '')
+  const doc = window.document
+
+  assert.equal(doc.getElementById('card').hidden, false)
+  assert.equal(doc.getElementById('empty').hidden, true)
+  assert.match(doc.getElementById('title').textContent, /Mochi the Fox · Lv\.2/)
+}
+
+// A broken card link shows the empty state.
+{
+  const window = loadPage('card.html', '?d=not-a-card')
   const doc = window.document
 
   assert.equal(doc.getElementById('card').hidden, true)
