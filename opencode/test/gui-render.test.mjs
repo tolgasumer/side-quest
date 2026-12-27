@@ -103,7 +103,7 @@ async function refresh(next) {
 }
 
 assert.match(panelHost.textContent, /Mochi the Fox/)
-assert.match(panelHost.textContent, /Evolve 0/)
+assert.doesNotMatch(panelHost.textContent, /Evolve 0/)
 assert.equal(panelHost.querySelectorAll('.vp-meter').length, 2)
 assert.equal(slotHost.querySelectorAll('.vp-meter').length, 2)
 assert.match(panelHost.querySelector('img.vp-pet-sprite').getAttribute('src'), /^data:image\/svg\+xml;base64,/)
@@ -127,6 +127,12 @@ await refresh({
   queuedTurns: 1,
 })
 assert.ok(panelHost.querySelector('.vp-drop-in'))
+const equippedDetails = panelHost.querySelector('details.vp-equipped')
+assert.ok(equippedDetails)
+assert.equal(equippedDetails.open, false)
+assert.match(equippedDetails.textContent, /Old Bell/)
+assert.match(equippedDetails.textContent, /Jingle: a triple deals 4x power/)
+assert.match(equippedDetails.textContent, /avg spin 7 dmg/)
 assert.match(panelHost.querySelector('.vp-drop-in').textContent, /Shiny Bell/)
 assert.match(panelHost.textContent, /New epic charm/)
 assert.match(panelHost.textContent, /BETTER STATS/)
@@ -249,7 +255,7 @@ assert.equal(stageFrames[1].querySelector('.vp-spin-pips').getAttribute('aria-la
 assert.match(stageFrames[1].textContent, /HIT 10/)
 assert.match(stageFrames[1].textContent, /32\/50 HP/)
 assert.doesNotMatch(stageFrames[1].textContent, /Spin 2 of 3|spins left/)
-assert.equal(stageFrames[2].querySelector('.vp-spin-pips').getAttribute('aria-label'), 'Spin 3 of 3')
+assert.equal(stageFrames[2].querySelector('.vp-spin-pips').getAttribute('aria-label'), 'Spin 3 of 3 · final spin')
 assert.match(stageFrames[2].textContent, /HIT 32.*JACKPOT!/)
 assert.match(stageFrames[2].textContent, /JINGLE ×4/)
 assert.match(stageFrames[2].textContent, /0\/50 HP/)

@@ -88,6 +88,12 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
+- Second Desktop GUI polish pass: the equipped charm is a compact collapsible
+  row (name, rarity, ability names; open it for rules, drop chance and average
+  spin), the Evolve line stays hidden until Lv.13 or after an Evolve, spin pips
+  mark free spins in blue, a boss kill turns the stage HP bar gold, and the win
+  chance is color-graded (green, gold, coral) for a quick read. The demo media
+  and docs match.
 - Quiet Desktop GUI pass: the fight stage shows spin pips instead of text spin
   counters and `spins left`, keeps one result banner (the stage no longer
   repeats `BOSS DOWN` / `BOSS ESCAPED`), shows one `JACKPOT!` cue without a

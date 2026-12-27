@@ -71,6 +71,8 @@ const GUI_CSS = `
 .vp-spin-pip { display: block; width: 8px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); }
 .vp-spin-pip.is-past { background: rgba(255,214,107,.38); }
 .vp-spin-pip.is-now { width: 12px; background: #ffd66b; }
+.vp-spin-pip.is-free { background: rgba(143,199,255,.35); }
+.vp-spin-pip.is-free.is-now { background: #8fc7ff; }
 .vp-jackpot { display: inline-block; color: #ffd66b; font-weight: 800; background: rgba(255,214,107,.12); border: 1px solid rgba(255,214,107,.55); border-radius: 6px; padding: 0 5px; animation: vp-jackpot-glow .9s ease-out 2; }
 .vp-final-spin { color: #ffd66b; border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; animation: vp-pulse .6s ease-in-out infinite; }
 .vp-trigger { display: inline-block; padding: 1px 6px; border-radius: 999px; border: 1px solid rgba(143,199,255,.35); background: rgba(143,199,255,.08); color: #8fc7ff; font-size: 10px; font-weight: 700; white-space: nowrap; }
@@ -106,6 +108,13 @@ const GUI_CSS = `
 .vp-starter { animation: vp-drop-in .3s ease-out; }
 .vp-name-input { flex: 1 1 120px; min-width: 100px; background: rgba(255,255,255,.05); color: #f4eef8; border: 1px solid rgba(255,255,255,.16); border-radius: 8px; padding: 4px 7px; font: inherit; font-size: 12px; }
 .vp-name-input:focus { outline: none; border-color: rgba(255,214,107,.6); }
+.vp-equipped { border: 1px solid rgba(255,255,255,.12); border-radius: 10px; }
+.vp-equipped summary { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 6px 9px; cursor: pointer; list-style: none; }
+.vp-equipped summary::-webkit-details-marker { display: none; }
+.vp-equipped summary::after { content: '▾'; margin-left: auto; color: #9386a5; font-size: 10px; }
+.vp-equipped[open] summary::after { transform: rotate(180deg); }
+.vp-equipped-tag { color: #9386a5; font-size: 9px; letter-spacing: .12em; text-transform: uppercase; }
+.vp-equipped-body { display: flex; flex-direction: column; gap: 2px; margin: 0 9px 8px; padding-top: 5px; border-top: 1px solid rgba(255,255,255,.08); }
 @media (prefers-reduced-motion: reduce) {
   .vp-band-moment, .vp-drop-in, .vp-mythic, .vp-evolve-ready, .vp-slot-strip, .vp-level-up, .vp-hit-flash, .vp-splash, .vp-pet-sprite, .vp-final-spin, .vp-pet-react, .vp-boss-shake, .vp-boss-sprite, .vp-jackpot { animation: none !important; }
   .vp-stage-frame { display: none; animation: none !important; }
@@ -138,6 +147,37 @@ function winPercentOf(chance: number): number {
   if (!Number.isFinite(chance)) return 0
 
   return Math.round(Math.min(1, Math.max(0, chance)) * 100)
+}
+
+function winToneOf(chance: number): string {
+  const percent = winPercentOf(chance)
+
+  if (percent >= 75) return '#8ee6a8'
+  if (percent >= 40) return '#ffd66b'
+
+  return '#ff8b9a'
+}
+
+function evolveStatusTextOf(state: PetState): string {
+  const next = nextStageAt(state.pet.level)
+
+  if (state.pet.canEvolve) return '★ Evolve ready · +10% damage forever'
+
+  if (state.pet.evolutions > 0) {
+    const bonus = `+${evolveBonusPercentOf(state.pet.evolutions)}% damage`
+
+    return next === null
+      ? `Evolve ${state.pet.evolutions} · finish the waiting charm first · ${bonus}`
+      : `Evolve ${state.pet.evolutions} · next form at Lv.${next} · ${bonus}`
+  }
+
+  if (state.pet.level >= 13) {
+    return next === null
+      ? 'Evolve ready · finish the waiting charm first · +10% damage forever'
+      : 'Evolve at Lv.15 · +10% damage forever'
+  }
+
+  return ''
 }
 
 type BossDownMoment = Extract<Moment, { kind: 'boss-down' }>
@@ -233,11 +273,21 @@ function stageTriggersOf(line: SpinHistoryLine): string[] {
   return line.triggers.filter(trigger => !STAGE_TRIGGER_SKIP.has(trigger))
 }
 
-function SpinPips(props: { total: number; current: number }) {
+function SpinPips(props: { lines: readonly SpinHistoryLine[]; current: number }) {
+  const total = props.lines.length
+  const currentLine = props.lines[props.current - 1]
+  const extras = [
+    currentLine?.counted === false ? 'free spin' : '',
+    currentLine?.final === true ? 'final spin' : '',
+  ].filter(Boolean)
+  const label = `Spin ${props.current} of ${total}${extras.length > 0 ? ` · ${extras.join(' · ')}` : ''}`
+
   return (
-    <span class="vp-spin-pips" role="img" aria-label={`Spin ${props.current} of ${props.total}`}>
-      {Array.from({ length: props.total }, (_, index) => (
-        <span class={`vp-spin-pip${index + 1 < props.current ? ' is-past' : index + 1 === props.current ? ' is-now' : ''}`} />
+    <span class="vp-spin-pips" role="img" aria-label={label} title={label}>
+      {props.lines.map((line, index) => (
+        <span
+          class={`vp-spin-pip${index + 1 < props.current ? ' is-past' : index + 1 === props.current ? ' is-now' : ''}${line.counted ? '' : ' is-free'}`}
+        />
       ))}
     </span>
   )
@@ -263,7 +313,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
             }}
           >
             <div class="vp-stage-meta">
-              <SpinPips total={lines.length} current={line.spin} />
+              <SpinPips lines={lines} current={line.spin} />
               <Show when={line.final}>
                 <span class="vp-final-spin">FINAL SPIN</span>
               </Show>
@@ -304,7 +354,7 @@ function SlotStage(props: { strike: NonNullable<PetState['lastStrike']>; ascii: 
                       alt=""
                     />
                   </Show>
-                  <Meter value={line.hpMax > 0 ? line.hp / line.hpMax : 0} color="#ff8b9a" width={72} />
+                  <Meter value={line.hpMax > 0 ? line.hp / line.hpMax : 0} color={last && props.strike.killed ? '#ffd66b' : '#ff8b9a'} width={72} />
                   <span style={{ color: FAINT }}>{`${line.hp}/${line.hpMax} HP`}</span>
                 </span>
               </div>
@@ -438,12 +488,12 @@ function buttonStyle(): Record<string, string> {
   }
 }
 
-function CharmCard(props: { charm: PetState['charm']; empty?: string; avgSpin?: number }) {
+function EquippedCharm(props: { charm: PetState['charm']; empty?: string; avgSpin?: number }) {
   return (
     <Show
       when={props.charm}
       fallback={(
-        <div style={{ border: '1px dashed rgba(255,255,255,.16)', 'border-radius': '12px', padding: '10px 11px', color: FAINT, 'font-size': '12px' }}>
+        <div style={{ border: '1px dashed rgba(255,255,255,.16)', 'border-radius': '10px', padding: '7px 9px', color: FAINT, 'font-size': '11px' }}>
           {props.empty ?? 'Empty charm slot · defeat a boss to find one.'}
         </div>
       )}
@@ -454,28 +504,37 @@ function CharmCard(props: { charm: PetState['charm']; empty?: string; avgSpin?: 
         const boon = boonId === null ? null : boonOf(boonId)
 
         return (
-          <div class={charm().rarity === 'mythic' ? 'vp-mythic' : undefined} style={{ border: `1px solid ${tone.border}`, background: tone.background, 'border-radius': '12px', padding: '10px 11px', 'box-shadow': tone.glow ?? 'none' }}>
-            <div style={{ display: 'flex', 'justify-content': 'space-between', gap: '8px', 'align-items': 'baseline' }}>
-              <strong style={{ color: tone.color, 'font-size': '13px' }}>{charm().name}</strong>
+          <details
+            class={charm().rarity === 'mythic' ? 'vp-equipped vp-mythic' : 'vp-equipped'}
+            style={{ 'border-color': tone.border, background: tone.background, 'box-shadow': tone.glow ?? 'none' }}
+          >
+            <summary title="Show charm rules, drop chance and average spin">
+              <span class="vp-equipped-tag">Equipped</span>
+              <strong style={{ color: tone.color, 'font-size': '12px' }}>{charm().name}</strong>
               <span style={{ color: tone.color, 'font-size': '10px', 'letter-spacing': '.1em', 'text-transform': 'uppercase', 'white-space': 'nowrap' }}>
                 {`${charm().rarity}${charm().tier > 1 ? ` · cycle ${charm().tier}` : ''}`}
               </span>
-            </div>
-            {charmAbilitiesOf(charm()).map(id => (
-              <div style={{ color: '#8fc7ff', 'font-size': '11px', 'margin-top': '3px' }}>
-                {`${abilityOf(id).name}: ${abilityOf(id).rule}`}
+              <span style={{ color: '#8fc7ff', 'font-size': '11px' }}>
+                {`${charmAbilityTextOf(charm())}${boon === null ? '' : ` · ${boon.name}`}`}
+              </span>
+            </summary>
+            <div class="vp-equipped-body">
+              {charmAbilitiesOf(charm()).map(id => (
+                <div style={{ color: '#8fc7ff', 'font-size': '11px' }}>
+                  {`${abilityOf(id).name}: ${abilityOf(id).rule}`}
+                </div>
+              ))}
+              {boon === null ? null : (
+                <div style={{ color: '#ffd66b', 'font-size': '11px' }}>
+                  {`${boon.name}: ${boon.rule}`}
+                </div>
+              )}
+              <div style={{ color: '#a89bb8', 'font-size': '11px' }}>{charm().effect}</div>
+              <div style={{ color: FAINT, 'font-size': '10px' }}>
+                {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops${props.avgSpin === undefined ? '' : ` · avg spin ${props.avgSpin} dmg`}`}
               </div>
-            ))}
-            {boon === null ? null : (
-              <div style={{ color: '#ffd66b', 'font-size': '11px', 'margin-top': '3px' }}>
-                {`${boon.name}: ${boon.rule}`}
-              </div>
-            )}
-            <div style={{ color: '#a89bb8', 'font-size': '11px', 'margin-top': '2px' }}>{charm().effect}</div>
-            <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
-              {`rarity ${chanceText(charm().dropChance)} · ${oneInText(charm().dropChance)} drops${props.avgSpin === undefined ? '' : ` · avg spin ${props.avgSpin} dmg`}`}
             </div>
-          </div>
+          </details>
         )
       }}
     </Show>
@@ -542,7 +601,7 @@ function PetBand(props: { state: PetState | null }) {
               <span style={{ color: hitsLeftIn(state()) === 1 ? '#ffd66b' : '#a89bb8', 'font-weight': hitsLeftIn(state()) === 1 ? 700 : undefined }}>
                 {hitsTextOf(state())}
               </span>
-              <span style={{ color: '#8fc7ff' }}>{`win ${winPercentOf(state().winChance)}%`}</span>
+              <span style={{ color: winToneOf(state().winChance) }}>{`win ${winPercentOf(state().winChance)}%`}</span>
               <span style={{ opacity: .65 }}>{`${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}</span>
             </div>
             <Show when={state().drop}>
@@ -867,13 +926,13 @@ function PetPanel(props: {
                 ].filter(Boolean).join(' · ')}
               </div>
             </Show>
-            <div class={state().pet.canEvolve ? 'vp-evolve-ready' : undefined} style={{ color: state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : FAINT, 'font-size': '11px', 'font-weight': state().pet.canEvolve ? 700 : undefined }}>
-              {state().pet.canEvolve
-                ? '★ Evolve ready · +10% damage forever'
-                : nextStageAt(state().pet.level) === null
-                  ? `Evolve ${state().pet.evolutions} · equip or fuse the waiting charm first · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`
-                  : `Evolve ${state().pet.evolutions} · next form at Lv.${nextStageAt(state().pet.level)} · +${evolveBonusPercentOf(state().pet.evolutions)}% damage`}
-            </div>
+            {evolveStatusTextOf(state()) === ''
+              ? null
+              : (
+                <div class={state().pet.canEvolve ? 'vp-evolve-ready' : undefined} style={{ color: state().pet.canEvolve || state().pet.evolutions > 0 ? '#ffd66b' : FAINT, 'font-size': '11px', 'font-weight': state().pet.canEvolve ? 700 : undefined }}>
+                  {evolveStatusTextOf(state())}
+                </div>
+              )}
             <Show when={streakTextOf(state().pet.record)}>
               {(streak: () => string) => <div style={{ color: '#ffd66b', 'font-size': '11px', 'font-weight': 800 }}>{streak()}</div>}
             </Show>
@@ -918,7 +977,7 @@ function PetPanel(props: {
                 <span>{`${state().boss.hp}/${state().boss.maxHp} · ${hitsTextOf(state())}`}</span>
               </div>
               <div style={{ color: FAINT, 'font-size': '10px', 'margin-top': '2px' }}>
-                <span style={{ color: '#8fc7ff', 'font-weight': 700 }}>{`Win chance ${winPercentOf(state().winChance)}%`}</span>
+                <span style={{ color: winToneOf(state().winChance), 'font-weight': 700 }}>{`Win chance ${winPercentOf(state().winChance)}%`}</span>
                 {` · ${Math.max(0, state().boss.limit - state().boss.hits)} spins left`}
               </div>
               <Show when={bossMilestoneOf(state().boss.depth, state().boss.champion)}>
@@ -946,8 +1005,7 @@ function PetPanel(props: {
                 )
               }}
             </Show>
-            <div style={{ color: FAINT, 'font-size': '10px', 'letter-spacing': '.12em', 'text-transform': 'uppercase', 'margin-top': '4px' }}>Equipped</div>
-            <CharmCard charm={state().charm} avgSpin={state().avgSpin} />
+            <EquippedCharm charm={state().charm} avgSpin={state().avgSpin} />
             <Show when={state().lastStrike}>
               {(strike: () => NonNullable<PetState['lastStrike']>) => (
                 <>

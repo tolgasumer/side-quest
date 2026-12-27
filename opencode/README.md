@@ -93,11 +93,15 @@ the Claude Code plugin.
   result banner announces a win or escape; the stage does not repeat it. The
   last spin rolls slower for suspense, and a jackpot triple (4x or 5x power
   from Jingle or Giant) shows one `JACKPOT!` tag and gold burst on top of the
-  triple glow. A **Replay** button plays the stage again. Drops show a compact
-  choice: charm name, verdict, stat moves, changed rules, the shortened
-  average-spin and win-chance lines, and the action keys; long Equip, Fuse,
-  Redraw and Evolve explanations and the boss intro sit on hover, the helper
-  footer appears only before the first fight, and mythic charms glow. The pet
+  triple glow. Free-spin pips are blue, a boss kill turns the stage HP bar gold,
+  and win chance is color-graded (green, gold, coral) for a quick read. A
+  **Replay** button plays the stage again. Drops show a compact choice: charm
+  name, verdict, stat moves, changed rules, the shortened average-spin and
+  win-chance lines, and the action keys; long Equip, Fuse, Redraw and Evolve
+  explanations and the boss intro sit on hover, the helper footer appears only
+  before the first fight, and mythic charms glow. The equipped charm is a
+  compact row you can open for rules, drop chance and average spin; the Evolve
+  line stays hidden until Lv.13 or after an Evolve. The pet
   sprite hops on a win or triple, droops on an escape and sparkles on a
   level-up, Evolve or new form; the boss sprite shakes on a hit and wobbles at
   low HP. Reduced-motion shows the settled final spin without rolling. The TUI

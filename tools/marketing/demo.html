@@ -144,6 +144,8 @@
     .vp-spin-pip { display: block; width: 8px; height: 3px; border-radius: 999px; background: rgba(255,255,255,.14); }
     .vp-spin-pip.is-past { background: rgba(255,214,107,.38); }
     .vp-spin-pip.is-now { width: 12px; background: var(--gold); }
+    .vp-spin-pip.is-free { background: rgba(143,199,255,.35); }
+    .vp-spin-pip.is-free.is-now { background: var(--sky); }
     .final-spin { color: var(--gold); border: 1px solid rgba(255,214,107,.6); border-radius: 999px; padding: 0 6px; font-weight: 800; }
     .stage-main { display: flex; align-items: center; gap: 12px; }
     .vp-slot { display: inline-flex; align-items: center; gap: 3px; padding: 3px; background: #0b0812; border: 1px solid rgba(255,214,107,.42); border-radius: 7px; box-shadow: inset 0 0 10px rgba(0,0,0,.6); flex: 0 0 auto; }
@@ -304,7 +306,9 @@
       const total = SPINS.length
       const tSettle = spin.start + spin.roll
 
-      const pips = Array.from({ length: total }, (_, i) => `<span class="vp-spin-pip${i < index ? ' is-past' : i === index ? ' is-now' : ''}"></span>`).join('')
+      const pips = SPINS.map((entry, i) => `<span class="vp-spin-pip${i < index ? ' is-past' : i === index ? ' is-now' : ''}${entry.counted ? '' : ' is-free'}"></span>`).join('')
+      const pipExtras = [!spin.counted ? 'free spin' : '', spin.final ? 'final spin' : ''].filter(Boolean)
+      const pipLabel = `Spin ${index + 1} of ${total}${pipExtras.length > 0 ? ` · ${pipExtras.join(' · ')}` : ''}`
       const finalBadge = spin.final ? '<span class="final-spin">FINAL SPIN</span>' : ''
 
       let hitHtml = '<span class="rolling-label">ROLLING…</span>'
@@ -321,7 +325,7 @@
 
       return `<div class="${frameClass}">
         <div class="stage-meta">
-          <span class="vp-spin-pips" aria-label="Spin ${index + 1} of ${total}">${pips}</span>
+          <span class="vp-spin-pips" role="img" aria-label="${pipLabel}" title="${pipLabel}">${pips}</span>
           ${finalBadge}
         </div>
         <div class="stage-main">
@@ -331,7 +335,7 @@
             <div class="triggers">${triggers}</div>
             <div class="stage-hp">
               <img class="stage-boss${down}" src="${assets.boss}" width="24" height="24" alt="" style="${shakeTransform}">
-              <span class="vp-meter" style="width:74px"><i style="width:${hpPct}%;background:var(--coral)"></i></span>
+              <span class="vp-meter" style="width:74px"><i style="width:${hpPct}%;background:${hp === 0 ? 'var(--gold)' : 'var(--coral)'}"></i></span>
               <span>${hp}/${BOSS_HP} HP</span>
             </div>
           </div>
