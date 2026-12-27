@@ -193,7 +193,7 @@ const payload = {
         st: 'baby',
         ev: 1,
         pw: 53,
-        dp: 6,
+        dp: 20,
         ch: {
           n: 'Mighty Iron Bell of the Star',
           s: 'heavy',
@@ -209,8 +209,8 @@ const payload = {
         sp: 'cat',
         st: 'baby',
         ev: 0,
-        pw: 29,
-        dp: 4,
+        pw: 54,
+        dp: 20,
         ch: {
           n: 'Strong Copper Rattle of the Fox',
           s: 'precise',
@@ -219,7 +219,7 @@ const payload = {
           l: 0.05,
         },
       },
-      s: 'docs-sample-duel',
+      s: 'docs-sample-duel-1132',
     }),
   ).toString('base64url'),
   status: {

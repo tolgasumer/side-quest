@@ -94,6 +94,10 @@ All notable changes to Side Quest are listed here. The format follows
 
 ### Changed
 
+- The docs sample duel is now a close six-spin champion fight instead of a
+  one-spin one-shot: Mochi (power 53) and Biscuit (power 54) both face The Bone
+  King at 544 HP, both triple on the last spin, and Mochi wins 689–540 while
+  Biscuit leaves the boss at 4 HP.
 - Second Desktop GUI polish pass: the equipped charm is a compact collapsible
   row (name, rarity, ability names; open it for rules, drop chance and average
   spin), the Evolve line stays hidden until Lv.13 or after an Evolve, spin pips
